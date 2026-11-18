@@ -235,7 +235,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── viewScreen.html       Màn xem khách — màn mặc định. Biết KHI NÀO vẽ lại cái gì, không biết vẽ ra sao. Chỗ duy nhất nối ScreenState.currentCustomerId với Store.
 │   │   └── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
-│   │   ├── formCollect.html      Những gì đang gõ trên form thành object bản ghi. Lọc theo data-readonly chứ không theo data-field, và cố ý không ép kiểu số — cửa ghi là bộ phân tích duy nhất.
+│   │   ├── formCollect.html      Bộ nghe chung: input/change của ô mang data-field ghi thẳng vào kho của khung form (chỗ duy nhất đọc giá trị nhập từ DOM); dựng giá trị gửi lên từ kho. Bỏ qua ô data-readonly, cố ý không ép kiểu số — cửa ghi là bộ phân tích duy nhất.
 │   │   ├── saveFlow.html         Đường bấm Lưu: gửi đúng những trường đang có mặt trên form, tô đỏ chỗ cửa ghi trả về, lưu xong thì đóng một lớp form chứ không đóng cả ngăn xếp.
 │   │   └── pendingDelete.html    Xóa có hoàn tác: bấm Xóa không gửi gì, mã vào bộ chờ và dải hoàn tác đếm ngược. Mặt nạ ở tầng hiện, Store không bị sửa cho tới khi máy chủ trả lời.
 │   └── util\
@@ -333,6 +333,7 @@ tests\
 │   ├── dom-gia.js                DOM giả là cây nút thật: nút chữ, thuộc tính có thứ tự, value/checked sống tách thuộc tính, vùng bôi đen, phân tích và in HTML, bộ chọn không hiểu thì ném lỗi. Đủ để thư viện so khớp của bộ vẽ chạy trong Node.
 │   ├── dom-gia-bo-chon.js        Bộ chọn CSS của DOM giả; bộ chọn không hiểu thì ném lỗi.
 │   ├── khung-gia.js              Gắn vào hộp cát bốn vùng sidebar dựng trên dom-gia cùng các tên toàn cục DOM bộ vẽ cần; `_els[id]` tra sống trên cây.
+│   ├── khung-form.js             Khung chung cho ca form: tầng màn form, bộ vẽ, bảng khai thật, kho trạng thái và bộ nghe chung trên khung giả; `goO` gõ vào ô như người dùng.
 │   ├── strip-comments.js         Bỏ chú thích trước khi quét mã, để docstring được phép nhắc tên mà mã thì không.
 │   ├── gas\                      Mảnh dựng môi trường GAS giả mà mọi tệp ca dùng chung; tệp ca không tự dựng lại.
 │   │   ├── kho-thuoc-tinh.js     Ba kho thuộc tính giả theo đúng hành vi kho thật (khóa chưa có trả null, lưu thành chuỗi), đếm lệnh theo tên, và kho gãy.
@@ -442,6 +443,7 @@ tests\
     ├── slots.js                  Dòng lịch sử giữ đúng thứ tự thời gian kể cả khi có bản ghi đã xóa chen giữa, và KHÔNG dòng nào mang field — engine tra một bản ghi cho một thực thể.
     ├── viewScreen.js             Bốn cái hỏng-trong-im-lặng của màn xem: mã card lệch giữa hai tệp, đổi khách mà chỉ vẽ lại một vùng, đổi khách lúc đang gõ dở, và tệp màn tự chạm DOM.
     ├── formScreen.js             Bốn cái hỏng-trong-im-lặng của ba màn form: tiêu đề suy sai vì bản ghi mới đã có mã xem trước, ô kế tục không có dấu, form giao dịch thiếu bản ghi khách, và đóng form lồng thì rơi thẳng về màn xem.
+    ├── formKho.js                Kho trạng thái của khung form: chữ gõ qua bộ nghe chung vào kho, vẽ lại và lưu đọc kho, lỗi ô trong kho, chữ máy điền cũng vào kho, dòng tóm tắt khách không đổi theo dòng đang chọn (lỗi 4).
     ├── actions.js                Bảng mười lăm hành động: một tên rơi khỏi bảng là nút bấm không làm gì, ba cửa mở form phải khóa khi khách đã xóa mềm, và việc chặng sau phải ném lỗi đọc được chứ không im.
     ├── extensionBridge.js        Nonce của cầu nối Extension phải đi trọn từ bắt tay tới CRM_CONTEXT; origin lạ không được chiếm kênh đang dùng.
     ├── link.js                   Điều phối ba tệp kiểm tầng liên kết của Sidebar.

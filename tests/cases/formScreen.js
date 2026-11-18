@@ -5,45 +5,16 @@
  */
 
 const { catRuotScript, docTep } = require('../lib/load-gas');
-const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
-const { dungHop } = require('../lib/dung-hop');
-const { khungGia } = require('../lib/khung-gia');
 const { stripComments } = require('../lib/strip-comments');
 const { section, check, checkThrows, ghiLoiNap } = require('../lib/assert');
-
-const KHACH = { id: 'CUS-000001', companyName: 'Công ty Thép Hòa Phát', phone: '0912345678', contactPerson: 'Anh Tuấn', note: 'Khách quen, gọi buổi sáng', recordStatus: 'active' };
-
-/** Giao dịch gần nhất còn sống của khách, mang sẵn hai trường kế tục để `fieldLogicNewRecord` có gì mà bê sang bản ghi mới. */
-const GIAO_DICH = { id: 'ACT-000001', customerId: 'CUS-000001', workDate: '2026-09-01', taskType: 'Gọi điện', content: 'Chào hàng lần đầu', priority: 'Cao', dueAt: '2026-09-10 09:00', recordStatus: 'active' };
-
-function dungCanh() {
-  const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html',
-    'client/ram/prefs.html', 'client/ram/screenState.html', 'client/util/valueText.html',
-    'client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
-    'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
-    'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
-    'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html']);
-
-  hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
-  khungGia(hop);
-  hop.storeReset();
-  hop.prefsReset();
-  hop.screenStateReset();
-  hop.Store.upsertRecord('customer', KHACH);
-  hop.Store.upsertRecord('activity', GIAO_DICH);
-  hop.Store.config = { counters: { customer: 12, activity: 34 } };
-  hop.Store.activityState = hop.STORE_READY;
-  hop.screenStateSetCustomer('CUS-000001');
-  return hop;
-}
+const { dungKhungForm, goO } = require('../lib/khung-form');
 
 function chay(so) {
   section('formScreen — tiêu đề suy từ bản ghi và chỗ đứng của nó trong vùng header');
 
   let hop;
   try {
-    hop = dungCanh();
+    hop = dungKhungForm();
   } catch (err) {
     return ghiLoiNap(so, 'nạp formScreen cùng bộ máy vẽ, bảng khai bố cục và bảng ngầm định thật', err);
   }
@@ -140,7 +111,7 @@ function chay(so) {
 
   section('formScreen — mở lồng rồi đóng từng lớp');
 
-  hop.screenStateSetDraft({ content: 'Đang gõ dở' });
+  goO(hop, 'activity.content', 'Đang gõ dở');
   hop.screenFormOpen('noteForm', hop.Store.getCustomer('CUS-000001'));
 
   check(so, 'form ghi chú mở lồng lên form giao dịch: ngăn xếp hai lớp, ô ghi chú mang lớp cao riêng của màn này',
@@ -166,49 +137,6 @@ function chay(so) {
 
   checkThrows(so, 'tên màn không có trong UI_SCHEMA thì hét ngay kèm ba tên đúng',
     () => hop.screenFormOpen('customerFrm', {}), 'customerForm');
-
-  section('formScreen — vẽ lại form đang gõ không làm mất chữ');
-  {
-    // Chữ "trên màn hình" do bộ thu thập giả trả về; bộ thu thập thật đọc DOM.
-    let manHinh = {};
-    hop.saveFlowStashDraft = () => { if (!hop.screenStateTop()) { return null; } const draft = Object.assign({}, manHinh); hop.screenStateSetDraft(draft); return draft; };
-    const khach = hop.Store.getCustomer('CUS-000001');
-
-    hop.screenFormOpen('noteForm', khach);
-    manHinh = { note: 'Ghi chú sidebar 1' };
-    // Sheet đổi cùng khách (làm mới theo mã), Category đổi hay nạp trọn ở `bootstrap` đều vẽ lại form bằng chính hàm này.
-    hop.screenFormRender();
-    hop.screenFormRender();
-    check(so, 'gõ dở rồi form bị vẽ lại: chữ đang gõ được cất vào bản nháp và vẽ ra lại, mốc kiểm xung đột vẫn là giá trị lúc mở',
-      [hop.screenStateTop().draft.note, els['sidebar-body'].innerHTML.indexOf('Ghi chú sidebar 1') > 0, hop.screenStateTop().record.note],
-      ['Ghi chú sidebar 1', true, 'Khách quen, gọi buổi sáng']);
-
-    manHinh = { note: 'chữ của màn khác' };
-    els['sidebar-body'].innerHTML = '<div>màn đồng bộ FBM</div>';
-    hop.screenFormRender();
-    check(so, 'thân Sidebar đang là màn khác thì không thu chữ của màn đó vào form',
-      hop.screenStateTop().draft.note,
-      'Ghi chú sidebar 1');
-    hop.screenFormClose();
-
-    hop.screenFormOpenNew('activityForm', { customerId: 'CUS-000001' });
-    manHinh = { content: 'Giao dịch đang gõ' };
-    hop.screenFormOpen('noteForm', khach);
-    manHinh = { note: 'Ghi chú lồng đang gõ' };
-    hop.screenFormRender();
-    hop.screenFormClose();
-    check(so, 'đóng form lồng: form dưới vẽ lại đúng bản nháp của chính nó, không thu chữ của form lồng vừa đóng',
-      [hop.screenStateTop().draft, els['sidebar-body'].innerHTML.indexOf('Giao dịch đang gõ') > 0],
-      [{ content: 'Giao dịch đang gõ' }, true]);
-    hop.screenFormClose();
-
-    hop.screenFormOpen('noteForm', khach);
-    check(so, 'mở lại đúng bản ghi vừa đóng là một khung mới: không mang bản nháp hay chữ của khung cũ',
-      hop.screenStateTop().draft,
-      {});
-    hop.screenFormClose();
-    delete hop.saveFlowStashDraft;
-  }
 
   check(so, 'tệp màn không tự chạm DOM và không tự gọi máy chủ — mọi đường vẽ đi qua engine, `[RÀNG BUỘC CỨNG]` tài liệu 04 Phần 6',
     /google\.script|document\./.test(stripComments(catRuotScript(docTep('client/screen/formScreen.html'), 'formScreen'))), false);

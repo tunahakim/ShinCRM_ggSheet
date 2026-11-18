@@ -41,7 +41,7 @@ function chay(so) {
     [dinh1.screen, dinh1.entity, dinh1.record.id, Object.keys(dinh1.draft).length], ['activityForm', 'activity', 'ACT-000009', 0]);
   check(so, 'mở form thì trường screen bám theo đỉnh', hop.ScreenState.screen, 'activityForm');
 
-  hop.screenStateSetDraft({ content: 'đang gõ dở' });
+  hop.screenStateDraftSet('activity.content', 'đang gõ dở');
   hop.screenStateOpenForm('noteForm', 'customer', { note: 'ghi chú cũ' });
   check(so, 'form lồng: ngăn xếp hai tầng, màn là tầng trên',
     [hop.ScreenState.formStack.length, hop.ScreenState.screen],
@@ -49,7 +49,7 @@ function chay(so) {
 
   const conLai = hop.screenStateCloseForm();
   check(so, 'đóng form lồng thì đỉnh mới là form cần vẽ lại, mang theo bản nháp của chính nó',
-    [conLai.screen, conLai.draft.content, hop.ScreenState.screen], ['activityForm', 'đang gõ dở', 'activityForm']);
+    [conLai.screen, conLai.draft['activity.content'], hop.ScreenState.screen], ['activityForm', 'đang gõ dở', 'activityForm']);
 
   check(so, 'đóng form cuối trả về null và về màn view', hop.screenStateCloseForm(), null);
   check(so, 'đóng hết thì màn là view', hop.ScreenState.screen, 'view');
@@ -61,11 +61,25 @@ function chay(so) {
 
   // Bản nháp đè lên bản ghi gốc, không sửa bản gốc.
   hop.screenStateOpenForm('customerForm', 'customer', { id: 'CUS-000001', companyName: 'Tên cũ', phone: '0900' });
-  hop.screenStateSetDraft({ companyName: 'Tên mới' });
+  hop.screenStateDraftSet('customer.companyName', 'Tên mới');
+  hop.screenStateDraftSet('activity.note', 'phạm vi khác');
   const de = hop.screenStateFormRecord();
-  check(so, 'dữ liệu vẽ form: bản nháp đè lên bản ghi gốc, trường không gõ thì giữ nguyên',
-    [de.companyName, de.phone, de.id], ['Tên mới', '0900', 'CUS-000001']);
+  check(so, 'dữ liệu vẽ form: bản nháp đè lên bản ghi gốc, trường không gõ thì giữ nguyên, đường của phạm vi khác không lọt vào bản ghi thực thể',
+    [de.companyName, de.phone, de.id, de.note], ['Tên mới', '0900', 'CUS-000001', undefined]);
   check(so, 'bản ghi gốc không bị bản nháp làm bẩn', hop.screenStateTop().record.companyName, 'Tên cũ');
+  check(so, 'bản nháp một phạm vi chỉ gồm trường người dùng đã chạm', hop.screenStateDraftScope(hop.screenStateTop(), 'customer'), { companyName: 'Tên mới' });
+
+  // Lỗi ô nằm trong kho: gõ lại vào ô thì ô đó hết lỗi và báo cho bên gọi biết cần vẽ lại.
+  hop.screenStateErrorsSet({ 'customer.phone': 'Thiếu số', 'customer.email': 'Sai' });
+  check(so, 'gõ vào ô đang lỗi: trả true (cần vẽ lại), lỗi của ô đó mất, lỗi ô khác còn; gõ ô không lỗi trả false',
+    [hop.screenStateDraftSet('customer.phone', '0911'), Object.keys(hop.screenStateTop().errors), hop.screenStateDraftSet('customer.phone', '0912')],
+    [true, ['customer.email'], false]);
+  hop.screenStateDraftDrop(['phone']);
+  check(so, 'bỏ bản nháp theo tên trường: ô đó về bản gốc, ô khác giữ chữ đang gõ',
+    [hop.screenStateFormRecord().phone, hop.screenStateFormRecord().companyName], ['0900', 'Tên mới']);
+  hop.screenStateDraftDrop([]);
+  check(so, 'bỏ hết bản nháp của thực thể form; đường của phạm vi khác không bị đụng',
+    Object.keys(hop.screenStateTop().draft), ['activity.note']);
 
   hop.screenStateGoView();
   check(so, 'không có form nào mở thì không có dữ liệu form để vẽ',
@@ -89,8 +103,8 @@ function chay(so) {
     () => hop.screenStateOpenForm('view', 'customer', {}), 'screenStateGoView');
   checkThrows(so, 'mở form mà thiếu thực thể thì chặn — thực thể quyết định form ghi vào sheet nào',
     () => hop.screenStateOpenForm('noteForm', '', {}), 'thiếu tên thực thể');
-  checkThrows(so, 'cất bản nháp khi không có form nào mở thì chặn',
-    () => hop.screenStateSetDraft({ a: 1 }), 'Không có form nào đang mở để cất');
+  checkThrows(so, 'ghi chữ gõ khi không có form nào mở thì chặn, không để chữ rơi vào khoảng không',
+    () => hop.screenStateDraftSet('customer.note', 'x'), 'Không có form nào đang mở để ghi chữ');
   checkThrows(so, 'đóng form khi không có form nào mở thì chặn và nói màn hiện tại',
     () => hop.screenStateCloseForm(), 'Không có form nào đang mở để đóng');
 }

@@ -60,16 +60,6 @@
  * Cùng vai với `viewScreen`: biết **khi nào vẽ cái gì**, không biết vẽ ra sao. Một tệp lo cả ba màn vì ba màn chỉ khác nhau ở bản khai trong `UI_SCHEMA`, còn trình tự mở, đóng, lồng và suy tiêu đề thì y hệt nhau.
  */
 
-/**
- * Cất những gì đang gõ ở form dưới trước khi mở một form lồng lên trên. Không có form nào đang mở thì tự nó không làm gì.
- *
- * Dò bằng `typeof` vì bộ thu thập nằm ở `client/save/`, ngoài hộp cát tầng màn của bộ kiểm offline — cùng cách và cùng lý do với `dispatchAfter`. Thiếu nó thì mở form lồng vẫn chạy, chỉ là bản nháp không được cất; đó là mất một dòng người dùng vừa gõ, không phải một màn hình vỡ.
- */
-function screenFormStash() {
-  if (typeof saveFlowStashDraft !== 'function') { return null; }
-  return saveFlowStashDraft();
-}
-
 /** Bản khai của một màn form. Tên sai thì hét ngay kèm danh sách tên đúng, chứ không để `screenBuild` báo "bản khai không có". */
 function screenFormDecl(man) {
   if (typeof UI_SCHEMA === 'undefined' || !UI_SCHEMA || !UI_SCHEMA[man]) {
@@ -107,12 +97,16 @@ function screenFormHeader(header, tieuDe) {
 /**
  * Bản ghi cho lượt vẽ, theo bảng bốn màn của tài liệu 03 Phần 9.
  *
- * Form của thực thể khác `customer` vẫn được cấp thêm bản ghi khách, vì hai chỗ cần nó: khối thông tin chung, và ô `customer.note` chỉ-đọc ở hàng cuối form giao dịch.
+ * Form của thực thể khác `customer` vẫn được cấp bản ghi khách, vì hai chỗ cần nó: dòng tóm tắt khách ở đầu form, và ô `customer.note` chỉ-đọc ở hàng cuối form giao dịch. Khách đó là khách **của bản ghi gốc trong khung** (`top.record.customerId`), tra từ `Store`: không lấy khách đang chọn trên Sheet, vì người dùng chọn dòng khác trong lúc form còn mở thì dòng tóm tắt sẽ đổi sang khách khác hoặc biến mất; không lấy từ bản nháp, vì bản nháp là chữ đang gõ.
  */
-function screenFormRecords(man, record) {
+function screenFormRecords(man, top) {
   var recs = {};
-  recs[man.entity] = record;
-  if (man.entity !== 'customer') { recs.customer = screenViewCustomer(); }
+  recs[man.entity] = screenStateFormRecord();
+  if (man.entity !== 'customer') {
+    var maKhach = top.record && top.record.customerId;
+    if (!maKhach) { throw new Error('Form "' + top.screen + '" không có mã khách trong bản ghi gốc nên không biết đang làm cho khách nào.'); }
+    recs.customer = Store.getCustomer(String(maKhach));
+  }
   return recs;
 }
 
@@ -125,43 +119,56 @@ function screenFormWalk(nodes, fn) {
 }
 
 /**
- * Id ô nhập được đầu tiên của form, hoặc `null` khi cả form chỉ-đọc.
+ * Các trường nhập được của form, theo thứ tự trên màn: đúng tập trường lượt lưu gửi lên (tài liệu 06 Phần 4 — chỉ gửi trường đang có mặt trên form). Suy từ bản khai màn chứ không quét DOM.
  *
- * Chỉ tính ra id chứ không tự gọi `focus`: tệp này không chạm DOM nên bộ kiểm offline gọi được, và việc đặt con trỏ thuộc tệp nghe click — tệp duy nhất được phép chạm DOM ngoài engine.
+ * **Ném lỗi** khi có ô nhập được của thực thể khác: gõ vào ô đó rồi bấm Lưu thì chữ ấy không đi đâu cả, vì một lượt lưu chỉ ghi một thực thể. Bản khai hôm nay không có ca đó; phép này đứng canh lượt sửa bản khai sau.
  */
-function screenFormFirstCellId(man) {
-  var found = null;
+function screenFormFields(man) {
+  var ra = [];
   screenFormWalk(man.body, function (node) {
-    if (found || node.role !== 'field') { return; }
+    if (node.role !== 'field') { return; }
     var duong = renderFieldPath(node, { entity: man.entity });
     if (renderFieldReadonly(node, Schema[duong.entity][duong.name])) { return; }
-    found = renderFieldId(duong);
+    if (duong.entity !== man.entity) {
+      throw new Error('Form của "' + man.entity + '" đang có ô nhập được của thực thể khác: ' + duong.entity + '.' + duong.name + '. Một lượt lưu chỉ ghi được một thực thể — khai ô đó là chỉ đọc, hoặc tách sang form riêng.');
+    }
+    ra.push(duong.name);
   });
-  return found;
+  return ra;
 }
 
-/**
- * Vẽ form đang ở đỉnh ngăn xếp. Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ.
- *
- * Màn hình đang hiện đúng khung này thì cất chữ trên màn hình vào bản nháp trước khi vẽ: mọi đường vẽ lại (làm mới, nạp trọn, quay về từ màn khác) đi qua đây nên không đường nào làm mất chữ đang gõ. Mốc kiểm xung đột vẫn là ảnh chụp lúc mở, không đổi ở đây.
- */
+/** Cây Block của form đang ở đỉnh ngăn xếp, kèm tiêu đề Thêm/Sửa. */
+function screenFormBuild(top) {
+  var decl = screenFormDecl(top.screen), title = screenFormTitle(decl.title, top.themMoi);
+  return screenBuild(Object.assign({}, decl, { header: screenFormHeader(decl.header, title) }), top.screen);
+}
+
+/** Tên trường nhập được của form đang hiện, cho lượt lưu. */
+function screenFormTopFields() {
+  var top = screenStateTop();
+  if (!top) { throw new Error('Không có form nào đang mở. Màn hiện tại là "' + ScreenState.screen + '".'); }
+  return screenFormFields(screenFormBuild(top));
+}
+
+/** Id ô nhập được đầu tiên của form, hoặc `null` khi cả form chỉ-đọc. Chỉ tính ra id, việc đặt con trỏ thuộc bộ phát click. */
+function screenFormFirstCellId(man) {
+  var ten = screenFormFields(man)[0];
+  return ten ? renderFieldId({ entity: man.entity, name: ten }) : null;
+}
+
+/** Vẽ form đang ở đỉnh ngăn xếp từ kho của khung đó (bản gốc, bản nháp, lỗi ô). Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ. */
 function screenFormRender() {
   var top = screenStateTop();
   if (!top) { throw new Error('Không có form nào đang mở để vẽ. Màn hiện tại là "' + ScreenState.screen + '".'); }
-  if (renderPaintedFrame() === String(top.frame)) { screenFormStash(); }
 
-  var decl = screenFormDecl(top.screen), title = screenFormTitle(decl.title, top.themMoi);
-  var man = screenBuild(Object.assign({}, decl, { header: screenFormHeader(decl.header, title) }), top.screen);
-  var record = screenStateFormRecord();
-
-  var html = renderScreen(man, { records: screenFormRecords(man, record), carried: top.carried, frame: top.frame });
+  var man = screenFormBuild(top);
+  var html = renderScreen(man, { records: screenFormRecords(man, top), carried: top.carried, errors: top.errors });
   html.focusId = screenFormFirstCellId(man);
   return html;
 }
 
 /** Mở form **sửa**: bản ghi đã có sẵn, bên gọi tra từ `Store` rồi truyền vào. */
 function screenFormOpen(man, record) {
-  screenFormStash();
   screenStateOpenForm(man, screenFormDecl(man).entity, record);
   return screenFormRender();
 }
@@ -172,7 +179,6 @@ function screenFormOpen(man, record) {
  * `seed` là giá trị bên gọi đã biết trước, ví dụ `customerId` của form giao dịch. Danh sách ô kế tục đi kèm vào ngăn xếp để engine đánh dấu được ở mọi lượt vẽ lại, không chỉ lượt đầu.
  */
 function screenFormOpenNew(man, seed) {
-  screenFormStash();
   var entity = screenFormDecl(man).entity;
   var moi = fieldLogicNewRecord(entity, seed);
   screenStateOpenFormNew(man, entity, moi.record, moi.carried);

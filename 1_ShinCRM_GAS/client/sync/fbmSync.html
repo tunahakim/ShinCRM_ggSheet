@@ -16,7 +16,6 @@ var FBM_SYNC_BACKGROUND_TASKS = { run: 'chạy đồng bộ', identity: 'kiểm 
 /** Cất màn hiện tại trước khi FBM dùng chung bốn vùng render của Sidebar. */
 function fbmSyncCaptureReturnScreen() {
   FBM_SYNC_CLIENT.returnScreen = typeof ScreenState !== 'undefined' && ScreenState.screen ? ScreenState.screen : 'view';
-  if (FBM_SYNC_CLIENT.returnScreen !== 'view' && typeof screenFormStash === 'function') { screenFormStash(); }
   FBM_SYNC_CLIENT.returnUi = {};
   ['shin-search', 'shin-undo', 'shin-notice'].forEach(function (id) {
     var el = document.getElementById(id);

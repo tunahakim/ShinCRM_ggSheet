@@ -60,7 +60,6 @@ module.exports = {
     'style ui/progress.html': 1
   },
   'gia-tri-o': {
-    'save/saveFlow.html': 1,
     'schema/status/notices.html': 1,
     'sync/fbmSync.html': 6,
     'sync/fbmSyncConfigEditor.html': 1,

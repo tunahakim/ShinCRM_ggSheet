@@ -1,12 +1,12 @@
 <script>
 /*
- * Hiện kết quả kiểm ô của GAS: tô đỏ ô thiếu hoặc sai và gộp câu báo. Dùng chung cho form bản ghi (`saveFlow`) và các card cấu hình FBM.
+ * Hiện kết quả kiểm ô của GAS: tô đỏ ô thiếu hoặc sai và gộp câu báo. Form bản ghi đã tô qua kho trạng thái (`errors` của khung, bộ vẽ tô `Field`); phần tô DOM ở đây chỉ còn cho các card cấu hình FBM.
  *
  * GAS là nơi duy nhất quyết ô nào sai và vì sao, trả `invalid: [{ field, reason }]`; tệp này không tự kiểm gì. Bên gọi tự đổi `field` ra id ô của màn mình.
  */
 
-/** Lớp tô ô đang lỗi, khai ở `client/style/components.html`. */
-var FIELD_INVALID_CLASS = 'shin-input-error';
+/** Cùng lớp bộ vẽ tô cho ô lỗi trong kho; tệp này chỉ còn phục vụ các thẻ FBM chưa vào kho. */
+var FIELD_INVALID_CLASS = RENDER_FIELD_ERROR_CLASS;
 
 /** Tô đỏ các ô theo id, trả id ô sai đầu tiên. Dấu đỏ tự mất khi người dùng gõ lại — tai nghe `{ once: true }`, đúng nếp bản cũ. */
 function fieldInvalidPaint(ids) {

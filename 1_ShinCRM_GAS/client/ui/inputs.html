@@ -95,12 +95,13 @@ function inputsPasteSplit(chu) {
     .filter(function (d) { return d !== ''; });
 }
 
-/** Điền một ô rồi nhuộm vàng nó. Nhuộm để người dùng soi ngay được máy vừa đặt gì vào đâu — máy đoán cột thì có lúc đoán lệch. */
+/** Điền một ô rồi nhuộm vàng để người dùng soi được máy vừa đặt gì vào đâu. Phát `input` như người dùng gõ để bộ nghe chung ghi chữ vào kho (không qua kho thì lượt lưu không thấy, lượt vẽ lại xóa mất); nhuộm sau khi phát vì `inputsUnfill` bỏ màu ở mọi `input`. */
 function inputsFill(duong, giaTri) {
   var el = document.querySelector('[data-field="' + duong + '"]');
   if (!el || el.readOnly || el.disabled) { return null; }
 
   el.value = giaTri;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
   el.classList.add('is-filled');
   return el;
 }
@@ -137,7 +138,6 @@ function inputsPaste(e) {
     inputsFill(duong, v);
   }
 }
-
 
 /* ─── Ô nhiều dòng tự cao theo nội dung ─── */
 

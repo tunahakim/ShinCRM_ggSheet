@@ -318,7 +318,12 @@ class GiaDocument extends GiaNode {
 const CSS = { escape: (s) => String(s).replace(/["\\]/g, '\\$&') };
 
 /** Các tên toàn cục mà trình duyệt luôn có và thư viện so khớp dùng (`instanceof Element`, `Node.ELEMENT_NODE`, `CSS.escape`). */
-const TOAN_CUC_DOM = { Node: GiaNode, Element: GiaElement, Document: GiaDocument, CSS: CSS };
+/** Sự kiện tạo bằng `new Event(...)` như mã client phát (ví dụ `inputsFill` báo bộ nghe chung). */
+class GiaEvent {
+  constructor(type, init) { this.type = type; this.bubbles = !!(init && init.bubbles); }
+}
+
+const TOAN_CUC_DOM = { Node: GiaNode, Element: GiaElement, Document: GiaDocument, CSS: CSS, Event: GiaEvent };
 
 function domGia() {
   const document = new GiaDocument();

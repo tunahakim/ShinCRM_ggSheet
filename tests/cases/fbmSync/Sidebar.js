@@ -16,7 +16,6 @@ async function testVongDoiMoDong(so) {
   const lifecycleCalls = [];
   hop.ScreenState = { screen: 'activityForm', formStack: [{ screen: 'activityForm' }] };
   hop.screenStateTop = () => hop.ScreenState.formStack[hop.ScreenState.formStack.length - 1] || null;
-  hop.screenFormStash = () => { lifecycleCalls.push('stash'); return true; };
   hop.screenFormRender = () => {
     lifecycleCalls.push('form-render');
     header.textContent = 'Man form da phuc hoi';
@@ -50,7 +49,7 @@ async function testVongDoiMoDong(so) {
       footer.hidden,
       content.getAttribute('data-fbm-sync-screen'),
       lifecycleCalls],
-    [true, true, true, true, true, 'run', ['stash']]);
+    [true, true, true, true, true, 'run', []]);
   check(so, 'mo FBM cat cac dai ngoai shell de khong chong len man dong bo',
     [search.hidden, undo.hidden, warning.hidden],
     [true, true, true]);
@@ -65,7 +64,7 @@ async function testVongDoiMoDong(so) {
       info.hidden,
       footer.hidden,
       lifecycleCalls],
-    ['form-rendered', false, false, 'Man form da phuc hoi', 'Noi dung form da phuc hoi', false, false, ['stash', 'form-render']]);
+    ['form-rendered', false, false, 'Man form da phuc hoi', 'Noi dung form da phuc hoi', false, false, ['form-render']]);
   check(so, 'dong FBM phuc hoi trang thai an hien ban dau cua cac dai ngoai shell',
     [search.hidden, undo.hidden, warning.hidden],
     [false, true, false]);

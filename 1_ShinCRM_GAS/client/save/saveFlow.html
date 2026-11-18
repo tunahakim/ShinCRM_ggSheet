@@ -1,6 +1,6 @@
 <script>
 /*
- * Đường bấm Lưu: đọc form, gửi lên cửa ghi, rồi hoặc tô đỏ chỗ sai hoặc đóng form. Tài liệu 06 Phần 4.
+ * Đường bấm Lưu: đọc kho trạng thái của khung form, gửi lên cửa ghi, rồi hoặc tô đỏ chỗ sai hoặc đóng form. Tài liệu 06 Phần 4. Tệp này không đọc DOM: chữ đang gõ đã nằm trong kho nhờ bộ nghe chung (`formCollect`).
  *
  * Hai chỗ dễ làm sai. Một: **chỉ gửi trường đang có mặt trên form** cộng `id` cộng trường chỉ-đọc mang theo — cửa ghi kiểm `required` trên đúng những khóa bên gọi gửi, nên gửi cả bản ghi RAM (ảnh chụp có thể đã bốn tiếng) là vừa làm khách thiếu trường không sửa nổi ghi chú, vừa ghi đè cột người khác vừa sửa. Hai: **không dùng `data-busy` trên nút ✓** — nút không có `.shin-btn-label` nên `dispatchBusy` ghi thẳng `textContent` và glyph mất vĩnh viễn; chống bấm đôi bằng cờ `SAVE_FLOW.dangGui`.
  */
@@ -10,16 +10,6 @@ var SAVE_FLOW_MACHINE = ['id', 'createdAt', 'recordStatus'];
 
 /** Cờ đang gửi, để hai cú bấm liền nhau không thành hai bản ghi. */
 var SAVE_FLOW = { dangGui: false };
-
-/** Cất nội dung đang gõ vào bản nháp, gọi trước khi mở form lồng. Không có form nào đang mở thì không làm gì. */
-function saveFlowStashDraft() {
-  var top = screenStateTop();
-  if (!top) { return null; }
-
-  var draft = formCollectEntity(formCollectAll(), top.entity);
-  screenStateSetDraft(draft);
-  return draft;
-}
 
 /** Trường chỉ-đọc phải mang theo từ bản ghi cũ vì ô của nó không gửi giá trị. Viết thành luật chứ không viết cứng `activity.customerId` — bảng khai thêm trường thì luật vẫn đúng. */
 function saveFlowCarryReadonly(top, record) {
@@ -39,7 +29,7 @@ function saveFlowCarryReadonly(top, record) {
 }
 
 /**
- * Bản ghi gửi lên máy chủ. **Phải là object khác với bản nháp**: bản nháp được đắp lên bản ghi ở mọi lượt vẽ, nên một khóa `id` rỗng lọt vào đó là ô mã khách trắng bóc ngay lượt sau.
+ * Bản ghi gửi lên máy chủ. **Phải là object mới**: bản nháp được đắp lên bản ghi ở mọi lượt vẽ, nên một khóa `id` rỗng lọt vào đó là ô mã khách trắng bóc ngay lượt sau.
  *
  * `id` rỗng khi thêm mới dù `top.record.id` có giá trị — đó là mã xem trước của `fieldLogicNextCode`, gửi lên là tự nhận đã có dòng mang mã đó.
  */
@@ -74,8 +64,8 @@ function saveFlowResolveConflict(entity, conflicts) {
     if (choice === 'mine') { return saveFlowSubmit(); }
     if (choice === 'sheet') {
       var names = conflicts.map(function (c) { return c.field; });
-      saveFlowRestoreFields(screenStateTop(), names);
-      saveFlowStashDraft();
+      screenStateDraftDrop(names);
+      screenFormRender();
       return { focusId: renderFieldId({ entity: entity, name: names[0] }) };
     }
     return { focusId: saveFlowPaintInvalid(entity, conflicts) };
@@ -125,30 +115,21 @@ function saveFlowShowInvalid(entity, invalid) {
   }).then(function () { return { focusId: focusId }; });
 }
 
-/** Đưa ô trên màn hình về giá trị mốc (`top.record`); `names` rỗng là mọi ô của thực thể form. Dùng khi bỏ thay đổi và khi chọn giá trị trên Sheet lúc xung đột. */
-function saveFlowRestoreFields(top, names) {
-  if (!top || typeof document === 'undefined' || !document.querySelectorAll) { return; }
-  document.querySelectorAll('[data-field]').forEach(function (control) {
-    var path = String(control.getAttribute('data-field') || '').split('.');
-    if (path.length !== 2 || path[0] !== top.entity) { return; }
-    if (names && names.length && names.indexOf(path[1]) < 0) { return; }
-    var value = top.record && top.record[path[1]];
-    if (typeof renderControlValue === 'function' && control.id) {
-      renderControlValue(control.id, value === undefined || value === null ? '' : value);
-    } else if ('value' in control) {
-      control.value = value === undefined || value === null ? '' : String(value);
-    }
-  });
+/** Bỏ dấu đỏ ở mọi ô của form, chạy trước mỗi lượt gửi vì lượt trước có thể đã tô mà lần này chỗ đó đã sửa đúng. Chỉ vẽ lại khi đang có dấu. */
+function saveFlowClearErrors() {
+  var top = screenStateTop();
+  if (!top || !Object.keys(top.errors).length) { return; }
+  screenStateErrorsSet({});
+  screenFormRender();
 }
 
-/** Bỏ dấu đỏ ở mọi ô của form. Chạy trước mỗi lượt gửi, vì lượt trước có thể đã tô mà lần này chỗ đó đã sửa đúng. */
-function saveFlowClearErrors(entity) {
-  fieldInvalidClear(Object.keys(Schema[entity]).map(function (ten) { return renderFieldId({ entity: entity, name: ten }); }));
-}
-
-/** Tô đỏ ô cửa ghi trả về, trả `focusId` của ô sai đầu tiên. */
+/** Ghi lỗi ô cửa ghi trả về vào kho rồi vẽ lại form, trả `focusId` của ô sai đầu tiên. */
 function saveFlowPaintInvalid(entity, invalid) {
-  return fieldInvalidPaint((invalid || []).map(function (item) { return renderFieldId({ entity: entity, name: item.field }); }));
+  var errors = {};
+  (invalid || []).forEach(function (item) { errors[entity + '.' + item.field] = item.reason || ''; });
+  screenStateErrorsSet(errors);
+  screenFormRender();
+  return invalid && invalid.length ? renderFieldId({ entity: entity, name: invalid[0].field }) : null;
 }
 
 /** Đổ câu trả lời của cửa ghi vào RAM. Dùng `res.rows` chứ không dùng bản vừa gửi: hàng đọc lại có đủ mọi cột, kể cả mã vừa cấp. */
@@ -178,11 +159,9 @@ function saveFlowSubmit() {
 
   var entity = top.entity;
   var themMoi = top.themMoi;
-  var thu = formCollectEntity(formCollectAll(), entity);
-  var record = saveFlowRecord(top, thu);
+  var record = saveFlowRecord(top, formCollectRecord(top, screenFormTopFields()));
 
-  saveFlowClearErrors(entity);
-  screenStateSetDraft(thu);
+  saveFlowClearErrors();
 
   SAVE_FLOW.dangGui = true;
   return sidebarBusyRun(entity === 'customer' ? 'Đang lưu khách hàng…' : 'Đang lưu giao dịch…', function () {
@@ -217,22 +196,18 @@ function saveFlowSubmit() {
   });
 }
 
-/* Provider dirty cho form lõi: dùng lại đúng bộ thu thập của luồng lưu, chỉ chạy khi dirty guard hỏi. */
+/**
+ * Provider bản nháp của form lõi cho cổng "thay đổi chưa lưu": đọc kho của khung đang hiện, so bản nháp với bản gốc bằng `unsavedChangesDraftChanged`. Không quét DOM.
+ */
 var SAVE_FLOW_UNSAVED_PROVIDER = null;
 function saveFlowUnsavedProvider() {
   if (SAVE_FLOW_UNSAVED_PROVIDER) { return SAVE_FLOW_UNSAVED_PROVIDER; }
   SAVE_FLOW_UNSAVED_PROVIDER = {
     read: function () {
-      var top = typeof screenStateTop === 'function' ? screenStateTop() : null;
-      if (!top || typeof formCollectAll !== 'function' || typeof formCollectEntity !== 'function') { return { editing: false, dirty: false, fieldIds: [] }; }
-      var current = formCollectEntity(formCollectAll(), top.entity), baseline = top.record || {}, changed = [], fieldIds = [];
-      Object.keys(current || {}).forEach(function (name) {
-        var left = current[name], right = baseline[name], same = typeof unsavedChangesEqual === 'function' ? unsavedChangesEqual(left, right) : String(left === undefined || left === null ? '' : left).trim() === String(right === undefined || right === null ? '' : right).trim();
-        if (!same) {
-          changed.push(name);
-          if (typeof renderFieldId === 'function') { fieldIds.push(renderFieldId({ entity: top.entity, name: name })); }
-        }
-      });
+      var top = screenStateTop();
+      if (!top) { return { editing: false, dirty: false, fieldIds: [] }; }
+      var changed = unsavedChangesDraftChanged(top.record, screenStateDraftScope(top, top.entity));
+      var fieldIds = changed.map(function (name) { return renderFieldId({ entity: top.entity, name: name }); });
       return { editing: true, dirty: changed.length > 0, fields: changed, fieldIds: fieldIds, top: top };
     },
     canRun: function (intent, state) {
@@ -243,17 +218,15 @@ function saveFlowUnsavedProvider() {
       return false;
     },
     save: function () {
-      var top = typeof screenStateTop === 'function' ? screenStateTop() : null, result = saveFlowSubmit();
+      var top = screenStateTop(), result = saveFlowSubmit();
       if (!result || typeof result.then !== 'function') { return { ok: false }; }
-      return result.then(function () { return { ok: typeof screenStateTop !== 'function' || screenStateTop() !== top }; });
+      return result.then(function () { return { ok: screenStateTop() !== top }; });
     },
+    /* Bỏ bản nháp trong kho rồi vẽ lại để ô trên màn hình về bản gốc ngay, kể cả khi hành động đang chờ không vẽ lại form. */
     discard: function () {
-      var top = typeof screenStateTop === 'function' ? screenStateTop() : null;
-      if (top && typeof screenStateSetDraft === 'function') { screenStateSetDraft({}); }
-      /* Pending action như mở form lồng sẽ gọi `screenFormStash` trước khi
-         chạy. Khôi phục DOM ngay tại đây để giá trị đã bỏ không bị thu lại
-         thành draft lần nữa. */
-      saveFlowRestoreFields(top, []);
+      if (!screenStateTop()) { return { ok: true }; }
+      screenStateDraftDrop([]);
+      screenFormRender();
       return { ok: true };
     }
   };

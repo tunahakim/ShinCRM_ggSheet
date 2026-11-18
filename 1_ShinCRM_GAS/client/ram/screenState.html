@@ -4,7 +4,9 @@
  *
  * Gom vào một object `ScreenState` chứ không để ba biến toàn cục rời, vì một trong ba tên là `screen` — mà `window.screen` là thuộc tính có sẵn của trình duyệt và chỉ có getter, nên `var screen = 'view'` sẽ **im lặng không ăn**. Đúng loại bọ mà tài liệu 01 gọi là bọ tên trùng trong một không gian tên duy nhất.
  *
- * Tệp này không chạm DOM và không gọi máy chủ: nó chỉ giữ số. Việc vẽ là của `renderEngine`, việc thu thập bản nháp là của đường lưu.
+ * Mỗi khung form trong `formStack` là kho trạng thái của màn đó và là chủ duy nhất của chữ đang gõ: `record` là bản gốc lúc mở (mốc kiểm xung đột), `draft` là chữ người dùng đã gõ theo đường `phạm vi.trường`, `errors` là lỗi ô GAS trả về. Dữ liệu GAS mới về không ghi đè `draft`.
+ *
+ * Tệp này không chạm DOM và không gọi máy chủ: nó chỉ giữ số. Bộ nghe chung (`client/save/formCollect.html`) là đường duy nhất ghi chữ gõ vào kho; vẽ là của `renderEngine`.
  */
 
 /** Bốn màn của hệ, tài liệu 04 Phần 8. Ba màn form đẩy được vào ngăn xếp; `view` thì không, nó là đáy. */
@@ -16,8 +18,6 @@ var SCREEN_VIEW = 'view';
  *
  * `screen` vẫn là một trường thật chứ không suy ra từ đỉnh ngăn xếp, vì tài liệu khai nó là một trong ba thứ của trạng thái — push và pop có nhiệm vụ giữ hai bên khớp nhau.
  */
-/** Bộ đếm cấp mã khung form: mỗi lần mở form là một khung mới, kể cả mở lại đúng bản ghi cũ, để chữ trên màn hình của khung đã đóng không bị thu nhầm vào khung sau. */
-var SCREEN_STATE_FRAME_SEQ = 0;
 
 var ScreenState = {
   currentCustomerId: '',
@@ -72,18 +72,14 @@ function screenStatePushForm(man, entity, record, carried, themMoi) {
   }
 
   ScreenState.formStack.push({
-    frame: ++SCREEN_STATE_FRAME_SEQ, screen: man, entity: entity, record: record || {}, draft: {},
+    screen: man, entity: entity, record: record || {}, draft: {}, errors: {},
     carried: carried || [], themMoi: themMoi === true
   });
   ScreenState.screen = man;
   return screenStateTop();
 }
 
-/**
- * Mở form **sửa** một bản ghi đã có.
- *
- * Muốn giữ những gì đang gõ ở form hiện tại thì gọi `screenStateSetDraft` **trước** khi gọi hàm này. Tách hai bước vì bộ thu thập thuộc đường lưu, còn tệp này không biết đọc DOM.
- */
+/** Mở form **sửa** một bản ghi đã có. Chữ đang gõ ở form dưới không cần cất: nó đã nằm trong `draft` của khung dưới từ lúc gõ. */
 function screenStateOpenForm(man, entity, record) {
   return screenStatePushForm(man, entity, record, [], false);
 }
@@ -97,12 +93,48 @@ function screenStateOpenFormNew(man, entity, record, carried) {
   return screenStatePushForm(man, entity, record, carried, true);
 }
 
-/** Cất bản nháp vào form đang hiện. Chỉ cất, không kiểm bắt buộc: kiểm tra chỉ xảy ra lúc bấm lưu — **`[RÀNG BUỘC CỨNG]`** tài liệu 04 Phần 8. */
-function screenStateSetDraft(draft) {
+/** Khung đang hiện, ném lỗi khi không có form nào mở: mọi hàm ghi kho cần một chủ để ghi vào, ghi rơi vào khoảng không là mất chữ người dùng. */
+function screenStateTopOrThrow(viec) {
   var top = screenStateTop();
-  if (!top) { throw new Error('Không có form nào đang mở để cất bản nháp.'); }
+  if (!top) { throw new Error('Không có form nào đang mở để ' + viec + '.'); }
+  return top;
+}
 
-  top.draft = draft || {};
+/**
+ * Ghi giá trị một ô vào bản nháp của khung đang hiện; `duong` là `phạm vi.trường` đúng như `data-field` của ô. Ô đó hết lỗi luôn, vì người dùng vừa sửa nó. Trả `true` khi ô đang có lỗi, để bên gọi biết phải vẽ lại cho dấu đỏ mất.
+ *
+ * Chỉ ghi, không kiểm bắt buộc: kiểm tra chỉ xảy ra lúc bấm lưu — **`[RÀNG BUỘC CỨNG]`** tài liệu 04 Phần 8.
+ */
+function screenStateDraftSet(duong, giaTri) {
+  var top = screenStateTopOrThrow('ghi chữ đang gõ vào');
+  var coLoi = Object.prototype.hasOwnProperty.call(top.errors, duong);
+  top.draft[duong] = giaTri;
+  delete top.errors[duong];
+  return coLoi;
+}
+
+/** Bản nháp của một phạm vi trong khung, dạng `{ trường: giá trị }`. Chỉ có ô người dùng đã chạm; ô chưa chạm thì giá trị vẫn là bản gốc `record`. */
+function screenStateDraftScope(top, phamVi) {
+  var ra = {}, dau = phamVi + '.';
+  Object.keys((top && top.draft) || {}).forEach(function (duong) {
+    if (duong.indexOf(dau) === 0) { ra[duong.slice(dau.length)] = top.draft[duong]; }
+  });
+  return ra;
+}
+
+/** Bỏ bản nháp của các trường `names` trong phạm vi thực thể của khung đang hiện, ô về lại bản gốc; `names` rỗng là bỏ hết. Dùng khi bỏ thay đổi và khi chọn giá trị trên Sheet lúc xung đột. */
+function screenStateDraftDrop(names) {
+  var top = screenStateTopOrThrow('bỏ bản nháp');
+  Object.keys(screenStateDraftScope(top, top.entity)).forEach(function (ten) {
+    if (!names || !names.length || names.indexOf(ten) !== -1) { delete top.draft[top.entity + '.' + ten]; }
+  });
+  return top;
+}
+
+/** Thay lỗi ô của khung đang hiện bằng `errors` (`{ đường: lý do }`). GAS là nơi duy nhất quyết ô nào sai; kho chỉ giữ để bộ vẽ tô `Field`. */
+function screenStateErrorsSet(errors) {
+  var top = screenStateTopOrThrow('ghi lỗi ô');
+  top.errors = errors || {};
   return top;
 }
 
@@ -127,11 +159,7 @@ function screenStateMarkNew() {
   return top;
 }
 
-/**
- * Đóng form đang hiện. Trả về form cần vẽ lại, hoặc `null` khi đã về màn `view`.
- *
- * Form trả về mang theo `draft` của chính nó, nên bên vẽ dựng lại được nguyên những gì người dùng đang gõ.
- */
+/** Đóng form đang hiện. Trả về form cần vẽ lại (mang theo `draft` của chính nó), hoặc `null` khi đã về màn `view`. */
 function screenStateCloseForm() {
   if (!ScreenState.formStack.length) {
     throw new Error('Không có form nào đang mở để đóng. Màn hiện tại là "' + ScreenState.screen + '".');
@@ -155,9 +183,9 @@ function screenStateFormRecord() {
   var top = screenStateTop();
   if (!top) { return null; }
 
-  var out = {};
+  var out = {}, nhap = screenStateDraftScope(top, top.entity);
   Object.keys(top.record).forEach(function (k) { out[k] = top.record[k]; });
-  Object.keys(top.draft).forEach(function (k) { out[k] = top.draft[k]; });
+  Object.keys(nhap).forEach(function (k) { out[k] = nhap[k]; });
   return out;
 }
 

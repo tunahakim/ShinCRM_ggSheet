@@ -55,6 +55,11 @@ function unsavedChangesEqual(left, right) {
   return unsavedChangesNormalize(left) === unsavedChangesNormalize(right);
 }
 
+/** Có thay đổi chưa lưu hay không, một hàm cho mọi màn: tên các trường có trong bản nháp mà khác bản gốc. Ô chưa chạm không có trong bản nháp nên không bao giờ bị tính là đã sửa. */
+function unsavedChangesDraftChanged(base, nhap) {
+  return Object.keys(nhap || {}).filter(function (ten) { return !unsavedChangesEqual(nhap[ten], (base || {})[ten]); });
+}
+
 function unsavedChangesApplyFields(fieldIds) {
   unsavedChangesClearFields();
   (fieldIds || []).forEach(function (id) {

@@ -195,6 +195,9 @@ function renderCardInner(node, ctx) {
   return dau + renderNode(RowGroup({ className: 'shin-card-body', spatialConfig: node.spatialConfig, elements: node.elements }), ctx);
 }
 
+/** Lớp tô ô đang lỗi (khai ở `client/style/components.html`). Bộ vẽ tô theo `errors` của kho trạng thái màn; GAS là nơi duy nhất quyết ô nào sai. */
+var RENDER_FIELD_ERROR_CLASS = 'shin-input-error';
+
 /** Đường dẫn đầy đủ của một trường. Khai cụt thì lấy `entity` của màn — tài liệu 03 Phần 8. */
 function renderFieldPath(node, ctx) {
   var khai = String(node.field || '');
@@ -223,7 +226,7 @@ function renderBadgeClass(khai) {
 
 /** Thuộc tính chung của mọi ô: id để nhãn trỏ tới, `data-field` mang đường dẫn đầy đủ, và dấu chỉ-đọc cho bộ thu thập. */
 function renderControlAttrs(o, lop) {
-  return renderAttr('class', lop + (o.carried ? ' shin-carried' : '')) + renderAttr('id', o.id)
+  return renderAttr('class', lop + (o.carried ? ' shin-carried' : '') + (o.error ? ' ' + RENDER_FIELD_ERROR_CLASS : '')) + renderAttr('id', o.id)
     + renderAttr('data-field', o.path) + (o.readonly ? ' data-readonly="1"' : '');
 }
 
@@ -343,6 +346,7 @@ function renderFieldInner(node, ctx) {
     value: renderFieldValue(ctx, duong),
     readonly: renderFieldReadonly(node, khai),
     carried: renderFieldCarried(ctx, duong),
+    error: !!(ctx.errors && Object.prototype.hasOwnProperty.call(ctx.errors, duong.entity + '.' + duong.name)),
     khai: khai
   };
   // `readText` vẽ ra một khối chữ, nên nó tự nhận `action` lên chính thẻ mình: cả khối là chỗ bấm, và hàng nhãn không mọc thêm bút chì để cùng một việc có hai cửa cạnh nhau. Mọi control còn lại là ô nhập nên việc phải nằm ở một nút riêng.
@@ -535,6 +539,7 @@ function renderScreen(man, boiCanh) {
     entity: man.entity,
     records: (boiCanh && boiCanh.records) || {},
     carried: (boiCanh && boiCanh.carried) || null,
+    errors: (boiCanh && boiCanh.errors) || null,
     screen: man
   };
   RENDER_INDEX = { nodes: {}, menus: {}, ctx: nen, dem: 0 };
@@ -542,7 +547,7 @@ function renderScreen(man, boiCanh) {
   var html = {
     header: renderNodes(man.header, nen),
     info: man.infoBar ? renderSlot(man.infoSlot || 'infoBarContent', nen) : '',
-    body: renderFrameMark(boiCanh && boiCanh.frame) + renderNodes(man.body, nen),
+    body: renderNodes(man.body, nen),
     footer: renderNodes(man.footer, nen)
   };
 
@@ -554,17 +559,6 @@ function renderScreen(man, boiCanh) {
   if (typeof fbmSyncToolbarPaint === 'function') { fbmSyncToolbarPaint(); }
 
   return html;
-}
-
-/** Dấu khung nằm ngay trong ruột vùng thân, nên mọi đường thay vùng thân (màn khác, `renderReplaceChildren`) tự xóa nó; dấu trên thẻ ngoài thì sống sót qua những đường đó và nói sai màn đang hiện. */
-function renderFrameMark(frame) {
-  return frame ? '<i hidden data-form-frame="' + renderEscape(String(frame)) + '"></i>' : '';
-}
-
-/** Mã khung form đang hiện trên màn hình, hoặc `''` khi thân Sidebar không phải form nào. Trình duyệt in lại `hidden` thành `hidden=""` nên khớp lỏng phần thuộc tính. */
-function renderPaintedFrame() {
-  var match = /^<i [^>]*data-form-frame="([^"]*)"/.exec(renderRegionElement('body').innerHTML);
-  return match ? match[1] : '';
 }
 
 /**

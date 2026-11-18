@@ -18,7 +18,7 @@ function taoBoTest() {
     window: { addEventListener: (name, fn) => { calls.push({ name, fn }); } },
     actionErrorReport: (error) => { calls.push({ name: 'error', error }); }
   });
-  napTheoSidebar(['client/ui/icons.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
+  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
   const dialog = dom.document.createElement('div'); dialog.id = 'shin-unsaved-dialog'; dialog.hidden = true;
   dom.root.appendChild(dialog);
   const wrapper = dom.document.createElement('div'); wrapper.className = 'shin-form-field';
@@ -257,22 +257,23 @@ async function testFormVaFbm(so) {
     [true, 'connection', true]);
 }
 
-function testCoreDiscardRestoresDom(so) {
+function testCoreDraftProvider(so) {
   const bo = taoBoTest(), hop = bo.hop;
-  hop.Schema = { customer: { name: {} } };
-  const control = bo.dom.document.createElement('input');
-  control.id = 'shin-f-customer-name';
-  control.setAttribute('data-field', 'customer.name');
-  control.value = 'đã sửa';
-  bo.dom.root.appendChild(control);
-  const top = { entity: 'customer', record: { name: 'bản gốc' }, draft: { name: 'đã sửa' } };
-  hop.screenStateTop = () => top;
-  hop.screenStateSetDraft = (draft) => { top.draft = draft; return top; };
+  let ve = 0;
+  hop.screenFormRender = () => { ve += 1; };
+  hop.screenStateReset();
+  hop.screenStateOpenForm('customerForm', 'customer', { name: 'bản gốc', phone: 12 });
+  hop.screenStateDraftSet('customer.phone', ' 12 ');
   const provider = hop.saveFlowUnsavedProvider();
+  const sach = provider.read();
+  hop.screenStateDraftSet('customer.name', 'đã sửa');
+  const ban = provider.read();
+  check(so, 'provider form đọc kho: ô gõ lại đúng giá trị gốc không tính là sửa, ô khác gốc thì tính; không quét DOM',
+    [sach.dirty, ban.dirty, ban.fields, ban.fieldIds], [false, true, ['name'], ['shin-f-customer-name']]);
   const result = provider.discard();
-  check(so, 'Core discard xóa draft và khôi phục control trước pending action',
-    [result.ok, top.draft, control.value],
-    [true, {}, 'bản gốc']);
+  check(so, 'bỏ thay đổi: xóa bản nháp trong kho rồi vẽ lại form ngay, để ô về bản gốc kể cả khi hành động đang chờ không vẽ lại',
+    [result.ok, hop.screenStateTop().draft, ve, provider.read().dirty], [true, {}, 1, false]);
+  hop.screenStateReset();
 }
 
 function testSurfaceAdapterContract(so) {
@@ -625,31 +626,23 @@ async function testUiDecisionChoose(so) {
   check(so, 'dạng hai nút vẫn trả true/false cho bên gọi cũ', [await hai, await huy], [true, false]);
 }
 
-/** Dựng luồng Lưu với GAS giả: lần gọi đầu trả `firstRes`, các lần sau lưu được. */
+/** Dựng luồng Lưu với GAS giả trên kho thật: lần gọi đầu trả `firstRes`, các lần sau lưu được. Người dùng đã gõ hai ô (bộ nghe chung ghi vào kho). */
 function taoLuongLuu(firstRes) {
   const bo = taoBoTest(), hop = bo.hop;
   napTheoSidebar(['client/ui/fieldInvalid.html'], hop);
-  ['ten', 'ghiChu'].forEach((name) => {
-    const el = bo.dom.document.createElement('input');
-    el.id = 'f-' + name;
-    el.setAttribute('data-field', 'customer.' + name);
-    bo.dom.root.appendChild(el);
-  });
-  const top = { entity: 'customer', themMoi: false, record: { ten: 'An', ghiChu: 'cũ' }, draft: {} };
-  const ghi = { gui: [], dong: 0, stash: 0, baseline: null };
-  const manHinh = () => ({ ten: bo.dom.document.getElementById('f-ten').value, ghiChu: bo.dom.document.getElementById('f-ghiChu').value });
-  bo.dom.document.getElementById('f-ten').value = 'An Mới';
-  bo.dom.document.getElementById('f-ghiChu').value = 'của tôi';
+  hop.screenStateReset();
+  hop.Schema = { customer: { ten: {}, ghiChu: {} } };
+  const top = hop.screenStateOpenForm('customerForm', 'customer', { ten: 'An', ghiChu: 'cũ' });
+  hop.screenStateDraftSet('customer.ten', 'An Mới');
+  hop.screenStateDraftSet('customer.ghiChu', 'của tôi');
+  const ghi = { gui: [], dong: 0, ve: 0, baseline: null };
+  const goc = hop.screenStateSetBaseline;
   Object.assign(hop, {
-    screenStateTop: () => top,
-    screenStateSetDraft: (d) => { top.draft = d; },
-    screenStateSetBaseline: (b) => { ghi.baseline = b; Object.assign(top.record, b); },
-    formCollectAll: () => ({}),
-    formCollectEntity: () => manHinh(),
+    screenStateSetBaseline: (b) => { ghi.baseline = b; return goc(b); },
+    screenFormTopFields: () => ['ten', 'ghiChu'],
+    screenFormRender: () => { ghi.ve += 1; },
     saveFlowRecord: (t, thu) => thu,
     saveFlowOld: (t) => Object.assign({}, t.record),
-    saveFlowClearErrors: () => {},
-    saveFlowStashDraft: () => { ghi.stash += 1; top.draft = manHinh(); },
     renderFieldId: (f) => 'f-' + f.name,
     sidebarBusyRun: (label, fn) => Promise.resolve().then(fn),
     callServer: (name, args) => { ghi.gui.push(args[1]); return Promise.resolve(ghi.gui.length === 1 ? firstRes : { ok: true }); },
@@ -689,17 +682,17 @@ async function testSaveFlowPopup(so) {
   const huaB = b.hop.saveFlowSubmit();
   await bamPopup(b.hop, 'sheet');
   const kqB = await huaB;
-  check(so, 'chọn dùng giá trị trên Sheet: ô xung đột nhận giá trị Sheet, ô khác giữ chữ đang nhập, bản nháp cất lại, form vẫn mở, không gửi thêm', [
-    b.bo.dom.document.getElementById('f-ghiChu').value, b.bo.dom.document.getElementById('f-ten').value, b.top.draft, b.ghi.gui.length, b.ghi.dong, kqB.focusId
-  ], ['Sheet sửa', 'An Mới', { ten: 'An Mới', ghiChu: 'Sheet sửa' }, 1, 0, 'f-ghiChu']);
+  check(so, 'chọn dùng giá trị trên Sheet: ô xung đột bỏ bản nháp nên vẽ ra giá trị Sheet (đã là mốc), ô khác giữ chữ đang nhập, form vẽ lại và vẫn mở, không gửi thêm', [
+    b.hop.screenStateFormRecord(), b.top.draft, b.ghi.ve, b.ghi.gui.length, b.ghi.dong, kqB.focusId
+  ], [{ ten: 'An Mới', ghiChu: 'Sheet sửa' }, { 'customer.ten': 'An Mới' }, 1, 1, 0, 'f-ghiChu']);
 
   const c = taoLuongLuu(xungDot);
   const huaC = c.hop.saveFlowSubmit();
   await bamPopup(c.hop, 'cancel');
   const kqC = await huaC;
-  check(so, 'chọn quay lại form: không lưu, giữ chữ đang nhập, tô đỏ ô xung đột', [
-    c.bo.dom.document.getElementById('f-ghiChu').value, c.ghi.gui.length, c.ghi.dong, kqC.focusId, c.bo.dom.document.getElementById('f-ghiChu').classList.contains('shin-input-error')
-  ], ['của tôi', 1, 0, 'f-ghiChu', true]);
+  check(so, 'chọn quay lại form: không lưu, giữ chữ đang nhập, lỗi ô xung đột ghi vào kho và form vẽ lại để tô đỏ', [
+    c.hop.screenStateFormRecord().ghiChu, c.ghi.gui.length, c.ghi.dong, kqC.focusId, Object.keys(c.top.errors), c.ghi.ve
+  ], ['của tôi', 1, 0, 'f-ghiChu', ['customer.ghiChu'], 1]);
 
   const d = taoLuongLuu({ ok: false, invalid: [{ field: 'ten', reason: 'Tên không được trống' }] });
   const huaD = d.hop.saveFlowSubmit();
@@ -738,7 +731,7 @@ async function testSaveFlowPopup(so) {
     [1, 1]);
   const e3 = await voiMat('cancel');
   check(so, 'chọn quay lại form: không gửi thêm, form vẫn mở với chữ đang nhập',
-    [e3.x.ghi.gui.length, e3.x.ghi.dongHuy, e3.x.ghi.dong, e3.x.bo.dom.document.getElementById('f-ghiChu').value],
+    [e3.x.ghi.gui.length, e3.x.ghi.dongHuy, e3.x.ghi.dong, e3.x.hop.screenStateFormRecord().ghiChu],
     [1, 0, 0, 'của tôi']);
 
   const xoa = taoBoTest();
@@ -774,7 +767,7 @@ async function testSaveFlowPopup(so) {
   await bamPopup(f2.hop, 'cancel');
   await huaF2;
   check(so, 'lưu gặp bản ghi bận, chọn quay lại form: không gửi thêm, form vẫn mở với chữ đang nhập',
-    [f2.ghi.gui.length, f2.ghi.dong, f2.bo.dom.document.getElementById('f-ghiChu').value],
+    [f2.ghi.gui.length, f2.ghi.dong, f2.hop.screenStateFormRecord().ghiChu],
     [1, 0, 'của tôi']);
 
   const banXoa = (choice) => {
@@ -815,7 +808,7 @@ async function chay(so) {
   await testCanhBaoSauPopupKhac(so);
   await testLoiVaKhoa(so);
   await testFormVaFbm(so);
-  testCoreDiscardRestoresDom(so);
+  testCoreDraftProvider(so);
   testSurfaceAdapterContract(so);
   await testCoordinatorUseCaseMatrix(so);
   testCoordinatorFailureMatrix(so);
