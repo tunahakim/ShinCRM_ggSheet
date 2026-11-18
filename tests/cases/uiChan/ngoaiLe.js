@@ -34,10 +34,10 @@ module.exports = {
   },
   'lop-ten-man': {
     'css screen/formScreen.html': 1,
-    'css style/components.html': 8,
+    'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 74,
+    'css sync/fbmSyncShell.html': 71,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
     'js ui/uiBuilder.html': 1,

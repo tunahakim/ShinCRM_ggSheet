@@ -5,6 +5,7 @@
  */
 
 const { js, jsKhongChuoi, cssTepUi: css, demKhoi, quetVanUi: quet } = require('./ui-nguon');
+const { lopCoLuat } = require('./lop-css');
 
 const C = '1_ShinCRM_GAS/client/';
 /** Ba tệp CSS được phép tồn tại trong `client/style/`. */
@@ -45,6 +46,14 @@ function loc(ra, giu) {
   return ra;
 }
 
+/** Gộp nhiều kết quả quét cùng khóa tệp vào một bảng (mỗi tệp một danh sách, sắp theo dòng). */
+function gopTep(...cacBang) {
+  const ra = {};
+  cacBang.forEach((b) => Object.keys(b).forEach((t) => { ra[t] = (ra[t] || []).concat(b[t]); }));
+  Object.keys(ra).forEach((t) => ra[t].sort((a, b) => a.line - b.line));
+  return ra;
+}
+
 const LUAT = {
   /** Tệp CSS trong `client/style/` ngoài ba tệp được phép: mỗi tệp tính một vi phạm. */
   cssTep(c) {
@@ -74,9 +83,15 @@ const LUAT = {
   /** Tên lớp chứa tên màn, tính ở mọi nơi nhắc `shin-…` (CSS lẫn chuỗi JavaScript). */
   lopTenMan(c) {
     const ra = {};
-    [['css', css], ['js', js]].forEach(([loai, lay]) => {
-      const kq = loc(quet(c.tep, c.nguon, lay, /shin-[a-z0-9-]+/), (v) => v.text.replace(/^shin-/, '').split('-').some((tu) => TU_TEN_MAN.indexOf(tu) >= 0));
-      Object.keys(kq).forEach((t) => { ra[loai + ' ' + t] = kq[t]; });
+    const coTen = (ten) => ten.replace(/^shin-/, '').split('-').some((tu) => TU_TEN_MAN.indexOf(tu) >= 0);
+    const kqJs = loc(quet(c.tep, c.nguon, js, /shin-[a-z0-9-]+/), (v) => coTen(v.text));
+    Object.keys(kqJs).forEach((t) => { ra['js ' + t] = kqJs[t]; });
+    c.tep.forEach((t) => {
+      const xau = lopCoLuat(css(c.nguon[t])).filter(coTen);
+      if (!xau.length) { return; }
+      const mo = new RegExp(String.raw`\.(?:${xau.map((x) => x.replace(/-/g, String.raw`\-`)).join('|')})(?![\w-])`, 'g');
+      const kq = quet([t], c.nguon, css, mo);
+      if (kq[t]) { ra['css ' + t] = kq[t]; }
     });
     return ra;
   },
@@ -85,18 +100,35 @@ const LUAT = {
     const boQua = khopTep(BO_VE);
     return gop({
       innerHTML: quetMa(c, /\b(?:innerHTML|outerHTML)\b|insertAdjacentHTML/, boQua),
-      classList: quetMa(c, /\.classList\b/, boQua),
-      style: quetJs(c, /\.style\b|setAttribute\(\s*['"]style['"]|\.cssText\b/, boQua)
+      classList: gopTep(quetMa(c, /\.classList\b/, boQua), quetJs(c, /\[\s*['"]classList['"]\s*\]/, boQua)),
+      style: gopTep(quetJs(c, /\.style\b|setAttribute\(\s*['"]style['"]|\.cssText\b|\[\s*['"]style['"]\s*\]/, boQua), quetJs(c, /(?<![.\w$])style\s*=\s*["'\\]/, boQua))
     });
   },
   /** Ghi giá trị hoặc trạng thái chọn của ô thẳng vào DOM ngoài bộ vẽ. */
-  giaTriO(c) { return quetMa(c,/\.(?:value|checked)\s*=(?!=)/, khopTep(BO_VE)); },
+  giaTriO(c) {
+    const boQua = khopTep(BO_VE);
+    return gopTep(
+      quetMa(c, /\.(?:value|checked)\s*(?:\*\*|<<|>>>?|\?\?|\|\||&&|[-+*/%&|^])?=(?!=)/, boQua),
+      quetJs(c, /setAttribute\(\s*['"](?:value|checked)['"]/, boQua),
+      quetMa(c, /Object\.assign\([^;]*?\b(?:value|checked)\s*:/, boQua)
+    );
+  },
   /** Hàm tạo `className`: mọi `className`, `*Class`, `classes`, `uiClassJoin` ngoài lõi UI. */
-  classNameNgoai(c) { return quetMa(c,/\b\w*(?:[Cc]lass(?:es|Name)?|ClassJoin)\b/, khopTep(LOI_UI)); },
+  classNameNgoai(c) {
+    const boQua = khopTep(LOI_UI);
+    return gopTep(quetMa(c, /\b\w*(?:[Cc]lass(?:es|Name)?|ClassJoin)\b/, boQua), quetJs(c, /setAttribute\(\s*['"]class['"]|\[\s*['"](?:className|classList)['"]\s*\]/, boQua));
+  },
   /** Hàm layout riêng của module: khóa `layout` ngoài lõi UI. */
   layoutRieng(c) { return quetMa(c,/\blayout\b/, khopTep(LOI_UI)); },
   /** Thông báo hẹn giờ tắt viết tay: nút bận không chặn (`block: false`) dùng làm thông báo, ngoài lõi thông báo. */
   hanGioThongBao(c) { return quetMa(c,/sidebarBusyBegin\([^;]*block\s*:\s*false/, khopTep(LOI_THONG_BAO)); },
+  /** Tạo thẻ `<style>`/`<link>` bằng mã, hoặc nhúng `<link rel=stylesheet>` ở thân HTML: cửa sau thứ tư của CSS (lỗi cứng). Phần `<link>` quét cả nguồn vì nằm ngoài `<script>`. */
+  taoStyle(c) {
+    return gopTep(
+      quetJs(c, /createElement(?:NS)?\([^)]*['"](?:style|link)['"]/i),
+      quet(c.tep, c.nguon, (n) => n, /<link\b[^>]*rel\s*=\s*["']?stylesheet/i)
+    );
+  },
   /** Tên PascalCase được gọi mà không phải hàm dựng của lõi hay chuẩn JavaScript (lỗi cứng, không có ngoại lệ). */
   tenLa(c) {
     return loc(quetMa(c, /(?<![\w.\\$])[A-Z][A-Za-z0-9]+\s*\(/, khopTep(LOI_UI)), (v) => {

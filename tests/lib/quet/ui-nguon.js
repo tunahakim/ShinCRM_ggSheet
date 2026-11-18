@@ -17,11 +17,14 @@ function tepClient() {
   return lietTrong(GOC, CLIENT, (ten) => ten.endsWith('.html'));
 }
 
+/** Mọi tệp trong `client/` kể cả không phải `.html`, để luật cứng "chỉ có .html" thấy tệp .css/.js lạ. */
+function moiTepClient() { return lietTrong(GOC, CLIENT, () => true); }
+
 function doc(tep) { return fs.readFileSync(path.join(GOC, tep), 'utf8').replace(/\r\n/g, '\n'); }
 
 /** Chỉ giữ nội dung các khối `<tag>…</tag>`; chỗ khác thành khoảng trắng, xuống dòng giữ lại. */
 function giuKhoi(nguon, the) {
-  const mo = new RegExp('<' + the + String.raw`(?:\s[^>]*)?>([\s\S]*?)</` + the + '>', 'g');
+  const mo = new RegExp('<' + the + String.raw`(?:\s[^>]*)?>([\s\S]*?)</` + the + '>', 'gi');
   const ra = nguon.replace(/[^\n]/g, ' ').split('');
   let khop;
   while ((khop = mo.exec(nguon)) !== null) {
@@ -55,7 +58,7 @@ function jsKhongChuoi(nguon) {
 }
 
 /** Số khối `<tag>` mở trong nguồn. */
-function demKhoi(nguon, the) { return (nguon.match(new RegExp('<' + the + String.raw`(?:\s[^>]*)?>`, 'g')) || []).length; }
+function demKhoi(nguon, the) { return (nguon.match(new RegExp('<' + the + String.raw`(?:\s[^>]*)?>`, 'gi')) || []).length; }
 
 /**
  * Quét `bieuThuc` (cờ `g`) trong văn bản đã chuẩn bị, gom theo tệp: `{ tệp: [{ line, text }] }`. `lay(tep, nguon)` trả văn bản cần quét; `boQua(tep)` loại tệp.
@@ -90,4 +93,4 @@ function nguonClient() {
   return { tep, nguon };
 }
 
-module.exports = { CLIENT, dsTepUi: tepClient, docTepUi: doc, giuKhoi, js, jsKhongChuoi, cssTepUi: css, demKhoi, quetVanUi: quet, demTheoKhoa, nguonClient, boChuThichCss };
+module.exports = { moiTepClient, CLIENT, dsTepUi: tepClient, docTepUi: doc, giuKhoi, js, jsKhongChuoi, cssTepUi: css, demKhoi, quetVanUi: quet, demTheoKhoa, nguonClient, boChuThichCss };

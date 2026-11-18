@@ -28,3 +28,4 @@ Chỉ đọc tệp này khi phiên có chạm giao diện Sidebar, screen schema
 ## Kiểm thử
 
 - Mỗi quy tắc schema/UI quan trọng phải có kiểm thử tự động chặn tái phạm, không chỉ dựa vào trí nhớ hay review tay.
+- Nâng trần hay thêm dòng ngoại lệ ở `tests/cases/uiChan/ngoaiLe.js` và `tests/cases/uiChanTran.js` là vi phạm quy tắc; chỉ làm khi chủ dự án duyệt. Hai tệp đó chỉ được co lại.
