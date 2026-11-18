@@ -21,7 +21,7 @@ Chỉ đọc tệp này khi phiên có chạm giao diện Sidebar, screen schema
 - Mọi ô nhập khai `bind` và có `id` duy nhất; chữ đang gõ chỉ có một chỗ cất là kho trạng thái màn, và vẽ lại đi qua một đường duy nhất là dựng cây từ kho rồi so khớp (tài liệu 04 Phần 6). Không đọc ngược giá trị từ DOM, không vá DOM từng vùng trong module.
 - Mỗi khóa thông báo khai cách tắt và cách hiện trong bảng, bên gọi không chọn (tài liệu 10 Phần 8); không hẹn giờ tắt viết tay.
 - ShinCRM là dự án một người dùng: chỉ làm thứ quan trọng, ít cơ chế na ná nhau, ít code là cách chống lỗi rẻ nhất.
-- Ngoại lệ chỉ được có ở các tệp hành vi có tên trong danh sách cho phép (định vị popup, ô nhiều dòng tự giãn, thu gọn, dải tiến trình), DOM nội bộ của component, slot domain có stylesheet riêng và host tĩnh; ngoại lệ phải ghi rõ và không chảy ngược vào schema.
+- Không có domain nào được stylesheet hay hàm tạo `className` riêng; component có hành vi riêng chỉ giữ hành vi, vỏ dựng bằng danh mục. Chạm DOM ngoài bộ vẽ chỉ có hai loại: tệp hành vi đặt số đo tính lúc chạy (`top`, `left`, `width`, `height`) và lớp trạng thái tạm bên trong component có hành vi (Tài liệu 04 Phần 4).
 - Giao diện dùng CSS thuần và SVG nội tuyến, không dùng khung thư viện giao diện (thư viện so khớp DOM ở tài liệu 04 là ngoại lệ đã chốt). `spatialConfig` giữ mọi quyết định không gian của một Block. Vẻ ngoài trong `9_Code_cu_tham_chieu/src/ui/Styles.html` là đặc tả hình thức: chỉ đọc, không sửa code cũ.
 
 ## Kiểm thử
