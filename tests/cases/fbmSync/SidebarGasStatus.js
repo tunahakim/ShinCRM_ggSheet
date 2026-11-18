@@ -65,6 +65,7 @@ function testIconTheoTone(so) {
     [false, true, 'Đồng bộ FBM — có lỗi']);
   // Thanh công cụ dựng lại cả cụm: node mới không có lớp; renderScreen gọi lại bộ tô từ ô tone đang giữ.
   hop.fbmSyncToneTake('running', t + 4);
+  icon.remove();
   const moi = taoNut(dom, 'fbm-sync-menu');
   hop.fbmSyncToolbarPaint();
   check(so, 'thanh công cụ dựng lại icon ⟳ mới: tô lại từ ô tone đang giữ, không cần chờ status mới', [lop(moi, quay), moi.getAttribute('aria-label')], [true, 'Đồng bộ FBM — đang chạy']);

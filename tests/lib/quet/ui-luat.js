@@ -13,9 +13,9 @@ const CSS_CHO_PHEP = ['tokens', 'components', 'frame'].map((t) => C + 'style/' +
 /** Nơi duy nhất được có số px. */
 const TEP_TOKEN = C + 'style/tokens.html';
 /** Bộ vẽ: nơi duy nhất được chạm `innerHTML`, `classList`, `.style` và ghi giá trị ô. */
-const BO_VE = [C + 'ui/renderEngine.html'];
-/** Lõi UI: nơi duy nhất được tạo `className`, ánh xạ vai sang lớp, khai bố cục. */
-const LOI_UI = ['uiBuilder', 'uiClassMap', 'renderEngine', 'screenBuild'].map((t) => C + 'ui/' + t + '.html');
+const BO_VE = [C + 'ui/renderEngine.html', C + 'vendor/'];
+/** Lõi UI: nơi duy nhất được tạo `className`, ánh xạ vai sang lớp, khai bố cục. Thư viện trong `client/vendor/` là một phần của bộ vẽ, chép nguyên văn nên không theo luật đặt tên của repo. */
+const LOI_UI = ['uiBuilder', 'uiClassMap', 'renderEngine', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
 /** Tệp định nghĩa hạ tầng thông báo và dải chờ, được dùng hẹn giờ. */
 const LOI_THONG_BAO = [C + 'ui/notices.html', C + 'ui/progress.html'];
 /** Các từ tên màn không được nằm trong tên lớp CSS (tách theo dấu gạch ngang). */
@@ -24,7 +24,8 @@ const TU_TEN_MAN = ['sync', 'status', 'act', 'fbm', 'note', 'conflict', 'audit',
 const HAM_DUNG = ['Block', 'Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Notice', 'Empty', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'StandaloneField'];
 const HAM_JS = ['String', 'Number', 'Boolean', 'Error', 'TypeError', 'RangeError', 'Date', 'Object', 'Array', 'Promise', 'RegExp', 'Symbol', 'Map', 'Set', 'Function', 'Proxy', 'Intl', 'Event', 'CustomEvent', 'MutationObserver'];
 
-const khopTep = (ds) => (tep) => ds.indexOf(tep) >= 0;
+/** Phần tử kết thúc bằng `/` là cả một thư mục (thư viện chép vào `client/vendor/` là một phần của bộ vẽ). */
+const khopTep = (ds) => (tep) => ds.some((d) => (d.endsWith('/') ? tep.startsWith(d) : d === tep));
 const quetJs = (c, bt, boQua) => quet(c.tep, c.nguon, js, bt, boQua);
 /** Quét mã đã xóa ruột chuỗi, cho luật về tên hàm và lời gọi (chữ trong câu thông báo không tính). */
 const quetMa = (c, bt, boQua) => quet(c.tep, c.nguon, jsKhongChuoi, bt, boQua);

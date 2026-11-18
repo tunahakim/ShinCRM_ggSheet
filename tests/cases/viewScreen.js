@@ -32,7 +32,7 @@ function dungCanh() {
     'client/screen/viewScreen.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
-  hop.document = khungGia([hop.SCREEN_VIEW_HISTORY_ID]);
+  khungGia(hop);
   hop.storeReset();
   hop.prefsReset();
   hop.screenStateReset();

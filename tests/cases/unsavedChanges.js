@@ -481,6 +481,8 @@ async function testAllFbmSurfaceActionMatrix(so) {
     hop.fbmSyncConfigStartEdit(key);
     const path = Object.keys(hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key])[0];
     const fieldId = hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key][path];
+    // Id trên trang là duy nhất: ô thật của card (nếu đang vẽ) nhường chỗ cho ô thử.
+    const cu = bo.dom.document.getElementById(fieldId); if (cu) { cu.remove(); }
     const field = bo.dom.document.createElement('input'); field.id = fieldId; field.value = 'changed'; bo.dom.root.appendChild(field);
     const state = hop.fbmSyncConfigState(key);
     state.snapshot = {}; state.draft = {};

@@ -26,7 +26,7 @@ function dungCanh() {
     'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
-  hop.document = khungGia();
+  khungGia(hop);
   hop.storeReset();
   hop.prefsReset();
   hop.screenStateReset();

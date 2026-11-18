@@ -14,6 +14,7 @@ const path = require('path');
 const vm = require('vm');
 const hopFbm = require('./fbm/hop-gas');
 const { taoKhoThuocTinh } = require('./gas/kho-thuoc-tinh');
+const { GiaDocument, TOAN_CUC_DOM } = require('./dom-gia');
 const GAS_DIR = path.join(__dirname, '..', '..', '1_ShinCRM_GAS');
 const NOTICE_STUBS = { noticeRaise: (list) => (notice) => { list.push(['raise', notice.topic, notice]); return true; }, noticeResolve: (list) => (topic, scope) => { list.push(['resolve', topic, scope]); return null; }, noticeList: () => () => [] };
 
@@ -37,6 +38,8 @@ function taoHopCat(stubs) {
   // Tầng lõi ShinCRM mà `fbm_sync` gọi thẳng (trên GAS mọi tệp cùng một dự án): bảng cột danh mục rỗng nên cổng danh mục đọc ra rỗng, dựng cột Sheet coi như đã đủ. Ca nạp tệp thật (`SheetLayout.js`, `CategoryRead.js`, `SyncSchema.js`) thì bản thật đè.
   const LOI_GIA = { CATEGORY_COLUMNS: () => [], CATEGORY_FBM_SUFFIX: () => '_FBM', categoryIsCompanion: () => () => false, categoryReadColumns: () => () => ({}), fbmEnsureSyncColumns: () => () => {} };
   Object.keys(LOI_GIA).forEach((key) => { if (!(key in hopCat)) { hopCat[key] = LOI_GIA[key](); } });
+  // Hộp cát có DOM giả thì có luôn các tên toàn cục mà trình duyệt luôn có (`Element`, `Node`, `CSS`...): thư viện so khớp của bộ vẽ dùng chúng.
+  if (hopCat.document instanceof GiaDocument) { Object.keys(TOAN_CUC_DOM).forEach((key) => { if (!(key in hopCat)) { hopCat[key] = TOAN_CUC_DOM[key]; } }); }
   if (!hopCat.LockService) { hopCat.LockService = { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) }; }
   vm.createContext(hopCat);
   return hopCat;

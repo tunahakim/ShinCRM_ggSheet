@@ -288,7 +288,7 @@ function chay(so) {
     footer: [{ button: 'LƯU', action: 'saveForm' }]
   }, 'view');
 
-  hop.document = khungGia(['the-lich-su']);
+  khungGia(hop);
   hop.renderScreen(man, { records: {} });
   const els = hop.document._els;
   check(so, 'bốn vùng nhận đúng phần của nó, và infoBar true thì vùng thông tin bày slot infoBarContent',
@@ -314,13 +314,14 @@ function chay(so) {
   checkThrows(so, 'vẽ lại một id không có trong màn thì nói rõ Block phải khai id',
     () => hop.renderTarget('khong-co-dau'), 'phải khai `id`');
 
-  hop.document = khungGia();
+  khungGia(hop);
   hop.renderScreen(man, { records: {} });
+  hop.document.getElementById('the-lich-su').remove();
   checkThrows(so, 'Block có trong sổ tra mà không có trên màn thì nói rõ sổ tra đã lệch',
     () => hop.renderTarget('the-lich-su'), 'sổ tra');
 
   // `[RÀNG BUỘC CỨNG]` tài liệu 04 Phần 6: dựng đủ trong RAM rồi mới gán. Vùng chân lỗi thì vùng đầu cũng không được gán.
-  hop.document = khungGia();
+  khungGia(hop);
   try {
     hop.renderScreen(hop.screenBuild({ entity: 'customer', header: { start: [{ icon: 'close' }], end: [] }, footer: [{ icon: 'bánh-xe' }] }, 'hỏng'), {});
   } catch (err) { /* lỗi này là điều đang kiểm */ }

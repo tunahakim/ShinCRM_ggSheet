@@ -206,6 +206,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
 │   │   ├── slots.html            Hình thức riêng của ba vùng do SLOTS sinh ra: dòng lịch sử, hộp gợi ý tìm khách, khối thông tin chung. Tách khỏi components.html vì các lớp này chỉ một tệp sinh ra.
 │   │   └── status.html           Hình thức của các màn trạng thái; schema chỉ chọn lớp, tệp này chỉ giữ CSS.
+│   ├── vendor\                   Thư viện ngoài chép nguyên văn, bọc trong <script>; dòng đầu ghi tên, phiên bản, giấy phép, nguồn. Không sửa ruột.
+│   │   └── idiomorph.html        idiomorph 0.8.0 (0BSD): so khớp cây mới vào DOM đang hiện, phần của bộ vẽ; giữ nguyên nút, chữ và con trỏ của ô đang gõ.
 │   ├── ui\                       Bộ máy giao diện màn nào cũng gọi được. spatialConfig giữ toàn quyền về khoảng cách.
 │   │   ├── progress.html         Vạch tiến trình cho mọi lượt gọi máy chủ. Đếm số lời gọi đang chờ, không giữ một cờ bật tắt.
 │   │   ├── icons.html            Bộ glyph SVG nội tuyến, tra theo tên. Tên lạ thì ném lỗi chứ không vẽ nút trống.
@@ -328,7 +330,9 @@ tests\
 │   ├── gas-stubs.js              Utilities, Logger, PropertiesService, console giả — vừa đủ phần mà code gọi tới.
 │   ├── dung-hop.js               Dựng sẵn hộp cát kèm sheet giả và hàm ghi ô theo mã cột. Nơi duy nhất giữ danh sách đường dẫn tệp máy chủ.
 │   ├── dung-client.js            Hộp cát RIÊNG cho tệp client. Riêng vì server và client có hàm sinh đôi cùng tên, chung hộp thì bản nạp sau đè bản nạp trước.
-│   ├── khung-gia.js              Khung sidebar giả cho bộ máy vẽ: bốn vùng, chỉ ba khả năng getElementById/innerHTML/hidden. Thay innerHTML một vùng thì phần tử con bị xóa nội dung, đúng như trình duyệt.
+│   ├── dom-gia.js                DOM giả là cây nút thật: nút chữ, thuộc tính có thứ tự, value/checked sống tách thuộc tính, vùng bôi đen, phân tích và in HTML, bộ chọn không hiểu thì ném lỗi. Đủ để thư viện so khớp của bộ vẽ chạy trong Node.
+│   ├── dom-gia-bo-chon.js        Bộ chọn CSS của DOM giả; bộ chọn không hiểu thì ném lỗi.
+│   ├── khung-gia.js              Gắn vào hộp cát bốn vùng sidebar dựng trên dom-gia cùng các tên toàn cục DOM bộ vẽ cần; `_els[id]` tra sống trên cây.
 │   ├── strip-comments.js         Bỏ chú thích trước khi quét mã, để docstring được phép nhắc tên mà mã thì không.
 │   ├── gas\                      Mảnh dựng môi trường GAS giả mà mọi tệp ca dùng chung; tệp ca không tự dựng lại.
 │   │   ├── kho-thuoc-tinh.js     Ba kho thuộc tính giả theo đúng hành vi kho thật (khóa chưa có trả null, lưu thành chuỗi), đếm lệnh theo tên, và kho gãy.
@@ -392,6 +396,7 @@ tests\
     ├── textNormalize.js          Hai bản sinh đôi server và client cho cùng kết quả trên một bảng ca dùng chung.
     ├── schemaCheck.js            Bảng khai cột tự nhất quán, và chiều phụ thuộc một hướng với SYNC_SCHEMA.
     ├── namespace.js              Không tên nào khai ở hai tệp. Bẫy số một của Apps Script.
+    ├── domGia.js                 DOM giả đủ giống trình duyệt: phân tích và in HTML, value sống, bộ chọn ném lỗi khi không hiểu, idiomorph chạy được và giữ ô đang gõ.
     ├── devProbes.js              Bảng tài liệu Hàm dò DEV khớp DEV_RUNNER_ALLOWED (thiếu dòng hoặc dòng trỏ hàm không có là đỏ); danh sách bọc của FbmPerfProbe chỉ chứa tên còn trong code.
     ├── sourceEncoding.js         Mã GAS và Sidebar không chứa chữ mojibake (UTF-8 bị đọc nhầm bảng mã).
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.

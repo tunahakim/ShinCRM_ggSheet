@@ -10,7 +10,7 @@ Cách viết một mục: một đầu đề ngắn, rồi tối đa vài câu.
 
 ### Refactor UI: thư viện so khớp và phạm vi test chặn
 
-Chủ dự án cho phép tải 2026-11-19. Đã tải `idiomorph` 0.8.0 (giấy phép 0BSD) và `morphdom` 2.7.8 (MIT) từ registry npm, khớp mã băm `integrity`, không có `fetch`/`eval`. Tự quyết: chỉ đưa `idiomorph` vào repo (`client/vendor/`, bọc `<script>` trong tệp `.html`), `morphdom` để ngoài repo làm dự phòng, chỉ đưa vào nếu `idiomorph` không chạy được trên GAS. Thư viện tính là một phần của bộ vẽ nên được đưa vào danh sách bộ vẽ của test chặn thay vì thêm ngoại lệ; việc này không nới luật cho code của ShinCRM.
+Chủ dự án cho phép tải 2026-11-19. Đã tải `idiomorph` 0.8.0 (giấy phép 0BSD) và `morphdom` 2.7.8 (MIT) từ registry npm, khớp mã băm `integrity`, không có `fetch`/`eval`. Tự quyết: chỉ đưa `idiomorph` vào repo (`client/vendor/`, bọc `<script>` trong tệp `.html`), `morphdom` để ngoài repo làm dự phòng, chỉ đưa vào nếu `idiomorph` không chạy được trên GAS. Thư viện tính là một phần của bộ vẽ nên được đưa vào danh sách bộ vẽ của test chặn thay vì thêm ngoại lệ; việc này không nới luật cho code của ShinCRM. Tự quyết thêm (chặng 3): giữ ô đang gõ bằng tùy chọn `ignoreActiveValue` của thư viện (giữ chữ và vùng bôi đen, vẫn cập nhật thuộc tính như khóa, màu lỗi) chứ không dùng `ignoreActive` như thiết kế đích ghi, vì `ignoreActive` bỏ qua cả nút đang có con trỏ nên nút bật tắt vừa bấm không đổi trạng thái. Trạng thái do hành vi giữ trên DOM (popup đang mở, khối thu gọn) vẫn bị vẽ lại xóa như trước, không tệ hơn đường `innerHTML` cũ.
 
 ### Thu hẹp bảng khóa Block: `elements` và `label` không còn là khóa chung
 
