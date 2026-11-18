@@ -60,8 +60,8 @@ async function chay(so) {
   dom.document.listeners.input({ target: activityMinutes });
   hop.fbmSyncConfigState('background').needsRender = true;
   hop.fbmSyncPaint(Object.assign(statusNghi(), { message: 'Snapshot Lịch nền mới' }));
-  check(so, 'Ô số phút Lịch nền đang sửa: thẻ vẽ lại từ bản nháp vẫn giữ số vừa gõ',
-    [dom.document.getElementById('fbm-sync-process-activityFull-minutes') !== activityMinutes, dom.document.getElementById('fbm-sync-process-activityFull-minutes').value, hop.fbmSyncConfigDraftValue('background', 'activityFullMinutes', '')],
+  check(so, 'Ô số phút Lịch nền đang sửa: thẻ vẽ lại bằng so khớp giữ nguyên ô và số vừa gõ',
+    [dom.document.getElementById('fbm-sync-process-activityFull-minutes') === activityMinutes, dom.document.getElementById('fbm-sync-process-activityFull-minutes').value, hop.fbmSyncConfigDraftValue('background', 'activityFullMinutes', '')],
     [true, '45', '45']);
   hop.fbmSyncConfigCancelEdit('background', true);
   // Lưu cài đặt FBM: GAS báo ô sai thì tô đúng ô, hỏi xác nhận lịch dày, phần khóa hỏng chỉ còn nút đặt về mặc định.

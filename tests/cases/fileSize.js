@@ -33,7 +33,7 @@ const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/ui/actions.html', 239, 11740, 'giữ', 'bảng hành động; thêm hai nút của thông báo chờ chấp thuận đẩy'],
   ['1_ShinCRM_GAS/client/ui/combo.html', 201, 9219, 'giữ', 'ô gõ-để-lọc'],
   ['1_ShinCRM_GAS/client/ui/popupList.html', 317, 13073, 'giữ', 'popup nổi'],
-  ['1_ShinCRM_GAS/client/ui/renderEngine.html', 658, 40396, 'UI', 'tự chia 4 việc: thoát ký tự, spatial, dựng chuỗi, gắn DOM; renderScreen gọi lại bộ tô icon ⟳ sau khi dựng thanh công cụ'],
+  ['1_ShinCRM_GAS/client/ui/renderEngine.html', 658, 41228, 'UI', 'tự chia 4 việc: thoát ký tự, spatial, dựng chuỗi, gắn DOM bằng so khớp (trần tạm, hạ khi renderTargetState chỉ còn hidden/disabled/aria); renderScreen gọi lại bộ tô icon ⟳ sau khi dựng thanh công cụ'],
   ['1_ShinCRM_GAS/client/vendor/idiomorph.html', 1465, 53665, 'UI', 'thư viện so khớp idiomorph 0.8.0 chép nguyên văn từ npm, không sửa ruột nên không tách'],
   ['1_ShinCRM_GAS/client/ui/screenBuild.html', 207, 9920, 'giữ', 'dựng màn'],
   ['1_ShinCRM_GAS/client/ui/uiBuilder.html', 264, 15919, 'giữ', 'bộ dựng Block'],

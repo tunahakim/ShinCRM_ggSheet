@@ -546,7 +546,7 @@ function renderScreen(man, boiCanh) {
     footer: renderNodes(man.footer, nen)
   };
 
-  Object.keys(RENDER_REGIONS).forEach(function (ten) { renderRegionElement(ten).innerHTML = html[ten]; });
+  Object.keys(RENDER_REGIONS).forEach(function (ten) { renderMorph(renderRegionElement(ten), html[ten]); });
   renderRegionElement('info').hidden = !man.infoBar;
   renderRegionElement('footer').hidden = man.footer.length === 0;
   if (typeof selectionPollPaint === 'function') { selectionPollPaint(); }
@@ -561,7 +561,7 @@ function renderFrameMark(frame) {
   return frame ? '<i hidden data-form-frame="' + renderEscape(String(frame)) + '"></i>' : '';
 }
 
-/** Mã khung form đang hiện trên màn hình, hoặc `''` khi thân Sidebar không phải form nào. Đọc từ `innerHTML` để engine vẫn chỉ dùng ba thứ được phép; trình duyệt chép lại `hidden` thành `hidden=""` nên khớp lỏng phần thuộc tính. */
+/** Mã khung form đang hiện trên màn hình, hoặc `''` khi thân Sidebar không phải form nào. Trình duyệt in lại `hidden` thành `hidden=""` nên khớp lỏng phần thuộc tính. */
 function renderPaintedFrame() {
   var match = /^<i [^>]*data-form-frame="([^"]*)"/.exec(renderRegionElement('body').innerHTML);
   return match ? match[1] : '';
@@ -579,8 +579,7 @@ function renderTarget(id) {
   var el = document.getElementById(id);
   if (!el) { throw new Error('Block "' + id + '" có trong sổ tra nhưng không có trên màn — màn đã bị vẽ lại mà sổ tra chưa theo.'); }
 
-  el.innerHTML = RENDER_INNER_BY_ROLE[node.role](node, RENDER_INDEX.ctx);
-  return el;
+  return renderMorph(el, RENDER_INNER_BY_ROLE[node.role](node, RENDER_INDEX.ctx));
 }
 
 /** Cập nhật trạng thái của một node đã được renderer dựng. Sync dùng cổng này cho
@@ -630,17 +629,13 @@ function renderTargetState(id, state) {
 
 /** Đổi chữ của một vùng khung cố định mà không cho màn hình tự chạm DOM. */
 function renderRegionText(ten, text) {
-  var el = renderRegionElement(ten);
-  el.textContent = String(text === null || text === undefined ? '' : text);
-  return el;
+  return renderMorph(renderRegionElement(ten), renderEscape(text === null || text === undefined ? '' : text));
 }
 
-/** Thay các con của một vùng bằng danh sách Block. Đây là phép thay toàn vùng
- * duy nhất mà Sync được dùng khi chuyển màn hình hoặc khởi tạo lần đầu. */
+/** Vẽ ruột một vùng động từ danh sách Block. */
 function renderReplaceChildren(parent, nodes, ctx) {
   if (!parent || !Array.isArray(nodes)) { throw new Error('renderReplaceChildren cần vùng đích và mảng Block.'); }
-  /* Một vùng động có thể được thay sau khi callback nền đã đăng ký các Block con. Xóa dấu tra của chính vùng đó trước khi
-     dựng cây mới; nếu giữ lại, lượt callback kế tiếp sẽ tìm thấy node cũ trong RENDER_INDEX nhưng không tìm thấy phần tử DOM. */
+  // Xóa dấu tra của các Block con cũ trong vùng: giữ lại thì lượt sau tìm thấy node trong RENDER_INDEX mà không thấy phần tử DOM.
   if (typeof RENDER_INDEX !== 'undefined' && RENDER_INDEX && RENDER_INDEX.nodes && typeof document !== 'undefined') {
     Object.keys(RENDER_INDEX.nodes).forEach(function (id) {
       var element = document.getElementById(id);
@@ -649,10 +644,14 @@ function renderReplaceChildren(parent, nodes, ctx) {
       }
     });
   }
-  var range = document.createRange();
-  var fragment = range.createContextualFragment(renderNodes(nodes, ctx || RENDER_INDEX.ctx || {}));
-  parent.innerHTML = '';
-  parent.appendChild(fragment);
-  return parent;
+  return renderMorph(parent, renderNodes(nodes, ctx || RENDER_INDEX.ctx || {}));
+}
+
+/** Cửa ghi DOM duy nhất của bộ vẽ: so khớp vào ruột `el`, nút không đổi giữ nguyên. Ô đang có con trỏ giữ chữ và vùng bôi đen (`ignoreActiveValue`) mà thuộc tính vẫn cập nhật; không dùng `ignoreActive` vì nó bỏ qua cả nút đang có con trỏ. */
+function renderMorph(el, html) {
+  if (typeof Idiomorph === 'undefined') { throw new Error('Bộ vẽ thiếu thư viện so khớp idiomorph (client/vendor/idiomorph chưa nạp), không vẽ được màn.'); }
+  var fragment = document.createRange().createContextualFragment(String(html));
+  Idiomorph.morph(el, fragment, { morphStyle: 'innerHTML', ignoreActiveValue: true });
+  return el;
 }
 </script>

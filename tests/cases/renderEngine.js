@@ -394,9 +394,9 @@ function quetDuongGan(so) {
   });
 
   const thay = Object.keys(dem).sort().map((tep) => tep + ':' + dem[tep]);
-  check(so, 'chỉ renderer và hộp tìm kiếm được gán innerHTML; màn trạng thái cũng đi qua renderer',
+  check(so, 'renderer ghi DOM bằng so khớp, không gán innerHTML; chỉ hộp tìm kiếm còn gán',
     thay,
-    ['client/ui/renderEngine.html:3', 'client/ui/search.html:2']);
+    ['client/ui/search.html:2']);
 
   // Mở form không giữ gì: bản ghi chỉ bị giữ trong sổ bận lúc đồng bộ đẩy, và lần lưu gặp bận thì mở popup (saveFlow).
   check(so, 'form không còn khóa đồng bộ lúc mở hay nhãn khóa',

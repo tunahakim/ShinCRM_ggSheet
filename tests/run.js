@@ -70,6 +70,7 @@ const NHOM_CA = [
   require('./cases/uiSchema'),
   require('./cases/domGia'),
   require('./cases/renderEngine'),
+  require('./cases/renderMorph'),
   require('./cases/choiceMenu'),
   require('./cases/listPicker'),
   require('./cases/slots'),
