@@ -12,11 +12,17 @@ Chỉ đọc tệp này khi phiên có chạm giao diện Sidebar, screen schema
 
 ## Trình bày và component
 
-- Cách trình bày (`variant`, `state`, `muted`...) được ánh xạ tập trung ở lớp UI/catalog/resolver; schema chỉ khai dữ liệu có nghĩa với người dùng.
+- Cách trình bày (`variant`, `tone`, `level`...) được ánh xạ tập trung ở lớp UI/catalog/resolver; schema chỉ khai dữ liệu có nghĩa với người dùng. Builder từ chối `className`, `style` và mọi khóa ngoài danh sách tham số của component.
 - Mỗi quyết định trình bày và mỗi trạng thái chỉ có một nơi sở hữu; không khai lại map/class, không ghép class trực tiếp ở controller.
-- Dùng chung component khi cấu trúc và hành vi giống nhau; khác nhãn, dữ liệu, `action` hoặc callback thì truyền tham số, không tạo component theo tên nghiệp vụ.
-- Ngoại lệ chỉ được có ở renderer primitive, DOM nội bộ của component, slot domain có stylesheet riêng và host tĩnh; ngoại lệ phải ghi rõ và không chảy ngược vào schema.
-- Giao diện dùng CSS thuần và SVG nội tuyến, không dùng framework (khung thư viện). `spatialConfig` giữ mọi quyết định khoảng cách. Vẻ ngoài trong `9_Code_cu_tham_chieu/src/ui/Styles.html` là đặc tả hình thức: chỉ đọc, không sửa code cũ.
+- Chỉ tạo component mới khi **cấu trúc** khác; khác nhãn, dữ liệu, `action` hoặc callback thì truyền tham số. Component mới phải vào danh mục ở tài liệu 04 và có kiểm thử đi kèm; chỉ dựng khi có màn đang dùng. Lớp CSS đặt theo vai trò, không chứa tên màn.
+- Mọi component là Block. `align` của Block là cách nó xếp nội dung của chính nó và được đặt cố định một lần trong danh mục, không phải tham số màn chọn; vị trí của khối do khung chứa quyết.
+- Con của `RowGroup` luôn là `Row`; độ rộng ô chỉ là `fill`, `fit`, `fixed` hoặc `ratio` (không `%`, không px tự do). Luật đầy đủ ở tài liệu 03 Phần 8.
+- Lề ngoài (`margin`) của mọi Block bằng 0; khoảng cách giữa con do khối mẹ quyết bằng `gap`, theo thang 2 / 4 / 6 / 8 / 12px gắn với vai (tài liệu 03 Phần 8); số px chỉ nằm ở `client/style/tokens.html`.
+- Mọi ô nhập khai `bind` và có `id` duy nhất; chữ đang gõ chỉ có một chỗ cất là kho trạng thái màn, và vẽ lại đi qua một đường duy nhất là dựng cây từ kho rồi so khớp (tài liệu 04 Phần 6). Không đọc ngược giá trị từ DOM, không vá DOM từng vùng trong module.
+- Mỗi khóa thông báo khai cách tắt và cách hiện trong bảng, bên gọi không chọn (tài liệu 10 Phần 8); không hẹn giờ tắt viết tay.
+- ShinCRM là dự án một người dùng: chỉ làm thứ quan trọng, ít cơ chế na ná nhau, ít code là cách chống lỗi rẻ nhất.
+- Ngoại lệ chỉ được có ở các tệp hành vi có tên trong danh sách cho phép (định vị popup, ô nhiều dòng tự giãn, thu gọn, dải tiến trình), DOM nội bộ của component, slot domain có stylesheet riêng và host tĩnh; ngoại lệ phải ghi rõ và không chảy ngược vào schema.
+- Giao diện dùng CSS thuần và SVG nội tuyến, không dùng khung thư viện giao diện (thư viện so khớp DOM ở tài liệu 04 là ngoại lệ đã chốt). `spatialConfig` giữ mọi quyết định không gian của một Block. Vẻ ngoài trong `9_Code_cu_tham_chieu/src/ui/Styles.html` là đặc tả hình thức: chỉ đọc, không sửa code cũ.
 
 ## Kiểm thử
 
