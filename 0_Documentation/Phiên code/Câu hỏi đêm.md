@@ -8,6 +8,10 @@ Cách viết một mục: một đầu đề ngắn, rồi tối đa vài câu.
 
 ## Đang mở
 
+### Refactor UI: thư viện so khớp và phạm vi test chặn
+
+Chủ dự án cho phép tải 2026-11-19. Đã tải `idiomorph` 0.8.0 (giấy phép 0BSD) và `morphdom` 2.7.8 (MIT) từ registry npm, khớp mã băm `integrity`, không có `fetch`/`eval`. Tự quyết: chỉ đưa `idiomorph` vào repo (`client/vendor/`, bọc `<script>` trong tệp `.html`), `morphdom` để ngoài repo làm dự phòng, chỉ đưa vào nếu `idiomorph` không chạy được trên GAS. Thư viện tính là một phần của bộ vẽ nên được đưa vào danh sách bộ vẽ của test chặn thay vì thêm ngoại lệ; việc này không nới luật cho code của ShinCRM.
+
 ### Thu hẹp bảng khóa Block: `elements` và `label` không còn là khóa chung
 
 Phép kiểm mới `tests/cases/blockKeys.js` bắt được bốn cặp vai–khóa mà bản khai nhận rồi bỏ đi: `label` trên `box`, `card`, `row`, `text`. Tự quyết: dời `elements` xuống ba vai chứa con và `label` xuống bốn vai có chữ, nên `Card({ label: 'GHI CHÚ' })` từ nay hét lên và chỉ dẫn sang `title`. Không dòng khai nào trong code hiện tại bị ảnh hưởng. Đã thêm một câu về luật phạm vi vào tài liệu 04 Phần 4.
