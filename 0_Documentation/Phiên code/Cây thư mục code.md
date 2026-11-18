@@ -339,6 +339,7 @@ tests\
 │   │   ├── nap-sidebar.js        Nạp tệp client theo thứ tự include() của client/Sidebar.html; tệp ngoài Sidebar thì nổ.
 │   │   ├── hop-lien-ket.js       Hộp cho tầng liên kết client/link: đồng hồ, hẹn giờ, DOM giả, callServer trả ngay.
 │   │   ├── fbm-cai-dat.js        Gói cài đặt FBM đúng dạng GAS trả cho Sidebar, dùng chung cho test màn đồng bộ.
+│   │   ├── cay-man.js            Cây Block mà builder hiện tại sinh ra cho từng màn (lõi và FBM), để luật cấu trúc UI kiểm trên cây.
 │   │   ├── bo-dong-bo.js         Sidebar Đồng bộ FBM thật trong hộp cát với DOM giả, renderer giả và đồng hồ giả không tự nổ.
 │   │   ├── hanh-trinh.js         Hành trình người dùng trên Sidebar Đồng bộ FBM: Sidebar đã gắn listener thật, GAS giả giữ công tắc tổng và công tắc nền, bấm/đổi ô qua listener của tài liệu.
 │   │   ├── tep-dong-bo.js        Danh sách tệp giao diện Sidebar Đồng bộ FBM cho các ca kiểm tĩnh đọc chung.
@@ -374,6 +375,9 @@ tests\
 │   └── quet\                     Công cụ quét mã nguồn.
 │       ├── bang-md.js            Đọc bảng markdown trong tài liệu thành hàng ô kèm số dòng, để test đối chiếu tài liệu với code.
 │       ├── khai-bao.js           Tên khai báo ở cột 0 của mã GAS (tên toàn cục), bỏ bảng khai mở.
+│       ├── ui-nguon.js           Đọc và quét mã nguồn `client/` theo khối `<script>`/`<style>`, bỏ chú thích, giữ số dòng, cho test chặn UI.
+│       ├── ui-luat.js            Bộ quét chữ cho luật chặn lớp 1 của phiên refactor UI: CSS, style rải, px, margin, className, layout riêng, DOM chạm tay, tên bỏ.
+│       ├── ui-cay.js             Luật cấu trúc trên cây Block: RowGroup con là Row, ô nhập có bind và id, id không trùng.
 │       ├── liet-tep.js           Liệt kê tệp trong dự án GAS hoặc thư mục bất kỳ của repo, đi cả thư mục con, bỏ node_modules và thư mục chấm.
 │       ├── pham-vi-fbm.js        Phạm vi mã nguồn đồng bộ FBM dùng chung cho luật cứng và phép dò hàm không ai gọi.
 │       ├── lop-css.js            Mọi tên lớp có luật trong một đoạn CSS.
@@ -578,6 +582,10 @@ tests\
     │   ├── testRules.js           Luật tĩnh cho chính bộ test: chỉ tests/lib dựng môi trường giả, không định nghĩa lại tên khung, tệp ca không lấy khung từ tệp ca khác; ngoại lệ chỉ co lại.
     │   ├── lib.js                 Điều phối phép kiểm cho chính khung test ở tests/lib.
     │   ├── fileSize.js            Cỡ tệp toàn repo (GAS, Extension, tests): vượt 20 KB hoặc 200 dòng phải có tên trong danh sách kèm trần, nhóm sẽ xử lý và lý do; trần chỉ co lại.
+    │   ├── uiChanQuet.js          Luật chặn UI lớp 1 (CSS, style rải, className, px, margin, layout, DOM chạm tay, tên bỏ, luật cây) so với danh sách ngoại lệ đóng băng; chỉ co lại.
+    │   ├── uiChanCung.js          Luật cứng UI lớp 1 (tên lạ, id trùng, khóa thông báo, builder từ chối style) và tự thử các bộ quét.
+    │   ├── uiChanTran.js          Trần danh sách ngoại lệ UI lớp 1 và bảng đếm tiến độ (`--verbose`).
+    │   ├── uiChan                ngoaiLe.js: danh sách ngoại lệ đóng băng của các luật UI lớp 1.
     │   ├── wrapChecks.js          Kiểm công cụ tests/tools/wrapChecks.js: chỉ cắt lệnh check dài bốn đối số, không cắt nhầm dấu phẩy trong chuỗi hay ngoặc.
     │   ├── lib\                   gas.js, sidebar.js, ext.js, quet.js: mỗi tệp kiểm một thư mục con cùng tên của tests/lib.
     │   ├── view.js                Điều phối ba tệp kiểm của server/view.
