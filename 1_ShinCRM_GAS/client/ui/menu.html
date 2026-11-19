@@ -1,165 +1,176 @@
 <script>
 /*
- * Lớp menu nổi — nửa chạm DOM mà engine cố ý không nhận, tài liệu 04 Phần 4B và `Câu hỏi đêm.md` mục 2.1.
+ * `Menu` — component điều phối của họ popup cho danh sách mở bằng bấm nút. Hai dạng chỉ khác chọn xong làm gì:
+ * - menu nổi (nút mang `data-menu`, mục ở `RENDER_INDEX.menus`): mục mang `data-action`, chọn là chạy hành động qua bộ phát click, nên menu không mở thêm đường gọi hàm nào và tên hành động vẫn chịu phép kiểm lúc khởi động;
+ * - `Choice` (nút `data-standalone-menu` trong `.shin-choice`): chọn là ghi giá trị vào nút (`data-value`, nhãn) rồi phát `change` — hợp đồng với bộ ghi kho.
  *
- * Engine chỉ để lại hai dấu: `data-menu="<khóa>"` trên nút mở, và mảng mục con nằm ở `RENDER_INDEX.menus[khóa]`. Tệp này dựng lớp nổi từ hai dấu đó.
- *
- * Ba luật của tài liệu 04 Phần 4B mà code dưới đây phải giữ: chỉ một menu mở tại một lúc; `Esc` hoặc bấm ra ngoài thì đóng; và menu **không mở thêm đường gọi hàm nào** — mọi mục con vẫn mang `data-action` để đi qua đúng bộ phát click, nên nó chịu chung phép kiểm tên hành động lúc khởi động.
+ * Dòng do `PopupList.fill` dựng, phím do `popupKeyIntent` hiểu, mục menu do `popupSourceMenu` trả. Dòng đang sáng đọc từ DOM, không giữ biến chỉ số. Một lúc chỉ một popup mở; `Esc` hoặc bấm ra ngoài thì đóng.
  */
 
-/** Lớp nổi chỉ có một, đặt trong khung để cú bấm mục con bay lên tới tai nghe của bộ phát click. */
+/** Lớp nổi của menu nổi: chỉ một, con của khung để cú bấm mục con bay tới bộ phát click. */
 var MENU_LAYER_ID = 'shin-menu-layer';
 
-/**
- * Tên hành động của mục menu ứng với núm nào trong `Prefs`. Dấu tích và dấu chấm tròn đọc ở đây, không hỏi máy chủ và không đọc `UserProperties` — `Câu hỏi đêm.md` mục 3.9.
- *
- * Bảng tra tường minh chứ không cắt chữ từ tên hành động: `toggleFollowSelection` → `followSelection` thì cắt được, nhưng `setActivityView` → `activityView` thì không, và một luật đúng hai phần ba là luật sẽ sai lúc có núm thứ tư.
- */
-var MENU_PREF_BY_ACTION = {
-  toggleFollowSelection: 'followSelection',
-  toggleAutoRenderView: 'autoRenderView',
-  setActivityView: 'activityView'
-};
+function menuBodyRegion() { return document.getElementById(RENDER_REGIONS.body); }
 
-/**
- * Mục con đang được đánh dấu hay không, và đánh bằng hình gì.
- *
- * Hai hình dạng của tài liệu 04 Phần 4B loại trừ nhau: `toggle: true` là công tắc nên đánh dấu tích theo trạng thái bật/tắt; có `value` là một nấc của nhóm nên đánh chấm tròn khi giá trị đang nhớ trùng nấc đó. Các mục cùng `action` trong một menu tự thành một nhóm loại trừ, không cần khai tên nhóm.
- *
- * Không tra được núm thì trả `null` — mục vẫn bấm được, chỉ là không có ô đánh dấu. Đó là ca mục menu thường, ví dụ một mục chỉ mở form.
- */
-function menuMark(muc) {
-  var num = MENU_PREF_BY_ACTION[muc.action];
-  if (!num || !Object.prototype.hasOwnProperty.call(Prefs, num)) { return null; }
-  if (muc.toggle) { return { hinh: 'check', bat: Prefs[num] === true }; }
-  if (muc.value !== undefined) { return { hinh: 'radio', bat: Prefs[num] === muc.value }; }
-  return null;
-}
-
-/**
- * Một mục con thành một `<button>`.
- *
- * Dựng bằng DOM chứ không nối chuỗi HTML: nhãn mục menu là chữ do bản khai đặt, và `textContent` cùng `setAttribute` tự lo phần thoát ký tự mà không cần nhớ gọi hàm nào.
- */
-function menuItemElement(muc) {
-  var b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'shin-popup-item';
-  b.setAttribute('data-action', muc.action || '');
-  if (muc.value !== undefined) { b.setAttribute('data-value', muc.value); }
-
-  var dau = menuMark(muc);
-  var o = document.createElement('span');
-  o.className = 'shin-popup-mark';
-  o.setAttribute('aria-hidden', 'true');
-  o.textContent = dau && dau.bat ? (dau.hinh === 'check' ? '✓' : '●') : '';
-  b.appendChild(o);
-
-  var chu = document.createElement('span');
-  chu.className = 'shin-popup-label';
-  chu.textContent = muc.label || '';
-  b.appendChild(chu);
-
-  if (dau) {
-    b.setAttribute('role', dau.hinh === 'check' ? 'menuitemcheckbox' : 'menuitemradio');
-    b.setAttribute('aria-checked', dau.bat ? 'true' : 'false');
-  }
-  return b;
-}
-
-/** Lấy lớp nổi, chưa có thì dựng. Con của khung, nên mọi cú bấm trong đó vẫn tới bộ phát click. */
+/** Lấy lớp nổi, chưa có thì dựng. */
 function menuLayer() {
-  var lop = document.getElementById(MENU_LAYER_ID);
-  if (lop) { return lop; }
-
-  var khung = document.getElementById(DISPATCH_ROOT_ID);
-  if (!khung) { throw new Error('Khung sidebar thiếu phần tử "' + DISPATCH_ROOT_ID + '" nên không đặt được lớp menu.'); }
-
-  lop = document.createElement('div');
-  lop.id = MENU_LAYER_ID;
-  lop.className = 'shin-popup-list';
-  lop.setAttribute('role', 'menu');
-  lop.hidden = true;
-  khung.appendChild(lop);
-  return lop;
+  var layer = document.getElementById(MENU_LAYER_ID);
+  if (layer) { return layer; }
+  var root = document.getElementById(DISPATCH_ROOT_ID);
+  if (!root) { throw new Error('Khung sidebar thiếu phần tử "' + DISPATCH_ROOT_ID + '" nên không đặt được lớp menu.'); }
+  layer = document.createElement('div');
+  layer.id = MENU_LAYER_ID;
+  layer.className = 'shin-popup-list';
+  layer.hidden = true;
+  root.appendChild(layer);
+  return layer;
 }
 
-/** Đóng menu đang mở. Gọi lúc chưa có menu nào cũng không sao — bộ phát click gọi hàm này ở mọi cú bấm. */
+/** Nút đang mở lớp nổi, `null` khi lớp đóng. */
+function menuOpenTrigger() {
+  var layer = document.getElementById(MENU_LAYER_ID);
+  var key = layer && !layer.hidden ? layer.getAttribute('data-of') : '';
+  return key ? document.querySelector('[data-menu="' + key + '"]') : null;
+}
+
+function menuReset(layer) {
+  var trigger = menuOpenTrigger();
+  if (trigger) { trigger.setAttribute('aria-expanded', 'false'); }
+  layer.removeAttribute('data-of');
+  layer.textContent = '';
+}
+
+/** Đóng menu nổi đang mở. Gọi lúc chưa có menu cũng không sao — bộ phát click gọi ở mọi cú bấm. */
 function menuClose() {
-  var lop = document.getElementById(MENU_LAYER_ID);
-  if (!lop) { return null; }
-
-  var khoa = lop.getAttribute('data-of');
-  if (khoa) {
-    var nut = document.querySelector('[data-menu="' + khoa + '"]');
-    if (nut) { nut.setAttribute('aria-expanded', 'false'); }
-  }
-
-  if (typeof PopupList !== 'undefined') { PopupList.hide(lop); } else { lop.hidden = true; }
+  var layer = document.getElementById(MENU_LAYER_ID);
+  if (!layer) { return null; }
+  menuReset(layer);
+  PopupList.hide(layer);
   var root = document.getElementById(DISPATCH_ROOT_ID);
-  if (root && lop.parentNode !== root) { root.appendChild(lop); }
-  lop.removeAttribute('data-of');
-  lop.textContent = '';
-  return lop;
+  if (root && layer.parentNode !== root) { root.appendChild(layer); }
+  return layer;
 }
 
-/* A body menu must be a descendant of the scrolling region so that its
-   overflow clips it together with the trigger. Header menus stay in the root
-   and keep the viewport coordinate system. */
-function menuPlaceLayer(lop, trigger) {
-  if (!lop || !trigger) { return; }
-  var root = document.getElementById(DISPATCH_ROOT_ID);
-  var bodyId = typeof RENDER_REGIONS !== 'undefined' && RENDER_REGIONS.body ? RENDER_REGIONS.body : 'sidebar-body';
-  var body = document.getElementById(bodyId);
-  var host = body && body.contains && body.contains(trigger) ? body : root;
-  if (host && lop.parentNode !== host) { host.appendChild(lop); }
+/* Nút trong thân thì lớp nằm trong vùng cuộn để cuộn và cắt cùng nút; nút ngoài thân (header) thì lớp ở khung và dùng tọa độ cửa sổ. */
+function menuPlaceLayer(layer, trigger) {
+  var body = menuBodyRegion();
+  var host = body && body.contains(trigger) ? body : document.getElementById(DISPATCH_ROOT_ID);
+  if (host && layer.parentNode !== host) { host.appendChild(layer); }
 }
 
-/**
- * Mở menu của một nút.
- *
- * PopupList hiện lớp trước khi đo và tự neo/lật theo vùng nhìn thấy.
- */
-function menuOpen(nut) {
-  var khoa = nut.getAttribute('data-menu');
-  var muc = RENDER_INDEX.menus[khoa];
-  if (!muc || !muc.length) {
-    throw new Error('Nút "' + (nut.getAttribute('aria-label') || nut.textContent || khoa) + '" khai có menu nhưng sổ tra không còn mục nào. Lượt vẽ vừa rồi và cú bấm này đang lệch nhau.');
-  }
-
-  var lop = menuClose() || menuLayer();
-  for (var i = 0; i < muc.length; i += 1) { lop.appendChild(menuItemElement(muc[i])); }
-
-  lop.setAttribute('data-of', khoa);
-  nut.setAttribute('aria-expanded', 'true');
-  menuPlaceLayer(lop, nut);
-  PopupList.show(lop, nut, {
-    region: document.getElementById(typeof RENDER_REGIONS !== 'undefined' && RENDER_REGIONS.body ? RENDER_REGIONS.body : 'sidebar-body'),
-    onClose: function () {
-      var active = lop.getAttribute('data-of');
-      var trigger = active ? document.querySelector('[data-menu="' + active + '"]') : null;
-      if (trigger) { trigger.setAttribute('aria-expanded', 'false'); }
-      lop.removeAttribute('data-of');
-      lop.textContent = '';
-    }
-  });
-  return lop;
+/** Mở menu nổi của một nút. PopupList hiện lớp trước khi đo và tự neo, lật theo vùng nhìn thấy. */
+function menuOpen(trigger) {
+  var key = trigger.getAttribute('data-menu');
+  var items = popupSourceMenu(key);
+  var layer = menuClose() || menuLayer();
+  PopupList.fill(layer, { items: items }, 'menuitem');
+  layer.setAttribute('data-of', key);
+  trigger.setAttribute('aria-expanded', 'true');
+  menuPlaceLayer(layer, trigger);
+  PopupList.show(layer, trigger, { region: menuBodyRegion(), onClose: function () { menuReset(layer); } });
+  return layer;
 }
 
 /** Bấm nút mở menu: đang mở menu của chính nó thì đóng, còn lại thì mở. */
-function menuToggle(nut) {
-  var lop = document.getElementById(MENU_LAYER_ID);
-  if (lop && !lop.hidden && lop.getAttribute('data-of') === nut.getAttribute('data-menu')) { return menuClose(); }
-  return menuOpen(nut);
+function menuToggle(trigger) {
+  return menuOpenTrigger() === trigger ? menuClose() : menuOpen(trigger);
 }
 
-/** `Esc` đóng menu. Đặt ở `document` vì con trỏ lúc đó thường vẫn ở nút mở, không ở trong lớp nổi. */
+/* ─── Choice ─── */
+
+function menuChoiceTriggerOf(el) {
+  var trigger = el && el.closest ? el.closest('[data-standalone-menu="1"]') : null;
+  return trigger || null;
+}
+
+function menuChoiceListOf(trigger) {
+  var wrapper = trigger.closest('.shin-choice');
+  return wrapper ? wrapper.querySelector('.shin-popup-list') : null;
+}
+
+function menuChoiceHide(trigger) {
+  PopupList.hide(menuChoiceListOf(trigger));
+  trigger.setAttribute('aria-expanded', 'false');
+}
+
+/** Mở `Choice`: dòng trùng giá trị đang chọn được đánh dấu và sáng sẵn. */
+function menuChoiceOpen(trigger) {
+  if (trigger.disabled) { return null; }
+  var box = menuChoiceListOf(trigger);
+  var current = String(trigger.getAttribute('data-value') || '');
+  var items = popupSourceOptions(trigger).map(function (o) { return { value: o.value, label: o.label, selected: String(o.value) === current }; });
+  PopupList.fill(box, { items: items }, 'option');
+  PopupList.show(box, trigger, { region: menuBodyRegion(), onClose: function () { trigger.setAttribute('aria-expanded', 'false'); } });
+  trigger.setAttribute('aria-expanded', 'true');
+  var at = items.map(function (i) { return i.selected; }).indexOf(true);
+  PopupList.mark(box, at < 0 ? 0 : at);
+  return box;
+}
+
+/** Ghi giá trị của dòng vào nút rồi phát `change`. Giá trị không có trong `options` thì không làm gì. */
+function menuChoicePick(trigger, value) {
+  var option = popupSourceOptions(trigger).filter(function (o) { return String(o.value) === String(value); })[0];
+  if (!option) { return false; }
+  trigger.setAttribute('data-value', option.value);
+  var labelEl = trigger.querySelector('.shin-choice-label');
+  if (labelEl) { labelEl.textContent = String(option.label); }
+  menuChoiceHide(trigger);
+  trigger.dispatchEvent(new Event('change', { bubbles: true }));
+  return option.value;
+}
+
+/* ─── Bàn phím và chuột ─── */
+
+/** Danh sách đang gắn với nút vừa nhận phím, cùng việc khi chọn; `null` khi nút không mở danh sách nào. */
+function menuKeyTarget(el) {
+  var choice = menuChoiceTriggerOf(el);
+  if (choice) { return { trigger: choice, box: menuChoiceListOf(choice), openKeys: true }; }
+  var trigger = el && el.closest ? el.closest('[data-menu]') : null;
+  if (!trigger) { return null; }
+  return { trigger: trigger, box: menuOpenTrigger() === trigger ? document.getElementById(MENU_LAYER_ID) : null, openKeys: false };
+}
+
+function menuKeydown(e) {
+  var bound = menuKeyTarget(e.target);
+  if (!bound) { return; }
+  var open = PopupList.isOpen(bound.box);
+  var intent = popupKeyIntent(e, { open: open, openKeys: bound.openKeys, tabChooses: false });
+  if (!intent || intent === 'escape') { return; }
+  var choice = bound.openKeys;
+  if (intent === 'close') { if (choice) { e.preventDefault(); menuChoiceHide(bound.trigger); } else { menuClose(); } return; }
+  e.preventDefault();
+  if (intent === 'open') { if (choice) { menuChoiceOpen(bound.trigger); } else { menuOpen(bound.trigger); } return; }
+  var box = choice ? menuChoiceListOf(bound.trigger) : document.getElementById(MENU_LAYER_ID);
+  if (intent === 'next' || intent === 'prev') { PopupList.mark(box, PopupList.active(box) + (intent === 'next' ? 1 : -1)); return; }
+  var row = PopupList.rows(box)[PopupList.active(box)];
+  if (row) { row.click(); }
+}
+
+/** Chuột của `Choice`; menu nổi đi qua bộ phát click (`menuToggle`, `menuClose`). */
+function menuClick(e) {
+  var origin = e.target;
+  if (!origin || !origin.closest) { return; }
+  var row = origin.closest('.shin-choice .shin-popup-item');
+  var wrapper = row ? row.closest('.shin-choice') : null;
+  var rowTrigger = wrapper ? wrapper.querySelector('[data-standalone-menu="1"]') : null;
+  if (rowTrigger) { e.preventDefault(); menuChoicePick(rowTrigger, row.getAttribute('data-value')); return; }
+  var trigger = menuChoiceTriggerOf(origin);
+  if (!trigger) { return; }
+  e.preventDefault();
+  if (PopupList.isOpen(menuChoiceListOf(trigger))) { menuChoiceHide(trigger); } else { menuChoiceOpen(trigger); }
+}
+
+/** Gắn tai nghe một lần: phím và chuột trên khung; `Esc` ở `document` vì lúc menu nổi mở con trỏ có thể không nằm trong khung. */
 function menuInstall() {
-  if (document.body.getAttribute('data-menu-esc') === '1') { return false; }
+  var root = document.getElementById(DISPATCH_ROOT_ID);
+  if (!root) { throw new Error('Khung sidebar thiếu phần tử "' + DISPATCH_ROOT_ID + '" nên menu không hoạt động.'); }
+  if (root.getAttribute('data-menu-install') === '1') { return false; }
+  root.addEventListener('keydown', menuKeydown);
+  root.addEventListener('click', menuClick);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.keyCode === 27) { menuClose(); }
+    if (menuOpenTrigger() && popupKeyIntent(e, { open: true }) === 'close') { menuClose(); }
   });
-  document.body.setAttribute('data-menu-esc', '1');
+  root.setAttribute('data-menu-install', '1');
   return true;
 }
 </script>

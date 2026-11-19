@@ -39,16 +39,20 @@ function tepSidebar() {
   return ra;
 }
 
-const BO_VE = 'client/ui/renderEngine.html';
-const THU_VIEN_SO_KHOP = 'client/vendor/idiomorph.html';
+/** Tệp không chạy được nếu thiếu tệp đi kèm, như trên Sidebar thật: bộ vẽ cần thư viện so khớp và bảng lá; bộ dựng cần hàm dựng component (`Notice`, `Field` dạng ô). Tệp ca nêu tệp chính là có luôn tệp kèm. */
+const TEP_KEM = {
+  'client/ui/renderEngine.html': ['client/vendor/idiomorph.html', 'client/ui/renderControls.html'],
+  'client/ui/uiBuilder.html': ['client/ui/uiComponents.html']
+};
 const coDuoi = (tep) => (tep.endsWith('.html') ? tep : tep + '.html');
 
 /** Xếp các tệp cần nạp theo thứ tự của Sidebar. Tệp không nằm trong Sidebar thì ném lỗi, nêu tên. */
 function xepTheoSidebar(danhSach) {
   const thuTu = tepSidebar();
   const can = danhSach.map(coDuoi);
-  // Bộ vẽ không chạy nếu thiếu thư viện so khớp, như trên Sidebar thật: tệp ca cần bộ vẽ là có luôn thư viện.
-  if (can.indexOf(BO_VE) >= 0 && can.indexOf(THU_VIEN_SO_KHOP) < 0) { can.push(THU_VIEN_SO_KHOP); }
+  Object.keys(TEP_KEM).filter((tep) => can.indexOf(tep) >= 0).forEach((tep) => {
+    TEP_KEM[tep].forEach((kem) => { if (can.indexOf(kem) < 0) { can.push(kem); } });
+  });
   const la = can.filter((tep) => thuTu.indexOf(tep) < 0);
   if (la.length) { throw new Error('Tệp không có trong ' + SIDEBAR + ': ' + la.join(', ') + '. Sidebar thật không nạp nó thì test cũng không được nạp.'); }
   return thuTu.filter((tep) => can.indexOf(tep) >= 0);

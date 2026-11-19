@@ -49,8 +49,8 @@
       từng chữ thì con trỏ nhảy ra khỏi ô — cùng lý do dải tiến trình ở trên cũng nằm ngoài.
     -->
     <div id="shin-search" hidden>
-      <div class="shin-search-wrap">
-        <input type="text" id="shin-search-input" class="shin-input" autocomplete="new-password" spellcheck="false" placeholder="Tên, mã, số điện thoại, mã số thuế…" aria-label="Tìm khách hàng">
+      <div class="shin-combo">
+        <input type="text" id="shin-search-input" class="shin-input" role="combobox" aria-expanded="false" data-picker="customer" data-combo-go="setCurrentCustomer" autocomplete="new-password" spellcheck="false" placeholder="Tên, mã, số điện thoại, mã số thuế…" aria-label="Tìm khách hàng">
         <div id="shin-search-popup" class="shin-popup-list" hidden></div>
       </div>
     </div>
@@ -101,9 +101,11 @@
   <?!= include('client/ui/uiClassMap') ?>
   <?!= include('client/ui/uiCatalog') ?>
   <?!= include('client/ui/uiBuilder') ?>
+  <?!= include('client/ui/uiComponents') ?>
   <?!= include('client/ui/screenBuild') ?>
   <?!= include('client/vendor/idiomorph') ?>
   <?!= include('client/ui/renderEngine') ?>
+  <?!= include('client/ui/renderControls') ?>
   <?!= include('client/ui/slots') ?>
   <?!= include('client/schema/fieldLogic') ?>
   <?!= include('client/schema/screens/formHeader') ?>
@@ -153,10 +155,10 @@
   <?!= include('client/ui/menu') ?>
   <?!= include('client/ui/collapse') ?>
   <?!= include('client/ui/popupList') ?>
-  <?!= include('client/ui/listPicker') ?>
-  <?!= include('client/ui/choiceMenu') ?>
+  <?!= include('client/ui/popupKeys') ?>
+  <?!= include('client/ui/popupFilter') ?>
+  <?!= include('client/ui/popupSource') ?>
   <?!= include('client/ui/search') ?>
-  <?!= include('client/ui/customerPicker') ?>
   <?!= include('client/ui/combo') ?>
   <?!= include('client/ui/inputs') ?>
   <?!= include('client/ui/actionError') ?>

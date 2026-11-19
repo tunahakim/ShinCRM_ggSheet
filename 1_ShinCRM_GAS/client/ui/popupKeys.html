@@ -1,0 +1,35 @@
+<script>
+/*
+ * Công cụ bàn phím của họ popup: đổi một cú phím thành một ý định, không chạm DOM, không biết danh sách là gì. `Combo`, `Menu` và hộp quyết định gọi chung, nên mọi chỗ hiểu cùng một nghĩa cho Esc, mũi tên, Enter, Tab.
+ *
+ * Bộ gõ tiếng Việt: lúc đang ghép chữ (`isComposing`, hoặc `keyCode` 229 mà trình duyệt phát trong lúc ghép) mọi phím thuộc về bộ gõ — Enter lúc đó là chốt chữ có dấu chứ không phải chọn dòng.
+ *
+ * Tab: ô gõ (`tabChooses`) thì Tab chọn dòng sáng rồi đi tiếp như thường (một mục một lần bấm); nút mở menu thì Tab chỉ đóng, vì chọn một mục menu là chạy một hành động.
+ */
+
+/** Phím đang thuộc về bộ gõ (đang ghép chữ có dấu). */
+function popupKeyComposing(event) {
+  return !!event && (event.isComposing === true || event.keyCode === 229);
+}
+
+/**
+ * Ý định của một cú phím: `next`, `prev`, `choose`, `close` (danh sách đang mở), `open`, `escape` (Esc lúc danh sách đã đóng), hoặc `''` (không phải việc của popup).
+ * `opts.open`: danh sách đang mở; `opts.tabChooses`: Tab chọn dòng sáng; `opts.openKeys`: thêm Enter và Space mở danh sách (nút mở menu).
+ */
+function popupKeyIntent(event, opts) {
+  var o = opts || {};
+  if (!event || popupKeyComposing(event)) { return ''; }
+  var k = event.key;
+  if (k === 'Escape' || k === 'Esc' || event.keyCode === 27) { return o.open ? 'close' : 'escape'; }
+  if (!o.open) {
+    if (k === 'ArrowDown' || k === 'ArrowUp') { return 'open'; }
+    if (o.openKeys && (k === 'Enter' || k === ' ')) { return 'open'; }
+    return '';
+  }
+  if (k === 'ArrowDown') { return 'next'; }
+  if (k === 'ArrowUp') { return 'prev'; }
+  if (k === 'Enter' || (k === ' ' && o.openKeys)) { return 'choose'; }
+  if (k === 'Tab') { return o.tabChooses ? 'choose' : 'close'; }
+  return '';
+}
+</script>

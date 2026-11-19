@@ -1,201 +1,175 @@
 <script>
 /*
- * Ô gõ-để-lọc — nguồn dòng và việc chọn của hai control `select` và `customerPicker`. Bàn phím, bung/ẩn và bôi đen nằm ở `client/ui/listPicker.html`, dùng chung với hộp tìm khách.
+ * `Combo` — component điều phối của họ popup cho ô mở bằng gõ chữ: ô danh mục, ô chọn khách trong form, control `select` độc lập và ô tìm khách. Không tự dựng dòng, không tự lọc, không tự hiểu phím: gọi bốn công cụ `PopupList`, `popupKeyIntent`, `popupSource*`, `popupFilter`.
  *
- * Engine chỉ để lại cái vỏ: một `<input role="combobox">` và một `<div class="shin-popup-list" hidden>` rỗng. Tệp này đổ nội dung vào cái vỏ đó.
+ * Ô nhận diện theo vỏ bộ vẽ để lại: `<input class="shin-input">` trong `.shin-combo` cùng một `.shin-popup-list` rỗng. Thuộc tính trên ô chọn nguồn và việc khi chọn: `data-picker="customer"` là nguồn khách; `data-combo-go="<hành động>"` thì dòng mở đối tượng qua bộ phát click (ô tìm khách), không thì dòng điền chữ vào ô rồi nhảy ô kế.
  *
- * **Không có mũi tên sổ xuống.** Sidebar rộng khoảng 300 pixel; một mũi tên cộng khoảng chừa cho nó ăn 24 pixel, bằng ba bốn chữ — mà mấy chữ cuối của tên công ty mới là thứ phân biệt hai khách trùng đầu tên. Bù lại: **con trỏ vào ô là danh sách tự bung**, nên không mất đường mở nào. Nếp này lấy nguyên của bản cũ `9_Code_cu_tham_chieu/src/ui/UI_Logic.html`.
+ * Mọi cú chọn là một cú `click` lên dòng, kể cả bằng phím: chuột và phím chung một đường, dòng mang `data-action` nổi lên bộ phát click như mọi nút. Danh sách ẩn ngay trong cú chọn.
  *
- * Dòng danh sách **không mang `data-action`**: nó không phải một hành động, nó chỉ điền chữ vào một ô.
+ * Bộ gõ tiếng Việt: giữa `compositionstart` và `compositionend` không lọc (chữ chưa chốt), chốt xong mới lọc một lần. Nguồn trả `Promise` thì kết quả về muộn không đè kết quả của lần gõ sau: mỗi lần lọc mang một số lượt, chỉ số lượt mới nhất được vẽ.
+ *
+ * Tai nghe đặt ở khung, vì lượt vẽ thay ruột vùng nên ô nào gắn riêng cũng mất tai nghe ở lượt sau.
  */
 
-/* ─── Tra thẻ ─── */
+/** Nhịp chờ trước khi bôi đen chữ có sẵn, milli giây: bôi ngay lúc `focus` thì cú nhấp chuột ngay sau đó xóa mất phần bôi. */
+var COMBO_SELECT_DELAY = 50;
 
-/** Khung `.shin-combo` của một ô nhập, `null` nếu thẻ vừa nhận không phải ô nhập của một combo. Dòng danh sách không mang lớp `shin-input` nên nó không lọt qua đây. */
+/** Nhịp chờ trước khi ẩn danh sách lúc rời ô, milli giây: ngắn hơn thì cú bấm chuột vào một dòng rơi vào chỗ trống. */
+var COMBO_BLUR_DELAY = 200;
+
+/** Việc khi `Esc` lúc danh sách đã ẩn, theo `id` ô. Ô tìm khách đăng ký đóng hộp tìm. */
+var COMBO_ESCAPE = {};
+
+/** Vỏ `.shin-combo` của một ô nhập, `null` nếu thẻ không phải ô của một combo (dòng danh sách không mang `shin-input` nên không lọt). */
 function comboWrap(el) {
   if (!el || !el.closest || !el.classList || !el.classList.contains('shin-input')) { return null; }
   return el.closest('.shin-combo');
 }
 
 function comboListOf(inp) {
-  var khung = comboWrap(inp);
-  return khung ? khung.querySelector('.shin-popup-list') : null;
+  var container = comboWrap(inp);
+  return container ? container.querySelector('.shin-popup-list') : null;
 }
 
-/** Đọc từ chính DOM chứ không giữ thêm một biến cờ — hai chỗ nhớ một việc thì có ngày lệch. */
-function comboIsOpen(inp) {
-  var box = comboListOf(inp);
-  return !!box && !box.hidden;
+function comboIsOpen(inp) { return PopupList.isOpen(comboListOf(inp)); }
+
+function comboInputOfRow(row) {
+  var container = row && row.closest ? row.closest('.shin-combo') : null;
+  return container ? container.querySelector('.shin-input') : null;
 }
 
-/** Ô tra khách hay ô danh mục. Ô tra khách chỉ bung khi đã gõ, ô danh mục bung ngay để người dùng xem có những gì. */
-function comboIsPicker(inp) {
-  return customerPickerIsInput(inp);
-}
-
-
-/* ─── Nguồn giá trị ─── */
-
-/** Bảng khai của trường, tra từ `data-field`. Trả `null` khi chưa nạp schema — lúc đó danh sách rỗng chứ không nổ. */
-function comboDecl(inp) {
-  var duong = String(inp.getAttribute('data-field') || '').split('.');
-  if (duong.length !== 2 || typeof Schema === 'undefined' || !Schema || !Schema[duong[0]]) { return null; }
-  return Schema[duong[0]][duong[1]] || null;
-}
-
-function comboStandaloneOptions(inp) {
-  if (!inp || inp.getAttribute('data-standalone-select') !== '1') { return []; }
-  if (typeof renderStandaloneOptions === 'function') { return renderStandaloneOptions(inp); }
-  try {
-    var parsed = JSON.parse(inp.getAttribute('data-standalone-options') || '[]');
-    return Array.isArray(parsed) ? parsed.filter(function (item) { return item && item.value !== undefined && item.label !== undefined; }) : [];
-  } catch (ignore) { return []; }
-}
-
-/**
- * Nguồn giá trị của một ô danh mục: hoặc `options` khai thẳng trong bảng khai trường, hoặc danh mục trong `Store`.
- *
- * Hỏi bảng khai chứ không hỏi `data-source` trên thẻ, vì `data-source` chỉ có ở ca danh mục — trường khai `options` thì thẻ không mang gì và một ô như thế sẽ bung ra danh sách rỗng mà không ai biết vì sao.
- */
-function comboSource(inp) {
-  var standalone = comboStandaloneOptions(inp);
-  if (standalone.length) { return standalone; }
-  var khai = comboDecl(inp);
-  if (!khai) { return []; }
-  if (khai.options) { return khai.options; }
-  if (khai.source && Store.categories && Store.categories[khai.source]) { return Store.categories[khai.source]; }
-  return [];
-}
-
-/**
- * Các dòng khớp với chữ đang gõ. Trả `{ rows, con }` — `con` là dấu "còn nữa", để danh sách nói ra thay vì cắt im lặng.
- *
- * Lọc bằng `normalizeText` nên gõ `ha noi` ra `Hà Nội`, và lọc theo `includes` chứ không theo đầu chuỗi nên gõ `thep` ra `Công ty thép Việt`.
- *
- * Mục khớp **đúng** chữ đang có trong ô thì kéo lên đầu: mở lại một ô đã điền là thấy ngay giá trị hiện tại, không phải cuộn đi tìm.
- */
-function comboMatches(inp, chu, mode) {
-  var can = normalizeText(chu);
-
-  if (comboIsPicker(inp)) {
-    var picker = customerPickerMatches(chu);
-    return { rows: picker.rows, con: picker.more };
-  }
-
-  var source = comboSource(inp), standalone = comboStandaloneOptions(inp);
-  if (standalone.length) {
-    var selected = standalone.filter(function (item) { return String(item.value) === String(inp.getAttribute('data-value') || ''); })[0];
-    var queryStandalone = mode === 'open' ? '' : can;
-    return { rows: standalone.filter(function (item) { return !queryStandalone || normalizeText(item.label).indexOf(queryStandalone) !== -1; }).map(function (item) { return { value: item.value, label: item.label, meta: '' }; }), con: false, hasExact: !!selected };
-  }
-  // Khi quay lại một giá trị hợp lệ, mở lại toàn bộ danh mục; chỉ khi giá trị đang gõ chưa hợp lệ mới lọc theo nó.
-  var hasExact = can && source.some(function (v) { return normalizeText(v) === can; });
-  var showAll = mode === 'open' && (!can || hasExact);
-  var query = showAll ? '' : can;
-  var rows = [];
-  source.forEach(function (v) {
-    if (!query || normalizeText(v).indexOf(query) !== -1) { rows.push({ value: v, meta: '' }); }
-  });
-
-  if (can) {
-    for (var i = 1; i < rows.length; i += 1) {
-      if (normalizeText(rows[i].value) === can) { rows.unshift(rows.splice(i, 1)[0]); break; }
-    }
-  }
-
-  return { rows: rows, con: false, hasExact: hasExact };
-}
-
-
-/* ─── Dòng của danh sách ─── */
-
-/** Một dòng chọn được. Dựng bằng DOM chứ không nối chuỗi HTML: giá trị là chữ người dùng gõ vào sheet `Category`, và `textContent` tự lo phần thoát ký tự. */
-function comboItemElement(o) {
-  var d = document.createElement('div');
-  d.className = 'shin-popup-item';
-  d.setAttribute('data-value', o.value);
-
-  var chu = document.createElement('div');
-  chu.textContent = o.label === undefined ? o.value : o.label;
-  d.appendChild(chu);
-
-  if (o.meta) {
-    var phu = document.createElement('div');
-    phu.className = 'shin-combo-meta';
-    phu.textContent = o.meta;
-    d.appendChild(phu);
-  }
-  return d;
-}
-
-/** Dòng chú thích, không chọn được. */
-function comboNoteElement(chu, lop) {
-  var d = document.createElement('div');
-  d.className = lop;
-  d.textContent = chu;
-  return d;
-}
-
-/** Dòng đầu là lựa chọn tạm khi đang lọc; danh sách mở lại chỉ sáng giá trị đã hợp lệ. */
-function comboShouldMarkFirst(ket, mode, can) {
-  return !!(ket && ket.rows && ket.rows.length) && (ket.hasExact || (mode === 'search' && !!can));
-}
-
-
-/* ─── Khai báo cho ListPicker ─── */
-
-/** Vẽ nội dung danh sách theo chữ đang có trong ô. Ô tra khách còn trống thì không có gì để hiện. */
-function comboFill(inp, mode) {
-  var box = comboListOf(inp);
-  var can = normalizeText(inp.value);
-  if (comboIsPicker(inp) && !can) { return null; }
-
-  var ket = comboMatches(inp, inp.value, mode);
-  box.textContent = '';
-
-  if (!ket.rows.length) {
-    box.appendChild(comboNoteElement('Không tìm thấy', 'shin-combo-empty'));
-  } else {
-    for (var i = 0; i < ket.rows.length; i += 1) { box.appendChild(comboItemElement(ket.rows[i])); }
-    if (ket.con) { box.appendChild(comboNoteElement('Gõ thêm để lọc hẹp', 'shin-combo-more')); }
-  }
-
-  return { markFirst: comboShouldMarkFirst(ket, mode, can), show: { region: document.getElementById(RENDER_REGIONS.body) } };
-}
-
-/** Chọn một mục: điền rồi **nhảy luôn sang ô kế tiếp**. Một mục là một lần bấm, không có bước xác nhận. Việc ẩn danh sách do `ListPicker` làm trong cùng cú chọn. */
-function comboPick(inp, dong) {
-  var giaTri = dong.getAttribute('data-value');
-  var standalone = comboStandaloneOptions(inp), option = standalone.filter(function (item) { return String(item.value) === String(giaTri); })[0];
-  inp.setAttribute('data-value', giaTri);
-  inp.value = option ? String(option.label) : giaTri;
-  inp.classList.remove('is-filled');
-  if (typeof inp.dispatchEvent === 'function' && typeof Event === 'function') { inp.dispatchEvent(new Event('change', { bubbles: true })); }
-  if (typeof inputsFocusNext === 'function') { inputsFocusNext(inp); }
-  return giaTri;
-}
-
-/** Ô chỉ đọc thì không mở gì: nó không nhận chữ nên một danh sách bung ra là một lời hứa hão. */
+/** Ô chỉ đọc hoặc khóa thì không mở (không nhận chữ nên danh sách bung ra là lời hứa hão), trừ control `select` độc lập: chỉ đọc nhưng chọn được. */
 function comboCanOpen(inp) {
   return !((inp.readOnly && inp.getAttribute('data-standalone-select') !== '1') || inp.disabled);
 }
 
-function comboInputOfRow(dong) {
-  var khung = dong && dong.closest ? dong.closest('.shin-combo') : null;
-  return khung ? khung.querySelector('.shin-input') : null;
+/** Nguồn đã lọc của một ô: `{ items, more, note, markFirst }`, hoặc `null` khi không có gì để hiện. Có thể là `Promise` nếu nguồn bất đồng bộ. */
+function comboSource(inp, mode) {
+  var go = inp.getAttribute('data-combo-go') || '';
+  if (inp.getAttribute('data-picker') === 'customer') {
+    var text = inp.value;
+    var withMarkFirst = function (k) { if (k) { k.markFirst = popupFilterMarkFirst(k.items, text, mode, !!go); } return k; };
+    var result = popupSourceCustomers(text, go);
+    return result && typeof result.then === 'function' ? result.then(withMarkFirst) : withMarkFirst(result);
+  }
+  var loc = popupFilter(popupSourceOptions(inp), inp.value, mode);
+  loc.note = 'Không tìm thấy';
+  return loc;
 }
 
-var comboPicker = ListPicker.create({
-  name: 'combo',
-  isInput: comboWrap,
-  listOf: comboListOf,
-  inputOfRow: comboInputOfRow,
-  canOpen: comboCanOpen,
-  fill: comboFill,
-  pick: comboPick
-});
+function comboHide(inp) {
+  var box = comboListOf(inp);
+  if (!box) { return null; }
+  PopupList.hide(box);
+  inp.setAttribute('aria-expanded', 'false');
+  return box;
+}
 
+function comboPaint(inp, result) {
+  var box = comboListOf(inp);
+  if (!result || !box) { comboHide(inp); return null; }
+  PopupList.fill(box, result, 'option');
+  PopupList.show(box, inp, { onClose: function () { inp.setAttribute('aria-expanded', 'false'); } });
+  inp.setAttribute('aria-expanded', 'true');
+  if (result.markFirst) { PopupList.mark(box, 0); } else { PopupList.unmark(box); }
+  return result;
+}
+
+/** Lọc lại theo chữ đang có rồi vẽ. Chỉ kết quả của lượt mới nhất được vẽ. */
+function comboRefill(inp, mode) {
+  var seq = (inp._comboSeq || 0) + 1;
+  inp._comboSeq = seq;
+  var result = comboSource(inp, mode || 'search');
+  if (result && typeof result.then === 'function') {
+    return result.then(function (painted) { return inp._comboSeq === seq ? comboPaint(inp, painted) : null; });
+  }
+  return comboPaint(inp, result);
+}
+
+/** Mở danh sách và hẹn bôi đen chữ có sẵn, để gõ đè là thay hết. */
+function comboOpen(inp) {
+  if (!comboCanOpen(inp)) { return null; }
+  // Hẹn giờ ẩn của lần rời ô trước còn treo thì hủy, nếu không nó ẩn nhầm danh sách vừa bung.
+  if (inp._comboBlur) { clearTimeout(inp._comboBlur); inp._comboBlur = null; }
+  comboRefill(inp, 'open');
+  setTimeout(function () { if (document.activeElement === inp && inp.select) { inp.select(); } }, COMBO_SELECT_DELAY);
+  return inp;
+}
+
+/** Dòng không mở đối tượng thì điền: giá trị vào `data-value`, nhãn vào ô, phát `change` để bộ ghi kho nghe, rồi nhảy ô kế. */
+function comboPick(inp, row) {
+  var value = row.getAttribute('data-value');
+  var labelEl = row.querySelector('.shin-popup-label');
+  inp.setAttribute('data-value', value);
+  inp.value = inp.hasAttribute('data-standalone-options') && labelEl ? labelEl.textContent : value;
+  inp.classList.remove('is-filled');
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  inputsFocusNext(inp);
+  return value;
+}
+
+function comboKeydown(e) {
+  var inp = e.target;
+  if (!comboWrap(inp)) { return; }
+  var box = comboListOf(inp);
+  var intent = popupKeyIntent(e, { open: PopupList.isOpen(box), tabChooses: true });
+  if (intent === 'escape') { if (COMBO_ESCAPE[inp.id]) { COMBO_ESCAPE[inp.id](inp); } return; }
+  if (intent === 'close') { comboHide(inp); return; }
+  if (intent === 'open') { e.preventDefault(); comboOpen(inp); return; }
+  if (intent === 'next' || intent === 'prev') {
+    e.preventDefault();
+    if (PopupList.rows(box).length) { PopupList.mark(box, PopupList.active(box) + (intent === 'next' ? 1 : -1)); }
+    return;
+  }
+  if (intent === 'choose') {
+    var index = PopupList.active(box);
+    // Không dòng sáng thì chỉ ẩn và nhường phím: Tab đi tiếp, Enter để bước nhảy ô của form.
+    if (index < 0) { comboHide(inp); return; }
+    e.preventDefault();
+    PopupList.rows(box)[index].click();
+  }
+}
+
+function comboClick(e) {
+  var target = e.target;
+  if (!target || !target.closest) { return; }
+  var row = target.closest('.shin-popup-item');
+  var inp = row ? comboInputOfRow(row) : null;
+  if (inp) {
+    if (!row.hasAttribute('data-action')) { comboPick(inp, row); }
+    comboHide(inp);
+    return;
+  }
+  if (comboWrap(target) && !comboIsOpen(target)) { comboOpen(target); }
+}
+
+function comboFocusout(e) {
+  var inp = e.target;
+  if (!comboWrap(inp)) { return; }
+  // Focus chuyển vào chính danh sách không phải rời ô.
+  if (e.relatedTarget && comboInputOfRow(e.relatedTarget) === inp) { return; }
+  if (inp._comboBlur) { clearTimeout(inp._comboBlur); }
+  inp._comboBlur = setTimeout(function () { comboHide(inp); }, COMBO_BLUR_DELAY);
+}
+
+/** Gắn tai nghe lên khung, một lần. Đặt trước `inputsInstall` để Enter trong ô đang mở danh sách được chọn dòng trước bước nhảy ô. */
 function comboInstall() {
-  return comboPicker.install(document.getElementById(DISPATCH_ROOT_ID));
+  var root = document.getElementById(DISPATCH_ROOT_ID);
+  if (!root) { throw new Error('Khung sidebar thiếu phần tử "' + DISPATCH_ROOT_ID + '" nên ô gõ không bung được danh sách.'); }
+  if (root.getAttribute('data-combo') === '1') { return false; }
+  root.addEventListener('focusin', function (e) { if (comboWrap(e.target)) { comboOpen(e.target); } });
+  root.addEventListener('input', function (e) { if (comboWrap(e.target) && !e.isComposing && !e.target._comboComposing) { comboRefill(e.target, 'search'); } });
+  root.addEventListener('compositionstart', function (e) { if (comboWrap(e.target)) { e.target._comboComposing = true; } });
+  root.addEventListener('compositionend', function (e) { if (comboWrap(e.target)) { e.target._comboComposing = false; comboRefill(e.target, 'search'); } });
+  root.addEventListener('keydown', comboKeydown);
+  root.addEventListener('click', comboClick);
+  root.addEventListener('focusout', comboFocusout);
+  // Giữ con trỏ ở ô tới khi cú bấm vào dòng xong: trình duyệt phát focusout trước click nên hẹn giờ ẩn có thể thắng trên máy chậm.
+  root.addEventListener('mousedown', function (e) {
+    var row = e.target && e.target.closest ? e.target.closest('.shin-popup-item') : null;
+    if (row && comboInputOfRow(row)) { e.preventDefault(); }
+  });
+  root.setAttribute('data-combo', '1');
+  return true;
 }
 </script>

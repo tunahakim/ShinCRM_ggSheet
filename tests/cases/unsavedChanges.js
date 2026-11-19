@@ -20,7 +20,7 @@ function taoBoTest() {
     window: { addEventListener: (name, fn) => { calls.push({ name, fn }); } },
     actionErrorReport: (error) => { calls.push({ name: 'error', error }); }
   });
-  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
+  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupKeys.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
   const dialog = dom.document.createElement('div'); dialog.id = 'shin-unsaved-dialog'; dialog.hidden = true;
   dom.root.appendChild(dialog);
   const wrapper = dom.document.createElement('div'); wrapper.className = 'shin-form-field';
@@ -215,7 +215,7 @@ async function testFormVaFbm(so) {
   hop.unsavedChangesResolve('continue');
   coreEditing = false;
 
-  // Thẻ FBM: bản gốc và bản nháp nằm trong khung đồng bộ của kho; mật khẩu nằm ngoài kho nên chỉ đọc qua cổng `fbmSyncLoginPasswordTyped`.
+  // Thẻ FBM: bản gốc và bản nháp nằm trong khung đồng bộ của kho; mật khẩu đọc qua cổng `fbmSyncLoginPasswordTyped`.
   hop.screenStateTop = topThat;
   khungFbm(bo, { loginStatus: { public: { usernameHint: 'old-login' } }, identityStatus: { binding: { spreadsheetId: 'sheet', userId: 'user', username: 'old', accountName: 'account' } } });
   bo.matKhau = 'secret';

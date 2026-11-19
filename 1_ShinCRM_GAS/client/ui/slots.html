@@ -10,8 +10,8 @@
 var SLOTS = {};
 
 /** Chữ hiện ra khi không có gì để hiện. Một dòng chữ nhạt, không phải khoảng trắng — khoảng trắng khiến người dùng tưởng đang nạp dở. */
-function slotEmpty(chu) {
-  return [Empty(chu)];
+function slotEmpty(text) {
+  return [Text({ tone: 'empty', text: text })];
 }
 
 /** Câu báo khi màn không có khách: hàng vừa nhấp có mã nhưng RAM chưa có, hàng trống mã, hoặc chưa chọn gì. Đọc `ctx.records.selectionMiss`, không đọc `ScreenState`. */
@@ -25,7 +25,7 @@ function slotNoCustomerText(ctx) {
 /** Không có khách thì câu báo là nội dung chính của màn (card ghi chú và lịch sử đã ẩn), nên dùng khung thông báo nổi bật thay cho dòng chữ nhạt. Mã có mà RAM chưa có là cảnh báo; hàng trống hoặc chưa chọn là thông tin. */
 function slotNoCustomerNotice(ctx) {
   var miss = ctx && ctx.records ? ctx.records.selectionMiss : null;
-  return [Notice({ kind: miss && miss.kind === 'notFound' ? 'warning' : 'info', text: slotNoCustomerText(ctx) })];
+  return [Notice({ level: miss && miss.kind === 'notFound' ? 'warning' : 'info', text: slotNoCustomerText(ctx) })];
 }
 
 /** Mã khách của ngữ cảnh đang vẽ. Lấy từ bản ghi trong `ctx` chứ không đọc `ScreenState`, để slot kiểm được offline. */
@@ -115,32 +115,6 @@ SLOTS.activityList = function (ctx) {
   }
 
   return list.map(slotActivityRow);
-};
-
-/**
- * Hộp gợi ý của ô tìm khách. Mỗi dòng bấm được, mang `data-pick` là mã khách để phần bàn phím đọc.
- *
- * `ctx.records.search` là kết quả bên gọi đã tra sẵn bằng `Store.searchCustomers`. Slot không tự tra vì nó không biết người dùng đang gõ gì — chữ đang gõ nằm trong DOM, và tệp này không chạm DOM.
- */
-SLOTS.searchSuggestions = function (ctx) {
-  var ket = (ctx && ctx.records && ctx.records.search) || [];
-  if (!ket.length) { return slotEmpty('Không có khách nào khớp.'); }
-
-  return ket.map(function (c) {
-    var phu = [c.id];
-    if (c.phone) { phu.push(c.phone); }
-    if (c.province) { phu.push(c.province); }
-
-    return Block({
-      className: 'shin-popup-item shin-suggest' + ((c.recordStatus || STORE_ACTIVE) === STORE_DELETED ? ' shin-suggest-deleted' : ''),
-      action: 'setCurrentCustomer',
-      pick: c.id,
-      elements: [
-        Text({ text: c.companyName || '(chưa có tên)', className: 'shin-suggest-name' }),
-        Text({ text: phu.join(' • '), className: 'shin-suggest-meta' })
-      ]
-    });
-  });
 };
 
 /** Một hàng phụ hai cột của khối thông tin. Rỗng cả hai bên thì trả `null` để bên gọi bỏ hàng — một hàng trắng vẫn ăn chiều cao. */

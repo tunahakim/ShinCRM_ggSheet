@@ -37,10 +37,10 @@ function renderCollapsedLines(kg) {
   return n;
 }
 
-/** Hai giá trị của núm `overflow`. Một núm hai nấc chứ không hai cờ đúng-sai, vì cuộn và thu gọn loại trừ nhau. */
+/** Hai giá trị của núm `overflow`. Một núm hai nấc vì cuộn và thu gọn loại trừ nhau. */
 var RENDER_OVERFLOW_VALUES = ['scroll', 'collapse'];
 
-/** Năm khóa của tài liệu 04 Phần 5, không có khóa thứ sáu. Khai tên lạ thì ném lỗi, vì một khóa engine không biết là một dòng schema không làm gì mà cũng không báo gì. */
+/** Năm khóa của tài liệu 04 Phần 5, không có khóa thứ sáu. Tên lạ thì ném lỗi, vì khóa lạ là dòng schema không làm gì mà không báo. */
 var RENDER_SPATIAL_KEYS = ['width', 'autoExpand', 'maxHeight', 'overflow', 'collapsedLines'];
 
 /** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, để CSS nói một lần ở `components.html`, không lặp vào từng thẻ. `autoExpand: false` thiếu `maxHeight` thì ném lỗi. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
@@ -95,15 +95,17 @@ var RENDER_INDEX = { nodes: {}, menus: {}, ctx: null, dem: 0 };
 /** Control suy từ `type` khi `UI_SCHEMA` không khai. Tài liệu 03 Phần 7. */
 var RENDER_CONTROL_BY_TYPE = { TEXT: 'text', NUMBER: 'number', DATE: 'date', SELECT: 'select' };
 
-/** Danh sách lớp CSS của một node: lớp vỏ và lớp bố cục lấy từ bảng đăng ký, lớp độ rộng ô, lớp cũ của schema (tới chặng 6), và hai lớp trạng thái. */
-function renderClassList(node) {
-  var lop = uiCatalogLayoutClasses(uiCatalogNameOf(node));
-  var o = uiCatalogCellClass(node.spatialConfig && node.spatialConfig.width);
-  if (o) { lop = lop.filter(function (ten) { return ten.indexOf('shin-w-') !== 0; }).concat(o); }
-  if (node.className) { lop.push(node.className); }
-  if (node.menu) { lop.push('shin-has-menu'); }
-  if (node.role === 'icon' && node.toggle) { lop.push('shin-toggle'); }
-  return lop.join(' ');
+/** Lớp CSS của một node: lớp vỏ, bố cục và lớp theo giá trị (`tone`, `variant`...) lấy từ bảng đăng ký, lớp độ rộng ô, lớp cũ của schema (tới chặng 6), lớp trạng thái, và lớp lỗi khi kho có lỗi ở `bind`. */
+function renderClassList(node, ctx) {
+  var name = uiCatalogNameOf(node);
+  var classes = uiCatalogLayoutClasses(name).concat(uiCatalogValueClasses(name, node));
+  var cell = uiCatalogCellClass(node.spatialConfig && node.spatialConfig.width);
+  if (cell) { classes = classes.filter(function (c) { return c.indexOf('shin-w-') !== 0; }).concat(cell); }
+  if (node.className) { classes.push(node.className); }
+  if (node.menu) { classes.push('shin-has-menu'); }
+  if (node.role === 'icon' && node.toggle) { classes.push('shin-toggle'); }
+  if (node.bind && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
+  return classes.join(' ');
 }
 
 /** Các adapter có thể đặt dấu nhận diện sự kiện qua Block, nhưng không tự ghép thuộc tính HTML. */
@@ -127,11 +129,11 @@ function renderActionAttrs(node) {
   return ra;
 }
 
-/** Thuộc tính của thẻ ngoài, theo vai: `card` nhường style không gian cho thẻ ruột để hàng tiêu đề không cuộn mất; `field` không nhận `data-action` vì việc của trường là bút chì cạnh nhãn; `standaloneControl` để `data-*`, `action`, `pick` cho chính ô bên trong; nút cần `type="button"` để khỏi tự gửi form. */
+/** Thuộc tính thẻ ngoài theo vai: `card` nhường style không gian cho thẻ ruột để tiêu đề không cuộn mất; `field` không nhận `data-action` (việc của trường là bút chì cạnh nhãn); `standaloneControl` để thuộc tính cho ô bên trong; nút cần `type="button"`. */
 function renderNodeAttrs(node, ctx) {
   var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
+  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : renderAttr('id', node.id) + renderAttr('class', renderClassList(node, ctx)));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
   if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
@@ -140,12 +142,12 @@ function renderNodeAttrs(node, ctx) {
   if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
   if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled'; }
   if (node.hidden) { ra += ' hidden'; }
-  if (node.role !== 'check' && !rieng) { ra += renderAttr('data-pick', node.pick); }
+  if (!rieng) { ra += renderAttr('data-pick', node.pick); }
 
   return ra;
 }
 
-/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`: thân màn FBM lúc công tắc tổng tắt) hoặc khi có việc đang chạy (khóa `<action>:<pick>` nằm trong `ctx.busy`). Một chỗ quyết, để nút không tự khóa trên DOM rồi bị lượt so khớp sau mở ra. */
+/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`: thân màn FBM lúc công tắc tổng tắt) hoặc khi có việc đang chạy (khóa `<action>:<pick>` nằm trong `ctx.busy`). Một chỗ quyết, để lượt vẽ sau không mở lại nút. */
 function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || (node.action && ctx && ctx.busy && ctx.busy[node.action + (node.pick ? ':' + node.pick : '')])); }
 
 /** Gọi một hàm slot theo tên rồi vẽ các Block nó dựng. Tài liệu 04 Phần 6: hàm slot trả về node, không bao giờ trả về chuỗi HTML. */
@@ -424,14 +426,10 @@ var RENDER_INNER_BY_ROLE = {
   card: renderCardInner,
   row: renderChildren,
   text: function (node) { return renderEscape(node.text); },
-  field: renderFieldInner,
+  field: function (node, ctx) { return node.elements ? renderFieldControl(node, ctx) : renderFieldInner(node, ctx); },
   standaloneControl: renderStandaloneControlInner,
   button: function (node) { return '<span class="shin-btn-label">' + renderEscape(node.label) + '</span>' + renderMenuCaret(node); },
-  /**
-   * Glyph **và** chữ, cả hai khi cả hai được khai — chứ không phải chọn một.
-   *
-   * Không khai gì thì chặn ngay: một nút không glyph không chữ vẫn nhận `data-action` và vẫn bấm được, nên nó là một chỗ bấm vô hình — loại lỗi chỉ lộ ra khi người dùng bấm trượt.
-   */
+  /** Glyph và chữ, cả hai khi cả hai được khai. Không khai gì thì chặn: nút rỗng vẫn bấm được là chỗ bấm vô hình. */
   icon: function (node) {
     if (!node.icon && !node.label) {
       throw new Error('Block vai "icon" không khai cả `icon` lẫn `label` — nút sẽ vẽ ra rỗng mà vẫn bấm được. Các glyph dùng được: ' + iconNames().join(', ') + '.');
@@ -439,13 +437,11 @@ var RENDER_INNER_BY_ROLE = {
     return (node.icon ? iconSvg(node.icon) : '')
       + (node.label ? '<span class="shin-btn-label">' + renderEscape(node.label) + '</span>' : '')
       + renderMenuCaret(node);
-  },
-  check: function (node) {
-    if (!node.pick) { throw new Error('Block vai "check" thiếu khóa `pick` — ô đánh dấu phải biết nó chọn bản ghi nào.'); }
-    return '<input type="checkbox" class="shin-check-box"' + renderAttr('data-pick', node.pick)
-      + renderAttr('aria-label', node.label || 'Chọn dòng') + '>';
   }
 };
+
+/** Ruột của node: vai lá mới tra `RENDER_LEAVES` (`client/ui/renderControls.html`), vai cũ tra bảng trên. */
+function renderInner(node, ctx) { return (RENDER_LEAVES[node.role] ? RENDER_LEAVES[node.role].inner : RENDER_INNER_BY_ROLE[node.role])(node, ctx); }
 
 /** Một Block thành chuỗi HTML. Có `id` thì cất vào sổ tra để `renderTarget` vẽ lại được đúng nút đó về sau. */
 function renderNode(node, ctx) {
@@ -454,8 +450,9 @@ function renderNode(node, ctx) {
   }
   if (node.id && node.role !== 'standaloneControl') { RENDER_INDEX.nodes[node.id] = node; }
 
-  var the = uiCatalogEntry(uiCatalogNameOf(node)).the;
-  return '<' + the + renderNodeAttrs(node, ctx) + '>' + RENDER_INNER_BY_ROLE[node.role](node, ctx) + '</' + the + '>';
+  var entry = uiCatalogEntry(uiCatalogNameOf(node));
+  var open = '<' + entry.tag + renderNodeAttrs(node, ctx) + (RENDER_LEAVES[node.role] ? RENDER_LEAVES[node.role].attrs(node, ctx) : '') + '>';
+  return entry.empty ? open : open + renderInner(node, ctx) + '</' + entry.tag + '>';
 }
 
 function renderNodes(nodes, ctx) {
@@ -533,7 +530,7 @@ function renderTarget(id) {
   var el = document.getElementById(id);
   if (!el) { throw new Error('Block "' + id + '" có trong sổ tra nhưng không có trên màn — màn đã bị vẽ lại mà sổ tra chưa theo.'); }
 
-  return renderMorph(el, RENDER_INNER_BY_ROLE[node.role](node, RENDER_INDEX.ctx));
+  return renderMorph(el, renderInner(node, RENDER_INDEX.ctx));
 }
 
 /** Đổi thuộc tính khai của Block `id` đã vẽ (`doi(node)` trả các thuộc tính mới) rồi vẽ lại vùng khung chứa nó qua bộ vẽ; dùng cho trạng thái đổi ngoài lượt vẽ màn, như đèn trên icon ⟳. Block không có trên màn thì không làm gì và trả `false`. */

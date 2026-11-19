@@ -14,62 +14,7 @@ const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
 const { dungHop } = require('../lib/dung-hop');
 const { section, check, checkThrows, ghiTruot, ghiDat, ghiLoiNap } = require('../lib/assert');
 
-/**
- * Một đầu dò cho mỗi cặp (vai, khóa): `nen` là phần khai tối thiểu để node vẽ được, `khoa` và `gia` là thứ thêm vào.
- *
- * Giá trị đầu dò chọn theo hai luật: phải hợp lệ với `Block` và với engine, và phải khác hẳn mặc định để chuỗi HTML đổi thấy được. Vai `check` bắt buộc có `pick` nên `pick` nằm luôn trong `nen` của nó và đầu dò của cặp (check, pick) đổi sang một mã khác.
- */
-const DAU_DO = [
-  // Sáu khóa chung. Kiểm trên vai `box` là đủ cho năm khóa đầu vì `renderNodeAttrs` xử lý chúng theo cùng một đường cho mọi vai;
-  // ba ngoại lệ có thật của hàm đó thì kiểm riêng ngay dưới, vì mỗi ngoại lệ là một quyết định thiết kế chứ không phải một chỗ bỏ sót.
-  { vai: 'box', khoa: 'id', nen: {}, gia: 'shin-thu' },
-  { vai: 'box', khoa: 'className', nen: {}, gia: 'shin-thu-lop' },
-  { vai: 'box', khoa: 'spatialConfig', nen: {}, gia: { maxHeight: 120 } },
-  { vai: 'box', khoa: 'action', nen: {}, gia: 'reloadAll' },
-  { vai: 'box', khoa: 'menu', nen: {}, gia: [{ label: 'Một mục', action: 'reloadAll' }] },
-  { vai: 'box', khoa: 'pick', nen: {}, gia: 'KH-001' },
-  { vai: 'box', khoa: 'data', nen: {}, gia: { 'test-key': 'value' } },
-  { vai: 'box', khoa: 'ariaValueNow', nen: {}, gia: '50' },
-  { vai: 'box', khoa: 'hidden', nen: {}, gia: true },
-
-  // Ba ngoại lệ của `renderNodeAttrs`: khóa không lên thẻ ngoài, nhưng phải lên thẻ trong — bỏ hẳn thì mới là lỗi.
-  { vai: 'card', khoa: 'spatialConfig', nen: {}, gia: { maxHeight: 120 } },
-  { vai: 'field', khoa: 'action', nen: { field: 'customer.note' }, gia: 'openNoteForm' },
-  { vai: 'check', khoa: 'pick', nen: { pick: 'GD-001' }, gia: 'GD-002' },
-
-  // Khóa riêng của từng vai. Ba vai chứa con nhận `elements`, bốn vai có chữ nhận `label`.
-  { vai: 'box', khoa: 'elements', nen: {}, gia: [{ role: 'text', text: 'con' }] },
-  { vai: 'row', khoa: 'elements', nen: {}, gia: [{ role: 'text', text: 'con' }] },
-  { vai: 'card', khoa: 'elements', nen: {}, gia: [{ role: 'text', text: 'con' }] },
-  { vai: 'card', khoa: 'title', nen: {}, gia: 'GHI CHÚ' },
-  { vai: 'card', khoa: 'titleActions', nen: {}, gia: [{ icon: 'pencil', label: 'Sửa', action: 'openNoteForm' }] },
-  { vai: 'text', khoa: 'text', nen: {}, gia: 'một dòng chữ' },
-  { vai: 'field', khoa: 'field', nen: { field: 'customer.note' }, gia: 'customer.phone' },
-  { vai: 'field', khoa: 'control', nen: { field: 'customer.note' }, gia: 'readText' },
-  { vai: 'field', khoa: 'readonly', nen: { field: 'customer.phone' }, gia: true },
-  { vai: 'field', khoa: 'width', nen: { field: 'customer.note' }, gia: '65%' },
-  { vai: 'field', khoa: 'label', nen: { field: 'customer.note' }, gia: 'Ghi chú riêng' },
-  { vai: 'icon', khoa: 'icon', nen: { icon: 'pencil' }, gia: 'trash' },
-  { vai: 'icon', khoa: 'tooltip', nen: { icon: 'pencil' }, gia: 'Sửa khách' },
-  { vai: 'icon', khoa: 'label', nen: { icon: 'pencil' }, gia: 'Sửa' },
-  { vai: 'icon', khoa: 'toggle', nen: { icon: 'pencil' }, gia: 'followSelection' },
-  { vai: 'button', khoa: 'label', nen: {}, gia: 'LƯU DỮ LIỆU' },
-  { vai: 'button', khoa: 'disabled', nen: { label: 'LƯU' }, gia: true },
-  { vai: 'icon', khoa: 'disabled', nen: { icon: 'pencil' }, gia: true },
-  { vai: 'check', khoa: 'label', nen: { pick: 'GD-001' }, gia: 'Chọn dòng này' }
-  ,{ vai: 'standaloneControl', khoa: 'kind', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'toggle' }
-  ,{ vai: 'standaloneControl', khoa: 'label', nen: { id: 'probe-control', kind: 'toggle' }, gia: 'Nhãn' }
-  ,{ vai: 'standaloneControl', khoa: 'inputType', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'password' }
-  ,{ vai: 'standaloneControl', khoa: 'value', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'y' }
-  ,{ vai: 'standaloneControl', khoa: 'placeholder', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'gợi ý' }
-  ,{ vai: 'standaloneControl', khoa: 'options', nen: { id: 'probe-control', kind: 'select', options: [{ value: 'a', label: 'A' }], value: 'a' }, gia: [{ value: 'b', label: 'B' }] }
-  ,{ vai: 'standaloneControl', khoa: 'disabled', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'pressed', nen: { id: 'probe-control', kind: 'toggle' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'readonly', nen: { id: 'probe-control', kind: 'textarea', value: 'x' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'group', nen: { id: 'probe-control', kind: 'radio', group: 'nhom-a', value: 'a' }, gia: 'nhom-b' }
-  ,{ vai: 'standaloneControl', khoa: 'ariaLabel', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'Ô thử' }
-  ,{ vai: 'standaloneControl', khoa: 'hidden', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }
-];
+const DAU_DO = require('./blockKeys/probes');
 
 /** Ngữ cảnh vẽ tối thiểu: một khách để trường có giá trị mà đổ ra. */
 const BOI_CANH = {
@@ -80,7 +25,9 @@ const BOI_CANH = {
 /** Một khai thành chuỗi HTML. Trả về thông báo lỗi thay vì để lỗi bay lên, để một đầu dò khai sai không giết cả nhóm ca. */
 function ve(hop, vai, khai) {
   try {
-    return hop.renderNode(hop.Block(khai, vai), BOI_CANH);
+    const that = {};
+    Object.keys(khai).forEach((k) => { that[k] = typeof khai[k] === 'function' ? khai[k](hop) : khai[k]; });
+    return hop.renderNode(vai === 'field' && that.input ? hop.Field(that) : hop.Block(that, vai), BOI_CANH);
   } catch (err) {
     return 'LỖI: ' + err.message;
   }

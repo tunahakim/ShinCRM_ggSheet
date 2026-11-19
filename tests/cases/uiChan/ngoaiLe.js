@@ -17,7 +17,7 @@ module.exports = {
   },
   'px': {
     'css screen/formScreen.html': 7,
-    'css style/components.html': 69,
+    'css style/components.html': 65,
     'css style/frame.html': 9,
     'css style/slots.html': 10,
     'css style/status.html': 2,
@@ -47,11 +47,9 @@ module.exports = {
     'classList sync/fbmSync.html': 2,
     'classList ui/combo.html': 3,
     'classList ui/inputs.html': 3,
-    'classList ui/listPicker.html': 2,
-    'classList ui/popupList.html': 11,
+    'classList ui/popupList.html': 9,
     'classList ui/progress.html': 2,
     'classList ui/unsavedChanges.html': 4,
-    'innerHTML ui/search.html': 2,
     'style ui/collapse.html': 3,
     'style ui/inputs.html': 2,
     'style ui/popupList.html': 10,
@@ -60,7 +58,6 @@ module.exports = {
   'gia-tri-o': {
     'schema/status/notices.html': 1,
     'sync/fbmSync.html': 6,
-    'ui/choiceMenu.html': 1,
     'ui/combo.html': 1,
     'ui/inputs.html': 1
   },
@@ -78,11 +75,9 @@ module.exports = {
     'sync/screens/results.html': 6,
     'sync/screens/run.html': 23,
     'sync/screens/settings.html': 71,
-    'ui/choiceMenu.html': 1,
     'ui/collapse.html': 2,
-    'ui/combo.html': 3,
-    'ui/menu.html': 4,
-    'ui/slots.html': 18,
+    'ui/menu.html': 1,
+    'ui/slots.html': 15,
     'ui/unsavedChanges.html': 12
   },
   'layout-rieng': {
@@ -101,14 +96,12 @@ module.exports = {
   },
   'ten-bo': {
     'schema/status/common.html': 5,
-    'sync/fbmSyncAuditScreen.html': 1,
     'sync/fbmSyncSettingsScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
     'sync/fbmSyncUiSchema.html': 30,
     'sync/screens/account.html': 3,
     'sync/screens/run.html': 2,
     'sync/screens/settings.html': 3,
-    'ui/slots.html': 1,
     'ui/unsavedChanges.html': 1
   },
   'row-group-con-la-row': {
@@ -151,6 +144,6 @@ module.exports = {
     'loi:noteForm': 1
   },
   'builder-nhan-class': {
-    'ui/uiBuilder.html': 9
+    'ui/uiBuilder.html': 8
   }
 };

@@ -13,16 +13,28 @@ const CSS_CHO_PHEP = ['tokens', 'components', 'frame'].map((t) => C + 'style/' +
 /** Nơi duy nhất được có số px. */
 const TEP_TOKEN = C + 'style/tokens.html';
 /** Bộ vẽ: nơi duy nhất được chạm `innerHTML`, `classList`, `.style` và ghi giá trị ô. */
-const BO_VE = [C + 'ui/renderEngine.html', C + 'vendor/'];
+const BO_VE = [C + 'ui/renderEngine.html', C + 'ui/renderControls.html', C + 'vendor/'];
 /** Lõi UI: nơi duy nhất được tạo `className`, ánh xạ vai sang lớp, khai bố cục. Thư viện trong `client/vendor/` là một phần của bộ vẽ, chép nguyên văn nên không theo luật đặt tên của repo. */
-const LOI_UI = ['uiCatalog', 'uiBuilder', 'uiClassMap', 'renderEngine', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
+const LOI_UI = ['uiCatalog', 'uiBuilder', 'uiComponents', 'uiClassMap', 'renderEngine', 'renderControls', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
 /** Tệp định nghĩa hạ tầng thông báo và dải chờ, được dùng hẹn giờ. */
 const LOI_THONG_BAO = [C + 'ui/notices.html', C + 'ui/progress.html'];
 /** Các từ tên màn không được nằm trong tên lớp CSS (tách theo dấu gạch ngang). */
 const TU_TEN_MAN = ['sync', 'status', 'act', 'fbm', 'note', 'conflict', 'audit', 'issues', 'customer', 'activity'];
 /** Tên hàm dựng của lõi và tên chuẩn của JavaScript; mọi tên PascalCase được gọi phải thuộc một trong hai. Bảng đăng ký danh mục ở chặng 4 thay danh sách đầu. */
-const HAM_DUNG = ['Block', 'Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Notice', 'Empty', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'StandaloneField'];
+/** Tên đã bỏ: màn không được gọi (luật `ten-bo`). Đứng trong danh sách tên dựng để một lần gọi chỉ bị đếm ở luật này, không đếm hai lần ở `ten-la`. */
+const TEN_BO = ['Box', 'Empty', 'StandaloneField'];
+/** Tên dựng màn được gọi: mọi dòng của bảng đăng ký `UI_CATALOG` (đọc thẳng từ nguồn, nên thêm component vào bảng là màn gọi được, không phải sửa thêm ở đây), hàm nền `Block`, và tên đã bỏ. */
+const HAM_DUNG = ['Block'].concat(tenTrongBang(), TEN_BO);
 const HAM_JS = ['String', 'Number', 'Boolean', 'Error', 'TypeError', 'RangeError', 'Date', 'Object', 'Array', 'Promise', 'RegExp', 'Symbol', 'Map', 'Set', 'Function', 'Proxy', 'Intl', 'Event', 'CustomEvent', 'MutationObserver'];
+
+/** Tên các dòng của `UI_CATALOG`: mỗi dòng bảng bắt đầu bằng hai dấu cách, tên PascalCase rồi `: {`. */
+function tenTrongBang() {
+  const nguon = require('fs').readFileSync(require('path').join(__dirname, '../../..', C, 'ui/uiCatalog.html'), 'utf8');
+  const bang = nguon.slice(nguon.indexOf('var UI_CATALOG = {'));
+  const ten = (bang.slice(0, bang.indexOf('\n};')).match(/^ {2}[A-Z]\w+(?=: \{)/gm) || []).map((t) => t.trim());
+  if (!ten.length) { throw new Error('Không đọc được dòng nào của UI_CATALOG trong uiCatalog.html; bộ quét tên không biết tên nào hợp lệ.'); }
+  return ten;
+}
 
 /** Phần tử kết thúc bằng `/` là cả một thư mục (thư viện chép vào `client/vendor/` là một phần của bộ vẽ). */
 const khopTep = (ds) => (tep) => ds.some((d) => (d.endsWith('/') ? tep.startsWith(d) : d === tep));
@@ -138,7 +150,7 @@ const LUAT = {
     });
   },
   /** Gọi tên đã chốt bỏ ở danh mục đích (mục 4): `Box` thành Block mang `id`, `Empty` bỏ, `StandaloneField` gộp vào `Field`. */
-  tenBo(c) { return quetMa(c,/(?<![\w.$])(?:Box|Empty|StandaloneField)\s*\(/, khopTep(LOI_UI)); }
+  tenBo(c) { return quetMa(c, new RegExp('(?<![\\w.$])(?:' + TEN_BO.join('|') + ')\\s*\\('), khopTep(LOI_UI)); }
 };
 
-module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS };
+module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS, TEN_BO };

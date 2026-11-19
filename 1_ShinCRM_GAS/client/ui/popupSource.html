@@ -1,0 +1,76 @@
+<script>
+/*
+ * Công cụ nguồn danh sách của họ popup: trả mục `{ value, label, meta, ... }` cho `PopupList.fill`, không chạm DOM của danh sách. Ba nguồn: tại chỗ (danh mục, `options` của trường hoặc của control độc lập), tìm khách, mục menu.
+ *
+ * Dòng gợi ý khách của ô tìm và của ô chọn khách trong form dựng từ cùng một hàm (`popupSourceCustomerItem`); chỉ khác chọn xong làm gì: ô tìm mở khách (`action`), ô chọn điền tên.
+ */
+
+/** Trần số dòng khách: ô tìm 20 (cuộn danh sách dài trong khung 300px chậm hơn gõ thêm một chữ), ô chọn trong form 11 (danh sách nằm giữa form, ngắn hơn để khỏi che ô). */
+var POPUP_SOURCE_CUSTOMER_LIMIT = { go: 20, fill: 11 };
+
+/**
+ * Tên hành động của mục menu ứng với núm nào trong `Prefs`. Bảng tường minh chứ không cắt chữ: `setActivityView` → `activityView` không cắt ra được.
+ */
+var POPUP_SOURCE_MENU_PREF = {
+  toggleFollowSelection: 'followSelection',
+  toggleAutoRenderView: 'autoRenderView',
+  setActivityView: 'activityView'
+};
+
+/** Bảng khai trường của một ô, tra từ `data-field`; `null` khi ô không gắn trường. */
+function popupSourceFieldDecl(el) {
+  var path = String(el.getAttribute('data-field') || '').split('.');
+  if (path.length !== 2 || typeof Schema === 'undefined' || !Schema || !Schema[path[0]]) { return null; }
+  return Schema[path[0]][path[1]] || null;
+}
+
+/**
+ * Nguồn tại chỗ: `options` của control độc lập, hoặc `options` / danh mục `Store` của trường. Hỏi bảng khai chứ không hỏi `data-source` trên thẻ, vì trường khai `options` thì thẻ không mang gì.
+ */
+function popupSourceOptions(el) {
+  if (el.hasAttribute('data-standalone-options')) {
+    return renderStandaloneOptions(el).map(function (o) { return { value: o.value, label: o.label }; });
+  }
+  var decl = popupSourceFieldDecl(el);
+  var list = !decl ? [] : decl.options || (decl.source && Store.categories && Store.categories[decl.source]) || [];
+  return list.map(function (v) { return { value: v, label: v }; });
+}
+
+/** Một dòng khách. `go` là tên hành động mở khách (ô tìm); không có thì dòng điền tên khách vào ô. */
+function popupSourceCustomerItem(c, go) {
+  var meta = [c.id];
+  if (c.phone) { meta.push(c.phone); }
+  if (c.province) { meta.push(c.province); }
+  var item = { value: c.companyName || '', label: c.companyName || '(chưa có tên)', meta: meta.join(' • '), deleted: (c.recordStatus || STORE_ACTIVE) === STORE_DELETED };
+  if (go) { item.action = go; item.pick = c.id; }
+  return item;
+}
+
+/**
+ * Tìm khách theo chữ gõ: `{ items, more, note }`, hoặc `null` khi chưa gõ gì (ô rỗng hay chỉ có dấu ngoặc kép, nên hỏi `storeSearchTokens` chứ không hỏi `normalizeText`) — lúc đó không hiện câu "không có khách nào khớp" vì câu đó sai.
+ */
+function popupSourceCustomers(text, go) {
+  if (!storeSearchTokens(text).length) { return null; }
+  var limit = go ? POPUP_SOURCE_CUSTOMER_LIMIT.go : POPUP_SOURCE_CUSTOMER_LIMIT.fill;
+  var found = Store.searchCustomers(text, limit + 1);
+  return { items: found.slice(0, limit).map(function (c) { return popupSourceCustomerItem(c, go); }), more: found.length > limit, note: 'Không có khách nào khớp.' };
+}
+
+/**
+ * Mục của một menu nổi (`RENDER_INDEX.menus[khóa]`), kèm dấu đọc từ `Prefs`: `toggle` thì tích theo bật/tắt, có `value` thì chấm tròn khi trùng nấc đang nhớ; không tra được núm thì mục thường, không dấu.
+ */
+function popupSourceMenu(key) {
+  var entries = RENDER_INDEX.menus[key];
+  if (!entries || !entries.length) {
+    throw new Error('Nút khai có menu nhưng sổ tra không còn mục nào (khóa "' + key + '"). Lượt vẽ vừa rồi và cú bấm này đang lệch nhau.');
+  }
+  return entries.map(function (m) {
+    var pref = POPUP_SOURCE_MENU_PREF[m.action];
+    var hasPref = !!pref && Object.prototype.hasOwnProperty.call(Prefs, pref);
+    var item = { value: m.value, label: m.label || '', action: m.action || '', mark: null, on: false };
+    if (hasPref && m.toggle) { item.mark = 'check'; item.on = Prefs[pref] === true; }
+    else if (hasPref && m.value !== undefined) { item.mark = 'radio'; item.on = Prefs[pref] === m.value; }
+    return item;
+  });
+}
+</script>

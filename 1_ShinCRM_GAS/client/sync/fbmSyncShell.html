@@ -102,11 +102,11 @@ function fbmSyncShellWarningBlocks(status) {
   var schema = FBM_SYNC_UI_SCHEMA.shell, blocks = [];
   schema.noticeKeys.forEach(function (key) {
     var notice = typeof NOTICES !== 'undefined' && NOTICES[key];
-    (notice && notice.blocks || []).forEach(function (block) { blocks.push(Notice({ kind: block.variant, text: block.lines.join(' ') })); });
+    (notice && notice.blocks || []).forEach(function (block) { blocks.push(Notice({ level: block.variant, text: block.lines.join(' ') })); });
   });
   if (blocks.length) { blocks.push(FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.ids.noticeDismiss, label: schema.noticeDismiss, className: uiResolveActionClass('edit', 'button'), action: 'syncNoticeDismiss' }))); }
-  ((status && status.warnings) || []).concat((status && status.issues) || []).forEach(function (item) { blocks.push(Notice({ kind: item.level, text: item.text })); });
-  if (fbmSyncShellEnabled(status) && status && status.usernameMismatch === true) { blocks.push(Notice({ kind: 'warning', text: FBM_SYNC_ACCOUNT_SCHEMA.connection.usernameMismatchBanner })); }
+  ((status && status.warnings) || []).concat((status && status.issues) || []).forEach(function (item) { blocks.push(Notice({ level: item.level, text: item.text })); });
+  if (fbmSyncShellEnabled(status) && status && status.usernameMismatch === true) { blocks.push(Notice({ level: 'warning', text: FBM_SYNC_ACCOUNT_SCHEMA.connection.usernameMismatchBanner })); }
   return blocks;
 }
 /** Người dùng bỏ dòng báo của màn FBM. */

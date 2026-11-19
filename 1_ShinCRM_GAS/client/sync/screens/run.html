@@ -50,19 +50,19 @@ function fbmSyncRunModeBlock(status) {
 /** Băng cảnh báo phạm vi giới hạn (`scopeNotice` GAS dựng cả chữ), để người dùng luôn thấy lượt chạy chỉ chạy cho những khách nào. */
 function fbmSyncRunScopeBlocks(status) {
   var notice = status && status.scopeNotice;
-  return notice ? [Notice({ kind: notice.level, text: notice.text })] : [];
+  return notice ? [Notice({ level: notice.level, text: notice.text })] : [];
 }
 /** Lời báo máy chạy nền GAS trả (chưa giao máy, máy giao im quá ngưỡng, máy vừa tự nhận) kèm nút mở thẳng khối máy nền ở Cài đặt phiên. */
 function fbmSyncRunMachineBlocks(status) {
   var notice = status && status.backgroundMachine && status.backgroundMachine.notice, schema = FBM_SYNC_RUN_SCHEMA.machine;
   if (!notice) { return []; }
-  return [Notice({ kind: notice.level, text: notice.text }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.settingsId, label: schema.settings, className: uiResolveActionClass('edit', 'button'), action: 'syncScreen', pick: 'machine', data: { value: 'settings' } }))];
+  return [Notice({ level: notice.level, text: notice.text }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.settingsId, label: schema.settings, className: uiResolveActionClass('edit', 'button'), action: 'syncScreen', pick: 'machine', data: { value: 'settings' } }))];
 }
 /** Tập bản ghi chờ chấp thuận theo cổng chặng đẩy GAS (`status.pendingApproval`); nút Chấp thuận mang dấu tập đang hiện, GAS chỉ nhận khi dấu còn khớp. */
 function fbmSyncRunApprovalBlocks(status) {
   var pending = status && status.pendingApproval, schema = FBM_SYNC_RUN_SCHEMA.approval;
   if (!pending) { return []; }
-  return [Notice({ kind: 'warning', text: schema.text(pending.count) }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('approve', 'button'), action: 'fbmPushApprove', data: { value: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) }))];
+  return [Notice({ level: 'warning', text: schema.text(pending.count) }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('approve', 'button'), action: 'fbmPushApprove', data: { value: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) }))];
 }
 function fbmSyncRunDetailsBlocks(status) {
   var reset = fbmSyncRunScopeBlocks(status).concat(fbmSyncRunMachineBlocks(status), fbmSyncRunApprovalBlocks(status), fbmSyncRunResetBlocks(status), fbmSyncRunForceLoginBlocks(status));

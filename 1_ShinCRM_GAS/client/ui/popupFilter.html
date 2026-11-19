@@ -1,0 +1,36 @@
+<script>
+/*
+ * Công cụ lọc theo chữ gõ của họ popup: nhận danh sách mục và chữ, trả danh sách đã lọc và có nên sáng dòng đầu. Không chạm DOM, không biết mục đến từ đâu.
+ *
+ * Lọc bằng `normalizeText` và `indexOf` nên gõ `ha noi` ra `Hà Nội`, gõ `thep` ra `Công ty thép Việt`. Mở lại một ô đã điền (`mode` `open`) mà chữ đang có khớp đúng một mục thì hiện cả danh sách, mục đó lên đầu: thấy ngay giá trị hiện tại mà vẫn đổi được.
+ */
+
+function popupFilterLabel(item) {
+  return normalizeText(item.label === undefined ? item.value : item.label);
+}
+
+/** Có mục khớp đúng chữ đang gõ hay không. */
+function popupFilterExact(items, text) {
+  var needle = normalizeText(text);
+  return !!needle && items.some(function (item) { return popupFilterLabel(item) === needle; });
+}
+
+/**
+ * Sáng dòng đầu khi có dòng và: dòng mở đối tượng (`go`, ô tìm khách: gõ xong Enter là ra khách), hoặc chữ khớp đúng một mục, hoặc đang gõ (`mode` `search`) có chữ. Ô rỗng không sáng: Enter cho qua ô là điền bừa mục đầu.
+ */
+function popupFilterMarkFirst(items, text, mode, go) {
+  if (!items.length) { return false; }
+  return !!go || popupFilterExact(items, text) || (mode === 'search' && !!normalizeText(text));
+}
+
+/** `{ items, markFirst }` theo chữ `text`; `mode` là `open` (vừa mở) hoặc `search` (đang gõ). */
+function popupFilter(items, text, mode) {
+  var needle = normalizeText(text);
+  var query = mode === 'open' && (!needle || popupFilterExact(items, text)) ? '' : needle;
+  var out = items.filter(function (item) { return !query || popupFilterLabel(item).indexOf(query) !== -1; });
+  for (var i = 1; needle && i < out.length; i += 1) {
+    if (popupFilterLabel(out[i]) === needle) { out.unshift(out.splice(i, 1)[0]); break; }
+  }
+  return { items: out, markFirst: popupFilterMarkFirst(out, text, mode, false) };
+}
+</script>

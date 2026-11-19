@@ -167,7 +167,7 @@ function chay(so) {
 
   hop.screenViewSetSelectionMiss({ kind: 'empty' });
   check(so, 'hàng không có mã khách: báo hàng này không có khách nào bằng khung thông tin, ẩn card ghi chú và lịch sử',
-    [els['sidebar-info'].innerHTML.indexOf('Hàng này không có khách nào.') > 0, els['sidebar-info'].innerHTML.indexOf('shin-notice-pending') > 0, els['sidebar-body'].innerHTML],
+    [els['sidebar-info'].innerHTML.indexOf('Hàng này không có khách nào.') > 0, els['sidebar-info'].innerHTML.indexOf('shin-notice-info') > 0, els['sidebar-body'].innerHTML],
     [true, true, '']);
   hop.screenViewSetCustomer('CUS-000001');
   check(so, 'chọn khách bằng đường khác thì câu báo hàng trống mất',

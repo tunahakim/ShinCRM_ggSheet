@@ -6,7 +6,7 @@ const { nguonDongBo } = require('../../lib/sidebar/tep-dong-bo');
 function chay(so) {
   section('Component lõi — nhịp khoảng cách');
   const { source, all } = nguonDongBo();
-  const common = docTep('client/ui/uiBuilder.html');
+  const common = docTep('client/ui/uiBuilder.html') + docTep('client/ui/uiComponents.html');
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
   const sidebar = docTep('client/Sidebar.html');

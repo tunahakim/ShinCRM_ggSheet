@@ -65,15 +65,15 @@ function inputsFocusNext(el) {
 /**
  * Phím Enter trong một ô nhập.
  *
- * Ba chỗ nhường phím: ô nhiều dòng (Enter ở đó là xuống dòng thật), ô combo đang mở danh sách (`combo.html` chọn mục trước), và mọi thẻ không phải ô nhập.
+ * Bốn chỗ nhường phím: đang ghép chữ có dấu (Enter là chốt chữ), ô nhiều dòng (Enter là xuống dòng thật), ô combo đang mở danh sách (`combo.html` chọn mục trước), và mọi thẻ không phải ô nhập.
  */
 function inputsKeydown(e) {
-  if (e.key !== 'Enter' || e.shiftKey) { return; }
+  if (e.key !== 'Enter' || e.shiftKey || popupKeyComposing(e)) { return; }
 
   var el = e.target;
   if (!el || !el.getAttribute || !el.getAttribute('data-field')) { return; }
   if (el.tagName === 'TEXTAREA') { return; }
-  if (typeof comboIsOpen === 'function' && comboWrap(el) && comboIsOpen(el)) { return; }
+  if (comboWrap(el) && comboIsOpen(el)) { return; }
 
   e.preventDefault();
   inputsFocusNext(el);

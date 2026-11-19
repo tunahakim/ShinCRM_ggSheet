@@ -36,7 +36,7 @@ function chay(so) {
 
   check(so, 'builder từ chối `style` và khóa lạ ở mọi component', ten.filter((t) => nhan(hop, t, 'style') || nhan(hop, t, 'khoaLa')), []);
   check(so, 'chỉ component còn khai tham số cũ mới nhận `className`',
-    ten.filter((t) => nhan(hop, t, 'className')), ten.filter((t) => (hop.UI_CATALOG[t].cu || []).indexOf('className') >= 0));
+    ten.filter((t) => nhan(hop, t, 'className')), ten.filter((t) => (hop.UI_CATALOG[t].legacyParams || []).indexOf('className') >= 0));
   check(so, 'mỗi vai có đúng một component gốc, và Block(spec, vai) dựng đúng nó',
     hop.BLOCK_ROLES.map((v) => hop.Block({}, v).component), hop.BLOCK_ROLES.map((v) => hop.BLOCK_ROLE_COMPONENTS[v]));
 
@@ -45,7 +45,7 @@ function chay(so) {
   check(so, 'mọi lớp bố cục của bảng có luật trong components.html', hop.uiCatalogAllLayoutClasses().filter((lop) => !css.has(lop)), []);
 
   check(so, 'ngầm định Block khai một lần: dọc, giãn ngang, khoảng cấp khối, không đệm',
-    [L('Box'), L('CardBody')], ['shin-b shin-box shin-l-v shin-l-gap-block', 'shin-b shin-card-body shin-l-v shin-l-gap-block']);
+    [L('Box'), L('CardBody')], ['shin-b shin-box shin-l-v shin-l-gap-block', 'shin-b shin-l-v shin-l-gap-block']);
   check(so, 'phần tử lá không mang lớp bố cục xếp con', [L('Text'), L('Button')], ['shin-b shin-text', 'shin-b shin-button']);
 
   check(so, 'độ rộng ô: bốn giá trị có tên ra lớp, giá trị cũ px/% không ra lớp (bộ vẽ cũ còn đặt style)',

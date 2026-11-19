@@ -1,0 +1,175 @@
+<script>
+/*
+ * Hàm dựng của các component trong bảng đăng ký `UI_CATALOG` mà màn gọi. Tài liệu 04 Phần 4.
+ *
+ * Component ghép (HeaderRow, KeyValue, ListItem, Steps, Tabs, Table, LogCard...) chỉ xếp các dòng khác của bảng thành cây, không có phần vẽ riêng và không tự chọn lớp: bố cục và lớp do bảng quyết, nên hai màn dùng cùng component luôn giống nhau. Khóa màn truyền được kiểm theo `params` của component ngoài; node bên trong dựng bằng `uiNode` vì khóa của chúng do hàm ghép đặt, không do màn.
+ *
+ * Tệp không vẽ và không chạm DOM.
+ */
+
+/** Kiểm khóa của màn theo component ngoài rồi dựng node của dòng `name` với các con đã ghép. */
+function uiCompose(outer, spec, name, extra) {
+  var s = spec || {};
+  blockCheckKeys(outer, s);
+  return uiNode(name, Object.assign({ id: s.id, hidden: s.hidden }, extra));
+}
+
+/** Mảng con bắt buộc là mảng, để một chữ gõ sai không lặng lẽ thành component rỗng. */
+function uiComponentList(outer, key, value) {
+  if (value === undefined || value === null) { return []; }
+  if (!Array.isArray(value)) { throw new Error('Component "' + outer + '" cần `' + key + '` là mảng, đang nhận ' + typeof value + '.'); }
+  return value;
+}
+
+/** Khung chứa của cả màn, xếp các khối theo nhịp cấp "khối". */
+function Page(spec) { return uiBlock('Page', Array.isArray(spec) ? { elements: spec } : spec); }
+
+/** Tiêu đề; `level` 2 là tiêu đề phần con, thấp hơn tiêu đề Card. */
+function Title(spec) { return uiBlock('Title', typeof spec === 'string' ? { text: spec } : spec); }
+
+/** Một dòng thông báo; `level`: info, pending, success, warning, error. */
+function Notice(spec) { return uiBlock('Notice', typeof spec === 'string' ? { text: spec } : spec); }
+
+/** Nhãn nhỏ (chip) như "Đã xóa". */
+function Badge(spec) { return uiBlock('Badge', typeof spec === 'string' ? { text: spec } : spec); }
+
+/** Nút chỉ có glyph, có thể kèm chữ; `menu` mở menu nổi. */
+function IconButton(spec) { return uiBlock('IconButton', spec); }
+
+/** Ô thụt lề đứng đầu Row để phân cấp; bề rộng luôn là token thụt lề nên không nhận tham số. */
+function Indent() { return uiBlock('Indent', {}); }
+
+/** Ô nhập một dòng, gắn trường kho bằng `bind`. */
+function Input(spec) { return uiBlock('Input', spec); }
+
+/** Ô nhập nhiều dòng, gắn trường kho bằng `bind`. */
+function Textarea(spec) { return uiBlock('Textarea', spec); }
+
+/** Công tắc bật/tắt; bấm gửi `action` với giá trị sau khi bấm. */
+function Toggle(spec) { return uiBlock('Toggle', spec); }
+
+/** Ô đánh dấu (`kind: 'checkbox'`) hoặc nút tròn chọn một trong nhóm (`kind: 'radio'`, cần `group`). */
+function Check(spec) {
+  if (spec && spec.kind === 'radio' && !spec.group) { throw new Error('Check kiểu radio cần `group` để các nút cùng nhóm loại trừ nhau.'); }
+  return uiBlock('Check', spec);
+}
+
+/** Thanh tiến trình; `value` là phần trăm 0–100, bỏ trống là chạy vô định. */
+function Progress(spec) { return uiBlock('Progress', spec || {}); }
+
+/** Field dạng ô dựng sẵn: nhãn, ô, lời giải thích; `horizontal` đặt nhãn trái ô phải. Vỏ là dòng `FieldControl`/`FieldInline` (không cờ `input`), vì ô nhập là node con mang `bind`, không phải vỏ. Lỗi của ô do bộ vẽ đọc ở kho theo `bind`. */
+function uiFieldControl(spec) {
+  var input = spec.input;
+  if (!input || !input.role || !UI_CATALOG[input.component] || !UI_CATALOG[input.component].input) {
+    throw new Error('Field cần `input` là một ô dựng sẵn (Input, Textarea, Toggle, Check).');
+  }
+  return uiCompose('Field', spec, spec.horizontal ? 'FieldInline' : 'FieldControl', { label: spec.label, hint: spec.hint, elements: [input] });
+}
+
+/** Hàng tiêu đề: tiêu đề lấp đầy, nhóm hành động sát phải. */
+function HeaderRow(spec) {
+  var s = spec || {};
+  var cells = [Title({ text: s.title || '', level: s.level })];
+  var actions = uiComponentList('HeaderRow', 'actions', s.actions);
+  if (actions.length) { cells.push(ActionBar({ actions: actions })); }
+  return uiCompose('HeaderRow', s, 'HeaderRow', { elements: cells });
+}
+
+/** Dãy nút: ngang sát phải và xuống dòng khi hết chỗ, hoặc dọc căn giữa khi `vertical`. */
+function ActionBar(spec) {
+  var s = Array.isArray(spec) ? { actions: spec } : (spec || {});
+  return uiCompose('ActionBar', s, s.vertical ? 'ActionStack' : 'ActionBar', { elements: uiComponentList('ActionBar', 'actions', s.actions) });
+}
+
+/** Các cặp nhãn – giá trị, mỗi cặp một Row: nhãn mờ một phần, giá trị hai phần. */
+function KeyValue(spec) {
+  var s = spec || {};
+  var rows = uiComponentList('KeyValue', 'items', s.items).map(function (item) {
+    return uiNode('Row', { elements: [
+      uiNode('Text', { text: item.label, tone: 'muted', spatialConfig: { width: { ratio: 1 } } }),
+      uiNode('Text', { text: item.value === null || item.value === undefined ? '' : String(item.value), spatialConfig: { width: { ratio: 2 } } })
+    ] });
+  });
+  return uiCompose('KeyValue', s, 'KeyValue', { elements: rows });
+}
+
+/** Một dòng danh sách: phần chính (chữ chính, chữ phụ mờ, các nhãn nhỏ) lấp đầy, hành động sát phải. */
+function ListItem(spec) {
+  var s = spec || {};
+  var main = [uiNode('Text', { text: s.title || '' })];
+  if (s.subtitle) { main.push(uiNode('Text', { text: s.subtitle, tone: 'muted' })); }
+  var badges = uiComponentList('ListItem', 'badges', s.badges);
+  if (badges.length) { main.push(uiNode('ActionBar', { elements: badges })); }
+  var cells = [uiNode('Stack', { elements: main })];
+  var actions = uiComponentList('ListItem', 'actions', s.actions);
+  if (actions.length) { cells.push(ActionBar({ actions: actions })); }
+  return uiCompose('ListItem', s, 'ListItem', { elements: cells });
+}
+
+/** Dấu của từng trạng thái bước. */
+var UI_STEP_MARKS = { pending: '○', running: '●', done: '✓', error: '✕' };
+
+/** Các bước của một tiến trình; mỗi bước `{ label, tone }` với tone pending, running, done, error. */
+function Steps(spec) {
+  var s = spec || {};
+  var rows = uiComponentList('Steps', 'steps', s.steps).map(function (step) {
+    var tone = step.tone || 'pending';
+    return uiNode('Step', { tone: tone, elements: [
+      uiNode('Text', { text: UI_STEP_MARKS[tone], spatialConfig: { width: 'fit' } }),
+      uiNode('Text', { text: step.label })
+    ] });
+  });
+  return uiCompose('Steps', s, 'Steps', { elements: rows });
+}
+
+/** Thanh thẻ chuyển và vùng nội dung của thẻ đang chọn; bấm thẻ gửi `action` với `pick` là giá trị thẻ. */
+function Tabs(spec) {
+  var s = spec || {};
+  var tabs = uiComponentList('Tabs', 'tabs', s.tabs).map(function (tab) {
+    return uiNode('Tab', { label: tab.label, action: s.action, pick: String(tab.value), variant: String(tab.value) === String(s.current) ? 'current' : 'normal' });
+  });
+  return uiCompose('Tabs', s, 'Tabs', { elements: [uiNode('TabBar', { elements: tabs }), uiNode('Page', { elements: uiComponentList('Tabs', 'elements', s.elements) })] });
+}
+
+/** Bảng: `columns` là `[{ label, number }]`, `rows` là mảng các mảng chữ; cột `number` căn phải. */
+function Table(spec) {
+  var s = spec || {};
+  var columns = uiComponentList('Table', 'columns', s.columns);
+  var row = function (cells, variant) {
+    return uiNode('TableRow', { variant: variant, elements: columns.map(function (col, i) {
+      var v = cells[i];
+      return uiNode('TableCell', { text: v === null || v === undefined ? '' : String(v), variant: col.number ? 'number' : 'normal' });
+    }) });
+  };
+  var rows = [row(columns.map(function (col) { return col.label; }), 'head')].concat(uiComponentList('Table', 'rows', s.rows).map(function (cells) { return row(cells, 'normal'); }));
+  return uiCompose('Table', s, 'Table', { elements: rows });
+}
+
+/** Nội dung thu gọn còn `lines` dòng, kèm nút "Xem thêm" do `client/ui/collapse.html` gắn. */
+function Collapse(spec) {
+  var s = spec || {};
+  return uiCompose('Collapse', s, 'Collapse', { spatialConfig: { overflow: 'collapse', collapsedLines: s.lines }, elements: uiComponentList('Collapse', 'elements', s.elements) });
+}
+
+/**
+ * Thẻ liệt kê dòng chữ chẩn đoán (trạng thái, kiểm tra, kết quả): tiêu đề, các dòng `{ text, tone }`, tối đa `limit` dòng mỗi trang, nút trang trước/sau gửi `pageAction` với `pick` là số trang.
+ *
+ * Trang ngoài khoảng thì kéo về trang gần nhất, vì số dòng đổi giữa hai lượt vẽ là chuyện thường (lần kiểm sau ít lỗi hơn).
+ */
+function LogCard(spec) {
+  var s = spec || {};
+  var lines = uiComponentList('LogCard', 'lines', s.lines);
+  var limit = s.limit > 0 ? Math.floor(s.limit) : lines.length || 1;
+  var pages = Math.max(1, Math.ceil(lines.length / limit));
+  var page = Math.min(Math.max(0, Math.floor(s.page || 0)), pages - 1);
+  var shown = lines.slice(page * limit, (page + 1) * limit).map(function (line) { return uiNode('Text', { text: line.text, tone: line.tone }); });
+  if (pages > 1) {
+    if (!s.pageAction) { throw new Error('LogCard có ' + pages + ' trang mà thiếu `pageAction` để chuyển trang.'); }
+    shown.push(uiNode('ActionBar', { elements: [
+      uiNode('Button', { label: 'Trang trước', action: s.pageAction, pick: String(page - 1), disabled: page === 0 }),
+      uiNode('Button', { label: 'Trang sau', action: s.pageAction, pick: String(page + 1), disabled: page === pages - 1 })
+    ] }));
+  }
+  return uiCompose('LogCard', s, 'LogCard', { title: s.title, tone: s.tone, elements: shown });
+}
+</script>

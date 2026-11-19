@@ -19,14 +19,14 @@ function fbmSyncSettingsNoticeBlocks(scope, fallback) {
   var notice = (fbmSyncUi().settingsNotices || {})[scope] || fallback, message = notice && notice.message;
   var corrupt = fbmSyncCorruptBlocks((FBM_SYNC_CONFIG_CARDS[scope === 'login' ? 'loginPolicy' : scope] || {}).sections || []);
   if (!message) { return corrupt; }
-  return [Notice({ kind: notice.kind, text: String(message) })].concat(corrupt);
+  return [Notice({ level: notice.kind, text: String(message) })].concat(corrupt);
 }
 /** Mỗi phần cài đặt khóa hỏng một lời báo kèm nút đặt về mặc định; GAS đặt lại rồi trả cài đặt mới, Sidebar không tự dựng giá trị. */
 function fbmSyncCorruptBlocks(sections) {
   var schema = FBM_SYNC_SETTINGS_SCHEMA.corrupt, blocks = [];
   ((FBM_SYNC_CLIENT.syncSettings || {}).corrupt || []).forEach(function (item) {
     if (sections.indexOf(item.section) < 0) { return; }
-    blocks.push(Notice({ kind: 'error', text: item.label + ': ' + item.message }));
+    blocks.push(Notice({ level: 'error', text: item.label + ': ' + item.message }));
     blocks.push(Button({ id: schema.resetIdPrefix + item.section, label: schema.reset, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(), action: 'syncResetSection', pick: item.section }));
   });
   return blocks;
@@ -42,7 +42,7 @@ function fbmSyncSettingsSchedulerNotice(status) {
   return { kind: status.phase === 'error' ? FBM_SYNC_SETTINGS_SCHEMA.notice.errorKind : FBM_SYNC_SETTINGS_SCHEMA.notice.infoKind, message: String(status.message) };
 }
 function fbmSyncRelayStateBlocks() {
-  return [FBM_SYNC_CLIENT.relayConfigured ? Text({ className: uiSyncClass('settings', 'relayPass'), text: FBM_SYNC_SETTINGS_SCHEMA.notice.relayOk }) : Notice({ kind: FBM_SYNC_SETTINGS_SCHEMA.notice.warningKind, text: FBM_SYNC_SETTINGS_SCHEMA.notice.relayMissing })];
+  return [FBM_SYNC_CLIENT.relayConfigured ? Text({ className: uiSyncClass('settings', 'relayPass'), text: FBM_SYNC_SETTINGS_SCHEMA.notice.relayOk }) : Notice({ level: FBM_SYNC_SETTINGS_SCHEMA.notice.warningKind, text: FBM_SYNC_SETTINGS_SCHEMA.notice.relayMissing })];
 }
 function fbmSyncSettingsExtensionBlocks() {
   var extension = fbmSyncConfigDraft('extension', fbmSyncSettingsSection('fbm_extension') || {}), pollDisabled = fbmSyncConfigControlDisabled('extension', 'pollMinutes'), startupDisabled = fbmSyncConfigControlDisabled('extension', 'runOnStartup');
@@ -81,8 +81,8 @@ function fbmSyncSettingsMachineBlocks(status) {
   var schema = FBM_SYNC_SETTINGS_SCHEMA.machine, machine = status && status.backgroundMachine, local = FBM_SYNC_CLIENT.localMachine || {};
   var mine = !!machine && !!local.machineId && local.machineId === machine.machineId, busy = FBM_SYNC_CLIENT.machineBusy === true;
   var notice = fbmSyncSettingsNoticeBlocks('machine');
-  if (machine && machine.notice) { notice.push(Notice({ kind: machine.notice.level, text: machine.notice.text })); }
-  if (local.error) { notice.push(Notice({ kind: FBM_SYNC_SETTINGS_SCHEMA.notice.errorKind, text: schema.noExtension + local.error })); }
+  if (machine && machine.notice) { notice.push(Notice({ level: machine.notice.level, text: machine.notice.text })); }
+  if (local.error) { notice.push(Notice({ level: FBM_SYNC_SETTINGS_SCHEMA.notice.errorKind, text: schema.noExtension + local.error })); }
   var state = !machine ? [Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: schema.loading })]
     : !machine.assigned ? [Text({ text: schema.none })]
     : [Text({ text: schema.nameLabel + machine.name + (mine ? schema.thisMachine : '') }), Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: schema.lastAskLabel + (machine.lastAskAt ? fieldLogicNow(new Date(machine.lastAskAt)) : schema.lastAskNever) })];

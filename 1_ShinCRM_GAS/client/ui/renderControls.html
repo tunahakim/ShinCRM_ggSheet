@@ -1,0 +1,70 @@
+<script>
+/*
+ * Phần lá của các vai mới trong bảng đăng ký: thuộc tính riêng và phần ruột của tiêu đề, nhãn nhỏ, ô thụt lề, ô nhập, công tắc, ô đánh dấu, thanh tiến trình; cùng ruột của `Field` dạng ô dựng sẵn. Thuộc bộ vẽ: `renderNode` của `renderEngine` gọi bảng này, thẻ ngoài và lớp vẫn do `renderEngine` đọc từ bảng đăng ký.
+ *
+ * Không chạm DOM; ô nhập mang `data-field` là hình DOM của `bind`, nên bộ nghe chung ghi mỗi phím gõ vào kho mà không cần bảng tra mã ô.
+ */
+
+/** Ba kiểu ô một dòng; kiểu khác thì ném lỗi chứ không lặng lẽ thành ô chữ. */
+var RENDER_INPUT_TYPES = ['text', 'password', 'number'];
+
+function renderTextValue(v) { return v === null || v === undefined ? '' : v; }
+
+/** Thuộc tính chung của mọi ô gắn kho: trường kho, nhãn đọc màn hình, khóa. */
+function renderBindAttrs(node, ctx) {
+  return renderAttr('data-field', node.bind) + renderAttr('aria-label', node.label) + (renderLocked(node, ctx) ? ' disabled' : '');
+}
+
+/** Ruột tiến trình: có phần trăm thì vạch dài theo số, không thì vạch chạy vô định. */
+function renderProgressInner(node) {
+  if (node.value === null || node.value === undefined) { return '<div class="shin-loading-fill is-indeterminate"></div>'; }
+  var n = Math.max(0, Math.min(100, Number(node.value)));
+  if (isNaN(n)) { throw new Error('Progress nhận `value` là phần trăm 0–100, đang nhận "' + node.value + '".'); }
+  return '<div class="shin-loading-fill" style="width: ' + n + '%"></div>';
+}
+
+/** Bảng lá theo vai: `attrs` thêm vào thẻ ngoài, `inner` là phần ruột (thẻ rỗng thì bỏ qua). */
+var RENDER_LEAVES = {
+  title: { attrs: function () { return ''; }, inner: function (node) { return renderEscape(node.text); } },
+  badge: { attrs: function () { return ''; }, inner: function (node) { return renderEscape(node.text); } },
+  indent: { attrs: function () { return ' aria-hidden="true"'; }, inner: function () { return ''; } },
+  input: {
+    attrs: function (node, ctx) {
+      var type = String(node.inputType || 'text');
+      if (RENDER_INPUT_TYPES.indexOf(type) < 0) { throw new Error('Input chỉ nhận inputType ' + RENDER_INPUT_TYPES.join(', ') + ', đang nhận "' + type + '".'); }
+      return renderAttr('type', type) + ' value="' + renderEscape(renderTextValue(node.value)) + '"' + renderAttr('placeholder', node.placeholder)
+        + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '');
+    },
+    inner: function () { return ''; }
+  },
+  textarea: {
+    attrs: function (node, ctx) { return ' rows="1"' + renderAttr('placeholder', node.placeholder) + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : ''); },
+    inner: function (node) { return renderEscape(renderTextValue(node.value)); }
+  },
+  toggle: {
+    attrs: function (node, ctx) { return ' type="button"' + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + renderBindAttrs(node, ctx); },
+    inner: function (node) { return '<span class="shin-toggle-label">' + (node.pressed ? 'ON' : 'OFF') + '</span><span class="shin-toggle-knob"></span>'; }
+  },
+  check: {
+    attrs: function (node, ctx) {
+      return renderAttr('type', node.kind === 'radio' ? 'radio' : 'checkbox') + renderAttr('name', node.group) + renderAttr('value', node.value)
+        + (node.pressed ? ' checked' : '') + renderBindAttrs(node, ctx);
+    },
+    inner: function () { return ''; }
+  },
+  progress: {
+    attrs: function (node) { return ' role="progressbar"' + renderAttr('aria-valuenow', node.value); },
+    inner: renderProgressInner
+  }
+};
+
+/** Ruột của `Field` dạng ô dựng sẵn: nhãn trỏ tới ô, ô, lời giải thích, rồi lỗi của ô đọc ở kho theo `bind` (tự mất khi kho hết lỗi). */
+function renderFieldControl(node, ctx) {
+  var input = node.elements[0];
+  var error = input.bind && ctx && ctx.errors ? ctx.errors[input.bind] : null;
+  var label = node.label === null ? '' : '<label' + renderAttr('class', uiCatalogLayoutClasses('Label').join(' ')) + renderAttr('for', input.id) + '>' + renderEscape(node.label) + '</label>';
+  return label + renderNodes(node.elements, ctx)
+    + (node.hint ? renderNode(uiNode('Text', { text: node.hint, tone: 'muted' }), ctx) : '')
+    + (error ? renderNode(uiNode('Text', { text: typeof error === 'string' ? error : 'Giá trị không hợp lệ.', tone: 'error' }), ctx) : '');
+}
+</script>

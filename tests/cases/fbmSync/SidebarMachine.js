@@ -35,7 +35,7 @@ async function chay(so) {
   const schema = a.hop.FBM_SYNC_SETTINGS_SCHEMA.machine;
   check(so, 'Chưa giao máy: hiện "chưa giao", lời báo GAS (mức GAS chọn), nút giao mở, nút gỡ khóa', [
     xem({ assigned: false, machineId: '', notice: { code: 'MACHINE_NOT_ASSIGNED', level: 'warning', text: 'Chưa giao máy nào.' } }).indexOf(schema.none) >= 0,
-    xem({ assigned: false, machineId: '', notice: { code: 'MACHINE_NOT_ASSIGNED', level: 'warning', text: 'Chưa giao máy nào.' } }).indexOf('shin-notice-warning') >= 0,
+    xem({ assigned: false, machineId: '', notice: { code: 'MACHINE_NOT_ASSIGNED', level: 'warning', text: 'Chưa giao máy nào.' } }).indexOf('"level":"warning"') >= 0,
     nut({ assigned: false, machineId: '' }, schema.assignId).disabled, nut({ assigned: false, machineId: '' }, schema.releaseId).disabled
   ], [true, true, false, true]);
   check(so, 'Máy này đang được giao: tên kèm "(máy này)", lần hỏi chưa có thì nói rõ, nút giao khóa vì đã là máy này, nút gỡ mở', [

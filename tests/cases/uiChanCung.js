@@ -52,7 +52,7 @@ function chayMauQuet(so) {
   check(so, 'jsKhongChuoi xóa ruột chuỗi, giữ số dòng', jsKhongChuoi('<script>var a = "Box(";\nb;</script>').split('\n').length, 2);
   check(so, 'css() bỏ chú thích CSS', css('<style>/* margin: 4px */ a{}</style>').indexOf('margin'), -1);
   const cayMau = { khoa: 'm', nodes: [{ role: 'box', component: 'RowGroup', elements: [{ role: 'text' }] }, { role: 'field', readonly: false }, { role: 'box', id: 'a', className: 'x' }, { role: 'box', id: 'a', className: 'y' }] };
-  check(so, 'luật cây: RowGroup con không phải Row, ô nhập thiếu bind và id, id trùng đều bị bắt', [LUAT_CAY.rowGroupConLaRow(cayMau).length, LUAT_CAY.oNhapThieuBind(cayMau).length, LUAT_CAY.oNhapThieuId(cayMau).length, LUAT_CAY.idTrung(cayMau).length], [1, 1, 1, 1]);
+  check(so, 'luật cây: RowGroup con không phải Row, ô nhập thiếu bind và id, id trùng đều bị bắt', [LUAT_CAY.rowGroupNonRowChild(cayMau).length, LUAT_CAY.inputMissingBind(cayMau).length, LUAT_CAY.inputMissingId(cayMau).length, LUAT_CAY.idTrung(cayMau).length], [1, 1, 1, 1]);
 }
 
 async function chay(so) {

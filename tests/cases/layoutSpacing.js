@@ -55,9 +55,9 @@ function chay(so) {
       toggleRow.indexOf('gap: var') === -1,
       toggleRow.indexOf('margin: var') === -1],
     [true, true, true, true, true, true]);
-  check(so, 'Loading/Empty/Notice/Table dùng preset riêng của chúng',
+  check(so, 'Loading/trạng thái rỗng/Notice/Table dùng preset riêng của chúng',
     [components.indexOf('.shin-loading {') >= 0 && components.indexOf('justify-content: center;') >= 0,
-      components.indexOf('.shin-empty-state { display:flex; align-items:center; justify-content:center;') >= 0,
+      components.indexOf('.shin-text.is-empty { padding: var(--shin-space-block) 0;') >= 0 && components.indexOf('text-align: center; overflow-wrap: anywhere; }') >= 0,
       components.indexOf('.shin-notice {') >= 0 && components.indexOf('margin: 0;') >= 0,
       docTep('client/style/status.html').indexOf('.shin-status-table-num {') >= 0 && docTep('client/style/status.html').indexOf('text-align: right;') >= 0],
     [true, true, true, true]);

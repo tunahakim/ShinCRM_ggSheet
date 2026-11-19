@@ -15,15 +15,15 @@ const tuLoi = (ten) => (kb) => viPham(kb.nodes)[ten].map(moTa);
 
 const LUAT_CAY = {
   /** Con của RowGroup phải là Row. */
-  rowGroupConLaRow: tuLoi('rowGroupConLaRow'),
+  rowGroupNonRowChild: tuLoi('rowGroupNonRowChild'),
   /** Row không chứa trực tiếp Row. */
-  rowTrongRow: tuLoi('rowTrongRow'),
+  rowInRow: tuLoi('rowInRow'),
   /** Row không nằm thẳng trong khung chứa (Card). */
-  rowTrongKhungChua: tuLoi('rowTrongKhungChua'),
+  rowInContainer: tuLoi('rowInContainer'),
   /** Ô nhập phải khai `bind`. */
-  oNhapThieuBind: tuLoi('oNhapThieuBind'),
+  inputMissingBind: tuLoi('inputMissingBind'),
   /** Ô nhập phải có `id`. */
-  oNhapThieuId: tuLoi('oNhapThieuId'),
+  inputMissingId: tuLoi('inputMissingId'),
   /** `id` không trùng trong một màn. Hai node giống hệt nhau (cùng vai, lớp, chữ, con) là một khối dựng hai lần rồi bỏ một (màn FBM dựng khối bọc rồi chỉ lấy ruột), không tính là trùng; chỉ tính trùng khi nội dung khác nhau. */
   idTrung: (kb) => {
     const dau = (n) => JSON.stringify([n.role, n.className, n.text, n.label, con(n).map((c) => [c.role, c.id, c.text])]);

@@ -60,15 +60,15 @@ function chay(so) {
     return ghiLoiNap(so, 'nạp slots cùng kho và bộ dựng Block', err);
   }
 
-  check(so, 'đúng ba slot như tài liệu 04 Phần 7 khai',
-    Object.keys(hop.SLOTS).sort(), ['activityList', 'infoBarContent', 'searchSuggestions']);
+  check(so, 'đúng hai slot như tài liệu 04 Phần 7 khai (dòng gợi ý khách do PopupList dựng)',
+    Object.keys(hop.SLOTS).sort(), ['activityList', 'infoBarContent']);
 
-  check(so, 'cả ba slot đều trả về mảng Block, không trả chuỗi HTML',
+  check(so, 'cả hai slot đều trả về mảng Block, không trả chuỗi HTML',
     Object.keys(hop.SLOTS).map((ten) => Array.isArray(hop.SLOTS[ten](ctxCua(hop, 'CUS-000001', { search: [] })))),
-    [true, true, true]);
+    [true, true]);
 
-  check(so, 'trạng thái rỗng của slot dùng primitive Empty thay vì class rải tại consumer',
-    hop.SLOTS.activityList(ctxCua(hop, ''))[0].className, 'shin-empty-state');
+  const rong = hop.SLOTS.activityList(ctxCua(hop, ''))[0];
+  check(so, 'trạng thái rỗng của slot là Text tone empty của bảng đăng ký, không tự đặt lớp', [rong.component, rong.tone, rong.className], ['Text', 'empty', '']);
 
   // Ba dòng chữ rỗng nói ba chuyện khác nhau.
   check(so, 'chưa chọn khách thì nói chưa chọn khách',
@@ -150,24 +150,6 @@ function chay(so) {
   // Luật cứng của danh sách: không node nào mang `field`, vì engine tra một bản ghi cho một thực thể.
   check(so, 'không dòng nào mang field — bộ thu thập lúc lưu không bao giờ thấy danh sách này',
     moiNode(tatCa, []).filter((n) => n.field).length, 0);
-
-  // Hộp gợi ý tìm khách.
-  check(so, 'không khách nào khớp thì nói rõ, không trả hộp trống',
-    chuCua(hop.SLOTS.searchSuggestions(ctxCua(hop, '', { search: [] }))), ['Không có khách nào khớp.']);
-
-  const goiY = hop.SLOTS.searchSuggestions(ctxCua(hop, '', { search: hop.Store.searchCustomers('thép', 10) }));
-  check(so, 'khách còn dùng lên trước khách đã xóa, đúng thứ tự Store trả về',
-    goiY.map((n) => n.pick), ['CUS-000001', 'CUS-000002']);
-  check(so, 'mỗi dòng gợi ý là một cửa gọi setCurrentCustomer, mang mã khách của dòng',
-    goiY.map((n) => n.action), ['setCurrentCustomer', 'setCurrentCustomer']);
-  check(so, 'dòng khách đã xóa mang class riêng để người dùng thấy trước khi bấm',
-    goiY.map((n) => n.className), ['shin-popup-item shin-suggest', 'shin-popup-item shin-suggest shin-suggest-deleted']);
-  check(so, 'dòng gợi ý hiện tên công ty, rồi mã khách • điện thoại • tỉnh thành',
-    chuCua([goiY[0]]), ['Công ty Thép Hòa Phát', 'CUS-000001 • 0912345678 • Hà Nội']);
-
-  check(so, 'khách chưa có tên công ty vẫn hiện được, không hiện dòng trắng',
-    chuCua(hop.SLOTS.searchSuggestions(ctxCua(hop, '', { search: [hop.Store.getCustomer('CUS-000003')] }))),
-    ['(chưa có tên)', 'CUS-000003']);
 
   // Khối thông tin chung: tên công ty một hàng, rồi hai hàng hai cột. Cột phải giữ mã số thuế và điện thoại — hai thứ hay phải chép ra nhất.
   check(so, 'chưa chọn khách thì khối thông tin chung cũng nói chưa chọn khách',

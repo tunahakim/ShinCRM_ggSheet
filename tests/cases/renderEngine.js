@@ -310,37 +310,34 @@ function chay(so) {
 
   const comboHop = taoHopCat({
     Schema: { customer: { product: { source: '@CAT_SAN_PHAM' } } },
-    Store: { categories: { '@CAT_SAN_PHAM': ['Sản phẩm A', 'Sản phẩm B', 'Sản phẩm C'] } },
-    customerPickerIsInput: () => false
+    Store: { categories: { '@CAT_SAN_PHAM': ['Sản phẩm A', 'Sản phẩm B', 'Sản phẩm C'] } }
   });
-  napTheoSidebar(['client/util/textNormalize.html', 'client/ui/popupList.html', 'client/ui/listPicker.html', 'client/ui/combo.html'], comboHop);
-  const comboInput = (value) => ({
-    value: value,
-    getAttribute: (name) => name === 'data-field' ? 'customer.product' : null
-  });
-  const reopened = comboHop.comboMatches(comboInput('Sản phẩm B'), 'Sản phẩm B', 'open');
-  check(so, 'dropdown mở lại giá trị hợp lệ thì giữ đủ danh sách và đưa giá trị cũ lên đầu',
-    [reopened.rows.map((row) => row.value), reopened.hasExact],
+  napTheoSidebar(['client/util/textNormalize.html', 'client/ui/popupFilter.html', 'client/ui/popupSource.html'], comboHop);
+  const nguon = comboHop.popupSourceOptions({ getAttribute: (name) => name === 'data-field' ? 'customer.product' : null, hasAttribute: () => false });
+  const reopened = comboHop.popupFilter(nguon, 'Sản phẩm B', 'open');
+  check(so, 'dropdown mở lại giá trị hợp lệ thì giữ đủ danh sách, đưa giá trị cũ lên đầu và sáng nó',
+    [reopened.items.map((row) => row.value), reopened.markFirst],
     [['Sản phẩm B', 'Sản phẩm A', 'Sản phẩm C'], true]);
-  const partial = comboHop.comboMatches(comboInput('Sản'), 'Sản', 'search');
-  check(so, 'dropdown đang gõ tiền tố thì lọc đủ các dòng khớp, không coi dòng đầu là giá trị đã chọn',
-    [partial.rows.map((row) => row.value), partial.hasExact],
-    [['Sản phẩm A', 'Sản phẩm B', 'Sản phẩm C'], false]);
-  check(so, 'dropdown đang tìm thì bôi xanh dòng đầu để Tab hoặc Enter chọn',
-    [comboHop.comboShouldMarkFirst(partial, 'search', 'sản'), comboHop.comboShouldMarkFirst(partial, 'open', 'sản'), comboHop.comboShouldMarkFirst({ rows: [], hasExact: false }, 'search', 'sản')],
-    [true, false, false]);
+  const partial = comboHop.popupFilter(nguon, 'Sản', 'search');
+  check(so, 'dropdown đang gõ tiền tố thì lọc đủ các dòng khớp và sáng dòng đầu để Tab hoặc Enter chọn',
+    [partial.items.map((row) => row.value), partial.markFirst],
+    [['Sản phẩm A', 'Sản phẩm B', 'Sản phẩm C'], true]);
+  check(so, 'dropdown vừa mở ô rỗng hoặc lọc không ra dòng nào thì không sáng dòng nào',
+    [comboHop.popupFilter(nguon, '', 'open').markFirst, comboHop.popupFilter(nguon, 'zzz', 'search').markFirst],
+    [false, false]);
   const pickerHop = taoHopCat({
+    storeSearchTokens: (q) => String(q).split(/\s+/).filter(Boolean),
+    STORE_ACTIVE: 'active', STORE_DELETED: 'deleted',
     Store: { searchCustomers: () => [
       { companyName: 'Công ty A', id: 'CUS-1', province: 'HN' },
       { companyName: 'Công ty B', id: 'CUS-2', province: 'HCM' }
     ] }
   });
-  napTheoSidebar(['client/util/textNormalize.html', 'client/ui/popupList.html', 'client/ui/listPicker.html', 'client/ui/customerPicker.html', 'client/ui/combo.html'], pickerHop);
-  const pickerInput = { value: 'Công ty', getAttribute: (name) => name === 'data-picker' ? 'customer' : null };
-  const pickerResult = pickerHop.comboMatches(pickerInput, pickerInput.value, 'search');
-  check(so, 'Công ty mẹ dùng luồng tìm khách và bôi xanh khách đầu tiên',
-    [pickerResult.rows.map((row) => row.value), pickerHop.comboShouldMarkFirst(pickerResult, 'search', 'công ty')],
-    [['Công ty A', 'Công ty B'], true]);
+  napTheoSidebar(['client/util/textNormalize.html', 'client/ui/popupFilter.html', 'client/ui/popupSource.html'], pickerHop);
+  const pickerResult = pickerHop.popupSourceCustomers('Công ty', '');
+  check(so, 'Công ty mẹ dùng nguồn khách: dòng điền tên (không mở khách) và sáng khách đầu tiên',
+    [pickerResult.items.map((row) => row.value), pickerResult.items.some((row) => row.action), pickerHop.popupFilterMarkFirst(pickerResult.items, 'công ty', 'search', false)],
+    [['Công ty A', 'Công ty B'], false, true]);
 
   quetDuongGan(so);
 }
@@ -374,9 +371,9 @@ function quetDuongGan(so) {
   });
 
   const thay = Object.keys(dem).sort().map((tep) => tep + ':' + dem[tep]);
-  check(so, 'renderer ghi DOM bằng so khớp, không gán innerHTML; chỉ hộp tìm kiếm còn gán',
+  check(so, 'renderer ghi DOM bằng so khớp, không gán innerHTML ở bất kỳ tệp nào ngoài bộ vẽ',
     thay,
-    ['client/ui/search.html:2']);
+    []);
 
   // Mở form không giữ gì: bản ghi chỉ bị giữ trong sổ bận lúc đồng bộ đẩy, và lần lưu gặp bận thì mở popup (saveFlow).
   check(so, 'form không còn khóa đồng bộ lúc mở hay nhãn khóa',

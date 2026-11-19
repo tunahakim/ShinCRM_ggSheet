@@ -42,17 +42,15 @@ const REMOVED_SYNC_SHELL_PATTERNS = [
 function chay(so) {
   section('FBM sync — component dùng chung');
   const { source, all } = nguonDongBo();
-  const common = docTep('client/ui/uiBuilder.html');
+  const common = docTep('client/ui/uiBuilder.html') + docTep('client/ui/uiComponents.html');
   const engine = docTep('client/ui/renderEngine.html');
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
-  const cardActionsCss = styles.slice(styles.indexOf('.shin-card-actions {'), styles.indexOf('/*\n * Nút trong hàng tiêu đề card'));
+  const cardActionsCss = styles.slice(styles.indexOf('.shin-card-actions {'), styles.indexOf('/* Nút trong hàng tiêu đề card'));
   const sidebar = docTep('client/Sidebar.html');
   const popup = docTep('client/ui/popupList.html');
   const combo = docTep('client/ui/combo.html');
-  const choiceMenu = docTep('client/ui/choiceMenu.html');
   const search = docTep('client/ui/search.html');
-  const listPicker = docTep('client/ui/listPicker.html');
   const menu = docTep('client/ui/menu.html');
 
   check(so, 'FBM dung shell bon vung chung, khong con overlay hoac vung cuon rieng',
@@ -71,7 +69,7 @@ function chay(so) {
     [popup.indexOf('function closeAll(') >= 0,
       popup.indexOf('function place(') >= 0,
       popup.indexOf("document.addEventListener('click'") >= 0,
-      popup.indexOf('.shin-popup-list {\n  position: fixed;') >= 0],
+      popup.indexOf('.shin-popup-list { position: fixed;') >= 0],
     [true, true, true, true]);
 
   check(so, 'mọi popup dùng hợp đồng PopupList duy nhất, không còn style popup riêng',
@@ -92,22 +90,23 @@ function chay(so) {
       styles.indexOf('.shin-choice-item.is-selected') === -1,
       source['client/sync/fbmSyncShell.html'].indexOf('shin-sync-nav') === -1,
       menu.indexOf('shin-menu-item') === -1,
-      menu.indexOf("className = 'shin-popup-item'") >= 0],
+      popup.indexOf("cl.add('shin-popup-item')") >= 0],
     [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
-  check(so, 'cac controller popup dung API PopupList chung',
-    [listPicker.indexOf('PopupList.show(box, inp') >= 0 && combo.indexOf('ListPicker.create(') >= 0,
-      choiceMenu.indexOf('PopupList.show(list, trigger') >= 0,
-      search.indexOf('ListPicker.create(') >= 0 && search.indexOf('PopupList.show') === -1,
-      menu.indexOf('PopupList.show(lop, nut') >= 0,
-      (combo + choiceMenu + search + menu).indexOf('box.style.left =') === -1],
-    [true, true, true, true, true]);
+  check(so, 'Combo, Menu và Choice dùng chung bộ dựng dòng và vị trí của PopupList',
+    [combo.indexOf('PopupList.fill(box, result') >= 0 && combo.indexOf('PopupList.show(box, inp') >= 0,
+      menu.indexOf('PopupList.fill(layer,') >= 0 && menu.indexOf('PopupList.show(layer, trigger') >= 0,
+      menu.indexOf('PopupList.show(box, trigger') >= 0,
+      search.indexOf('PopupList.') === -1,
+      (combo + search + menu).indexOf('box.style.left =') === -1,
+      (combo + search + menu).indexOf("createElement('button')") === -1],
+    [true, true, true, true, true, true]);
   check(so, 'PopupList la noi duy nhat dong popup khi click ngoai',
     [source['client/sync/fbmSync.html'].indexOf('PopupList.closeAll(null)') === -1,
-      choiceMenu.indexOf('PopupList.closeAll(null)') === -1],
+      menu.indexOf('PopupList.closeAll(null)') === -1],
     [true, true]);
 
   check(so, 'core khai đủ Block helper dùng chung cho Sync',
-    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'StandaloneField', 'Empty'].every((name) => common.indexOf('function ' + name + '(') >= 0),
+    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'StandaloneField', 'Notice', 'Input', 'Toggle'].every((name) => common.indexOf('function ' + name + '(') >= 0),
     true);
   check(so, 'renderer StandaloneControl dùng lớp input/toggle chung, không có lớp Sync riêng',
     [engine.indexOf("'shin-input'") >= 0, engine.indexOf("'shin-toggle-control'") >= 0, engine.indexOf('shin-sync-') === -1],

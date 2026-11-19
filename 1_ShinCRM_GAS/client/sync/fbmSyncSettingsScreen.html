@@ -3,13 +3,13 @@ function fbmSyncAccountNoticeBlocks(scope) {
   var notice = (fbmSyncUi().accountNotices || {})[scope], message = notice && notice.message;
   var corrupt = scope === 'accountSettings' ? fbmSyncCorruptBlocks(fbmSyncConfigCard('accountSettings').sections) : [];
   var lines = message ? (notice.lines || []).map(function (line) { return Text({ className: FBM_SYNC_ACCOUNT_UI.classes.preview, text: line }); }) : [];
-  return (message ? [Notice({ kind: notice && notice.kind, text: String(message) })] : []).concat(lines, corrupt);
+  return (message ? [Notice({ level: notice && notice.kind, text: String(message) })] : []).concat(lines, corrupt);
 }
 function fbmSyncIdentitySummaryBlocks() {
   var identity = FBM_SYNC_CLIENT.identityStatus || {}, binding = identity.binding || {};
   var messages = FBM_SYNC_ACCOUNT_SCHEMA.identity.messages;
   var message = identity.status === 'BOUND' ? messages.bound + String(binding.accountName || '') : messages.unbound;
-  return [identity.status === 'REBIND_REQUIRED' ? Notice({ kind: 'warning', text: message }) : Text({ className: FBM_SYNC_ACCOUNT_UI.classes.preview, text: message })];
+  return [identity.status === 'REBIND_REQUIRED' ? Notice({ level: 'warning', text: message }) : Text({ className: FBM_SYNC_ACCOUNT_UI.classes.preview, text: message })];
 }
 function fbmSyncIdentityFormBlocks() {
   var editing = fbmSyncConfigIsEditing('connection'), values = fbmSyncIdentityActionValues();

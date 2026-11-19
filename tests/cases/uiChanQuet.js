@@ -28,8 +28,8 @@ const LUAT_CHU = [
 ];
 /** [mã luật, tên luật cây]. */
 const DS_LUAT_CAY = [
-  ['row-group-con-la-row', 'rowGroupConLaRow'], ['row-trong-row', 'rowTrongRow'], ['row-trong-khung-chua', 'rowTrongKhungChua'],
-  ['o-nhap-thieu-bind', 'oNhapThieuBind'], ['o-nhap-thieu-id', 'oNhapThieuId']
+  ['row-group-con-la-row', 'rowGroupNonRowChild'], ['row-trong-row', 'rowInRow'], ['row-trong-khung-chua', 'rowInContainer'],
+  ['o-nhap-thieu-bind', 'inputMissingBind'], ['o-nhap-thieu-id', 'inputMissingId']
 ];
 
 /** Vi phạm thật của mọi luật, `{ mã luật: { khóa: [vi phạm] } }`, khóa chữ tính từ `client/`. */

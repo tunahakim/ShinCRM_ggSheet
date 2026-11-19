@@ -1,4 +1,4 @@
-/** Kiểm tra control menu chọn: không dùng input combo và giữ popup dùng chung. */
+/** `Choice` (dạng của `Menu` ghi giá trị): nút mở danh sách dùng chung, không phải ô combo. */
 const { taoHopCat } = require('../lib/load-gas');
 const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
 const { domGia } = require('../lib/dom-gia');
@@ -11,7 +11,7 @@ function chay(so) {
   body.id = 'sidebar-body';
   body.rect = { top: 0, bottom: 700, left: 0, right: 300 };
   dom.root.appendChild(body);
-  const hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupList.html', 'client/ui/choiceMenu.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/menu.html'], taoHopCat({ document: dom.document, window: dom.window }));
   hop.RENDER_REGIONS = { body: 'sidebar-body' };
 
   const html = hop.renderNode(hop.StandaloneControl({
@@ -29,7 +29,8 @@ function chay(so) {
   const trigger = dom.document.getElementById('choice-mode');
   const list = dom.root.querySelector('.shin-popup-list');
   list.hidden = true;
-  hop.choiceMenuInstall();
+  hop.DISPATCH_ROOT_ID = 'sidebar-root';
+  hop.menuInstall();
   hop.root = dom.root;
   dom.root.listeners.click({ target: trigger, preventDefault() {} });
   check(so, 'click trigger mở popup và không bôi đen/chọn text input',
@@ -53,7 +54,7 @@ function chay(so) {
   dom.root.listeners.click({ target: trigger, preventDefault() {} });
   const outside = dom.document.createElement('div');
   dom.document.listeners.click({ target: outside });
-  check(so, 'PopupList tu dong dong popup khi click ra ngoai',
+  check(so, 'PopupList tự đóng popup khi bấm ra ngoài',
     [list.hidden, trigger.getAttribute('aria-expanded')],
     [true, 'false']);
 }

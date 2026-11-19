@@ -1,70 +1,34 @@
 <style>
-/* PopupList is the single visual contract for every floating option list. */
-.shin-popup-list {
-  position: fixed;
-  z-index: 20;
-  min-width: 0;
-  max-width: calc(100vw - 2 * var(--shin-gap-2));
-  max-height: 60vh;
-  overflow-y: auto;
-  padding: var(--shin-gap-1);
-  border: 1px solid var(--shin-border-strong);
-  border-radius: var(--shin-radius-sm);
-  background: var(--shin-bg);
-  box-shadow: var(--shin-shadow);
-}
-
-/* Body popups share the scroll/clip context of #sidebar-body.  The class is
-   toggled by PopupList; the inline position is still set there for hosts with
-   a different containing block. */
+/* Vỏ và dòng của mọi danh sách nổi; dòng dựng duy nhất bởi `PopupList.fill`. Vỏ trong thân cuộn cùng `#sidebar-body` (`is-body-popup`). */
+.shin-popup-list { position: fixed; z-index: 20; min-width: 0; max-width: calc(100vw - 2 * var(--shin-gap-2)); max-height: 60vh; overflow-y: auto; padding: var(--shin-gap-1); border: 1px solid var(--shin-border-strong); border-radius: var(--shin-radius-sm); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
 .shin-popup-list.is-body-popup { position: absolute; }
-
-/* Base row: typography follows the input control; spacing and separators follow the legacy dropdown. */
-.shin-popup-item {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 6px 10px;
-  border: 0;
-  border-bottom: 1px solid var(--shin-border-faint);
-  border-radius: 0;
-  background: transparent;
-  color: var(--shin-text);
-  font-family: inherit;
-  font-size: var(--shin-text-md);
-  font-weight: 400;
-  line-height: var(--shin-line-height);
-  text-align: left;
-  cursor: pointer;
-}
-
+.shin-popup-item { display: block; width: 100%; min-width: 0; margin: 0; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--shin-border-faint); border-radius: 0; background: transparent; color: var(--shin-text); font-family: inherit; font-size: var(--shin-text-md); font-weight: 400; line-height: var(--shin-line-height); text-align: left; cursor: pointer; }
 .shin-popup-item:last-child { border-bottom: 0; }
 .shin-popup-item:hover { background: var(--shin-bg-hover); }
-.shin-popup-item.is-active,
-.shin-popup-item.is-selected { background: var(--shin-primary-soft); color: var(--shin-primary-dark); }
+.shin-popup-item.is-active, .shin-popup-item.is-selected { background: var(--shin-primary-soft); color: var(--shin-primary-dark); }
 .shin-popup-item:focus-visible { outline: 2px solid var(--shin-primary); outline-offset: -2px; }
-
-.shin-popup-mark {
-  display: inline-block;
-  width: 12px;
-  margin-right: var(--shin-gap-2);
-  color: var(--shin-primary);
-  font-size: var(--shin-text-sm);
-  line-height: 1;
-  text-align: center;
-}
-
+.shin-popup-mark { display: inline-block; width: 1em; margin-right: var(--shin-gap-2); color: var(--shin-primary); font-size: var(--shin-text-sm); line-height: 1; text-align: center; }
 .shin-popup-label { display: inline; }
+/* Dòng có chữ phụ (khách: mã, điện thoại, tỉnh) là dòng hai tầng; chữ phụ là chỗ phân biệt hai khách trùng tên. */
+.shin-popup-item:has(.shin-popup-meta) .shin-popup-label { display: block; font-weight: 600; }
+.shin-popup-meta { display: block; color: var(--shin-text-soft); font-size: var(--shin-text-xs); }
+.shin-popup-item.is-deleted .shin-popup-label { text-decoration: line-through; color: var(--shin-text-soft); }
+/* Dòng chú thích không bấm được ("Không tìm thấy", "Gõ thêm để lọc hẹp"): nói ra thay vì để hộp trống. */
+.shin-popup-hint { padding: var(--shin-gap-1) var(--shin-gap-2); color: var(--shin-text-faint); font-size: var(--shin-text-xs); font-style: italic; cursor: default; }
+.shin-popup-hint-more { border-top: 1px solid var(--shin-border); }
 </style>
 <script>
-/* Shared popup component. Controllers own data and keyboard policy; this owns shell, row contract, geometry and dismissal. */
+/* Công cụ vỏ của họ popup: một hàm dựng dòng, định vị, lật lên, đóng khi bấm ngoài. Nguồn dòng, lọc, bàn phím là ba công cụ khác; `Combo` và `Menu` điều phối. */
 var PopupList = (function () {
   var POPUP_MARK = 'data-popup-list';
   var POPUP_SELECTOR = '.shin-popup-list';
+  /** Dòng chọn được. Dòng chú thích không mang lớp này nên bàn phím không bao giờ trỏ vào nó. */
+  var ROW = '.shin-popup-item';
   var DEFAULT_GAP = 4;
   var DEFAULT_MIN_HEIGHT = 96;
   var DEFAULT_MAX_HEIGHT = 220;
+  /** Sàn chiều cao khi cả hai phía đều chật: thấp hơn thì không đọc nổi một dòng. */
+  var MIN_USABLE_HEIGHT = 40;
   var refreshQueued = false;
 
   function viewport() {
@@ -90,45 +54,100 @@ var PopupList = (function () {
     return typeof document !== 'undefined' && document.getElementById ? document.getElementById('sidebar-body') : null;
   }
 
-  function anchorInRegion(options, anchor) {
-    var element = regionElement(options);
-    if (!element || !anchor || typeof element.contains !== 'function') { return false; }
-    return element.contains(anchor);
-  }
-
   function bodyPopup(options, anchor) {
-    return !!regionElement(options) && anchorInRegion(options, anchor);
+    var element = regionElement(options);
+    return !!element && !!anchor && typeof element.contains === 'function' && element.contains(anchor);
   }
 
   function clearGeometry(box) {
     if (!box || !box.style) { return; }
     ['position', 'top', 'left', 'width', 'minWidth', 'maxWidth', 'maxHeight'].forEach(function (key) { box.style[key] = ''; });
-    if (box.classList) { box.classList.remove('is-up'); }
-    if (box.classList) { box.classList.remove('is-body-popup'); }
+    box.classList.remove('is-up', 'is-body-popup');
   }
 
-  function rows(box, selector) {
+  function rows(box) {
     if (!box) { return []; }
-    return Array.prototype.slice.call(box.querySelectorAll(selector || '[role="option"]'));
+    return Array.prototype.slice.call(box.querySelectorAll(ROW));
   }
 
-  function mark(box, index, selector) {
-    var list = rows(box, selector);
+  function part(parent, tag, names, text) {
+    var el = document.createElement(tag);
+    var cl = el.classList;
+    cl.add.apply(cl, names.split(' '));
+    el.textContent = text === undefined || text === null ? '' : String(text);
+    parent.appendChild(el);
+    return el;
+  }
+
+  /**
+   * Hàm dựng dòng duy nhất của mọi danh sách nổi. Dựng bằng DOM để `textContent` tự thoát chữ người dùng gõ vào Sheet.
+   * Mục: `{ value, label, meta, mark: 'check'|'radio'|null, on, action, pick, selected, deleted }`. Dòng mang `action` đi qua bộ phát click như mọi nút; `mark` có mặt (kể cả `null`) thì dòng giữ ô dấu để nhãn thẳng cột.
+   */
+  function row(item, role) {
+    var b = document.createElement('button');
+    var rowRole = item.mark ? (item.mark === 'check' ? 'menuitemcheckbox' : 'menuitemradio') : (role || 'option');
+    b.setAttribute('type', 'button');
+    b.setAttribute('tabindex', '-1');
+    var cl = b.classList;
+    cl.add('shin-popup-item');
+    if (item.selected) { cl.add('is-selected'); }
+    if (item.deleted) { cl.add('is-deleted'); }
+    b.setAttribute('role', rowRole);
+    if (item.value !== undefined) { b.setAttribute('data-value', item.value); }
+    if (item.action) { b.setAttribute('data-action', item.action); }
+    if (item.pick !== undefined) { b.setAttribute('data-pick', item.pick); }
+    if (item.mark) { b.setAttribute('aria-checked', item.on ? 'true' : 'false'); }
+    if (rowRole === 'option') { b.setAttribute('aria-selected', item.selected ? 'true' : 'false'); }
+    if (item.mark !== undefined) { part(b, 'span', 'shin-popup-mark', item.on ? (item.mark === 'check' ? '✓' : '●') : '').setAttribute('aria-hidden', 'true'); }
+    part(b, 'span', 'shin-popup-label', item.label === undefined ? item.value : item.label);
+    if (item.meta) { part(b, 'span', 'shin-popup-meta', item.meta); }
+    return b;
+  }
+
+  /**
+   * Đổ danh sách vào vỏ. `ket` là `{ items, note, more }` của nguồn đã lọc: không có mục thì hiện `note`, còn dư thì thêm dòng "Gõ thêm để lọc hẹp".
+   * `role` là `option` (ô chọn) hoặc `menuitem` (menu); vỏ nhận `listbox` hoặc `menu` tương ứng.
+   */
+  function fill(box, result, role) {
+    var items = result.items || [];
+    box.textContent = '';
+    box.setAttribute('role', role === 'menuitem' ? 'menu' : 'listbox');
+    if (!items.length && result.note) { part(box, 'div', 'shin-popup-hint', result.note); }
+    items.forEach(function (item) { box.appendChild(row(item, role)); });
+    if (items.length && result.more) { part(box, 'div', 'shin-popup-hint shin-popup-hint-more', 'Gõ thêm để lọc hẹp'); }
+    return items.length;
+  }
+
+  /** Dòng đang sáng, đọc từ chính DOM (một chỗ nhớ), `-1` khi không có. */
+  function active(box) {
+    var list = rows(box);
+    for (var i = 0; i < list.length; i += 1) { if (list[i].classList.contains('is-active')) { return i; } }
+    return -1;
+  }
+
+  function unmark(box) {
+    rows(box).forEach(function (r) { r.classList.remove('is-active'); if (r.getAttribute('role') === 'option') { r.setAttribute('aria-selected', String(r.classList.contains('is-selected'))); } });
+    return -1;
+  }
+
+  /** Sáng đúng một dòng, chạy vòng hai đầu; trả chỉ số thật, danh sách rỗng trả `-1`. */
+  function mark(box, index) {
+    var list = rows(box);
     if (!list.length) { return -1; }
     var next = Number(index);
     if (next >= list.length) { next = 0; }
     if (next < 0) { next = list.length - 1; }
-    list.forEach(function (row) { row.classList.remove('is-active'); row.setAttribute('aria-selected', 'false'); });
+    unmark(box);
     list[next].classList.add('is-active');
-    list[next].setAttribute('aria-selected', 'true');
+    if (list[next].getAttribute('role') === 'option') { list[next].setAttribute('aria-selected', 'true'); }
     if (list[next].scrollIntoView) { list[next].scrollIntoView({ block: 'nearest' }); }
     return next;
   }
 
-  function hideRaw(box, selector) {
+  function hideRaw(box) {
     if (!box) { return null; }
     box.hidden = true;
-    rows(box, selector).forEach(function (row) { row.classList.remove('is-active'); row.setAttribute('aria-selected', 'false'); });
+    unmark(box);
     clearGeometry(box);
     return box;
   }
@@ -142,7 +161,7 @@ var PopupList = (function () {
     try {
       if (typeof onClose === 'function') { onClose(box); }
     } finally {
-      // Controller callback chỉ đồng bộ state; popup vẫn phải đóng kể cả callback gặp lỗi.
+      // Callback của bên điều phối chỉ đồng bộ state; popup vẫn phải đóng kể cả callback gặp lỗi.
       hideRaw(box);
     }
     return box;
@@ -189,7 +208,7 @@ var PopupList = (function () {
     return true;
   }
 
-  /* Fixed popups do not move when an ancestor scrolls; re-anchor them centrally. */
+  /* Popup cố định không tự đi theo khi khung cha cuộn; neo lại tập trung ở đây. */
   function refreshOpen() {
     if (typeof document === 'undefined' || !document.querySelectorAll) { return 0; }
     var open = document.querySelectorAll(POPUP_SELECTOR), count = 0;
@@ -217,22 +236,14 @@ var PopupList = (function () {
   function containingBlock(box, region) {
     var parent = box && box.offsetParent;
     if (!parent || typeof parent.getBoundingClientRect !== 'function') { parent = region && region.element ? region.element : null; }
-    var parentRect = rectOf(parent, region && region.rect ? region.rect : viewport());
-    return {
-      element: parent,
-      rect: parentRect,
-      scrollLeft: parent && Number.isFinite(Number(parent.scrollLeft)) ? Number(parent.scrollLeft) : 0,
-      scrollTop: parent && Number.isFinite(Number(parent.scrollTop)) ? Number(parent.scrollTop) : 0,
-      clientLeft: parent && Number.isFinite(Number(parent.clientLeft)) ? Number(parent.clientLeft) : 0,
-      clientTop: parent && Number.isFinite(Number(parent.clientTop)) ? Number(parent.clientTop) : 0
-    };
+    var num = function (v) { return parent && Number.isFinite(Number(v)) ? Number(v) : 0; };
+    return { rect: rectOf(parent, region && region.rect ? region.rect : viewport()), scrollLeft: num(parent && parent.scrollLeft), scrollTop: num(parent && parent.scrollTop), clientLeft: num(parent && parent.clientLeft), clientTop: num(parent && parent.clientTop) };
   }
 
   function place(box, anchor, options) {
     var opts = options || {}, anchorRect = rectOf(anchor, viewport()), inBody = bodyPopup(opts, anchor);
     var regionElementForPopup = inBody ? regionElement(opts) : null;
     var regionRect = inBody ? rectOf(regionElementForPopup, viewport()) : viewport();
-    var region = { element: regionElementForPopup, rect: regionRect };
     var gap = Number(opts.gap);
     if (!Number.isFinite(gap) || gap < 0) { gap = DEFAULT_GAP; }
     var maxWidth = Math.max(1, Number(regionRect.right) - Number(regionRect.left) - gap * 2);
@@ -242,7 +253,7 @@ var PopupList = (function () {
     var widthMode = opts.width || 'content', width;
 
     box.style.position = inBody ? 'absolute' : 'fixed';
-    if (box.classList) { box.classList.toggle('is-body-popup', inBody); }
+    box.classList.toggle('is-body-popup', inBody);
     box.style.maxWidth = maxWidth + 'px';
     box.style.minWidth = minWidth + 'px';
     if (widthMode === 'region') {
@@ -266,10 +277,9 @@ var PopupList = (function () {
     var below = Number(regionRect.bottom) - Number(anchorRect.bottom) - gap;
     var above = Number(anchorRect.top) - Number(regionRect.top) - gap;
     var up = opts.placement === 'up' || (opts.placement !== 'down' && below < minHeight && above > below);
-    var available = Math.max(40, up ? above : below);
-    var heightLimit = Math.min(maxHeight, available);
+    var heightLimit = Math.min(maxHeight, Math.max(MIN_USABLE_HEIGHT, up ? above : below));
     box.style.maxHeight = heightLimit + 'px';
-    if (box.classList) { box.classList.toggle('is-up', up); }
+    box.classList.toggle('is-up', up);
 
     var measuredHeight = Number(box.offsetHeight) || Number(box.scrollHeight) || 0;
     if (!measuredHeight) {
@@ -282,7 +292,7 @@ var PopupList = (function () {
     var topViewport = up ? Number(anchorRect.top) - height - gap : Number(anchorRect.bottom) + gap;
     var left = leftViewport, top = topViewport;
     if (inBody) {
-      var containing = containingBlock(box, region);
+      var containing = containingBlock(box, { element: regionElementForPopup, rect: regionRect });
       left = leftViewport - Number(containing.rect.left) + containing.scrollLeft - containing.clientLeft;
       top = topViewport - Number(containing.rect.top) + containing.scrollTop - containing.clientTop;
     }
@@ -291,14 +301,16 @@ var PopupList = (function () {
     return { left: left, top: top, viewportLeft: leftViewport, viewportTop: topViewport, width: width, height: height, up: up, maxHeight: heightLimit, body: inBody };
   }
 
-  function hide(box, selector) {
+  /** Ẩn không qua `onClose`: bên điều phối gọi thì tự lo `aria-expanded` của mình. */
+  function hide(box) {
     if (!box) { return null; }
     box._popupOnClose = null;
     box._popupAnchor = null;
     box._popupOptions = null;
-    return hideRaw(box, selector);
+    return hideRaw(box);
   }
 
+  /** Hiện rồi mới đo (phần tử ẩn đo ra 0); một lúc chỉ một popup mở. */
   function show(box, anchor, options) {
     if (!box) { return null; }
     var opts = options || {};
@@ -312,6 +324,8 @@ var PopupList = (function () {
     return box;
   }
 
-  return { rows: rows, mark: mark, hide: hide, show: show, closeAll: closeAll, place: place, install: install, refresh: refreshOpen };
+  function isOpen(box) { return !!box && !box.hidden; }
+
+  return { rows: rows, row: row, fill: fill, active: active, mark: mark, unmark: unmark, hide: hide, show: show, isOpen: isOpen, closeAll: closeAll, place: place, install: install, refresh: refreshOpen };
 }());
 </script>

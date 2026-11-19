@@ -22,7 +22,7 @@ function dungCanh() {
   notice.rect = { left: 0, top: 53, bottom: 81, right: 300 };
   dom.root.appendChild(notice);
   dom.document.body.appendChild(overlay);
-  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/popupList.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
   hop._alerts = [];
   hop.alert = (message) => { hop._alerts.push(String(message)); };
   hop.console = { error: () => {} };
@@ -121,7 +121,7 @@ async function chay(so) {
     [false, 2, '✓Tự động', 'true', 'true', 'fixed', false, '196px', '44px']);
   nutMenu.rect = { left: 280, top: 200, bottom: 220, right: 300 };
   hop.PopupList.place(lop, nutMenu, { region: bodyRegion });
-  check(so, 'PopupList luôn bám theo vị trí mới của trigger, không dùng tọa độ cố định',
+  check(so, 'PopupList bám theo vị trí mới của trigger',
     [lop.style.left, lop.style.top],
     ['196px', '224px']);
   hop.menuToggle(nutMenu);
@@ -204,7 +204,7 @@ async function chay(so) {
     ['fit', 1]);
 }
 
-/** Đọc đủ đối số của mỗi lời gọi `ten(` trong một tệp, đếm ngoặc để lời gọi trải nhiều dòng vẫn lấy trọn. */
+/** Đối số của mỗi lời gọi `ten(` trong tệp; đếm ngoặc để lấy trọn lời gọi nhiều dòng. */
 function loiGoiTrongTep(text, ten) {
   const ketQua = [];
   const re = new RegExp('(?<![\\w.]|function )' + ten + '\\(', 'g');
@@ -221,7 +221,7 @@ function loiGoiTrongTep(text, ten) {
   return ketQua;
 }
 
-/** Mỗi chỗ gọi trạng thái bận phải tự quyết khóa hay không; mặc định nào cũng có lúc quyết sai thay người gọi (Tài liệu 04 Phần 3). */
+/** Mỗi chỗ gọi trạng thái bận tự quyết khóa hay không; mặc định nào cũng có lúc quyết sai thay người gọi. */
 function chayKhaiBaoKhoa(so) {
   section('Trạng thái bận — mọi chỗ gọi khai báo khóa');
   const clientDir = path.join(GAS_DIR, 'client');

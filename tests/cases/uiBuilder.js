@@ -19,16 +19,16 @@ function chay(so) {
 
   // Hình dạng node. Mọi node cùng một bộ khóa nên engine không phải hỏi khóa có tồn tại không.
   const hop1 = hop.Block({});
-  check(so, 'Block trần có vai box và đủ ba mươi mốt khóa',
-    [hop1.role, Object.keys(hop1).length], ['box', 31]);
+  check(so, 'Block trần có vai box và đủ ba mươi sáu khóa',
+    [hop1.role, Object.keys(hop1).length], ['box', 36]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
-    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ field: 'a' }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check('ACT-000001').role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
+    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ field: 'a' }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
     ['card', 'row', 'text', 'field', 'button', 'icon', 'check', 'standaloneControl']);
 
   check(so, 'bảng đăng ký quyết lớp bố cục: Row ngang căn giữa dọc khoảng cột, RowGroup dọc khoảng dòng, ActionStack căn giữa',
     [hop.uiCatalogLayoutClasses('Row').join(' '), hop.uiCatalogLayoutClasses('RowGroup').join(' '), hop.uiCatalogLayoutClasses('ActionStack').join(' '), hop.uiCatalogLayoutClasses('Text').join(' ')],
-    ['shin-b shin-row shin-l-h shin-l-y-center shin-l-gap-col', 'shin-b shin-row-group shin-l-v shin-l-gap-row', 'shin-b shin-action-stack shin-l-v shin-l-x-center shin-l-gap-row', 'shin-b shin-text']);
+    ['shin-b shin-row shin-l-h shin-l-y-center shin-l-gap-col', 'shin-b shin-l-v shin-l-gap-row', 'shin-b shin-action-stack shin-l-v shin-l-x-center shin-l-gap-row', 'shin-b shin-text']);
   check(so, 'node mang tên component của bảng đăng ký',
     [hop.RowGroup([]).component, hop.ActionStack([]).component, hop.Row([]).component, hop.Block({}, 'card').component], ['RowGroup', 'ActionStack', 'Row', 'Card']);
   checkThrows(so, 'layout policy thiếu tên thì bị chặn sớm',
@@ -37,20 +37,18 @@ function chay(so) {
     [typeof hop.Stack, typeof hop.RowGroup, typeof hop.ActionStack],
     ['undefined', 'function', 'function']);
 
-  check(so, 'Text, Button, Icon, Check nhận thẳng chuỗi cho gọn',
-    [hop.Text('chữ').text, hop.Button('LƯU').label, hop.Icon('pencil').icon, hop.Check('ACT-000009').pick], ['chữ', 'LƯU', 'pencil', 'ACT-000009']);
+  check(so, 'Text, Button, Icon nhận thẳng chuỗi cho gọn',
+    [hop.Text('chữ').text, hop.Button('LƯU').label, hop.Icon('pencil').icon], ['chữ', 'LƯU', 'pencil']);
 
   check(so, 'catalog chọn class theo action thay vì schema truyền class',
     [hop.Button({ label: 'Lưu', action: 'saveForm' }).className, hop.Icon({ icon: 'check', action: 'saveForm' }).className],
     ['shin-primary shin-save-wide', 'shin-form-save']);
 
-  check(so, 'Notice dùng Text và ánh xạ sắc thái ở component lõi',
-    [hop.Notice({ kind: 'success', text: 'Đã xong' }).role, hop.Notice({ kind: 'success', text: 'Đã xong' }).className, hop.Notice({ kind: 'lạ', text: 'Đang chờ' }).className],
-    ['text', 'shin-notice shin-notice-success', 'shin-notice shin-notice-pending']);
-
-  check(so, 'Empty dùng Text với preset căn giữa chung',
-    [hop.Empty('Không có dữ liệu').role, hop.Empty('Không có dữ liệu').className, hop.Empty({ text: 0 }).text],
-    ['text', 'shin-empty-state', '0']);
+  const notice = hop.Notice({ level: 'success', text: 'Đã xong' });
+  check(so, 'Notice: vai text, lớp sắc thái do bảng quyết theo `level`', [notice.role, notice.component, hop.uiCatalogValueClasses('Notice', notice)], ['text', 'Notice', ['shin-notice-success']]);
+  checkThrows(so, 'Notice nhận `level` lạ thì nổ lúc dựng', () => hop.Notice({ level: 'lạ', text: 'x' }), 'level = "lạ" không hợp lệ');
+  check(so, 'trạng thái rỗng là Text tone empty',
+    [hop.uiCatalogValueClasses('Text', hop.Text({ tone: 'empty', text: 'Không có dữ liệu' })), typeof hop.Empty], [['is-empty'], 'undefined']);
 
   check(so, 'nút glyph giữ tên núm toggle để engine đọc trạng thái trong Prefs',
     hop.Icon({ icon: 'bolt', toggle: 'followSelection' }).toggle, 'followSelection');

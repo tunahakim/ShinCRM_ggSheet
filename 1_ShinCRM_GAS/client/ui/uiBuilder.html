@@ -12,17 +12,15 @@
  */
 var BLOCK_ROLE_COMPONENTS = uiCatalogRoleComponents();
 var BLOCK_ROLES = Object.keys(BLOCK_ROLE_COMPONENTS);
-var BLOCK_KEYS_COMMON = UI_BLOCK.thamSo.concat(UI_LEGACY_KEYS);
+var BLOCK_KEYS_COMMON = UI_BLOCK.params.concat(UI_LEGACY_KEYS);
 var BLOCK_KEYS_BY_ROLE = {};
-BLOCK_ROLES.forEach(function (vai) { BLOCK_KEYS_BY_ROLE[vai] = UI_CATALOG[BLOCK_ROLE_COMPONENTS[vai]].thamSo.slice(); });
+BLOCK_ROLES.forEach(function (role) { BLOCK_KEYS_BY_ROLE[role] = UI_CATALOG[BLOCK_ROLE_COMPONENTS[role]].params.slice(); });
 
 /* Lớp của các khối chưa vào bảng đăng ký (chặng sau chuyển nốt). CSS chỉ hiện thực class đã chọn; màn hình không tự khai alignment. */
 var UI_LAYOUT_POLICY = {
   headerGroupStart: { className: 'shin-header-group shin-header-group-start', axis: 'horizontal', content: 'start', owner: 'HeaderGroup' },
   headerGroupEnd: { className: 'shin-header-group shin-header-group-end', axis: 'horizontal', content: 'end', owner: 'HeaderGroup' },
-  field: { className: 'shin-form-field', axis: 'vertical', content: 'start', owner: 'Field' },
-  empty: { className: 'shin-empty-state', content: 'center', owner: 'Empty' },
-  notice: { className: 'shin-notice', content: 'start', owner: 'Notice' }
+  field: { className: 'shin-form-field', axis: 'vertical', content: 'start', owner: 'Field' }
 };
 
 function uiLayoutClass(name) {
@@ -34,13 +32,13 @@ function uiLayoutClass(name) {
 /**
  * Chặn khóa lạ ngay lúc dựng cây thay vì để nó rơi vào im lặng.
  *
- * Đây là chỗ hiện thực luật "không có khóa `style` tự do" của tài liệu 04 Phần 4. Gõ sai tên khóa — `spatialconfig` thay vì `spatialConfig` — mà không ai chặn thì lỗi hiện ra dưới dạng "sửa schema mà bố cục không đổi", loại lỗi tệ nhất cho người không đọc được code.
+ * Đây là chỗ hiện thực luật "không có khóa `style` tự do" của tài liệu 04 Phần 4. Gõ sai tên khóa — `spatialconfig` thay vì `spatialConfig` — mà không ai chặn thì lỗi hiện ra dưới dạng "sửa schema mà bố cục không đổi".
  */
-function blockCheckKeys(ten, spec) {
-  var choPhep = uiCatalogKeys(ten);
-  Object.keys(spec).forEach(function (khoa) {
-    if (choPhep.indexOf(khoa) === -1) {
-      throw new Error('Block "' + ten + '" (vai "' + uiCatalogEntry(ten).vai + '") không có khóa "' + khoa + '". Các khóa dùng được: ' + choPhep.join(', ') + '.');
+function blockCheckKeys(name, spec) {
+  var allowed = uiCatalogKeys(name);
+  Object.keys(spec).forEach(function (key) {
+    if (allowed.indexOf(key) === -1) {
+      throw new Error('Block "' + name + '" (vai "' + uiCatalogEntry(name).role + '") không có khóa "' + key + '". Các khóa dùng được: ' + allowed.join(', ') + '.');
     }
   });
 }
@@ -95,13 +93,18 @@ function blockData(data) {
  *
  * `menu` đi qua đây **nguyên trạng**. Phép kiểm "một mục không được vừa mang `toggle` vừa mang `value`" thuộc bộ tự kiểm lúc khởi động ở `schemaCheck`, cùng đường với phép kiểm tên hàm, vì chỗ đó quét cả `UI_SCHEMA` và báo hết lỗi một lượt bằng tiếng người — còn chặn ở đây thì mỗi lần chỉ thấy đúng một lỗi, lúc vẽ.
  */
-function uiBlock(ten, spec) {
-  var y = spec || {};
-  blockCheckKeys(ten, y);
+function uiBlock(name, spec) {
+  blockCheckKeys(name, spec || {});
+  return uiNode(name, spec);
+}
 
+/** Node của một dòng bảng, không kiểm khóa: chỉ hàm ghép gọi, sau khi đã kiểm khóa của màn ở component ngoài. Giá trị `tone`/`variant`/`level` vẫn kiểm ở đây để lỗi nổ lúc dựng chứ không lúc vẽ. */
+function uiNode(name, spec) {
+  var y = spec || {};
+  uiCatalogValueClasses(name, y);
   return {
-    role: uiCatalogEntry(ten).vai,
-    component: ten,
+    role: uiCatalogEntry(name).role,
+    component: name,
     id: y.id || null,
     className: y.className || '',
     spatialConfig: blockSpatial(y),
@@ -130,6 +133,11 @@ function uiBlock(ten, spec) {
     pressed: y.pressed === true,
     group: y.group || null,
     ariaLabel: y.ariaLabel || null,
+    bind: y.bind || null,
+    tone: y.tone || null,
+    variant: y.variant || null,
+    level: y.level === undefined ? null : y.level,
+    hint: y.hint || null,
     hidden: y.hidden === true
   };
 }
@@ -165,23 +173,9 @@ function Row(spec) { return Block(Array.isArray(spec) ? { elements: spec } : spe
  */
 function Text(spec) { return Block(typeof spec === 'string' ? { text: spec } : spec, 'text'); }
 
-/** Thông báo trạng thái dùng chung; giữ ánh xạ màu ở lõi để các màn không tự ghép lớp `shin-notice-*`. */
-function Notice(spec) {
-  var o = typeof spec === 'string' ? { text: spec } : (spec || {});
-  var kind = String(o.kind || 'pending');
-  var tone = { info: 'pending', pending: 'pending', success: 'success', warning: 'warning', error: 'error' }[kind] || 'pending';
-  var classes = { pending: uiLayoutClass('notice') + ' shin-notice-pending', success: uiLayoutClass('notice') + ' shin-notice-success', warning: uiLayoutClass('notice') + ' shin-notice-warning', error: uiLayoutClass('notice') + ' shin-notice-error' };
-  return Text({ className: classes[tone], text: o.text });
-}
-
-/** Trạng thái rỗng dùng cùng một preset căn giữa cho slot lõi và màn Sync. */
-function Empty(spec) {
-  var text = typeof spec === 'string' ? spec : (spec && spec.text);
-  return Text({ className: uiLayoutClass('empty'), text: text === undefined || text === null ? '' : String(text) });
-}
-
-/** Một trường dữ liệu. `field` ghi đủ đường dẫn khi trường không thuộc `entity` của màn, ví dụ `customer.note` trên form giao dịch. */
+/** Một trường. Hai dạng: `field` là trường của bản ghi, ghi đủ đường dẫn khi không thuộc `entity` của màn (`customer.note` trên form giao dịch); `input` là một ô dựng sẵn (`Input`, `Toggle`...) mang `bind` của nó, dạng của ô cài đặt. */
 function Field(spec) {
+  if (spec && spec.input) { return uiFieldControl(spec); }
   var o = Object.assign({}, spec || {});
   if (!o.className && typeof uiResolveFieldClass === 'function') {
     o.className = uiResolveFieldClass(o.field, o.control, o.surface, o.action);
@@ -209,13 +203,6 @@ function Icon(spec) {
   delete o.surface;
   return Block(o, 'icon');
 }
-
-/**
- * Ô đánh dấu chọn dòng. `pick` là mã bản ghi mà dòng này mang.
- *
- * Vai `check`, thêm vào vì tài liệu 03 Phần 8 đòi "dòng lịch sử có ô đánh dấu, chọn được nhiều dòng" mà các vai cũ không vai nào vẽ được ô đánh dấu. Nó **không** mang `data-field` nên bộ thu thập lúc lưu không bao giờ thấy nó; danh sách đang chọn đọc từ DOM ngay lúc bấm xóa, nên không sinh thêm một chỗ giữ trạng thái.
- */
-function Check(spec) { return Block(typeof spec === 'string' ? { pick: spec } : spec, 'check'); }
 
 /** Control độc lập cho giá trị giao diện không thuộc DATA_SCHEMA (input, combo, menu chọn, công tắc). */
 function StandaloneControl(spec) { return Block(spec, 'standaloneControl'); }

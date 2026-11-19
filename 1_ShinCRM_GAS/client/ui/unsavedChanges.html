@@ -36,7 +36,7 @@ function unsavedChangesSurfaceCanRun(surface, intent, state) {
 }
 
 /**
- * Ba lựa chọn của cảnh báo bản nháp, hỏi qua popup chung `uiDecisionChoose`: host popup chỉ có một chủ vẽ nội dung, nên cảnh báo luôn hiện đúng nội dung của chính nó dù trước đó popup vừa hiện câu hỏi khác.
+ * Ba lựa chọn của cảnh báo bản nháp, hỏi qua popup chung `uiDecisionChoose`: host popup chỉ có một chủ vẽ nội dung, nên cảnh báo luôn hiện đúng nội dung của nó.
  */
 var UNSAVED_CHANGES_CHOICES = [
   { id: 'save', label: 'Lưu thay đổi', variant: 'primary' },
@@ -267,7 +267,7 @@ function unsavedChangesInstall() {
     }
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && UI_DECISION_DIALOG.open && !UI_DECISION_DIALOG.busy) {
+    if (UI_DECISION_DIALOG.open && !UI_DECISION_DIALOG.busy && popupKeyIntent(event, { open: true }) === 'close') {
       event.preventDefault();
       uiDecisionResolve('cancel');
     }

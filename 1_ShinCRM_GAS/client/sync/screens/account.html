@@ -2,7 +2,7 @@
 function fbmSyncLoginConfiguredBlocks() {
   var login = FBM_SYNC_CLIENT.loginStatus || {};
   if (fbmSyncSavedUsernameUnavailable()) {
-    return [Notice({ kind: 'error', text: FBM_SYNC_ACCOUNT_SCHEMA.login.metadataUnavailableNotice })];
+    return [Notice({ level: 'error', text: FBM_SYNC_ACCOUNT_SCHEMA.login.metadataUnavailableNotice })];
   }
   return [];
 }
