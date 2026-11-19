@@ -1,0 +1,86 @@
+<script>
+/* Bảng khai các thẻ cấu hình FBM: dữ liệu mô tả từng thẻ, bộ sửa ở `fbmSyncConfigEditor` chỉ đọc bảng này. */
+/**
+ * Mỗi tiến trình nền có cặp trường `<mã>Enabled`, `<mã>Minutes` (khuôn của GAS `FbmSettings.js`); bảng nào cần một dòng cho mỗi tiến trình thì dựng qua đây theo danh sách GAS chèn lúc dựng khung, không gõ lại mã. `entry(key)` trả các dòng của tiến trình đó.
+ */
+function fbmSyncProcessEntries(entry) {
+  return FBM_SYNC_SETTINGS_SCHEMA.background.processes.reduce(function (out, item) { return Object.assign(out, entry(item.key)); }, {});
+}
+
+/**
+ * Bảng khai thẻ cấu hình FBM, một dòng mỗi thẻ; luồng sửa, lưu, hủy và cổng chưa lưu đều đọc từ đây, thẻ mới chỉ thêm dòng.
+ * `region` vùng thẻ trên màn; `sections` phần cài đặt GAS nuôi thẻ (thẻ chỉ sửa được khi mọi phần đọc được); `fields` đường trong bản gốc → id ô (đổi thì tô, lưu thì gửi); `outside` ô ngoài kho (mật khẩu), `typed()` có chữ là đã đổi; `notices` dòng báo `[nhóm, phạm vi]` của thẻ, Hủy sửa thì bỏ; `parentPath`/`dependencies` luật khóa ô cha/con; `snapshot()` bản gốc lúc bấm sửa; `save()` lệnh lưu; `runs` hành động của nút nằm trong thẻ, được chạy khi đang sửa thẻ.
+ */
+var FBM_SYNC_CONFIG_CARDS = {
+  connection: {
+    region: 'fbm-sync-connection-card-region', sections: [],
+    fields: { 'identity.spreadsheetId': 'fbm-identity-spreadsheet', 'identity.userId': 'fbm-identity-user', 'identity.username': 'fbm-identity-username', 'identity.accountName': 'fbm-identity-account', loginUsername: 'fbm-login-username' },
+    outside: { password: { id: 'fbm-login-password', typed: function () { return fbmSyncLoginPasswordTyped(); } } },
+    notices: [['accountNotices', 'identity'], ['accountNotices', 'login']],
+    snapshot: function () { return { identity: fbmSyncIdentityBindingValues(), loginUsername: fbmSyncSavedUsernameUnavailable() ? '' : String(fbmSyncLoginUsernameValue(FBM_SYNC_CLIENT.loginStatus) || '') }; },
+    save: function () { return fbmSyncSaveConnection(); },
+    runs: ['syncIdentityCheck', 'syncIdentityProbe', 'syncLoginTest', 'syncLoginDelete', 'syncForceLogin']
+  },
+  accountSettings: {
+    region: 'fbm-sync-account-settings-region', sections: ['fbm_account'],
+    fields: { customerPrefix: 'fbm-account-customer-prefix', customerCodeLength: 'fbm-account-customer-length' },
+    notices: [['accountNotices', 'accountSettings']],
+    snapshot: function () { var account = fbmSyncSettingsSection('fbm_account') || {}; return { customerPrefix: String(account.customerPrefix || ''), customerCodeLength: String(account.customerCodeLength || '') }; },
+    save: function () { return fbmSyncSaveAccountSettings(); }
+  },
+  module: {
+    region: 'fbm-sync-module-card-region', sections: ['fbm_run', 'fbm_master'], parentPath: 'enabled',
+    fields: { enabled: 'fbm-sync-settings-master-switch', approvalThreshold: 'fbm-sync-setting-approval-threshold', scopeLimited: 'fbm-sync-setting-scope-limited', scopeCodes: 'fbm-sync-setting-scope-codes', requestGapMinSeconds: 'fbm-sync-setting-request-gap-min', requestGapMaxSeconds: 'fbm-sync-setting-request-gap-max' },
+    notices: [['settingsNotices', 'module']],
+    snapshot: function () { return fbmSyncModuleValues(); },
+    save: function () { return fbmSyncSaveSyncSettings(); }
+  },
+  relay: {
+    region: 'fbm-sync-relay-card-region', sections: [], fields: {},
+    notices: [['settingsNotices', 'relay']],
+    snapshot: function () { return {}; },
+    save: function () { return fbmSyncRotateRelay(); }
+  },
+  extension: {
+    region: 'fbm-sync-extension-card-region', sections: ['fbm_extension'],
+    fields: { pollMinutes: 'fbm-extension-poll-minutes', runOnStartup: 'fbm-sync-run-on-startup' },
+    notices: [['settingsNotices', 'extension']],
+    snapshot: function () { return fbmSyncConfigClone(fbmSyncSettingsSection('fbm_extension') || {}); },
+    save: function () { return fbmSyncSaveExtensionSettings(); }
+  },
+  background: {
+    region: 'fbm-sync-background-card-region', sections: ['fbm_background'], parentPath: 'enabled',
+    // Chu kỳ khóa theo công tắc của chính tiến trình; số khách mỗi lượt khóa theo công tắc Vòng xoay giao dịch.
+    dependencies: Object.assign(fbmSyncProcessEntries(function (key) { var row = {}; row[key + 'Minutes'] = key + 'Enabled'; return row; }), { detailCustomersPerRun: 'detailEnabled' }),
+    fields: Object.assign({ enabled: 'fbm-sync-background-switch', direction: 'fbm-sync-background-direction' }, fbmSyncProcessEntries(function (key) {
+      var id = FBM_SYNC_SETTINGS_SCHEMA.background.processPrefix + key, row = {};
+      row[key + 'Minutes'] = id + FBM_SYNC_SETTINGS_SCHEMA.background.minutesSuffix;
+      row[key + 'Enabled'] = id;
+      return row;
+    }), { detailCustomersPerRun: 'fbm-sync-detail-count' }),
+    notices: [['settingsNotices', 'background']],
+    snapshot: function () {
+      var draft = fbmSyncConfigClone(fbmSyncSettingsSection('fbm_background') || {});
+      draft.enabled = !(FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.lastStatus.backgroundEnabled === false);
+      return draft;
+    },
+    save: function () { return fbmSyncSaveBackgroundSettings(); }
+  },
+  loginPolicy: {
+    region: 'fbm-sync-login-policy-card-region', sections: ['fbm_login_policy'], parentPath: 'enabled',
+    dependencies: { autoOpenTab: 'enabled', retryEnabled: 'enabled', retryMinutes: 'retryEnabled' },
+    fields: { enabled: 'fbm-sync-policy-auto-login', autoOpenTab: 'fbm-sync-policy-auto-open', retryEnabled: 'fbm-sync-policy-retry', retryMinutes: 'fbm-sync-login-retry-minutes' },
+    notices: [['settingsNotices', 'login']],
+    snapshot: function () { return fbmSyncConfigClone(fbmSyncSettingsSection('fbm_login_policy') || {}); },
+    save: function () { return fbmSyncSaveLoginPolicy(); }
+  }
+};
+var FBM_SYNC_CONFIG_KEYS = Object.keys(FBM_SYNC_CONFIG_CARDS);
+
+/** Dòng khai của thẻ; khóa lạ là lỗi của nơi gọi, không trả dòng rỗng để che. */
+function fbmSyncConfigCard(key) {
+  var card = FBM_SYNC_CONFIG_CARDS[fbmSyncConfigCanonicalKey(key)];
+  if (!card) { throw new Error('Thẻ cấu hình FBM "' + key + '" không có trong bảng khai.'); }
+  return card;
+}
+</script>

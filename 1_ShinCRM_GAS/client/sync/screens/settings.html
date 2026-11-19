@@ -17,7 +17,7 @@ function fbmSyncDraftToggle(id, card, path, pressed, ariaLabel, disabled) {
 }
 function fbmSyncSettingsNoticeBlocks(scope, fallback) {
   var notice = (fbmSyncUi().settingsNotices || {})[scope] || fallback, message = notice && notice.message;
-  var corrupt = fbmSyncCorruptBlocks(FBM_SYNC_CONFIG_SECTIONS[scope === 'login' ? 'loginPolicy' : scope] || []);
+  var corrupt = fbmSyncCorruptBlocks((FBM_SYNC_CONFIG_CARDS[scope === 'login' ? 'loginPolicy' : scope] || {}).sections || []);
   if (!message) { return corrupt; }
   return [Notice({ kind: notice.kind, text: String(message) })].concat(corrupt);
 }

@@ -20,7 +20,7 @@ function taoBoTest() {
     window: { addEventListener: (name, fn) => { calls.push({ name, fn }); } },
     actionErrorReport: (error) => { calls.push({ name: 'error', error }); }
   });
-  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
+  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
   const dialog = dom.document.createElement('div'); dialog.id = 'shin-unsaved-dialog'; dialog.hidden = true;
   dom.root.appendChild(dialog);
   const wrapper = dom.document.createElement('div'); wrapper.className = 'shin-form-field';
@@ -439,7 +439,7 @@ async function testAllFbmSurfaceActionMatrix(so) {
   const outsideAllowed = [];
   for (const key of keys) {
     hop.fbmSyncConfigStartEdit(key);
-    const card = bo.dom.document.createElement('div'); card.id = hop.FBM_SYNC_CONFIG_UNSAVED_CARDS[key]; bo.dom.root.appendChild(card);
+    const card = bo.dom.document.createElement('div'); card.id = hop.FBM_SYNC_CONFIG_CARDS[key].region; bo.dom.root.appendChild(card);
     const state = provider.read();
     outsideAllowed.push({ key, clean: !state.dirty, targets: targets.map((target) => provider.canRun(target, state)) });
     check(so, 'surface ' + key + ' sạch vẫn khóa toàn bộ action ngoài card',
@@ -460,7 +460,7 @@ async function testAllFbmSurfaceActionMatrix(so) {
     [outsideAllowed.length, outsideAllowed.every((item) => item.clean && item.targets.every((allowed) => allowed === false))],
     [7, true]);
 
-  const dirtyKeys = keys.filter((key) => Object.keys(hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {}).length);
+  const dirtyKeys = keys.filter((key) => Object.keys(hop.FBM_SYNC_CONFIG_CARDS[key].fields || {}).length);
   const saveCalls = [];
   const saveFunctions = {
     connection: 'fbmSyncSaveConnection', accountSettings: 'fbmSyncSaveAccountSettings', module: 'fbmSyncSaveSyncSettings',
@@ -471,7 +471,7 @@ async function testAllFbmSurfaceActionMatrix(so) {
   });
   for (const key of keys) {
     hop.fbmSyncConfigStartEdit(key);
-    const map = hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {}, path = Object.keys(map)[0];
+    const map = hop.FBM_SYNC_CONFIG_CARDS[key].fields || {}, path = Object.keys(map)[0];
     if (path) {
       const field = bo.dom.document.createElement('input'); field.id = map[path]; bo.dom.root.appendChild(field);
       goVaoThe(hop, key, path, 'save-original', 'save-value');
@@ -492,8 +492,8 @@ async function testAllFbmSurfaceActionMatrix(so) {
   const dirtyResults = [];
   for (const key of dirtyKeys) {
     hop.fbmSyncConfigStartEdit(key);
-    const path = Object.keys(hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key])[0];
-    const fieldId = hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key][path];
+    const path = Object.keys(hop.FBM_SYNC_CONFIG_CARDS[key].fields)[0];
+    const fieldId = hop.FBM_SYNC_CONFIG_CARDS[key].fields[path];
     // Id trên trang là duy nhất: ô thật của card (nếu đang vẽ) nhường chỗ cho ô thử.
     const cu = bo.dom.document.getElementById(fieldId); if (cu) { cu.remove(); }
     const field = bo.dom.document.createElement('input'); field.id = fieldId; bo.dom.root.appendChild(field);
@@ -554,10 +554,7 @@ function testHopDongTichHop(so) {
     docClient('save/saveFlow.html').indexOf("action === 'cancelForm'") >= 0
   ], [true, true, true, true]);
   check(so, 'FBM không có tai nghe click riêng: mọi nút FBM đi qua bộ phát chung nên cổng chưa lưu luôn được hỏi', [fbm.indexOf("addEventListener('click'") < 0, docClient('sync/fbmSyncActions.html').indexOf('ACTIONS.syncSet') >= 0], [true, true]);
-  check(so, 'editor có mapping dirty cho đủ surface và giữ password ngoài snapshot', [
-    ['connection:', 'accountSettings:', 'module:', 'relay:', 'extension:', 'background:', 'loginPolicy:'].every((key) => editor.indexOf(key) >= 0),
-    editor.indexOf("path === 'password'") >= 0
-  ], [true, true]);
+  check(so, 'mật khẩu nằm ở cột ô ngoài kho của bảng khai thẻ', [docClient('sync/fbmSyncConfigCards.html').indexOf('outside: { password:') >= 0], [true]);
   check(so, 'editor chỉ cho một khối ở chế độ sửa và nút sửa login đi qua cổng chung', [
     editor.indexOf('function fbmSyncConfigEditingKey()') >= 0,
     editor.indexOf('if (activeKey && activeKey !== key) { return false; }') >= 0,

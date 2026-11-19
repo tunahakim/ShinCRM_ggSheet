@@ -1,7 +1,7 @@
 <script>
 function fbmSyncAccountNoticeBlocks(scope) {
   var notice = (fbmSyncUi().accountNotices || {})[scope], message = notice && notice.message;
-  var corrupt = scope === 'accountSettings' ? fbmSyncCorruptBlocks(FBM_SYNC_CONFIG_SECTIONS.accountSettings) : [];
+  var corrupt = scope === 'accountSettings' ? fbmSyncCorruptBlocks(fbmSyncConfigCard('accountSettings').sections) : [];
   var lines = message ? (notice.lines || []).map(function (line) { return Text({ className: FBM_SYNC_ACCOUNT_UI.classes.preview, text: line }); }) : [];
   return (message ? [Notice({ kind: notice && notice.kind, text: String(message) })] : []).concat(lines, corrupt);
 }

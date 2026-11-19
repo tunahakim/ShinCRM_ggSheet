@@ -157,7 +157,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── sync\\                    Màn hình đồng bộ FBM độc lập, tách khỏi các màn nghiệp vụ.
 │   │   ├── fbmSync.html           Điều phối phiên và bridge request thô.
 │   │   ├── fbmSyncUiSchema.html   Compatibility bridge cho renderer Sync cũ; schema màn hình nằm ở client\schema\sync\.
-│   │   ├── fbmSyncConfigEditor.html Điều phối trạng thái xem/sửa, bản nháp và action dùng chung cho card cấu hình FBM.
+│   │   ├── fbmSyncConfigCards.html Bảng khai thẻ cấu hình FBM: vùng, phần cài đặt, ô, dòng báo, bản gốc, lệnh lưu, hành động được chạy khi đang sửa.
+│   │   ├── fbmSyncConfigEditor.html Bộ sửa thẻ cấu hình FBM đọc bảng khai: xem/sửa, bản nháp, ô đã đổi, cổng chưa lưu.
 │   │   ├── fbmSyncShell.html      Shell header, menu nội bộ, công tắc tổng và kiểu bố cục module.
 │   │   ├── fbmSyncMachine.html    Máy chạy nền phía Sidebar: mã máy Extension, lệnh giao/gỡ máy, đánh thức Extension khi cài đặt đổi, lời báo máy nền.
 │   │   ├── fbmSyncActions.html    Hành động của màn Đồng bộ FBM trong bảng `ACTIONS` chung; lệnh dài chạy qua khóa bay `flights` để bộ vẽ tắt đúng nút đang bận.
