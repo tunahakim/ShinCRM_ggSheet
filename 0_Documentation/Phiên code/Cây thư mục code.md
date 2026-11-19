@@ -217,9 +217,11 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── uiClassMap.html       Catalog action/component → presentation class; screen schema không chứa class CSS.
 │   │   ├── uiCatalog.html        Bảng đăng ký danh mục UI_CATALOG: tên component, thẻ, tham số mở, bố cục cố định. Chỗ duy nhất ra lớp bố cục và validator cây; builder, bộ vẽ, test cùng đọc.
 │   │   ├── uiBuilder.html        Hình dạng MỘT node Block, dựng theo bảng đăng ký. Khóa ngoài bảng bị ném lỗi — đó là cách luật "không có style tự do" thành thật.
+│   │   ├── uiComponents.html     Hàm dựng các component của bảng đăng ký mà màn gọi (Title, Notice, Badge, Input, Toggle, Check, HeaderRow, ActionBar, KeyValue, ListItem, Steps, Tabs, Table, Collapse, LogCard...). Chỉ ghép dòng bảng thành cây, không vẽ, không tự chọn lớp.
 │   │   ├── screenBuild.html      Lối viết tắt của UI_SCHEMA thành cây Block: mảng lồng mảng, chuỗi trần thay cho object, cụm group/rows. Không chạm DOM nên kiểm được offline.
 │   │   ├── slots.html            Ba vùng nội dung mà UI_SCHEMA không khai trước được: danh sách giao dịch, hộp gợi ý tìm khách, khối thông tin chung. Trả về cây Block chứ không trả chuỗi HTML.
 │   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
+│   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
 │   │   ├── actions.html          Mười lăm hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mười lăm thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
 │   │   ├── actionError.html      Cửa báo lỗi thao tác (cú bấm, lệnh xóa, thay đổi chưa lưu): dòng đáy có nút ✕ và ghi sheet Log đúng một lần theo nguồn lỗi; màn FBM đang giữ khung thì sang thẻ lỗi của màn đó. Không hộp thoại bật lên.
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
@@ -227,12 +229,14 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── recordDecision.html   Popup xung đột và popup bận khi lưu theo ảnh chụp người dùng đã xem bị cửa ghi từ chối. Form sửa và màn xung đột FBM cùng một luật nên cùng tệp này, chỉ khác bộ chữ.
 │   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết, dòng báo ở đáy và lúc thân Sidebar chuyển sang màn thông báo.
 │   │   ├── unsavedChanges.html   Cổng dirty dùng chung: giữ action chờ, modal ba lựa chọn, highlight trường thay đổi và cảnh báo mặc định khi đóng tab.
-│   │   ├── menu.html             Lớp menu nổi dựng từ dấu data-menu của engine. Dấu tích và chấm tròn đọc ở Prefs. Mục con vẫn mang data-action, nên menu không mở thêm đường gọi hàm nào.
+│   │   ├── menu.html             `Menu` của họ popup: danh sách mở bằng bấm nút. Menu nổi (mục mang data-action, chạy qua bộ phát click) và `Choice` (chọn là ghi giá trị vào nút rồi phát change); dòng, phím, nguồn gọi bốn công cụ popup.
 │   │   ├── collapse.html         Đo xem khối có tràn trần chiều cao hay không rồi mới quyết có nút Xem thêm — phép đo mà bản khai không nói được vì nó phụ thuộc nội dung thật.
-│   │   ├── listPicker.html       Hành vi chung của danh sách gợi ý nổi (bung khi vào ô, bôi đen chữ cũ, phím mũi tên/Enter/Tab/Esc, ẩn khi rời ô hoặc ngay trong cú chọn); hộp tìm khách và ô gõ-để-lọc chỉ khai nguồn dòng và việc chọn.
-│   │   ├── search.html           Hộp tìm khách: ô nhập nằm ngoài bốn vùng engine vẽ nên con trỏ không nhảy sau mỗi chữ. Đóng hộp giữ chữ cũ; dòng gợi ý bấm hay Enter đều đi qua đúng một bộ phát click.
-│   │   ├── combo.html            Nguồn dòng và việc chọn của ô gõ-để-lọc: con trỏ vào ô là tự bung danh sách nên không cần mũi tên ăn 24 pixel bề ngang, lọc không dấu, và đo chỗ hở lúc chạy để bung lên khi dưới hẹp.
-│   │   ├── choiceMenu.html       Control menu chọn ít mục: trigger là button, popup dùng chung và không chọn/bôi đen chữ như combo nhập liệu.
+│   │   ├── popupList.html        Công cụ vỏ của họ popup: hàm dựng dòng duy nhất (dòng khách, dòng danh mục, mục menu), dòng sáng đọc từ DOM, định vị, lật lên gần đáy, đóng khi bấm ngoài.
+│   │   ├── popupKeys.html        Công cụ bàn phím của họ popup: đổi một cú phím thành ý định (mũi tên, Enter, Tab, Esc); phím lúc đang ghép chữ tiếng Việt thuộc bộ gõ. Hộp quyết định cũng dùng.
+│   │   ├── popupFilter.html      Công cụ lọc theo chữ gõ của họ popup: lọc không dấu, mục khớp đúng lên đầu, có nên sáng dòng đầu.
+│   │   ├── popupSource.html      Công cụ nguồn danh sách của họ popup: tại chỗ (options, danh mục), tìm khách (trần số dòng), mục menu (dấu đọc từ Prefs).
+│   │   ├── search.html           Hộp tìm khách: mở, đóng giữ chữ, tạm ẩn khi rời màn xem, dấu bật trên nút kính lúp. Ô gõ là một `Combo` nguồn khách.
+│   │   ├── combo.html            `Combo` của họ popup: ô mở bằng gõ chữ (ô danh mục, ô chọn khách, ô tìm khách). Không lọc giữa lúc ghép chữ tiếng Việt; kết quả về muộn không đè lượt gõ mới.
 │   │   └── inputs.html           Hai nếp gõ chung của mọi form: Enter nhảy sang ô kế tiếp và dừng ở nút Lưu, và dán một khối nhiều dòng thành nhiều ô rồi nhuộm vàng chỗ máy tự điền.
 │   ├── screen\                   Một tệp một màn người dùng nhìn thấy. Màn được mang theo style riêng, vì style đó chết cùng màn đó.
 │   │   ├── statusScreen.html     Điều phối dữ liệu cho màn tóm tắt nạp và màn thông báo dùng chung; không ghép HTML và không chạm DOM.
@@ -439,6 +443,7 @@ tests\
     ├── bootstrap.js              Hai hàm thuần của trình tự khởi động: cảnh báo dữ liệu nổ hộp thoại còn phép kiểm bị bỏ qua chỉ xuống console, và bậc thang cỡ gói đọc từ SETTINGS.
     ├── uiBuilder.js              Cây Block và lối viết tắt của UI_SCHEMA. Phần đáng kiểm không phải "dựng đúng thì ra đúng" mà "dựng sai thì có chặn không".
     ├── uiCatalog.js              Bảng đăng ký tự nhất quán: builder từ chối khóa ngoài bảng, lớp vẽ ra khớp bảng, mọi lớp bố cục có luật CSS.
+    ├── uiComponents.js           Component ghép của bảng đăng ký: cây đúng luật cây, mọi lớp theo giá trị có luật CSS, giá trị lạ nổ lúc dựng, ô gắn kho mang data-field và tô lỗi theo kho.
     ├── blockKeys.js              Nửa còn lại của phép kiểm khóa Block: vai nhận khóa nào thì phần lá phải vẽ ra khóa đó. Đây là ca `{icon, label}` chỉ ra glyph, và ca `Card({label})` khai đúng cú pháp mà chữ không bao giờ hiện.
     ├── uiSchema.js               Bảng khai bố cục giữ hợp đồng với ba tệp khác: mọi đường dẫn trường tra được trong DATA_SCHEMA, mọi tên hàm có trong ACTIONS, và bốn màn dựng qua screenBuild không nổ.
     ├── cssClass.js               Tên lớp CSS cũng ở chung một vùng tên như biến JS: trùng tên thì tệp nạp sau lặng lẽ thắng. Đây là ca `.shin-box` của tệp màn đè `.shin-box` dùng chung, ăn mất 26 pixel bề ngang.
@@ -598,6 +603,7 @@ tests\
     │   ├── uiChanQuet.js          Luật chặn UI lớp 1 (CSS, style rải, className, px, margin, layout, DOM chạm tay, tên bỏ, luật cây) so với danh sách ngoại lệ đóng băng; chỉ co lại.
     │   ├── uiChanCung.js          Luật cứng UI lớp 1 (tên lạ, id trùng, khóa thông báo, builder từ chối style) và tự thử các bộ quét.
     │   ├── uiChanTran.js          Trần danh sách ngoại lệ UI lớp 1 và bảng đếm tiến độ (`--verbose`).
+    │   ├── blockKeys             probes.js: bảng đầu dò (vai, khóa) của blockKeys.js, tách phần dữ liệu khỏi phần kiểm.
     │   ├── uiChan                ngoaiLe.js: danh sách ngoại lệ đóng băng của các luật UI lớp 1.
     │   ├── wrapChecks.js          Kiểm công cụ tests/tools/wrapChecks.js: chỉ cắt lệnh check dài bốn đối số, không cắt nhầm dấu phẩy trong chuỗi hay ngoặc.
     │   ├── lib\                   gas.js, sidebar.js, ext.js, quet.js: mỗi tệp kiểm một thư mục con cùng tên của tests/lib.
@@ -638,9 +644,9 @@ Bốn dòng `client/...js` lệch vì một lý do khác hẳn các dòng trên,
 Ba dòng cuối lệch vì thư mục: tài liệu 04 gom cả CSS vào `client/ui/`, còn code chia `client/style/` cho hình thức dùng chung, `client/ui/` cho bộ máy giao diện, `client/screen/` cho từng màn. Chủ dự án chốt cách chia này 05/09/2026 và tài liệu 04 Phần 10 đã sửa theo. Một `styles.html` của tài liệu thành ba tệp theo việc: `tokens.html` giữ biến, `frame.html` giữ năm vùng khung, `components.html` giữ các lớp mà renderEngine sinh ra.
 
 Biểu mẫu **không** có thư mục riêng: bộ máy dựng form là `client\ui\` (uiBuilder, renderEngine, actions, slots), bảng khai form là `client\schema\screens\` (mỗi màn một tệp, `uiSchema` chỉ là registry), và điều phối vòng đời form là `client\screen\formScreen.html`.
-## Shared popup UI
+## Họ popup danh sách
 
-The client UI uses `client/ui/popupList.html` as the shared popup primitive. `client/ui/listPicker.html` is the single behavior controller for suggestion lists (open on focus, select-on-open, arrows/Enter/Tab/Esc, hide on blur or on pick); `search.html` and `combo.html` only declare their row source and pick action, and `customerPicker.html` supplies the customer rows.
+Họ popup danh sách: hai component điều phối `Combo` (`client/ui/combo.html`) và `Menu` (`client/ui/menu.html`) trên bốn công cụ `PopupList`, `popupKeyIntent`, `popupSource*`, `popupFilter`; xem tài liệu 04 Phần 4.
 
 Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết định FBM ở GAS: xem `Phiên code/[Đã xử lý] 2026.10.22 Refactor đồng bộ FBM/2. Thiết kế đích.md`.
 
