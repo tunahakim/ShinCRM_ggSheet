@@ -35,3 +35,7 @@ Chọn cách ở giữa: không giữ màn chưa chuyển chạy được (đư�
 ## Refactor UI: nâng trần popupList.html ở chặng 4b (chat điều phối quyết 2026-11-19, chủ dự án giao)
 
 Gộp ba bộ dựng dòng popup (listPicker, choiceMenu, customerPicker, đã xóa, repo giảm khoảng 360 dòng) vào `client/ui/popupList.html` làm tệp vượt trần 331/317 dòng. Chọn nâng trần vừa đủ (khoảng 335 dòng) thay vì tách tệp theo số dòng (trái `AGENTS.md` mục 7, lại phải thêm ngoại lệ) hay nén chú thích (mất ghi chú cạm bẫy).
+
+## Refactor UI: hai ngoại lệ cây cho slot lịch sử khách ở chặng 4d (chat điều phối quyết 2026-11-19)
+
+Đưa cây do `SLOTS` sinh vào test luật cây làm lộ vi phạm có sẵn của `slotActivityRow` (RowGroup chứa Text: 3; Row trong Row: 6, ở kịch bản khách có 3 giao dịch). Sửa gốc là chuyển dòng lịch sử sang `ListItem`, việc của chặng 6d. Chọn ghi đúng 2 dòng ngoại lệ kèm lý do và trỏ ở checklist 6d, thay vì bỏ slot khỏi kịch bản (test sẽ không thấy vi phạm).
