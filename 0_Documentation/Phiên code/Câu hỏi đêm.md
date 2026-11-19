@@ -31,3 +31,7 @@ Bỏ hẳn `className` khỏi builder hay bắt builder ném lỗi khi cây sai 
 ## Refactor UI: bỏ chạy song song hệ cũ từ chặng 4 (chat điều phối quyết 2026-11-19, chủ dự án giao)
 
 Chọn cách ở giữa: không giữ màn chưa chuyển chạy được (được hỏng trên DEV, kể cả màn đồng bộ FBM cho tới chặng 6b), nhưng vẫn chuyển từng màn theo thứ tự và đọc code cũ làm bản yêu cầu trước khi viết lại. Lý do: bỏ được phần cầu nối và phân loại ngoại lệ (ước tiết kiệm 20–30% chặng 4–6) mà không dồn lỗi về cuối và không mất các bản vá ẩn trong code cũ. Ghi ở checklist mục "Cách điều phối". Hệ quả cần biết: trong lúc làm, muốn thử đồng bộ FBM trên DEV thì dùng bản `main`.
+
+## Refactor UI: nâng trần popupList.html ở chặng 4b (chat điều phối quyết 2026-11-19, chủ dự án giao)
+
+Gộp ba bộ dựng dòng popup (listPicker, choiceMenu, customerPicker, đã xóa, repo giảm khoảng 360 dòng) vào `client/ui/popupList.html` làm tệp vượt trần 331/317 dòng. Chọn nâng trần vừa đủ (khoảng 335 dòng) thay vì tách tệp theo số dòng (trái `AGENTS.md` mục 7, lại phải thêm ngoại lệ) hay nén chú thích (mất ghi chú cạm bẫy).
