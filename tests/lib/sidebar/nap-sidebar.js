@@ -41,7 +41,7 @@ function tepSidebar() {
 
 /** Tệp không chạy được nếu thiếu tệp đi kèm, như trên Sidebar thật: bộ vẽ cần thư viện so khớp và bảng lá; bộ dựng cần hàm dựng component (`Notice`, `Field` dạng ô). Tệp ca nêu tệp chính là có luôn tệp kèm. */
 const TEP_KEM = {
-  'client/ui/renderEngine.html': ['client/vendor/idiomorph.html', 'client/ui/renderControls.html'],
+  'client/ui/renderEngine.html': ['client/vendor/idiomorph.html', 'client/ui/renderControls.html', 'client/ui/progress.html'],
   'client/ui/uiBuilder.html': ['client/ui/uiComponents.html']
 };
 const coDuoi = (tep) => (tep.endsWith('.html') ? tep : tep + '.html');
@@ -65,7 +65,10 @@ function duLieuServer() {
 
 /** Nạp `danhSach` vào `hop` (bỏ trống thì tạo hộp mới) theo thứ tự Sidebar, trả lại hộp. Dữ liệu GAS chèn lúc dựng khung luôn vào trước, như Sidebar thật. */
 function napTheoSidebar(danhSach, hop) {
-  return napClient(napDuLieuServer(hop || taoHopCat()), ...xepTheoSidebar(danhSach));
+  const ra = napClient(napDuLieuServer(hop || taoHopCat()), ...xepTheoSidebar(danhSach));
+  // Vùng đáy chỉ vẽ khi có khung; ca nào không nạp bottomBar.html thì hàm vẽ đáy là hàm rỗng để kho bận chạy được.
+  if (vm.runInContext('typeof sidebarBusyPaint', ra) === 'function' && vm.runInContext('typeof bottomBarPaint', ra) === 'undefined') { ra.bottomBarPaint = () => null; }
+  return ra;
 }
 
 module.exports = { tepSidebar, xepTheoSidebar, napTheoSidebar, kichBanDuLieuServer, duLieuServer, THE_DU_LIEU_SERVER, TEP_DU_LIEU_SERVER };

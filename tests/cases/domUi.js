@@ -49,17 +49,13 @@ async function chay(so) {
     [hop.dispatchPayload(nut), hop.dispatchPayload(dom.document.createElement('button'))],
     [{ pick: 'CUS-000001', value: 'all' }, { pick: '', value: undefined }]);
 
-  const nhan = dom.document.createElement('span');
-  nhan.className = 'shin-btn-label';
-  nhan.textContent = 'Lưu';
-  const nutBan = dom.document.createElement('button');
-  nutBan.setAttribute('data-busy', 'Đang lưu…');
-  nutBan.appendChild(nhan);
-  const moKhoa = hop.dispatchBusy(nutBan);
-  check(so, 'dispatchBusy khóa nút và chỉ đổi nhãn, không làm mất phần tử con',
-    [nutBan.disabled, nhan.textContent, nutBan.children.length], [true, 'Đang lưu…', 1]);
-  moKhoa();
-  check(so, 'dispatchBusy khôi phục đúng trạng thái sau khi xong', [nutBan.disabled, nhan.textContent], [false, 'Lưu']);
+  const nutKhoa = dom.document.createElement('button'), goi = [];
+  nutKhoa.setAttribute('data-action', 'save'); dom.root.appendChild(nutKhoa);
+  hop.ACTIONS = { save: () => new Promise((resolve) => goi.push(resolve)) };
+  hop.dispatchRunNow('save', {}, nutKhoa); hop.dispatchRunNow('save', {}, nutKhoa);
+  const khiChay = [nutKhoa.disabled, goi.length];
+  goi[0](null); await new Promise((resolve) => setTimeout(resolve, 0));
+  check(so, 'hành động trả Promise giữ khóa: nút tắt, bấm lại không gọi lần hai, xong thì mở', [khiChay, nutKhoa.disabled], [[true, 1], false]);
 
   const moToanBo = hop.sidebarBusyBegin('Đang lưu khách hàng…', { block: true });
   const moLong = hop.sidebarBusyBegin('Đang đồng bộ dữ liệu…', { block: true });

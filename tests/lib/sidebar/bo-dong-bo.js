@@ -22,8 +22,8 @@ function taoSidebarDongBo() {
   hop.timers = []; hop.setTimeout = (fn, ms) => hop.timers.push({ fn, ms }); hop.clearTimeout = (id) => { if (hop.timers[id - 1]) { hop.timers[id - 1].cleared = true; } };
   hop.FBM_SYNC_CLIENT = {
     statusReady: true, mode: 'read', identityStatus: {},
-    identityAction: '', identityLastAction: '', commandPending: '', loginStatus: null, syncSettings: null, lastStatus: null,
-    installed: false, flights: {}
+    identityAction: '', identityLastAction: '', loginStatus: null, syncSettings: null, lastStatus: null,
+    installed: false
   };
   hop.FBM_SYNC_UI_SCHEMA = {
     screens: [
@@ -41,8 +41,9 @@ function taoSidebarDongBo() {
   // Màn dưới màn đồng bộ (view hoặc form) không nạp ở đây: vẽ màn đỉnh đặt lớp gốc khung như `renderScreen` thật rồi gọi bộ vẽ giả mà ca tự đặt, ca không đặt thì không vẽ gì.
   hop.screenTopRender = () => { hop.renderShellPaint(); const ve = hop.screenStateTop() ? hop.screenFormRender : hop.screenViewRender; return ve ? ve() : ''; };
   // Theo thứ tự Sidebar thật và có dữ liệu GAS chèn lúc dựng khung (tên mức quét, tiến trình nền).
+  hop.bottomBarPaint = () => null;
   napTheoSidebar([
-    'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
+    'client/ui/progress.html', 'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
     'client/schema/sync/screens/run.html', 'client/schema/sync/screens/account.html', 'client/schema/sync/screens/results.html', 'client/schema/sync/screens/settings.html', 'client/schema/sync/screens/index.html',
     'client/schema/sync/results/status.html', 'client/schema/sync/results/issues.html', 'client/schema/sync/results/audit.html', 'client/schema/sync/results/conflict.html',
     'client/sync/fbmSyncUiSchema.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html',

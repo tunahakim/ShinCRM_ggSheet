@@ -58,7 +58,7 @@ function statusLoadError(message, logState) {
     variant: 'error',
     title: 'Không nạp được dữ liệu',
     lines: [message],
-    button: { label: 'Thử lại', action: 'reloadAll', busy: 'Đang thử lại…' },
+    button: { label: 'Thử lại', action: 'reloadAll' },
     hint: STATUS_LOAD_ERROR_LOG_TEXT[logState || 'server'] + ' Bấm Thử lại, hoặc đóng rồi mở lại bảng làm việc nếu bấm mấy lần vẫn vỡ.'
   }]);
 }

@@ -67,7 +67,7 @@ const NGOAI_LE = [
   ['2_ShinCRM_Extension/content_scripts/model/live_model_reader.js', 485, 23041, 'giữ', 'một người điều phối đọc model Sheets'],
   ['2_ShinCRM_Extension/content_scripts/scout/sheet_scout.js', 228, 9099, 'giữ', 'trinh sát Sheet'],
   ['tests/cases/actions.js', 286, 15783, 'giữ', 'một module'],
-  ['tests/cases/domUi.js', 257, 13792, 'giữ', 'một module'],
+  ['tests/cases/domUi.js', 251, 13740, 'giữ', 'một module'],
   ['tests/cases/extensionBridge.js', 905, 97634, 'B4', 'tách ở C9; kiểm bridge, scout, service worker, executor + quét chữ GAS/Sidebar; B11: kiểm cổng phiên đọc Slice.js, SessionStage.js'],
   ['tests/cases/fbmSync/Orchestration.js', 232, 23043, 'B8', 'C1: dựng state qua datState; nâng trần khi nạp thêm PushRecover.js; nâng trần khi bỏ recordHoldsPeekOwner (đọc sổ bận qua kho thử); đã tách liên kết, cổng Web App, bộ đệm kho; phần còn lại kiểm khung lượt qua chặng đọc/đẩy cũ (thử lại lát, trace, giữ bản ghi), tách khi viết lại chặng ở B8, B9; nạp thêm tệp tách khỏi CategoryGate, PushCandidates, Preflight; nạp tệp chặng quét khách; ô lượt tiếp tục mang tên cột gốc của lượt; B9: hàm dựng request nhận cfg qua tham số, lô tra mã nhận phần mã đã đọc; B11: ca 503 chạy qua `runSlice`'],
   ['tests/cases/fbmSync/ScanJob.js', 314, 27263, 'B8', 'C1: dựng state qua datState; một module; dài vì dựng hộp; giao máy nền trong hộp; lỗi chặng đi đường lỗi chung; B9: hàm dựng request nhận cfg qua tham số, lô tra mã nhận phần mã đã đọc; lượt ghi hỏng đóng lỗi giữ cursor nên ca chạy lại lần hai'],

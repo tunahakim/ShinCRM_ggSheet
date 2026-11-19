@@ -141,7 +141,7 @@ async function testChapThuan(so) {
 }
 
 async function testKhoaNutKhiDangLam(so) {
-  // Chống bấm đúp: lệnh đang bay nằm trong `flights`, bộ vẽ tắt đúng nút đó; bấm lại khi còn bay không gửi lần hai, xong thì nút mở lại không cần status.
+  // Chống bấm đúp: lệnh đang bay giữ khóa ở kho bận chung, bộ vẽ tắt đúng nút đó; bấm lại khi còn bay không gửi lần hai, xong thì nút mở lại không cần status.
   const { hop, dom } = taoBo();
   hop.fbmSyncInstall();
   let xong = null, goi = 0;
@@ -150,11 +150,11 @@ async function testKhoaNutKhiDangLam(so) {
   bamNut(dom, nut); bamNut(dom, nut);
   await choVong();
   const veNut = () => dom.document.querySelector('[data-action="syncRun"]');
-  const khiDang = [goi, Object.keys(hop.FBM_SYNC_CLIENT.flights), !!(veNut() && veNut().disabled)];
+  const khiDang = [goi, Object.keys(hop.SIDEBAR_BUSY.keys), !!(veNut() && veNut().disabled)];
   xong();
   await choVong(); await choVong();
   check(so, 'bấm đúp Bắt đầu chỉ gửi một lệnh, nút vẽ tắt trong lúc bay và mở lại khi xong',
-    [khiDang, Object.keys(hop.FBM_SYNC_CLIENT.flights), !!(veNut() && veNut().disabled)],
+    [khiDang, Object.keys(hop.SIDEBAR_BUSY.keys), !!(veNut() && veNut().disabled)],
     [[1, ['syncRun'], true], [], false]);
 }
 
@@ -166,17 +166,17 @@ async function testGiuLenhTrongState(so) {
   const nut = () => hop.fbmSyncRunActionBlock(statusGas({ phase: 'idle' }));
   const dangGui = hop.fbmSyncDrive('start', { kind: 'sync', mode: 'read' }, 'run');
   await choVong();
-  const khiCho = [hop.FBM_SYNC_CLIENT.commandPending, nut().disabled, nut().label];
+  const khiCho = [hop.sidebarBusyKeyHeld('fbmCommand'), nut().disabled, nut().label];
   traLoi({ ok: false, code: 'X', status: statusGas({ phase: 'error' }) });
   await dangGui;
-  const sauKhiTra = [hop.FBM_SYNC_CLIENT.commandPending, !!nut().disabled];
+  const sauKhiTra = [hop.sidebarBusyKeyHeld('fbmCommand'), !!nut().disabled];
   const lanHai = hop.fbmSyncDrive('start', { kind: 'sync', mode: 'read' }, 'run').then(() => 'ok', () => 'loi');
   await choVong();
   loiGui(new Error('mạng'));
   const ketLanHai = await lanHai;
-  check(so, 'lệnh đang gửi giữ ở ô commandPending: status vẽ lại vẫn khóa nút Chạy kèm chữ Đang gửi lệnh; GAS trả lời hoặc lỗi thì ô gỡ, nút mở',
-    [khiCho, sauKhiTra, ketLanHai, hop.FBM_SYNC_CLIENT.commandPending],
-    [['start', true, 'Đang gửi lệnh...'], ['', false], 'loi', '']);
+  check(so, 'lệnh đang gửi giữ khóa fbmCommand: status vẽ lại vẫn khóa nút Chạy kèm chữ Đang gửi lệnh; GAS trả lời hoặc lỗi thì khóa gỡ, nút mở',
+    [khiCho, sauKhiTra, ketLanHai, hop.sidebarBusyKeyHeld('fbmCommand')],
+    [[true, true, 'Đang gửi lệnh...'], [false, false], 'loi', false]);
 }
 
 async function chay(so) {

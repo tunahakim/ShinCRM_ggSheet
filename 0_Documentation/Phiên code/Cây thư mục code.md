@@ -614,6 +614,8 @@ tests\
     │   ├── view.js                Điều phối ba tệp kiểm của server/view.
     │   └── view\                  viewSheetRenderer.js (vẽ theo giao dịch sống gần nhất, cột động, lọc, sắp), viewLedger.js (lượt vẽ hỏng không tự đánh thức, mỗi lỗi một dòng Log), viewTabTint.js (tab cam khi sheet cũ).
     ├── actionError.js            Cửa báo lỗi thao tác: dòng đáy thay hộp thoại, ghi Log một lần theo nguồn lỗi, nút ✕ bỏ tại chỗ, màn FBM sang thẻ lỗi.
+    ├── bottomBar.js              Vùng đáy: thứ tự ưu tiên chọn dải từ ba kho.
+    ├── pendingDelete.js          Bộ chờ xóa: hai lô xóa liên tiếp giữ mặt nạ `dangGui` riêng từng lô.
     └── domUi.js                  DOM giả tối thiểu kiểm ba đường UI: phát click, menu nổi và thu gọn nội dung.
 ```
 

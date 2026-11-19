@@ -2,20 +2,17 @@
 /*
  * Hành động của màn Đồng bộ FBM trong bảng `ACTIONS` chung: nút do bộ vẽ sinh mang `data-action`/`data-pick`/`data-value`, bộ phát click của khung gọi tới đây.
  *
- * Lệnh gọi GAS hoặc Extension chạy qua `fbmSyncFlight`: khóa `tên` hoặc `tên:pick` nằm trong `FBM_SYNC_CLIENT.flights` tới khi lệnh xong, bộ vẽ đọc nó để tắt đúng nút đó (chống bấm đúp), và bấm lại khi còn bay thì trả lời lệnh đang bay chứ không gửi lần hai.
+ * Lệnh gọi GAS hoặc Extension chạy qua `fbmSyncFlight`: khóa `tên` hoặc `tên:pick` nằm ở kho bận chung tới khi lệnh xong, bộ vẽ đọc nó để tắt đúng nút đó (chống bấm đúp), và bấm lại khi còn bay thì trả lời lệnh đang bay chứ không gửi lần hai.
  */
 
-/** Chạy một lệnh dài một lần cho mỗi khóa; xong (kể cả lỗi) thì bỏ khóa và vẽ lại để nút mở lại. */
+/** Chạy một lệnh dài một lần cho mỗi khóa (kho bận chung giữ khóa, nút đúng khóa tự tắt); lỗi báo qua cửa báo lỗi FBM, xong (kể cả lỗi) thì vẽ lại để nút mở. */
 function fbmSyncFlight(key, work, failText) {
-  var flights = FBM_SYNC_CLIENT.flights;
-  if (flights[key]) { return flights[key]; }
+  if (sidebarBusyKeyHeld(key)) { return SIDEBAR_BUSY.keys[key]; }
   // Việc bắt đầu ngay trong cú bấm (không đợi nhịp sau) để lệnh đi cùng lúc với lần vẽ khóa nút.
-  flights[key] = new Promise(function (resolve) { resolve(work()); }).catch(function (error) { fbmSyncReportError(error, failText); }).finally(function () {
-    delete flights[key];
-    fbmSyncDraw();
-  });
+  var flight = new Promise(function (resolve) { resolve(work()); }).catch(function (error) { fbmSyncReportError(error, failText); }).finally(fbmSyncDraw);
+  sidebarBusyKeyHold(key, flight);
   fbmSyncDraw();
-  return flights[key];
+  return flight;
 }
 
 /** Ô giao diện và ô nháp mà nút `syncSet` được đổi; khóa ngoài danh sách là lỗi bản khai bố cục. */

@@ -1,6 +1,7 @@
 <script>
 /* Sidebar chỉ hiển thị tiến độ; GAS là nguồn state duy nhất. */
-var FBM_SYNC_CLIENT = { installed: false, commandPending: '', conflictNote: '', rpcWaiters: {}, flights: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
+var FBM_SYNC_CLIENT = { installed: false, conflictNote: '', rpcWaiters: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
+var FBM_SYNC_COMMAND_KEY = 'fbmCommand';
 /** Hạn chờ Extension trả lời một lệnh qua cầu nối (mã máy, nhận lượt, mã hóa, lưu cấu hình); các lệnh này không gọi FBM nên trả lời gần như ngay. */
 var FBM_SYNC_EXTENSION_RPC_MS = 5000;
 /** Extension im lâu hơn mức này trong lượt tay thì Sidebar hỏi GAS một lần xem lượt còn chạy không, để lượt không treo khi Chrome tắt worker giữa chừng. */
@@ -481,11 +482,10 @@ function fbmSyncDrive(command, payload, task) {
     });
   });
 }
-/** Ô `commandPending` (một chủ) giữ lệnh đang gửi tới khi GAS trả lời và người dùng chọn xong ở popup lượt nền; nút Chạy vẽ theo ô này nên status về giữa chừng (đồng hồ hỏi GAS) không mở lại nút, không có lần bấm thứ hai sinh popup thứ hai. Không kéo dài qua lúc chờ lượt chạy xong để nút Dừng bấm được. */
+/** Lệnh đang gửi giữ khóa `fbmCommand` ở kho bận chung tới khi GAS trả lời và người dùng chọn xong ở popup lượt nền: status về giữa chừng không mở lại nút Chạy, không sinh popup thứ hai. Không kéo dài qua lúc chờ lượt chạy xong để nút Dừng bấm được. */
 function fbmSyncCommandHold(command, send) {
-  var paint = function (value) { FBM_SYNC_CLIENT.commandPending = value; if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncDraw(); } };
-  paint(String(command));
-  return Promise.resolve().then(send).finally(function () { paint(''); });
+  var sending = Promise.resolve().then(send), redraw = function () { if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncDraw(); } };
+  sidebarBusyKeyHold(FBM_SYNC_COMMAND_KEY, sending); sending.then(redraw, redraw); redraw(); return sending;
 }
 /** Đánh thức Extension hỏi GAS ngay; đánh thức thừa vô hại vì GAS trả lời theo ô lượt. `trigger` là lý do hỏi: `run_now` (mặc định, nhận lượt tay) hoặc `config` (cài đặt vừa đổi). */
 function fbmSyncExtensionWake(retryMs, trigger) { return fbmSyncExtensionRpc('CRM_FBM_RUN_NOW', { retryMs: retryMs, trigger: trigger || 'run_now' }, 'hỏi GAS nhận lượt'); }

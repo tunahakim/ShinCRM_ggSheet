@@ -59,7 +59,7 @@ function dungHopLienKet() {
     clearTimeout: (id) => timers.delete(id),
     setInterval: (fn, delay) => { const id = nextTimer++; intervals.set(id, { fn, delay }); return id; },
     clearInterval: (id) => intervals.delete(id),
-    Prefs: { followSelection: true }, SAVE_FLOW: { dangGui: false },
+    Prefs: { followSelection: true },
     ScreenState: { screen: 'view', currentCustomerId: '' }, SCREEN_VIEW: 'view',
     // Số nhịp riêng của hộp (không phải số của `Settings.js`) để phép kiểm tìm hẹn giờ theo độ trễ; khóa phải khớp `SHEET_LINK_SETTING_KEYS` (`tests/cases/link/serverData.js`).
     SIDEBAR_SERVER_DATA: { link: { SELECTION_POLL_MS: 2000, SELECTION_POLL_IDLE_MS: 6000, POSITION_WAKE_MS: 1000, HANDSHAKE_PING_MS: 1000, EXTENSION_ACK_TIMEOUT_MS: 3000, RELOAD_SAFETY_POLL_MS: 60000, RELOAD_SAFETY_POLL_DEAD_MS: 15000, CHANGE_SIGNAL_DELAYS_MS: [4000, 12000], CHANNEL_ALIVE_RELAY_MS: 20000, CHANNEL_SILENCE_MS: 180000, SHOW_PROBE_PROGRESS_DEBUG: true } },

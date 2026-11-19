@@ -40,7 +40,7 @@ function selectionPollExtensionState(now) {
 }
 
 function selectionPollSaving() {
-  return typeof SAVE_FLOW !== 'undefined' && SAVE_FLOW && SAVE_FLOW.dangGui === true;
+  return typeof saveFlowSaving === 'function' && saveFlowSaving();
 }
 
 function selectionPollEligible(now) {

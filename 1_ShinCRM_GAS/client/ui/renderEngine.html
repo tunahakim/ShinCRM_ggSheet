@@ -140,15 +140,15 @@ function renderNodeAttrs(node, ctx) {
   if (!rieng) { ra += renderDataAttrs(node.data); }
   if (node.ariaValueNow !== null && node.ariaValueNow !== undefined) { ra += renderAttr('aria-valuenow', node.ariaValueNow); }
   if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
-  if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled'; }
+  if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled' + (sidebarBusyNodeHeld(node) ? ' data-busy-lock="1"' : ''); }
   if (node.hidden) { ra += ' hidden'; }
   if (!rieng) { ra += renderAttr('data-pick', node.pick); }
 
   return ra;
 }
 
-/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`: thân màn FBM lúc công tắc tổng tắt) hoặc khi có việc đang chạy (khóa `<action>:<pick>` nằm trong `ctx.busy`). Một chỗ quyết, để lượt vẽ sau không mở lại nút. */
-function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || (node.action && ctx && ctx.busy && ctx.busy[node.action + (node.pick ? ':' + node.pick : '')])); }
+/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`) hoặc khi hành động của nó đang chạy (kho bận): một chỗ quyết. */
+function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || sidebarBusyNodeHeld(node)); }
 
 /** Gọi một hàm slot theo tên rồi vẽ các Block nó dựng. Tài liệu 04 Phần 6: hàm slot trả về node, không bao giờ trả về chuỗi HTML. */
 function renderSlot(ten, ctx) {
