@@ -11,6 +11,10 @@
 .shin-sync-detail-input .shin-input { width: 100%; box-sizing: border-box; }
 </style>
 <script>
+/** Công tắc nháp của thẻ: lớp bật/tắt, lệnh `syncSet` vào đúng ô nháp và mặc định khóa theo thẻ đều suy từ (thẻ, trường). */
+function fbmSyncDraftToggle(id, card, path, pressed, ariaLabel, disabled) {
+  return StandaloneControl({ id: id, kind: 'toggle', pressed: pressed, className: pressed ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, action: 'syncSet', pick: fbmSyncConfigFieldPath(card, path), disabled: disabled === undefined ? fbmSyncConfigControlDisabled(card, path) : disabled, ariaLabel: ariaLabel });
+}
 function fbmSyncSettingsNoticeBlocks(scope, fallback) {
   var notice = (fbmSyncUi().settingsNotices || {})[scope] || fallback, message = notice && notice.message;
   var corrupt = fbmSyncCorruptBlocks(FBM_SYNC_CONFIG_SECTIONS[scope === 'login' ? 'loginPolicy' : scope] || []);
@@ -23,7 +27,7 @@ function fbmSyncCorruptBlocks(sections) {
   ((FBM_SYNC_CLIENT.syncSettings || {}).corrupt || []).forEach(function (item) {
     if (sections.indexOf(item.section) < 0) { return; }
     blocks.push(Notice({ kind: 'error', text: item.label + ': ' + item.message }));
-    blocks.push(Button({ id: schema.resetIdPrefix + item.section, label: schema.reset, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(), data: { 'sync-reset-section': item.section } }));
+    blocks.push(Button({ id: schema.resetIdPrefix + item.section, label: schema.reset, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(), action: 'syncResetSection', pick: item.section }));
   });
   return blocks;
 }
@@ -45,7 +49,7 @@ function fbmSyncSettingsExtensionBlocks() {
   return FBM_SYNC_SETTINGS_UI.layout.extension({
     notice: fbmSyncSettingsNoticeBlocks('extension'),
     poll: FBM_SYNC_SETTINGS_UI.layout.inlineField(FBM_SYNC_SETTINGS_UI.classes.inlineFieldRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.formLabel, text: FBM_SYNC_SETTINGS_SCHEMA.extension.pollLabel }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.extension.pollId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(extension.pollMinutes), data: { field: fbmSyncConfigFieldPath('extension', 'pollMinutes') }, placeholder: FBM_SYNC_SETTINGS_SCHEMA.extension.pollPlaceholder, disabled: pollDisabled, ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.extension.pollLabel })),
-    startup: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.extension.startupLabel }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.extension.startupId, kind: 'toggle', pressed: extension.runOnStartup !== false, className: extension.runOnStartup !== false ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-extension-startup': true }, disabled: startupDisabled, ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.extension.startupLabel })),
+    startup: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.extension.startupLabel }), fbmSyncDraftToggle(FBM_SYNC_SETTINGS_SCHEMA.extension.startupId, 'extension', 'runOnStartup', extension.runOnStartup !== false, FBM_SYNC_SETTINGS_SCHEMA.extension.startupLabel, startupDisabled)),
     actions: fbmSyncConfigButtonRow('extension', { edit: FBM_SYNC_SETTINGS_SCHEMA.extension.edit, save: FBM_SYNC_SETTINGS_SCHEMA.extension.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.extension.saveId, disabled: fbmSyncBusy() })
   });
 }
@@ -53,7 +57,7 @@ function fbmSyncSettingsBackgroundBlocks() {
   var editing = fbmSyncConfigIsEditing('background'), background = fbmSyncConfigDraft('background', fbmSyncSettingsSection('fbm_background') || {}), parentEnabled = editing ? background.enabled !== false : !(FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.lastStatus.backgroundEnabled === false);
   var direction = background.direction || 'read', directionOptions = FBM_SYNC_SETTINGS_SCHEMA.background.directions;
   var process = FBM_SYNC_SETTINGS_SCHEMA.background.processes.map(function (item) { return [item.key, item.label]; }), backgroundSchema = FBM_SYNC_SETTINGS_SCHEMA.background, defaults = FBM_SYNC_SETTINGS_SCHEMA.defaults;
-  var rows = process.map(function (item) { var enabled = background[item[0] + 'Enabled'], minutes = background[item[0] + 'Minutes'], toggleDisabled = fbmSyncConfigControlDisabled('background', item[0] + 'Enabled'), minutesDisabled = fbmSyncConfigControlDisabled('background', item[0] + 'Minutes'), toggleId = backgroundSchema.processPrefix + item[0], minutesId = toggleId + backgroundSchema.minutesSuffix; return FBM_SYNC_SETTINGS_UI.layout.scheduleRow(FBM_SYNC_SETTINGS_UI.classes.scheduleRow, StandaloneControl({ id: toggleId, kind: 'toggle', pressed: enabled !== false, className: enabled !== false ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-process-toggle': item[0] }, disabled: toggleDisabled, ariaLabel: backgroundSchema.toggleAria + item[1] }), Text({ className: FBM_SYNC_SETTINGS_UI.classes.kvLabel, text: item[1] }), StandaloneControl({ id: minutesId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(minutes), placeholder: backgroundSchema.minutesPlaceholder, data: { field: fbmSyncConfigFieldPath('background', item[0] + 'Minutes') }, disabled: minutesDisabled, ariaLabel: backgroundSchema.minutesAria + item[1] })); });
+  var rows = process.map(function (item) { var enabled = background[item[0] + 'Enabled'], minutes = background[item[0] + 'Minutes'], toggleDisabled = fbmSyncConfigControlDisabled('background', item[0] + 'Enabled'), minutesDisabled = fbmSyncConfigControlDisabled('background', item[0] + 'Minutes'), toggleId = backgroundSchema.processPrefix + item[0], minutesId = toggleId + backgroundSchema.minutesSuffix; return FBM_SYNC_SETTINGS_UI.layout.scheduleRow(FBM_SYNC_SETTINGS_UI.classes.scheduleRow, fbmSyncDraftToggle(toggleId, 'background', item[0] + 'Enabled', enabled !== false, backgroundSchema.toggleAria + item[1], toggleDisabled), Text({ className: FBM_SYNC_SETTINGS_UI.classes.kvLabel, text: item[1] }), StandaloneControl({ id: minutesId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(minutes), placeholder: backgroundSchema.minutesPlaceholder, data: { field: fbmSyncConfigFieldPath('background', item[0] + 'Minutes') }, disabled: minutesDisabled, ariaLabel: backgroundSchema.minutesAria + item[1] })); });
   var detailSchema = FBM_SYNC_SETTINGS_SCHEMA.background.detail;
   var detailControls = FBM_SYNC_SETTINGS_UI.layout.detailControls(FBM_SYNC_SETTINGS_UI.classes.detailControls, [
     FBM_SYNC_SETTINGS_UI.layout.detailField(FBM_SYNC_SETTINGS_UI.classes.detailField, Text({ className: FBM_SYNC_SETTINGS_UI.classes.detailLabel, text: detailSchema.countLabel }), StandaloneControl({ id: detailSchema.countId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(background.detailCustomersPerRun), data: { field: fbmSyncConfigFieldPath('background', 'detailCustomersPerRun') }, placeholder: detailSchema.countPlaceholder, disabled: fbmSyncConfigControlDisabled('background', 'detailCustomersPerRun'), ariaLabel: detailSchema.countLabel })),
@@ -61,7 +65,7 @@ function fbmSyncSettingsBackgroundBlocks() {
   ]);
   return FBM_SYNC_SETTINGS_UI.layout.background({
     notice: fbmSyncSettingsNoticeBlocks('background', fbmSyncSettingsSchedulerNotice(FBM_SYNC_CLIENT.lastStatus)),
-    switch: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.background.switchLabel }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.background.switchId, kind: 'toggle', pressed: parentEnabled, className: parentEnabled ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-background-draft': true }, disabled: fbmSyncConfigControlDisabled('background', 'enabled'), ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.background.switchLabel })),
+    switch: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.background.switchLabel }), fbmSyncDraftToggle(FBM_SYNC_SETTINGS_SCHEMA.background.switchId, 'background', 'enabled', parentEnabled, FBM_SYNC_SETTINGS_SCHEMA.background.switchLabel)),
     direction: FBM_SYNC_SETTINGS_UI.layout.inlineField(uiClassJoin(FBM_SYNC_SETTINGS_UI.classes.inlineFieldRow, FBM_SYNC_SETTINGS_UI.classes.directionRow), Text({ className: FBM_SYNC_SETTINGS_UI.classes.formLabel, text: FBM_SYNC_SETTINGS_SCHEMA.background.directionLabel }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.background.directionId, kind: 'menu', options: directionOptions, value: direction, data: { field: fbmSyncConfigFieldPath('background', 'direction') }, disabled: fbmSyncConfigControlDisabled('background', 'direction'), ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.background.directionLabel })),
     processes: rows,
     detail: detailControls,
@@ -87,8 +91,8 @@ function fbmSyncSettingsMachineBlocks(status) {
     state: state,
     help: Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: schema.help }),
     actions: [
-      Button({ id: schema.assignId, label: schema.assign, className: uiResolveActionClass('edit', 'button'), disabled: busy || mine || !local.machineId }),
-      Button({ id: schema.releaseId, label: schema.release, className: uiResolveActionClass('cancel', 'button'), disabled: busy || !(machine && machine.assigned) })
+      Button({ id: schema.assignId, label: schema.assign, className: uiResolveActionClass('edit', 'button'), disabled: busy || mine || !local.machineId, action: 'syncMachineAssign' }),
+      Button({ id: schema.releaseId, label: schema.release, className: uiResolveActionClass('cancel', 'button'), disabled: busy || !(machine && machine.assigned), action: 'syncMachineRelease' })
     ]
   });
 }
@@ -99,7 +103,7 @@ function fbmSyncSettingsLoginBlocks(loginPolicy) {
   loginPolicy = fbmSyncConfigDraft('loginPolicy', loginPolicy || {});
   var parentEnabled = loginPolicy.enabled !== false;
   var configured = (FBM_SYNC_CLIENT.loginStatus || {}).configured === true;
-  var toggle = function (id, label, pressed, path) { return FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: label }), StandaloneControl({ id: id, kind: 'toggle', pressed: pressed, className: pressed ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-login-policy': id.replace(FBM_SYNC_SETTINGS_SCHEMA.defaults.policyPrefix, '') }, disabled: fbmSyncConfigControlDisabled('loginPolicy', path), ariaLabel: label })); };
+  var toggle = function (id, label, pressed, path) { return FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: label }), fbmSyncDraftToggle(id, 'loginPolicy', path, pressed, label)); };
   var retryGroup = FBM_SYNC_SETTINGS_UI.layout.loginRetryGroup(FBM_SYNC_SETTINGS_UI.classes.loginRetryGroup, [
     toggle(FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryId, FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryLabel, loginPolicy.retryEnabled !== false, 'retryEnabled'),
     StandaloneField(FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryMinutesLabel, { id: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryMinutesId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(loginPolicy.retryMinutes), data: { field: fbmSyncConfigFieldPath('loginPolicy', 'retryMinutes') }, placeholder: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryMinutesPlaceholder, disabled: fbmSyncConfigControlDisabled('loginPolicy', 'retryMinutes'), ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryMinutesLabel })
@@ -107,7 +111,7 @@ function fbmSyncSettingsLoginBlocks(loginPolicy) {
   return FBM_SYNC_SETTINGS_UI.layout.loginPolicy({
     status: fbmSyncConfigSectionCorrupt('loginPolicy') ? [] : [Text({ className: parentEnabled ? 'shin-pass-row' : 'shin-error-message', text: parentEnabled ? 'Đã bật tính năng đăng nhập tự động' : 'Đã tắt tính năng đăng nhập tự động' })],
     notice: fbmSyncSettingsNoticeBlocks('login', parentEnabled && !configured ? { kind: 'warning', message: 'Chưa sẵn sàng: hãy nhập username và mật khẩu ở màn Đăng nhập tự động.' } : null),
-    parent: FBM_SYNC_SETTINGS_UI.layout.loginParent(FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicyParent, uiClassJoin(FBM_SYNC_SETTINGS_UI.classes.toggleRow, FBM_SYNC_SETTINGS_UI.classes.loginParent), Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentLabel }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentId, kind: 'toggle', pressed: parentEnabled, className: parentEnabled ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-login-policy': 'auto-login' }, disabled: fbmSyncConfigControlDisabled('loginPolicy', 'enabled'), ariaLabel: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentLabel })),
+    parent: FBM_SYNC_SETTINGS_UI.layout.loginParent(FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicyParent, uiClassJoin(FBM_SYNC_SETTINGS_UI.classes.toggleRow, FBM_SYNC_SETTINGS_UI.classes.loginParent), Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentLabel }), fbmSyncDraftToggle(FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentId, 'loginPolicy', 'enabled', parentEnabled, FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.parentLabel)),
     children: [toggle(FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.openId, FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.openLabel, loginPolicy.autoOpenTab === true, 'autoOpenTab'), retryGroup],
     actions: fbmSyncConfigButtonRow('loginPolicy', { edit: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.edit, save: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.saveId, disabled: fbmSyncBusy() })
   });
@@ -117,7 +121,7 @@ function fbmSyncSettingsModuleBlocks(settings, enabled) {
   var draft = fbmSyncConfigDraft('module', settings || {}), parentEnabled = draft.enabled !== false;
   var moduleSchema = FBM_SYNC_SETTINGS_SCHEMA.module;
   return FBM_SYNC_SETTINGS_UI.layout.module({
-    switch: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: parentEnabled ? moduleSchema.enabledOn : moduleSchema.enabledOff }), StandaloneControl({ id: FBM_SYNC_SETTINGS_SCHEMA.defaults.masterId, kind: 'toggle', pressed: parentEnabled, className: parentEnabled ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-master-draft': true }, disabled: fbmSyncConfigControlDisabled('module', 'enabled'), ariaLabel: moduleSchema.enabledAria })),
+    switch: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: parentEnabled ? moduleSchema.enabledOn : moduleSchema.enabledOff }), fbmSyncDraftToggle(FBM_SYNC_SETTINGS_SCHEMA.defaults.masterId, 'module', 'enabled', parentEnabled, moduleSchema.enabledAria)),
     notice: fbmSyncSettingsNoticeBlocks('module'),
     threshold: StandaloneField(moduleSchema.thresholdLabel, { id: moduleSchema.thresholdId, kind: 'input', inputType: 'number', value: fbmSyncCellValue(draft.approvalThreshold), data: { field: fbmSyncConfigFieldPath('module', 'approvalThreshold') }, placeholder: moduleSchema.thresholdPlaceholder, disabled: fbmSyncConfigControlDisabled('module', 'approvalThreshold') || !parentEnabled, ariaLabel: moduleSchema.thresholdLabel }),
     help: Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: moduleSchema.thresholdHelp }),
@@ -126,7 +130,7 @@ function fbmSyncSettingsModuleBlocks(settings, enabled) {
       fbmSyncSettingsRequestGapField(draft, 'requestGapMaxSeconds', moduleSchema.requestGapMaxLabel, moduleSchema.requestGapMaxId, parentEnabled)
     ])),
     requestGapHelp: Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: moduleSchema.requestGapHelp }),
-    scopeLimited: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: moduleSchema.scopeLimitedLabel }), StandaloneControl({ id: moduleSchema.scopeLimitedId, kind: 'toggle', pressed: draft.scopeLimited !== false, className: draft.scopeLimited !== false ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, data: { 'sync-scope-limited-draft': true }, disabled: fbmSyncConfigControlDisabled('module', 'scopeLimited'), ariaLabel: moduleSchema.scopeLimitedLabel })),
+    scopeLimited: FBM_SYNC_SETTINGS_UI.layout.toggle(FBM_SYNC_SETTINGS_UI.classes.toggleRow, Text({ className: FBM_SYNC_SETTINGS_UI.classes.toggleCopy, text: moduleSchema.scopeLimitedLabel }), fbmSyncDraftToggle(moduleSchema.scopeLimitedId, 'module', 'scopeLimited', draft.scopeLimited !== false, moduleSchema.scopeLimitedLabel)),
     scopeCodes: StandaloneField(moduleSchema.scopeCodesLabel, { id: moduleSchema.scopeCodesId, kind: 'textarea', value: Array.isArray(draft.scopeCodes) ? draft.scopeCodes.join('\n') : String(draft.scopeCodes || ''), placeholder: moduleSchema.scopeCodesPlaceholder, data: { field: fbmSyncConfigFieldPath('module', 'scopeCodes') }, disabled: fbmSyncConfigControlDisabled('module', 'scopeCodes') || draft.scopeLimited === false, ariaLabel: moduleSchema.scopeCodesLabel }),
     scopeHelp: Text({ className: FBM_SYNC_SETTINGS_UI.classes.muted, text: moduleSchema.scopeHelp }),
     actions: fbmSyncConfigButtonRow('module', { edit: moduleSchema.edit, save: moduleSchema.save }, { id: moduleSchema.saveId, disabled: fbmSyncBusy() })

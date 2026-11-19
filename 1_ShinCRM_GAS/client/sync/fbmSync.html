@@ -1,6 +1,6 @@
 <script>
 /* Sidebar chỉ hiển thị tiến độ; GAS là nguồn state duy nhất. */
-var FBM_SYNC_CLIENT = { installed: false, commandPending: '', conflictNote: '', rpcWaiters: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, subscreen: 'run', navOpen: false, resultsTab: 'summary', resultPages: {}, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', identityInvalid: {}, accountSettingsInvalid: {}, loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
+var FBM_SYNC_CLIENT = { installed: false, commandPending: '', conflictNote: '', rpcWaiters: {}, flights: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', identityInvalid: {}, accountSettingsInvalid: {}, loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
 /** Hạn chờ Extension trả lời một lệnh qua cầu nối (mã máy, nhận lượt, mã hóa, lưu cấu hình); các lệnh này không gọi FBM nên trả lời gần như ngay. */
 var FBM_SYNC_EXTENSION_RPC_MS = 5000;
 /** Extension im lâu hơn mức này trong lượt tay thì Sidebar hỏi GAS một lần xem lượt còn chạy không, để lượt không treo khi Chrome tắt worker giữa chừng. */
@@ -28,7 +28,7 @@ function syncPanelToggle() {
   }
   screenStateOpenSync();
   FBM_SYNC_CLIENT.statusReady = false;
-  FBM_SYNC_CLIENT.subscreen = 'run'; FBM_SYNC_CLIENT.openedAt = Date.now(); FBM_SYNC_CLIENT.viewEpoch += 1; FBM_SYNC_CLIENT.pendingLoginEnvelope = null; FBM_SYNC_CLIENT.loginPasswordMode = 'saved'; FBM_SYNC_CLIENT.loginPasswordFocused = false; FBM_SYNC_CLIENT.loginPasswordTimer = null; FBM_SYNC_CLIENT.accountSettingsInvalid = {}; FBM_SYNC_CLIENT.localMachine = null; FBM_SYNC_CLIENT.machineBusy = false;
+  FBM_SYNC_CLIENT.openedAt = Date.now(); FBM_SYNC_CLIENT.viewEpoch += 1; FBM_SYNC_CLIENT.pendingLoginEnvelope = null; FBM_SYNC_CLIENT.loginPasswordMode = 'saved'; FBM_SYNC_CLIENT.loginPasswordFocused = false; FBM_SYNC_CLIENT.loginPasswordTimer = null; FBM_SYNC_CLIENT.accountSettingsInvalid = {}; FBM_SYNC_CLIENT.localMachine = null; FBM_SYNC_CLIENT.machineBusy = false;
   if (typeof fbmSyncRenderInitial === 'function') { fbmSyncRenderInitial(); }
   fbmSyncRunWaitResume();
   if (typeof callServer !== 'function') { return null; }
@@ -87,8 +87,12 @@ function fbmSyncSetAccountNotice(scope, kind, message, lines) {
   var name = scope === 'identity' ? 'identity' : scope === 'accountSettings' ? 'accountSettings' : 'login';
   return fbmSyncCardNoticeSet('accountNotices', name, { kind: kind || 'info', message: String(message || ''), lines: (lines || []).map(String) });
 }
-/** Trạng thái thuần giao diện của khung `sync`; màn FBM đóng thì rỗng. */
+/** Trạng thái thuần giao diện của khung `sync` (màn con, menu, thẻ kết quả, trang `page.<loại>`, dòng báo thẻ); màn FBM đóng thì khung mất, mở lại về mặc định. */
+var FBM_SYNC_UI_DEFAULTS = { subscreen: 'run', navOpen: false, resultsTab: 'summary' };
 function fbmSyncUi() { return screenStateIsSync() ? screenStateTop().ui : {}; }
+function fbmSyncUiValue(key) { var ui = fbmSyncUi(); return Object.prototype.hasOwnProperty.call(ui, key) ? ui[key] : key.indexOf('page.') === 0 ? 0 : FBM_SYNC_UI_DEFAULTS[key]; }
+/** Màn FBM đã đóng thì không còn màn để giữ trạng thái giao diện nên bỏ qua. */
+function fbmSyncUiSet(key, value) { if (screenStateIsSync()) { screenStateUiSet(key, value); } }
 /** Dòng báo của thẻ là dữ liệu ở `ui` của khung `sync`, vẽ cùng lượt; màn FBM đã đóng thì khung mất và dòng báo bỏ theo (lỗi vẫn đi `fbmSyncReportError`). */
 function fbmSyncCardNoticeSet(group, scope, notice) {
   if (!screenStateIsSync()) { return null; }
@@ -332,7 +336,7 @@ function fbmSyncPaint(status) {
  * Lỗi ô GAS trả nằm ở `errors` của khung, đưa vào bộ vẽ để tô. Thiếu `status` thì vẽ theo status đang giữ; việc nhận status mới (đèn, đồng hồ hỏi GAS) là của `fbmSyncPaint`, vẽ lại không chạm.
  */
 function fbmSyncDraw(status) {
-  var panel = document.getElementById('sidebar-body'), screen = FBM_SYNC_CLIENT.subscreen;
+  var panel = document.getElementById('sidebar-body'), screen = fbmSyncUiValue('subscreen');
   if (!screenStateIsSync() || !panel) { return; }
   status = status || FBM_SYNC_CLIENT.lastStatus || {};
   fbmSyncReplaceBlocks(panel, [screen === 'account' ? fbmSyncScreenAccount(status) : screen === 'results' ? fbmSyncScreenResults(status) : screen === 'settings' ? fbmSyncScreenSettings(status) : fbmSyncScreenRun(status)], { errors: screenStateTop().errors });
@@ -380,85 +384,6 @@ function fbmSyncInstall() {
     }
     fbmSyncExtensionRpcReply(data);
   });
-  document.addEventListener('click', function (event) {
-    var target = event.target && event.target.closest ? event.target.closest('#fbm-sync-back, #fbm-sync-notice-dismiss, #fbm-sync-module-menu, #fbm-sync-master-switch, #fbm-sync-settings-master-switch, #fbm-sync-start, #fbm-sync-approve, #fbm-sync-rotate-relay, #fbm-sync-cancel, #fbm-sync-reset-state, #fbm-sync-force-login, #fbm-sync-open-conflicts, #fbm-sync-conflict-back, #fbm-sync-check-identity, #fbm-sync-probe-identity, #fbm-sync-confirm-identity, #fbm-sync-save-identity, #fbm-sync-auto-login, #fbm-sync-login-edit, #fbm-sync-login-save, #fbm-sync-login-delete, #fbm-sync-login-test, #fbm-sync-open-login-policy, #fbm-sync-save-extension, #fbm-sync-save-background, #fbm-sync-save-login-policy, #fbm-sync-save-settings, #fbm-sync-machine-assign, #fbm-sync-machine-release, [data-sync-config-action], [data-sync-reset-section], [data-sync-screen], [data-sync-results-tab], [data-sync-background-draft], [data-sync-master-draft], [data-sync-scope-limited-draft], [data-sync-extension-startup], [data-sync-process-toggle], [data-sync-login-policy], [data-sync-page], #fbm-sync-conflict-save, [data-fbm-push-retry-all]') : null;
-    if (!target) { return; }
-    event.preventDefault();
-    if (typeof unsavedChangesGuardTransition === 'function' && unsavedChangesGuardTransition({ source: 'fbm', target: target }, function () { return fbmSyncDispatchClickTarget(target); })) { return; }
-    fbmSyncDispatchClickTarget(target);
-  });
-  /** Chống bấm đúp: nút vừa bấm khóa trên DOM tới khi việc của nó xong (lời gọi GAS mất 2–3 giây). Không phải state: status GAS về sẽ vẽ lại nút theo `actions`. */
-  function fbmSyncHoldButton(target, work) {
-    target.disabled = true;
-    return Promise.resolve(work).finally(function () { target.disabled = false; });
-  }
-  /** Công tắc nháp của thẻ đang sửa: đảo giá trị nháp rồi vẽ lại; lớp, aria và ô phụ thuộc đều do hàm dựng đọc từ nháp. */
-  function fbmSyncToggleDraft(target) {
-    var policy = target.getAttribute('data-sync-login-policy'), kind = target.getAttribute('data-sync-process-toggle');
-    var spec = target.hasAttribute('data-sync-background-draft') ? ['background', 'enabled'] : target.hasAttribute('data-sync-master-draft') ? ['module', 'enabled'] : target.hasAttribute('data-sync-scope-limited-draft') ? ['module', 'scopeLimited'] : target.hasAttribute('data-sync-extension-startup') ? ['extension', 'runOnStartup'] : kind ? ['background', kind + 'Enabled'] : policy ? ['loginPolicy', policy === 'auto-login' ? 'enabled' : policy === 'auto-open' ? 'autoOpenTab' : 'retryEnabled'] : null;
-    if (!spec) { return false; }
-    if (!target.disabled && fbmSyncConfigSetDraftValue(spec[0], spec[1], target.getAttribute('aria-pressed') !== 'true')) { fbmSyncDraw(); }
-    return true;
-  }
-  function fbmSyncDispatchClickTarget(target) {
-    if (!target) {
-      return;
-    }
-    if (fbmSyncConfigHandleAction(target)) { return; }
-    if (target.hasAttribute('data-sync-reset-section')) { fbmSyncResetSettings(target);
-    } else if (target.id === 'fbm-sync-master-switch') { fbmSyncToggleMaster();
-    } else if (target.id === 'fbm-sync-module-menu') { FBM_SYNC_CLIENT.navOpen = FBM_SYNC_CLIENT.navOpen !== true; fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
-    } else if (fbmSyncToggleDraft(target)) { return;
-    } else if (target.hasAttribute('data-sync-page')) { var pageSpec = String(target.getAttribute('data-sync-page') || '').split(':'); FBM_SYNC_CLIENT.resultPages[pageSpec[0]] = Math.max(0, Number(FBM_SYNC_CLIENT.resultPages[pageSpec[0]] || 0) + Number(pageSpec[1] || 0)); fbmSyncDraw();
-    } else if (target.hasAttribute('data-sync-results-tab')) { FBM_SYNC_CLIENT.resultsTab = target.getAttribute('data-sync-results-tab'); fbmSyncDraw(); fbmSyncConflictTabLoad();
-    } else if (target.id === 'fbm-sync-open-login-policy') {
-      FBM_SYNC_CLIENT.navOpen = false;
-      fbmSyncSetScreen('settings');
-      fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
-      var loginPolicyCard = document.getElementById('fbm-sync-login-policy-card-region');
-      if (loginPolicyCard && typeof loginPolicyCard.scrollIntoView === 'function') { loginPolicyCard.scrollIntoView({ block: 'start' }); }
-    } else if (target.hasAttribute('data-sync-screen')) {
-      FBM_SYNC_CLIENT.navOpen = false; fbmSyncSetScreen(target.getAttribute('data-sync-screen')); fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
-      var settingsTarget = target.getAttribute('data-sync-settings-target');
-      if (settingsTarget) { setTimeout(function () { var region = document.getElementById('fbm-sync-' + settingsTarget + '-card-region'); if (region && typeof region.scrollIntoView === 'function') { region.scrollIntoView({ block: 'start' }); } }, 0); }
-    } else if (target.hasAttribute('data-fbm-push-retry-all')) {
-      target.disabled = true;
-      fbmSyncRetryPushFailures().catch(function (error) {
-        target.disabled = false;
-        fbmSyncReportError(error, 'Không mở lại được nhóm bản ghi lỗi.');
-      });
-    } else if (target.id === 'fbm-sync-open-conflicts') {
-      target.disabled = true;
-      fbmSyncOpenConflict().then(function (opened) { if (opened && opened.code === 'SYNC_BACKGROUND_SKIPPED') { target.disabled = false; } }, function (error) {
-        target.disabled = false;
-        fbmSyncReportError(error, 'Không mở được bản ghi xung đột.');
-      });
-    } else if (target.id === 'fbm-sync-conflict-back') {
-      FBM_SYNC_CLIENT.subscreen = 'results'; FBM_SYNC_CLIENT.resultsTab = 'summary';
-      fbmSyncDraw();
-    } else if (target.id === 'fbm-sync-login-edit') { if (fbmSyncConfigStartEdit('login')) { fbmSyncDraw(); }
-    } else if (target.id === 'fbm-sync-machine-assign') { fbmSyncAssignBackgroundMachine();
-    } else if (target.id === 'fbm-sync-machine-release') { fbmSyncReleaseBackgroundMachine();
-    } else if (target.id === 'fbm-sync-save-extension') { fbmSyncSaveExtensionSettings(target);
-    } else if (target.id === 'fbm-sync-save-background') { fbmSyncSaveBackgroundSettings(target);
-    } else if (target.id === 'fbm-sync-save-login-policy') { fbmSyncSaveLoginPolicy(target);
-    } else if (target.id === 'fbm-sync-save-settings') { fbmSyncSaveSyncSettings(target);
-    } else if (target.id === 'fbm-sync-save-account-settings') { fbmSyncSaveAccountSettings(target);
-    } else if (target.id === 'fbm-sync-rotate-relay') { fbmSyncRotateRelay();
-    } else if (target.id === 'fbm-sync-check-identity') { fbmSyncHoldButton(target, fbmSyncCheckIdentity());
-    } else if (target.id === 'fbm-sync-probe-identity') { fbmSyncHoldButton(target, fbmSyncAutoFill());
-    } else if (target.id === 'fbm-sync-login-save') { fbmSyncSaveConnection(target);
-    } else if (target.id === 'fbm-sync-login-delete') { fbmSyncDeleteLoginCredential(target);
-    } else if (target.id === 'fbm-sync-login-test') { fbmSyncTestLogin(target);
-    } else if (target.id === FBM_SYNC_CONFLICT_SCHEMA.ids.save) { fbmSyncSaveConflict(target);
-    } else if (target.id === 'fbm-sync-back') { syncScreenClose();
-    } else if (target.id === FBM_SYNC_UI_SCHEMA.shell.ids.noticeDismiss) { fbmSyncShellNoticeDismiss(); }
-    else if (target.id === 'fbm-sync-approve') { fbmSyncHoldButton(target, fbmSyncApprovePush(target.getAttribute('data-fingerprint'))); }
-    else if (target.id === 'fbm-sync-start') { fbmSyncHoldButton(target, fbmSyncRun(FBM_SYNC_CLIENT.mode)); }
-    else if (target.id === 'fbm-sync-cancel') { fbmSyncHoldButton(target, fbmSyncCancel()); }
-    else if (target.id === FBM_SYNC_RUN_SCHEMA.reset.id) { fbmSyncHoldButton(target, fbmSyncResetState()); }
-    else if (target.id === FBM_SYNC_RUN_SCHEMA.forceLogin.id) { fbmSyncHoldButton(target, fbmSyncForceLogin()); }
-  }
   document.addEventListener('change', function (event) {
     var target = event.target;
     if (!target) { return; }
@@ -496,7 +421,6 @@ function syncScreenClose() {
   if (!screenStateIsSync()) { return false; }
   screenStateCloseSync();
   FBM_SYNC_CLIENT.statusReady = false;
-  FBM_SYNC_CLIENT.navOpen = false;
   fbmSyncRunWaitPause();
   // Màn đóng mà lượt còn chạy thì đồng hồ hỏi GAS vẫn giữ, để đèn trên icon ⟳ không đứng ở "đang chạy" khi tin relay không còn tới.
   fbmSyncWatchArm(FBM_SYNC_CLIENT.lastStatus);
@@ -716,7 +640,7 @@ function fbmSyncStatusOnce() {
 /** Mở tab Xung đột khi còn xung đột mà chưa có bản ghi trong RAM thì đọc bản ghi đầu, cùng đường với nút "Mở xử lý xung đột"; không thì tab chỉ hiện số đếm mà không có gì để xử lý. */
 function fbmSyncConflictTabLoad() {
   var count = Number(FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.lastStatus.metadata && FBM_SYNC_CLIENT.lastStatus.metadata.conflictCount || 0);
-  if (FBM_SYNC_CLIENT.resultsTab !== 'conflict' || FBM_SYNC_CLIENT.conflict || !count || FBM_SYNC_CLIENT.conflictOpening) { return null; }
+  if (fbmSyncUiValue('resultsTab') !== 'conflict' || FBM_SYNC_CLIENT.conflict || !count || FBM_SYNC_CLIENT.conflictOpening) { return null; }
   FBM_SYNC_CLIENT.conflictOpening = true;
   return fbmSyncOpenConflict().catch(function (error) { fbmSyncReportError(error, 'Không mở được bản ghi xung đột.'); }).then(function () { FBM_SYNC_CLIENT.conflictOpening = false; });
 }
@@ -740,7 +664,7 @@ function fbmSyncShowConflict(conflict) {
   FBM_SYNC_CLIENT.conflictDraft = {};
   FBM_SYNC_CLIENT.conflictInvalid = {};
   FBM_SYNC_CLIENT.conflictSheetChanged = {};
-  FBM_SYNC_CLIENT.subscreen = 'results'; FBM_SYNC_CLIENT.resultsTab = conflict ? 'conflict' : 'summary';
+  fbmSyncUiSet('subscreen', 'results'); fbmSyncUiSet('resultsTab', conflict ? 'conflict' : 'summary');
 }
 /** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong RAM. */
 function fbmSyncConflictSide(field, side) {
@@ -801,7 +725,7 @@ function fbmSyncConflictUnmark(field) {
   delete (FBM_SYNC_CLIENT.conflictSheetChanged || {})[field];
 }
 /** Lưu một bản ghi xung đột: còn trường chưa chọn thì tô đỏ các trường đó như thiếu trường bắt buộc, không gọi GAS. */
-function fbmSyncSaveConflict(button) {
+function fbmSyncSaveConflict() {
   var item = FBM_SYNC_CLIENT.conflict;
   if (!item) { return; }
   var decision = fbmSyncConflictDecision(item);
@@ -810,11 +734,7 @@ function fbmSyncSaveConflict(button) {
   decision.missing.forEach(function (field) { FBM_SYNC_CLIENT.conflictInvalid[field] = true; });
   fbmSyncDraw();
   if (decision.missing.length) { return; }
-  button.disabled = true;
-  fbmSyncResolveConflict(item.entity, item.id, decision.choice, decision.merged).then(function () { button.disabled = false; }, function (error) {
-    button.disabled = false;
-    fbmSyncReportError(error, 'Không xử lý được xung đột.');
-  });
+  return fbmSyncResolveConflict(item.entity, item.id, decision.choice, decision.merged).catch(function (error) { fbmSyncReportError(error, 'Không xử lý được xung đột.'); });
 }
 /** Chữ của popup dùng chung (`recordDecision`) khi đứng ở màn xung đột. */
 var FBM_SYNC_CONFLICT_WORDS = { doing: 'xử lý xung đột', value: 'chọn', back: 'Quay lại màn xung đột, chưa lưu gì', kept: 'Lựa chọn của bạn vẫn còn trên màn xung đột.' };
@@ -900,7 +820,7 @@ function fbmSyncNotice(kind, text, hint) {
  */
 function fbmSyncReportError(error, fallback, action) {
   var reason = String(error && error.message || error || fallback || 'Thao tác đồng bộ thất bại.');
-  if (FBM_SYNC_CLIENT.subscreen === 'account' && typeof fbmSyncSetAccountNotice === 'function') {
+  if (fbmSyncUiValue('subscreen') === 'account' && typeof fbmSyncSetAccountNotice === 'function') {
     fbmSyncSetAccountNotice(FBM_SYNC_CLIENT.identityAction ? 'identity' : 'login', 'error', reason);
   }
   fbmSyncNotice('error', reason);
@@ -968,9 +888,9 @@ function fbmSyncAutoFill() {
     return { ok: true, code: 'IDENTITY_DRAFT_READY', status: status };
   });
 }
-function fbmSyncSaveAccountSettings(button) {
+function fbmSyncSaveAccountSettings() {
   return fbmSyncSettingsSave({
-    key: 'accountSettings', button: button, okText: 'Đã lưu cấu hình tài khoản FBM.', failText: 'Không lưu được cấu hình tài khoản FBM',
+    key: 'accountSettings', okText: 'Đã lưu cấu hình tài khoản FBM.', failText: 'Không lưu được cấu hình tài khoản FBM',
     notify: function (kind, text) { fbmSyncSetAccountNotice('accountSettings', kind, text); },
     // Ô sai vẽ qua cờ của màn tài khoản để dấu đỏ sống qua lần vẽ lại card.
     paintProblems: function (problems) {
@@ -1010,8 +930,7 @@ function fbmSyncSettingsSend(patches, confirmLow) {
  * `spec.done` (tùy chọn) trả `{ kind, text }` thay lời báo thành công mặc định; `spec.paintProblems` (tùy chọn) thay cách tô ô sai.
  */
 function fbmSyncSettingsSave(spec) {
-  var button = spec.button, ticket = fbmSyncStatusTicket();
-  if (button) { button.disabled = true; }
+  var ticket = fbmSyncStatusTicket();
   fbmSyncConfigErrorsSet(spec.key, []);
   return fbmSyncSettingsSend(fbmSyncConfigPatches(spec.key)).then(function (result) {
     if (result.declined) { return { ok: false, message: result.message }; }
@@ -1031,31 +950,30 @@ function fbmSyncSettingsSave(spec) {
     spec.notify('error', spec.failText + ': ' + String(error && error.message || error));
     fbmSyncReportError(error, spec.failText + '.');
     return { ok: false, message: String(error && error.message || error) };
-  }).finally(function () { if (button) { button.disabled = false; } });
+  });
 }
-function fbmSyncSaveExtensionSettings(button) {
-  return fbmSyncSettingsSave({ key: 'extension', button: button, okText: 'Đã lưu nhịp hỏi GAS của Extension.', failText: 'Không lưu được nhịp hỏi GAS của Extension', notify: function (kind, text) { fbmSyncSetSettingsNotice('extension', kind, text); } });
+function fbmSyncSaveExtensionSettings() {
+  return fbmSyncSettingsSave({ key: 'extension', okText: 'Đã lưu nhịp hỏi GAS của Extension.', failText: 'Không lưu được nhịp hỏi GAS của Extension', notify: function (kind, text) { fbmSyncSetSettingsNotice('extension', kind, text); } });
 }
-function fbmSyncSaveBackgroundSettings(button) {
-  return fbmSyncSettingsSave({ key: 'background', button: button, okText: 'Đã lưu lịch đồng bộ nền.', failText: 'Không lưu được lịch đồng bộ nền', notify: function (kind, text) { fbmSyncSetSettingsNotice('background', kind, text); } });
+function fbmSyncSaveBackgroundSettings() {
+  return fbmSyncSettingsSave({ key: 'background', okText: 'Đã lưu lịch đồng bộ nền.', failText: 'Không lưu được lịch đồng bộ nền', notify: function (kind, text) { fbmSyncSetSettingsNotice('background', kind, text); } });
 }
 /** Tham số phiên và công tắc tổng đi một gói `{ fbm_run, fbm_master }`: phần nào sai thì cả gói không ghi. */
-function fbmSyncSaveSyncSettings(button) {
+function fbmSyncSaveSyncSettings() {
   return fbmSyncSettingsSave({
-    key: 'module', button: button, okText: 'Đã lưu cài đặt chung.', failText: 'Không lưu được cài đặt chung', notify: function (kind, text) { fbmSyncSetSettingsNotice('module', kind, text); },
+    key: 'module', okText: 'Đã lưu cài đặt chung.', failText: 'Không lưu được cài đặt chung', notify: function (kind, text) { fbmSyncSetSettingsNotice('module', kind, text); },
     done: function (result) {
       var scopeText = fbmSyncSettingsScopeLinesText(result.scopeLines);
       return { kind: (result.scopeLines || []).some(function (line) { return line.lengthExpected; }) ? 'warning' : 'success', text: 'Đã lưu cài đặt chung.' + (scopeText ? '\n' + scopeText : '') };
     }
   });
 }
-function fbmSyncSaveLoginPolicy(button) {
-  return fbmSyncSettingsSave({ key: 'loginPolicy', button: button, okText: 'Đã lưu chính sách tự đăng nhập.', failText: 'Không lưu được chính sách tự đăng nhập', notify: function (kind, text) { fbmSyncSetSettingsNotice('login', kind, text); } });
+function fbmSyncSaveLoginPolicy() {
+  return fbmSyncSettingsSave({ key: 'loginPolicy', okText: 'Đã lưu chính sách tự đăng nhập.', failText: 'Không lưu được chính sách tự đăng nhập', notify: function (kind, text) { fbmSyncSetSettingsNotice('login', kind, text); } });
 }
 /** Nút "Đặt về mặc định" của phần cài đặt khóa hỏng: GAS đặt lại phần đó rồi trả gói cài đặt và status mới, Sidebar không tự dựng giá trị. */
-function fbmSyncResetSettings(button) {
-  var section = String(button && button.getAttribute('data-sync-reset-section') || ''), ticket = fbmSyncStatusTicket();
-  if (button) { button.disabled = true; }
+function fbmSyncResetSettings(section) {
+  var ticket = fbmSyncStatusTicket();
   return fbmSyncCommand('reset_settings', { section: section }).then(function (result) {
     if (!result || result.ok === false || !result.settings) { throw new Error(result && (result.message || result.code) || 'GAS không đặt lại được cài đặt.'); }
     FBM_SYNC_CLIENT.syncSettings = result.settings;
@@ -1063,7 +981,7 @@ function fbmSyncResetSettings(button) {
   }).then(function () { return fbmSyncNotice('success', 'Đã đặt cài đặt về mặc định.'); }).catch(function (error) {
     fbmSyncReportError(error, 'Không đặt lại được cài đặt về mặc định.', 'settings_reset');
     return null;
-  }).finally(function () { if (button) { button.disabled = false; } });
+  });
 }
 /** Gói đăng nhập lúc bấm Lưu/Thử: username và liên kết từ bản nháp trong kho, mật khẩu từ ô ngoài kho. */
 function fbmSyncLoginCredentialsFromForm() {
@@ -1113,10 +1031,9 @@ function fbmSyncConnectionSaved(saved) {
   });
 }
 /** Xóa thông tin đăng nhập đã lưu: gửi form có ô username trống, GAS quyết xóa và trả mã khóa cần xóa ở Extension. */
-function fbmSyncDeleteLoginCredential(button, bindingOverride) {
+function fbmSyncDeleteLoginCredential(bindingOverride) {
   var login = FBM_SYNC_CLIENT.loginStatus || {}, binding = bindingOverride || (FBM_SYNC_CLIENT.identityStatus && FBM_SYNC_CLIENT.identityStatus.binding || {});
   if (login.configured !== true) { return Promise.resolve(null); }
-  if (button) { button.disabled = true; }
   return fbmSyncConfirmCredentialDelete().then(function (confirmed) {
     if (!confirmed) { return null; }
     return fbmSyncCommand('save_credential', { binding: binding, credential: { username: '' } }).then(fbmSyncConnectionSaved).then(function (saved) {
@@ -1124,10 +1041,9 @@ function fbmSyncDeleteLoginCredential(button, bindingOverride) {
     }).catch(function (error) {
       return fbmSyncReportError(error, 'Không xóa được thông tin đăng nhập.', 'credential_delete');
     });
-  }).finally(function () { if (button) { button.disabled = false; } });
+  });
 }
-function fbmSyncSaveConnection(button) {
-  if (button) { button.disabled = true; }
+function fbmSyncSaveConnection() {
   var binding = fbmSyncIdentityActionValues(), credentials = fbmSyncLoginCredentialsFromForm(), password = document.getElementById('fbm-login-password');
   var allIdentityEmpty = !binding.spreadsheetId && !binding.userId && !binding.username && !binding.accountName;
   var partialIdentity = !allIdentityEmpty && (!binding.spreadsheetId || !binding.userId || !binding.username || !binding.accountName);
@@ -1135,15 +1051,13 @@ function fbmSyncSaveConnection(button) {
   var savedLogin = FBM_SYNC_CLIENT.loginStatus || {}, savedCredentialUsername = fbmSyncLoginUsernameValue(savedLogin), preservingCredential = hasUsername && !hasPassword && credentials.username === savedCredentialUsername, wantsCredentialDelete = savedLogin.configured === true && !hasUsername && !hasPassword;
   if (fbmSyncSavedUsernameUnavailable() && !hasUsername) {
     fbmSyncSetAccountNotice('login', 'error', 'Không xác định được username đã lưu. Hãy nhập lại username và mật khẩu trước khi lưu hoặc xóa thông tin đăng nhập.');
-    if (button) { button.disabled = false; }
     return Promise.resolve(null);
   }
-  if (partialIdentity) { fbmSyncSetAccountNotice('identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi lưu.'); if (button) { button.disabled = false; } return Promise.resolve(null); }
+  if (partialIdentity) { fbmSyncSetAccountNotice('identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi lưu.'); return Promise.resolve(null); }
   if (wantsCredentialDelete) {
-    if (button) { button.disabled = false; }
-    return fbmSyncDeleteLoginCredential(button, binding);
+    return fbmSyncDeleteLoginCredential(binding);
   }
-  if (hasUsername !== hasPassword && !preservingCredential) { fbmSyncSetAccountNotice('login', 'error', hasUsername ? 'Đã nhập username nhưng chưa có mật khẩu tương ứng.' : 'Đã nhập mật khẩu nhưng chưa có username tương ứng.'); if (button) { button.disabled = false; } return Promise.resolve(null); }
+  if (hasUsername !== hasPassword && !preservingCredential) { fbmSyncSetAccountNotice('login', 'error', hasUsername ? 'Đã nhập username nhưng chưa có mật khẩu tương ứng.' : 'Đã nhập mật khẩu nhưng chưa có username tương ứng.'); return Promise.resolve(null); }
   // Chỉ gửi nội dung form; giữ, lưu hay xóa credential do GAS quyết.
   var credential = { username: credentials.username }, saving = false;
   return fbmSyncConfirmConnectionUsernameMismatch(binding, credentials).then(function (confirmed) {
@@ -1158,19 +1072,16 @@ function fbmSyncSaveConnection(button) {
       return fbmSyncApplyConnectionSaveResult(saved, password);
     });
   }).catch(function (error) { return fbmSyncReportError(error, 'Không lưu được kết nối tài khoản.', 'connection_save');
-  }).finally(function () { if (button) { button.disabled = false; } });
+  });
 }
-function fbmSyncTestLogin(button) {
-  if (button) { button.disabled = true; }
+function fbmSyncTestLogin() {
   var editing = fbmSyncConfigIsEditing('connection'), credentials = editing ? fbmSyncLoginCredentialsFromForm() : null, login = FBM_SYNC_CLIENT.loginStatus || {}, expectedIdentity = editing ? fbmSyncIdentityActionValues() : (FBM_SYNC_CLIENT.identityStatus && FBM_SYNC_CLIENT.identityStatus.binding || {});
   if (editing && (!credentials.username || !credentials.password)) {
     fbmSyncSetAccountNotice('login', 'error', 'Đăng nhập thử không thành công: cần nhập username và mật khẩu FBM.');
-    if (button) { button.disabled = false; }
     return Promise.resolve(null);
   }
   if (!editing && (!login.configured || !login.credentialRef)) {
     fbmSyncSetAccountNotice('login', 'error', 'Chưa có thông tin đăng nhập đã lưu để thử. Hãy bấm Sửa thông tin và lưu credential trước.');
-    if (button) { button.disabled = false; }
     return Promise.resolve(null);
   }
   fbmSyncSetAccountNotice('login', 'pending', 'Đang đăng nhập thử và xác minh tài khoản FBM...');
@@ -1190,7 +1101,7 @@ function fbmSyncTestLogin(button) {
     // Lượt GAS kết thúc lỗi: câu báo là của GAS và status (kèm `actions.forceLogin` mở nút hủy phiên cũ) đã vẽ ở chỗ chờ lượt (`fbmSyncDrive` vẽ mọi status nó nhận, qua relay hay lần hỏi GAS); chỉ đặt câu vào thẻ. Lỗi chưa tới GAS thì báo và ghi Log, giữ status GAS gần nhất.
     if (error && error.status && error.status.phase) { fbmSyncSetAccountNotice('login', 'error', String(error.message)); return null; }
     return fbmSyncReportError(error, 'Đăng nhập thử không thành công.', 'login_test');
-  }).finally(function () { if (button) { button.disabled = false; } });
+  });
 }
 function fbmSyncRotateRelay() {
   var schema = FBM_SYNC_SETTINGS_SCHEMA.relayRotate;
@@ -1298,7 +1209,7 @@ function fbmSyncScreenFresh(status) {
   FBM_SYNC_CLIENT.identityLastAction = '';
   FBM_SYNC_CLIENT.identityProbeSignature = '';
   FBM_SYNC_CLIENT.conflictNote = '';
-  FBM_SYNC_CLIENT.resultsTab = 'summary';
+  fbmSyncUiSet('resultsTab', 'summary');
   ['identity', 'accountSettings', 'login'].forEach(fbmSyncClearAccountNotice);
   fbmSyncPaint(status);
   return status;

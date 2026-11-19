@@ -79,7 +79,7 @@ module.exports = {
     'sync/screens/account.html': 8,
     'sync/screens/results.html': 6,
     'sync/screens/run.html': 23,
-    'sync/screens/settings.html': 89,
+    'sync/screens/settings.html': 71,
     'ui/choiceMenu.html': 1,
     'ui/collapse.html': 2,
     'ui/combo.html': 3,

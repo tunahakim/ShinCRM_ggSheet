@@ -160,6 +160,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── fbmSyncConfigEditor.html Điều phối trạng thái xem/sửa, bản nháp và action dùng chung cho card cấu hình FBM.
 │   │   ├── fbmSyncShell.html      Shell header, menu nội bộ, công tắc tổng và kiểu bố cục module.
 │   │   ├── fbmSyncMachine.html    Máy chạy nền phía Sidebar: mã máy Extension, lệnh giao/gỡ máy, đánh thức Extension khi cài đặt đổi, lời báo máy nền.
+│   │   ├── fbmSyncActions.html    Hành động của màn Đồng bộ FBM trong bảng `ACTIONS` chung; lệnh dài chạy qua khóa bay `flights` để bộ vẽ tắt đúng nút đang bận.
 │   │   ├── screens\\account.html   Màn Tài khoản FBM, nhận diện, auto-login và relay.
 │   │   ├── screens\\run.html       Màn Chạy đồng bộ, dropdown hướng dữ liệu và pipeline.
 │   │   ├── screens\\results.html   Màn Kết quả & xử lý, tab tổng hợp/xung đột/nghiệm thu.

@@ -41,8 +41,8 @@ function fbmSyncConflictContentBlocks(status) {
   var footer = [
     Text({ id: schema.ids.missing, className: classes.missing, text: schema.labels.missing.replace('{count}', missingCount), hidden: !missingCount }),
     Text({ id: schema.ids.pushNote, className: classes.note, text: schema.labels.pushNote, hidden: !fbmSyncConflictDecision(item).pushes }),
-    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.save, label: schema.labels.save, className: uiResolveActionClass('save', 'button') })] }),
-    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.back, label: schema.labels.back })] })
+    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.save, label: schema.labels.save, className: uiResolveActionClass('save', 'button'), action: 'syncConflictSave' })] }),
+    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.back, label: schema.labels.back, action: 'syncSet', pick: 'resultsTab', data: { value: 'summary' } })] })
   ];
   var meta = [item.code || item.id, item.name].filter(function (part) { return !!part; }).join(schema.separators.meta);
   return [ui.card([head, Text({ className: classes.meta, text: meta }), bulk].concat(fields, footer))];

@@ -2,7 +2,8 @@
 /* Cổng tương thích cho code Sync cũ: schema chính thức nằm ở client/schema/sync/screens/. */
 /** Màn Đồng bộ vẽ ngoài `dispatch` nên không có lượt `inputsGrowAll` sau vẽ; thiếu bước này ô nhiều dòng vừa vẽ lại (ví dụ danh sách khách chỉ định sau khi lưu) đứng ở một dòng tới khi gõ phím. */
 function fbmSyncGrown(result) { if (typeof inputsGrowAll === 'function' && typeof document !== 'undefined') { inputsGrowAll(); } return result; }
-function fbmSyncReplaceBlocks(parent, nodes, ctx) { return fbmSyncGrown(renderReplaceChildren(parent, nodes || [], ctx || {})); }
+/** Mọi lượt vẽ FBM đi qua đây nên nút có việc đang chạy (`FBM_SYNC_CLIENT.flights`) luôn vẽ khóa. */
+function fbmSyncReplaceBlocks(parent, nodes, ctx) { return fbmSyncGrown(renderReplaceChildren(parent, nodes || [], Object.assign({ busy: FBM_SYNC_CLIENT.flights }, ctx))); }
 function fbmSyncRenderTarget(id, elements) {
   var target = RENDER_INDEX.nodes[id];
   if (!target) { throw new Error('Vùng Đồng bộ FBM "' + id + '" chưa được khai bằng Block.'); }
@@ -54,7 +55,7 @@ var FBM_SYNC_RESULTS_UI = {
     description: function (tab) { return Box({ id: FBM_SYNC_RESULTS_SCHEMA.regions.description, className: uiClassJoin(FBM_SYNC_RESULTS_UI.classes.tabDescription, tab.multiline ? FBM_SYNC_RESULTS_UI.classes.multiline : ''), elements: [Text({ className: FBM_SYNC_RESULTS_UI.classes.tabText, text: tab.description })] }); },
     screen: function (slots) { return Box({ id: FBM_SYNC_RESULTS_SCHEMA.rootId, className: FBM_SYNC_RESULTS_UI.rootClass, elements: [Box({ className: FBM_SYNC_RESULTS_UI.classes.tabRow, id: FBM_SYNC_RESULTS_SCHEMA.regions.tabs, elements: slots.tabs }), slots.description, RowGroup({ id: FBM_SYNC_RESULTS_SCHEMA.regions.body, elements: slots.body })] }); },
     page: function (slots) { return Card({ title: slots.title, elements: [RowGroup({ elements: [Text({ className: FBM_SYNC_RESULTS_UI.classes.muted, text: slots.pageText })].concat(slots.rows || []) }), Row({ className: FBM_SYNC_RESULTS_UI.classes.pagination, elements: slots.pagination })] }); },
-    pagination: function (slots) { return [Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.previous, disabled: slots.previousDisabled, data: { 'sync-page': slots.kind + ':-1' } }), Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.next, disabled: slots.nextDisabled, data: { 'sync-page': slots.kind + ':1' } })]; }
+    pagination: function (slots) { return [Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.previous, disabled: slots.previousDisabled, action: 'syncSet', pick: 'page.' + slots.kind, data: { value: slots.current - 1 } }), Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.next, disabled: slots.nextDisabled, action: 'syncSet', pick: 'page.' + slots.kind, data: { value: slots.current + 1 } })]; }
   }
 };
 

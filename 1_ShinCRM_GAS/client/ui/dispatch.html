@@ -118,7 +118,7 @@ function dispatchRunNow(ten, payload, el) {
 
 /** Action lõi của form không được làm mất bản nháp; dirty guard giữ action lại rồi gọi lại hàm này sau khi xử lý. */
 function dispatchRun(ten, payload, el) {
-  if (typeof unsavedChangesGuardTransition === 'function' && unsavedChangesGuardTransition({ source: 'dispatch', action: ten, target: el }, function () { return dispatchRunNow(ten, payload, el); })) {
+  if (typeof unsavedChangesGuardTransition === 'function' && unsavedChangesGuardTransition({ source: 'dispatch', action: ten, payload: payload, target: el }, function () { return dispatchRunNow(ten, payload, el); })) {
     return null;
   }
   return dispatchRunNow(ten, payload, el);
@@ -151,6 +151,8 @@ function dispatchClick(e) {
   }
 
   e.preventDefault();
+  // Nút đang tắt (bộ vẽ tắt vì đang bận hoặc không được bấm) không chạy việc, kể cả khi cú bấm tới từ con của nó.
+  if (el.disabled) { return; }
   dispatchRun(el.getAttribute('data-action'), dispatchPayload(el), el);
 }
 

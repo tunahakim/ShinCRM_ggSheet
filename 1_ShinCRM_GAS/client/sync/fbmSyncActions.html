@@ -1,0 +1,88 @@
+<script>
+/*
+ * Hành động của màn Đồng bộ FBM trong bảng `ACTIONS` chung: nút do bộ vẽ sinh mang `data-action`/`data-pick`/`data-value`, bộ phát click của khung gọi tới đây.
+ *
+ * Lệnh gọi GAS hoặc Extension chạy qua `fbmSyncFlight`: khóa `tên` hoặc `tên:pick` nằm trong `FBM_SYNC_CLIENT.flights` tới khi lệnh xong, bộ vẽ đọc nó để tắt đúng nút đó (chống bấm đúp), và bấm lại khi còn bay thì trả lời lệnh đang bay chứ không gửi lần hai.
+ */
+
+/** Chạy một lệnh dài một lần cho mỗi khóa; xong (kể cả lỗi) thì bỏ khóa và vẽ lại để nút mở lại. */
+function fbmSyncFlight(key, work, failText) {
+  var flights = FBM_SYNC_CLIENT.flights;
+  if (flights[key]) { return flights[key]; }
+  // Việc bắt đầu ngay trong cú bấm (không đợi nhịp sau) để lệnh đi cùng lúc với lần vẽ khóa nút.
+  flights[key] = new Promise(function (resolve) { resolve(work()); }).catch(function (error) { fbmSyncReportError(error, failText); }).finally(function () {
+    delete flights[key];
+    fbmSyncDraw();
+  });
+  fbmSyncDraw();
+  return flights[key];
+}
+
+/** Ô giao diện và ô nháp mà nút `syncSet` được đổi; khóa ngoài danh sách là lỗi bản khai bố cục. */
+function fbmSyncSetValue(key, value) {
+  var draft = /^fbm\.(\w+)\.(\w+)$/.exec(key);
+  if (key === 'navOpen') { fbmSyncUiSet(key, value === 'true'); return fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {}); }
+  if (key === 'resultsTab') { fbmSyncUiSet(key, value); fbmSyncDraw(); return fbmSyncConflictTabLoad(); }
+  if (/^page\.\w+$/.test(key)) { fbmSyncUiSet(key, Math.max(0, Number(value) || 0)); return fbmSyncDraw(); }
+  if (draft) { if (fbmSyncConfigSetDraftValue(draft[1], draft[2], value === 'true')) { fbmSyncDraw(); } return null; }
+  throw new Error('Nút Đồng bộ FBM đổi ô "' + key + '" không có trong danh sách ô được đổi.');
+}
+
+/** Chuyển màn con; `pick` là vùng cần cuộn tới sau khi màn mới đã vẽ. */
+function fbmSyncGoScreen(screen, region) {
+  fbmSyncUiSet('navOpen', false);
+  fbmSyncSetScreen(screen);
+  fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
+  var node = region ? document.getElementById('fbm-sync-' + region + '-card-region') : null;
+  if (node) { node.scrollIntoView({ block: 'start' }); }
+  return null;
+}
+
+/** Sửa chính sách tự đăng nhập khi chưa lưu thông tin đăng nhập là vô nghĩa, nên hỏi để đưa người dùng sang khối đăng nhập. */
+function fbmSyncCardEdit(key) {
+  if (key === 'loginPolicy' && (FBM_SYNC_CLIENT.loginStatus || {}).configured !== true) {
+    return uiDecisionOpen({ title: 'Chưa có thông tin đăng nhập tự động', message: 'Hãy nhập username và mật khẩu ở khối Đăng nhập tự động trước khi sửa chính sách.', cancelLabel: 'Quay lại', confirmLabel: 'Đi tới Đăng nhập tự động' }).then(function (go) {
+      if (!go) { return; }
+      fbmSyncGoScreen('account');
+      var loginCard = document.getElementById('fbm-sync-login-section-region');
+      if (loginCard) { loginCard.scrollIntoView({ block: 'start' }); }
+    });
+  }
+  if (fbmSyncConfigStartEdit(key)) { fbmSyncDraw(); }
+  return null;
+}
+
+ACTIONS.syncSet = function (payload) { return fbmSyncSetValue(actionsPick(payload, 'Đổi ô Đồng bộ FBM'), actionsValue(payload, 'Đổi ô Đồng bộ FBM')); };
+ACTIONS.syncScreen = function (payload) { return fbmSyncGoScreen(actionsValue(payload, 'Chuyển màn Đồng bộ FBM'), payload && payload.pick); };
+ACTIONS.syncCardEdit = function (payload) { return fbmSyncCardEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Sửa thẻ cấu hình FBM'))); };
+ACTIONS.syncCardCancel = function (payload) { fbmSyncConfigCancelEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Hủy sửa thẻ cấu hình FBM'))); return null; };
+ACTIONS.syncNoticeDismiss = function () { fbmSyncShellNoticeDismiss(); return null; };
+ACTIONS.syncClose = function () { syncScreenClose(); return null; };
+
+/** Lệnh dài: tên hành động → [việc nhận payload, chữ báo khi lỗi]. Mỗi lệnh khóa theo `tên:pick` nên hai thẻ khác nhau lưu song song được. */
+var FBM_SYNC_FLIGHT_ACTIONS = {
+  syncCardSave: [function (p) { return fbmSyncConfigSave(fbmSyncConfigCanonicalKey(actionsPick(p, 'Lưu thẻ cấu hình FBM'))); }, 'Không lưu được cấu hình FBM.'],
+  syncResetSection: [function (p) { return fbmSyncResetSettings(actionsPick(p, 'Đặt lại phần cài đặt FBM')); }, 'Không đặt lại được phần cài đặt.'],
+  syncMaster: [function () { return fbmSyncToggleMaster(); }, 'Không đổi được công tắc đồng bộ FBM.'],
+  syncRetryPush: [function () { return fbmSyncRetryPushFailures(); }, 'Không mở lại được nhóm bản ghi lỗi.'],
+  syncOpenConflict: [function () { return fbmSyncOpenConflict(); }, 'Không mở được bản ghi xung đột.'],
+  syncMachineAssign: [function () { return fbmSyncAssignBackgroundMachine(); }, 'Không giao được máy chạy nền.'],
+  syncMachineRelease: [function () { return fbmSyncReleaseBackgroundMachine(); }, 'Không thả được máy chạy nền.'],
+  syncIdentityCheck: [function () { return fbmSyncCheckIdentity(); }, 'Không kiểm được danh tính FBM.'],
+  syncIdentityProbe: [function () { return fbmSyncAutoFill(); }, 'Không lấy được danh tính FBM.'],
+  syncLoginDelete: [function () { return fbmSyncDeleteLoginCredential(); }, 'Không xóa được thông tin đăng nhập.'],
+  syncLoginTest: [function () { return fbmSyncTestLogin(); }, 'Không đăng nhập thử được.'],
+  syncConflictSave: [function () { return fbmSyncSaveConflict(); }, 'Không xử lý được xung đột.'],
+  syncRun: [function () { return fbmSyncRun(FBM_SYNC_CLIENT.mode); }, 'Không bắt đầu được lượt đồng bộ.'],
+  syncCancel: [function () { return fbmSyncCancel(); }, 'Không dừng được lượt đồng bộ.'],
+  syncResetState: [function () { return fbmSyncResetState(); }, 'Không đặt lại được trạng thái đồng bộ.'],
+  syncForceLogin: [function () { return fbmSyncForceLogin(); }, 'Không đăng nhập lại được FBM.']
+};
+Object.keys(FBM_SYNC_FLIGHT_ACTIONS).forEach(function (name) {
+  var spec = FBM_SYNC_FLIGHT_ACTIONS[name];
+  ACTIONS[name] = function (payload) {
+    var pick = payload && payload.pick;
+    return fbmSyncFlight(name + (pick ? ':' + pick : ''), function () { return spec[0](payload); }, spec[1]);
+  };
+});
+</script>

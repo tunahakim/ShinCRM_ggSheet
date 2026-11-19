@@ -28,7 +28,7 @@ function fbmSyncClearIdentityInvalidField(key) {
 function fbmSyncIdentityActionBlocks() {
   var active = fbmSyncBusy(), action = FBM_SYNC_CLIENT.identityAction, editing = fbmSyncConfigIsEditing('connection');
   var schema = FBM_SYNC_ACCOUNT_SCHEMA.identity;
-  return [Button({ id: schema.actionIds.check, label: action === 'check' ? schema.actionLabels.checking : schema.actionLabels.check, className: uiResolveActionClass('save', 'button'), disabled: active || (!editing && !fbmSyncIdentityActionReady()) }), Button({ id: schema.actionIds.probe, label: action === 'probe' ? schema.actionLabels.probing : schema.actionLabels.probe, className: uiResolveActionClass('save', 'button'), disabled: active || !editing })];
+  return [Button({ id: schema.actionIds.check, label: action === 'check' ? schema.actionLabels.checking : schema.actionLabels.check, className: uiResolveActionClass('save', 'button'), disabled: active || (!editing && !fbmSyncIdentityActionReady()), action: 'syncIdentityCheck' }), Button({ id: schema.actionIds.probe, label: action === 'probe' ? schema.actionLabels.probing : schema.actionLabels.probe, className: uiResolveActionClass('save', 'button'), disabled: active || !editing, action: 'syncIdentityProbe' })];
 }
 /** Bốn trường liên kết đang hiệu lực: bản nháp khi thẻ kết nối đang sửa, liên kết đã lưu khi không; đã cắt khoảng trắng hai đầu. */
 function fbmSyncIdentityActionValues() {

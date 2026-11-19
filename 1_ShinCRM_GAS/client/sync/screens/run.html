@@ -12,23 +12,23 @@ function fbmSyncRunActionBlock(status) {
   status = status || {};
   var schema = FBM_SYNC_RUN_SCHEMA.action, actions = status.actions || {}, run = String(actions.run || 'start'), statusReady = fbmSyncStatusReady();
   var pending = !!FBM_SYNC_CLIENT.commandPending;
-  return Button({ id: run === 'start' ? schema.ids.start : schema.ids.cancel, label: !statusReady ? schema.loading : pending ? schema.sending : schema.labels[run], className: uiResolveActionClass(run === 'start' ? 'start' : 'cancel', 'button'), disabled: !statusReady || pending || actions.runDisabled === true });
+  return Button({ id: run === 'start' ? schema.ids.start : schema.ids.cancel, label: !statusReady ? schema.loading : pending ? schema.sending : schema.labels[run], className: uiResolveActionClass(run === 'start' ? 'start' : 'cancel', 'button'), disabled: !statusReady || pending || actions.runDisabled === true, action: run === 'start' ? 'syncRun' : 'syncCancel' });
 }
 function fbmSyncRunBackgroundSettingsBlock(status) {
   var schema = FBM_SYNC_RUN_SCHEMA.action;
-  return FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.backgroundSettingsId, label: schema.backgroundSettings, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(status) || fbmSyncConfigIsEditing('connection'), data: { 'sync-screen': 'settings', 'sync-settings-target': 'background' } }));
+  return FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.backgroundSettingsId, label: schema.backgroundSettings, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(status) || fbmSyncConfigIsEditing('connection'), action: 'syncScreen', pick: 'background', data: { value: 'settings' } }));
 }
 /** Lối thoát khi GAS báo kho state hỏng (FBM-044): hiện lý do, lời giải thích và nút đặt lại; GAS quyết có mở hay không qua `actions.reset`. */
 function fbmSyncRunResetBlocks(status) {
   if (!status || !status.actions || status.actions.reset !== true) { return []; }
   var schema = FBM_SYNC_RUN_SCHEMA.reset;
-  return [Text({ text: String(status.message || status.lastError || '') }), Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: schema.explain }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button') }))];
+  return [Text({ text: String(status.message || status.lastError || '') }), Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: schema.explain }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button'), action: 'syncResetState' }))];
 }
 /** Nút hủy phiên cũ chỉ hiện khi GAS mở qua `actions.forceLogin` (FBM vừa từ chối đăng nhập, không có lượt đang chạy). */
 function fbmSyncRunForceLoginBlocks(status) {
   if (!status || !status.actions || status.actions.forceLogin !== true) { return []; }
   var schema = FBM_SYNC_RUN_SCHEMA.forceLogin;
-  return [FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button') }))];
+  return [FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button'), action: 'syncForceLogin' }))];
 }
 /** Mức quét chỉ hiện với chiều có đọc FBM; dòng mô tả theo lựa chọn để người dùng biết gói đó bắt được gì và bỏ sót gì. */
 function fbmSyncRunPackBlocks(status) {
@@ -56,13 +56,13 @@ function fbmSyncRunScopeBlocks(status) {
 function fbmSyncRunMachineBlocks(status) {
   var notice = status && status.backgroundMachine && status.backgroundMachine.notice, schema = FBM_SYNC_RUN_SCHEMA.machine;
   if (!notice) { return []; }
-  return [Notice({ kind: notice.level, text: notice.text }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.settingsId, label: schema.settings, className: uiResolveActionClass('edit', 'button'), data: { 'sync-screen': 'settings', 'sync-settings-target': 'machine' } }))];
+  return [Notice({ kind: notice.level, text: notice.text }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.settingsId, label: schema.settings, className: uiResolveActionClass('edit', 'button'), action: 'syncScreen', pick: 'machine', data: { value: 'settings' } }))];
 }
 /** Tập bản ghi chờ chấp thuận theo cổng chặng đẩy GAS (`status.pendingApproval`); nút Chấp thuận mang dấu tập đang hiện, GAS chỉ nhận khi dấu còn khớp. */
 function fbmSyncRunApprovalBlocks(status) {
   var pending = status && status.pendingApproval, schema = FBM_SYNC_RUN_SCHEMA.approval;
   if (!pending) { return []; }
-  return [Notice({ kind: 'warning', text: schema.text(pending.count) }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('approve', 'button'), data: { fingerprint: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) }))];
+  return [Notice({ kind: 'warning', text: schema.text(pending.count) }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('approve', 'button'), action: 'fbmPushApprove', data: { value: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) }))];
 }
 function fbmSyncRunDetailsBlocks(status) {
   var reset = fbmSyncRunScopeBlocks(status).concat(fbmSyncRunMachineBlocks(status), fbmSyncRunApprovalBlocks(status), fbmSyncRunResetBlocks(status), fbmSyncRunForceLoginBlocks(status));

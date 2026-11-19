@@ -133,9 +133,8 @@ ACTIONS.toggleNotices = function () {
   return noticeScreenOpen();
 };
 
-/** Nút Chấp thuận của thông báo chờ đẩy (GAS `fbm_push_approval`). `value` là dấu tập bản ghi thông báo đang hiện. */
-ACTIONS.fbmPushApprove = function (payload) { return fbmSyncApprovePush(payload.value); };
-
+/** Nút Chấp thuận của thông báo chờ đẩy (GAS `fbm_push_approval`). `value` là dấu tập đang hiện; đi qua khóa bay nên bấm đúp không duyệt hai lần. */
+ACTIONS.fbmPushApprove = function (payload) { return fbmSyncFlight('fbmPushApprove', function () { return fbmSyncApprovePush(actionsValue(payload, 'Chấp thuận đẩy FBM')); }, 'Không duyệt được lượt đẩy FBM.'); };
 
 /** Bấm ✕ trên một thông báo. `value` là khóa thông báo. */
 ACTIONS.noticeDismiss = function (payload) { return noticeDismissKey(payload.value); };
@@ -230,8 +229,4 @@ ACTIONS.undoDelete = function () {
 ACTIONS.setCurrentCustomer = function (payload) {
   return screenViewSetCustomer(actionsPick(payload, 'Chọn khách hàng'));
 };
-
-
-/** Mười lăm tên, tính từ chính bảng. Phép kiểm khởi động và các thông báo lỗi đều đọc ở đây, nên không có bản danh sách thứ hai để lệch. */
-var ACTIONS_NAMES = Object.keys(ACTIONS);
 </script>
