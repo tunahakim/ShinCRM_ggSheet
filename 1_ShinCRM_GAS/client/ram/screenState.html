@@ -112,14 +112,15 @@ function screenStateDraftSet(duong, giaTri) {
   return coLoi;
 }
 
-/** Bản nháp của một phạm vi trong khung, dạng `{ trường: giá trị }`. Chỉ có ô người dùng đã chạm; ô chưa chạm thì giá trị vẫn là bản gốc `record`. */
-function screenStateDraftScope(top, phamVi) {
+/** Phần của kho `kho` (bản nháp hoặc lỗi ô của một khung) nằm trong phạm vi `phamVi`, khóa bỏ tiền tố phạm vi. */
+function screenStateScopeOf(kho, phamVi) {
   var ra = {}, dau = phamVi + '.';
-  Object.keys((top && top.draft) || {}).forEach(function (duong) {
-    if (duong.indexOf(dau) === 0) { ra[duong.slice(dau.length)] = top.draft[duong]; }
-  });
+  Object.keys(kho || {}).forEach(function (duong) { if (duong.indexOf(dau) === 0) { ra[duong.slice(dau.length)] = kho[duong]; } });
   return ra;
 }
+
+/** Bản nháp của một phạm vi trong khung, dạng `{ trường: giá trị }`. Chỉ có ô người dùng đã chạm; ô chưa chạm thì giá trị vẫn là bản gốc `record`. */
+function screenStateDraftScope(top, phamVi) { return screenStateScopeOf(top && top.draft, phamVi); }
 
 /** Bỏ bản nháp của các trường `names` trong phạm vi thực thể của khung đang hiện, ô về lại bản gốc; `names` rỗng là bỏ hết. Dùng khi bỏ thay đổi và khi chọn giá trị trên Sheet lúc xung đột. */
 function screenStateDraftDrop(names) {
@@ -144,10 +145,12 @@ function screenStateRecordDrop(phan, phamVi) {
   return top;
 }
 
-/** Thay lỗi ô của khung đang hiện bằng `errors` (`{ đường: lý do }`). GAS là nơi duy nhất quyết ô nào sai; kho chỉ giữ để bộ vẽ tô `Field`. */
-function screenStateErrorsSet(errors) {
-  var top = screenStateTopOrThrow('ghi lỗi ô');
-  top.errors = errors || {};
+/** Thay lỗi ô của khung đang hiện bằng `errors` (`{ đường: lý do }`). GAS là nơi duy nhất quyết ô nào sai; kho chỉ giữ để bộ vẽ tô `Field`. Có `phamVi` thì chỉ thay lỗi trong phạm vi đó (khóa của `errors` tương đối), lỗi của phạm vi khác giữ nguyên. */
+function screenStateErrorsSet(errors, phamVi) {
+  var top = screenStateTopOrThrow('ghi lỗi ô'), dau = phamVi ? phamVi + '.' : '', ra = {};
+  if (dau) { Object.keys(top.errors).forEach(function (duong) { if (duong.indexOf(dau) !== 0) { ra[duong] = top.errors[duong]; } }); }
+  Object.keys(errors || {}).forEach(function (ten) { ra[dau + ten] = errors[ten]; });
+  top.errors = ra;
   return top;
 }
 
@@ -162,11 +165,7 @@ function screenStateSetBaseline(values) {
 }
 
 /** Chuyển form sửa đang hiện thành form thêm mới, giữ nguyên bản nháp: bản ghi đang sửa vừa bị xóa trên Sheet và người dùng chọn lưu nội dung đang nhập thành bản ghi mới. */
-function screenStateMarkNew() {
-  var top = screenStateTopOrThrow('chuyển thành thêm mới');
-  top.themMoi = true;
-  return top;
-}
+function screenStateMarkNew() { var top = screenStateTopOrThrow('chuyển thành thêm mới'); top.themMoi = true; return top; }
 
 /** Đóng form đang hiện. Trả về form cần vẽ lại (mang theo `draft` của chính nó), hoặc `null` khi đã về màn `view`. */
 function screenStateCloseForm() {

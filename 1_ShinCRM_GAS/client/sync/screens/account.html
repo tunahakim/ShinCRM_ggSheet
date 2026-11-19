@@ -20,10 +20,10 @@ function fbmSyncLoginPolicyNavigationBlocks() {
   return [FBM_SYNC_ACCOUNT_UI.layout.singleAction(Button({ id: FBM_SYNC_ACCOUNT_SCHEMA.login.actionIds.policy, label: FBM_SYNC_ACCOUNT_SCHEMA.login.policy, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy() || fbmSyncConfigIsEditing('connection'), action: 'syncScreen', pick: 'login-policy', data: { value: 'settings' } }))];
 }
 function fbmSyncAccountSettingsBlocks() {
-  var settings = fbmSyncSettingsSection('fbm_account') || {}, draft = fbmSyncConfigDraft('accountSettings', {}), invalid = FBM_SYNC_CLIENT.accountSettingsInvalid || {}, active = fbmSyncBusy(), editing = fbmSyncConfigIsEditing('accountSettings'), disabled = active || !editing;
+  var settings = fbmSyncSettingsSection('fbm_account') || {}, draft = fbmSyncConfigDraft('accountSettings', {}), active = fbmSyncBusy(), editing = fbmSyncConfigIsEditing('accountSettings'), disabled = active || !editing;
   var value = function (name) { return draft[name] !== undefined ? draft[name] : settings[name] || ''; };
   var fields = FBM_SYNC_ACCOUNT_SCHEMA.account.fields.reduce(function (blocks, field) {
-    blocks = blocks.concat(FBM_SYNC_ACCOUNT_UI.layout.fieldHelp(StandaloneField(field.label, { id: field.id, kind: 'input', inputType: field.inputType, value: value(field.key), data: { field: fbmSyncConfigFieldPath('accountSettings', field.key) }, placeholder: field.placeholder, disabled: disabled, ariaLabel: field.label }, { className: invalid[field.key] ? FBM_SYNC_ACCOUNT_UI.classes.invalid : '' }), field.help));
+    blocks = blocks.concat(FBM_SYNC_ACCOUNT_UI.layout.fieldHelp(StandaloneField(field.label, { id: field.id, kind: 'input', inputType: field.inputType, value: value(field.key), data: { field: fbmSyncConfigFieldPath('accountSettings', field.key) }, placeholder: field.placeholder, disabled: disabled, ariaLabel: field.label }), field.help));
     return blocks;
   }, []);
   return FBM_SYNC_ACCOUNT_UI.layout.accountSettings({

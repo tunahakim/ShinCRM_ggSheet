@@ -1,38 +1,9 @@
 <script>
 /*
- * Hiện kết quả kiểm ô của GAS: tô đỏ ô thiếu hoặc sai và gộp câu báo. Form bản ghi đã tô qua kho trạng thái (`errors` của khung, bộ vẽ tô `Field`); phần tô DOM ở đây chỉ còn cho các card cấu hình FBM.
+ * Câu báo cho kết quả kiểm ô của GAS. Tô đỏ ô thuộc kho trạng thái (`errors` của khung, bộ vẽ tô ô có `data-field` trùng); tệp này chỉ dựng chữ.
  *
- * GAS là nơi duy nhất quyết ô nào sai và vì sao, trả `invalid: [{ field, reason }]`; tệp này không tự kiểm gì. Bên gọi tự đổi `field` ra id ô của màn mình.
+ * GAS là nơi duy nhất quyết ô nào sai và vì sao, trả `invalid: [{ field, reason }]`; tệp này không tự kiểm gì.
  */
-
-/** Cùng lớp bộ vẽ tô cho ô lỗi trong kho; tệp này chỉ còn phục vụ các thẻ FBM chưa vào kho. */
-var FIELD_INVALID_CLASS = RENDER_FIELD_ERROR_CLASS;
-
-/** Tô đỏ các ô theo id, trả id ô sai đầu tiên. Dấu đỏ tự mất khi người dùng gõ lại — tai nghe `{ once: true }`, đúng nếp bản cũ. */
-function fieldInvalidPaint(ids) {
-  var dau = null;
-
-  (ids || []).forEach(function (id) {
-    var el = id ? document.getElementById(id) : null;
-    if (!el || !el.classList) { return; }
-
-    el.classList.add(FIELD_INVALID_CLASS);
-    if (el.addEventListener) {
-      el.addEventListener('input', function () { el.classList.remove(FIELD_INVALID_CLASS); }, { once: true });
-    }
-    if (!dau) { dau = el.id; }
-  });
-
-  return dau;
-}
-
-/** Bỏ dấu đỏ ở các ô theo id. Chạy trước mỗi lượt gửi, vì lượt trước có thể đã tô mà lần này chỗ đó đã sửa đúng. */
-function fieldInvalidClear(ids) {
-  (ids || []).forEach(function (id) {
-    var el = id ? document.getElementById(id) : null;
-    if (el && el.classList) { el.classList.remove(FIELD_INVALID_CLASS); }
-  });
-}
 
 /** Câu báo gộp mọi ô không đạt, mỗi dòng một ô. */
 function fieldInvalidMessage(invalid) {

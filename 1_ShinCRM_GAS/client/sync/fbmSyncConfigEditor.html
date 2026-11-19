@@ -127,12 +127,7 @@ function fbmSyncConfigFinishEdit(key) {
 function fbmSyncConfigCancelEdit(key, skipRender) {
   key = fbmSyncConfigCanonicalKey(key);
   if (!fbmSyncConfigIsEditing(key)) { return false; }
-  if (key === 'connection') {
-    FBM_SYNC_CLIENT.identityInvalid = {};
-    FBM_SYNC_CLIENT.identityAction = '';
-  } else if (key === 'accountSettings') {
-    FBM_SYNC_CLIENT.accountSettingsInvalid = {};
-  }
+  if (key === 'connection') { FBM_SYNC_CLIENT.identityAction = ''; }
   fbmSyncConfigCard(key).notices.forEach(function (notice) {
     var group = Object.assign({}, fbmSyncConfigFrame().ui[notice[0]]);
     delete group[notice[1]];
@@ -220,10 +215,9 @@ function fbmSyncConfigFieldSection(key, field) {
 /** Thay lỗi ô của thẻ `key` trong `errors` của khung sync bằng `problems` GAS trả (giữ lỗi thẻ khác) rồi vẽ lại: bộ vẽ tô đỏ ô mang đúng đường, gõ lại ô đó thì kho tự bỏ lỗi. Khung sync đã đóng thì thôi. */
 function fbmSyncConfigErrorsSet(key, problems) {
   if (!screenStateIsSync()) { return; }
-  var cu = screenStateTop().errors, dau = fbmSyncConfigFieldPath(key, ''), errors = {};
-  Object.keys(cu).forEach(function (duong) { if (duong.indexOf(dau) !== 0) { errors[duong] = cu[duong]; } });
-  (problems || []).forEach(function (problem) { errors[fbmSyncConfigFieldPath(key, problem.field)] = problem.reason; });
-  screenStateErrorsSet(errors);
+  var errors = {};
+  (problems || []).forEach(function (problem) { errors[problem.field] = problem.reason; });
+  screenStateErrorsSet(errors, 'fbm.' + fbmSyncConfigCanonicalKey(key));
   fbmSyncDraw();
 }
 

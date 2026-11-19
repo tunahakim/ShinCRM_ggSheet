@@ -14,16 +14,9 @@ function fbmSyncIdentitySummaryBlocks() {
 function fbmSyncIdentityFormBlocks() {
   var editing = fbmSyncConfigIsEditing('connection'), values = fbmSyncIdentityActionValues();
   return FBM_SYNC_ACCOUNT_SCHEMA.identity.fields.map(function (field) {
-    var invalid = !!(FBM_SYNC_CLIENT.identityInvalid || {})[field.key], value = values[field.draftKey], controlId = FBM_SYNC_ACCOUNT_SCHEMA.identity.fieldPrefix + field.key;
-    return StandaloneField(field.label, { id: controlId, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.identity.inputType, value: value, data: { field: fbmSyncConfigFieldPath('connection', 'identity.' + field.draftKey) }, placeholder: field.placeholder, disabled: !editing || fbmSyncBusy(), ariaLabel: field.label }, { id: controlId + '-field', className: invalid ? FBM_SYNC_ACCOUNT_UI.classes.invalid : '' });
+    var value = values[field.draftKey], controlId = FBM_SYNC_ACCOUNT_SCHEMA.identity.fieldPrefix + field.key;
+    return StandaloneField(field.label, { id: controlId, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.identity.inputType, value: value, data: { field: fbmSyncConfigFieldPath('connection', 'identity.' + field.draftKey) }, placeholder: field.placeholder, disabled: !editing || fbmSyncBusy(), ariaLabel: field.label }, { id: controlId + '-field' });
   });
-}
-function fbmSyncClearIdentityInvalidField(key) {
-  var invalid = FBM_SYNC_CLIENT.identityInvalid || {};
-  if (!invalid[key]) { return false; }
-  delete invalid[key];
-  var fieldId = FBM_SYNC_ACCOUNT_SCHEMA.identity.fieldPrefix + key + '-field';
-  return typeof fbmSyncSetTargetState === 'function' && fbmSyncSetTargetState(fieldId, { removeClass: [FBM_SYNC_ACCOUNT_UI.classes.invalid] });
 }
 function fbmSyncIdentityActionBlocks() {
   var active = fbmSyncBusy(), action = FBM_SYNC_CLIENT.identityAction, editing = fbmSyncConfigIsEditing('connection');
