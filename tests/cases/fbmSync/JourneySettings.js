@@ -93,6 +93,12 @@ async function chay(so) {
     [lowAsked, sent, hop.fbmSyncConfigIsEditing('background'), notices.length], [1, [['save_settings', false]], true, 0]);
   hop.fbmSyncConfigCancelEdit('background', true);
   hop.fbmSyncSetSettingsNotice = keepNotice;
+  bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
+  hop.fbmSyncSetSettingsNotice('extension', 'error', 'Không lưu được nhịp hỏi GAS của Extension: lỗi cũ');
+  const extensionNotice = dom.document.getElementById('fbm-sync-settings-extension-notice-region').textContent;
+  bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-cancel'));
+  check(so, 'Hủy sửa thẻ bỏ dòng báo lỗi của lần lưu trước: thẻ về như lúc chưa sửa',
+    [extensionNotice.indexOf('lỗi cũ') >= 0, hop.fbmSyncConfigIsEditing('extension'), dom.document.getElementById('fbm-sync-settings-extension-notice-region').textContent], [true, false, '']);
   hop.FBM_SYNC_CLIENT.syncSettings = Object.assign(goiCaiDat({ fbm_extension: null }), { corrupt: [{ section: 'fbm_extension', label: 'Nhịp hỏi GAS của Extension', message: 'Khóa cài đặt bị hỏng.' }] });
   hop.fbmSyncPaint(statusNghi());
   const resetButton = dom.document.getElementById('fbm-sync-reset-fbm_extension');
