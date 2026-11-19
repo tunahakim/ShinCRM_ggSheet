@@ -12,6 +12,10 @@ Cách viết một mục: một đầu đề ngắn, rồi tối đa vài câu.
 
 Chủ dự án cho phép tải 2026-11-19. Đã tải `idiomorph` 0.8.0 (giấy phép 0BSD) và `morphdom` 2.7.8 (MIT) từ registry npm, khớp mã băm `integrity`, không có `fetch`/`eval`. Tự quyết: chỉ đưa `idiomorph` vào repo (`client/vendor/`, bọc `<script>` trong tệp `.html`), `morphdom` để ngoài repo làm dự phòng, chỉ đưa vào nếu `idiomorph` không chạy được trên GAS. Thư viện tính là một phần của bộ vẽ nên được đưa vào danh sách bộ vẽ của test chặn thay vì thêm ngoại lệ; việc này không nới luật cho code của ShinCRM. Tự quyết thêm (chặng 3): giữ ô đang gõ bằng tùy chọn `ignoreActiveValue` của thư viện (giữ chữ và vùng bôi đen, vẫn cập nhật thuộc tính như khóa, màu lỗi) chứ không dùng `ignoreActive` như thiết kế đích ghi, vì `ignoreActive` bỏ qua cả nút đang có con trỏ nên nút bật tắt vừa bấm không đổi trạng thái. Trạng thái do hành vi giữ trên DOM (popup đang mở, khối thu gọn) vẫn bị vẽ lại xóa như trước, không tệ hơn đường `innerHTML` cũ.
 
+### Refactor UI chặng 3d: ô mật khẩu FBM không vào kho trạng thái
+
+Thiết kế đích nói mọi ô nhập khai `bind` và ghi vào kho. Tự quyết tạm (an toàn hơn): ô mật khẩu FBM là ngoại lệ có tên, không ghi vào kho, chỉ đọc giá trị lúc bấm Lưu hoặc Thử đăng nhập như hiện nay. Lý do: kho là thứ được vẽ lại, so sánh thay đổi và có thể bị in vào thông báo lỗi; giữ mật khẩu ngoài kho bịt đường mật khẩu lọt vào Log hay thông báo bằng kiến trúc, thay vì nhờ từng chỗ nhớ che. Hệ quả: vẽ lại không xóa chữ mật khẩu đang gõ nhờ so khớp giữ ô đang có con trỏ; rời màn Tài khoản giữa chừng thì mật khẩu chưa lưu mất. Chủ dự án muốn mật khẩu cũng sống qua đổi màn thì báo lại.
+
 ### Thu hẹp bảng khóa Block: `elements` và `label` không còn là khóa chung
 
 Phép kiểm mới `tests/cases/blockKeys.js` bắt được bốn cặp vai–khóa mà bản khai nhận rồi bỏ đi: `label` trên `box`, `card`, `row`, `text`. Tự quyết: dời `elements` xuống ba vai chứa con và `label` xuống bốn vai có chữ, nên `Card({ label: 'GHI CHÚ' })` từ nay hét lên và chỉ dẫn sang `title`. Không dòng khai nào trong code hiện tại bị ảnh hưởng. Đã thêm một câu về luật phạm vi vào tài liệu 04 Phần 4.
