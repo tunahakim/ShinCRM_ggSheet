@@ -63,7 +63,7 @@ async function chay(so) {
 function testSyncSetKhoaLa(so) {
   const { hop, dom } = taoHanhTrinh();
   const baoLoi = [];
-  hop.actionErrorReport = (err) => { baoLoi.push(String(err && err.message || err)); };
+  hop.errorReport = (err) => { baoLoi.push(String(err && err.message || err)); };
   bamNut(dom, nutLenh(dom, 'syncSet', 'subscreen', 'settings'));
   bamNut(dom, nutLenh(dom, 'syncSet', 'page.log', 2));
   check(so, 'syncSet khóa lạ báo lỗi và không đổi khung; khóa trong danh sách thì đổi',

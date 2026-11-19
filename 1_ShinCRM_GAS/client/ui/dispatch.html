@@ -62,7 +62,7 @@ function dispatchAfter(ket) {
  */
 function dispatchRunNow(ten, payload, el) {
   if (typeof ACTIONS === 'undefined' || !Object.prototype.hasOwnProperty.call(ACTIONS, ten)) {
-    actionErrorReport(new Error('Nút vừa bấm gọi hành động "' + ten + '" không có trong bảng ACTIONS. Đây là lỗi bản khai bố cục, không phải bạn làm sai — phép kiểm lúc khởi động lẽ ra phải bắt được nó.'));
+    errorReport(new Error('Nút vừa bấm gọi hành động "' + ten + '" không có trong bảng ACTIONS. Đây là lỗi bản khai bố cục, không phải bạn làm sai — phép kiểm lúc khởi động lẽ ra phải bắt được nó.'));
     return null;
   }
 
@@ -72,7 +72,7 @@ function dispatchRunNow(ten, payload, el) {
   try {
     ket = ACTIONS[ten](payload);
   } catch (err) {
-    actionErrorReport(err);
+    errorReport(err);
     return null;
   }
 
@@ -81,7 +81,7 @@ function dispatchRunNow(ten, payload, el) {
     ket.then(function (giaTri) {
       return dispatchAfter(giaTri);
     }, function (err) {
-      actionErrorReport(err);
+      errorReport(err);
     });
     return ket;
   }
@@ -120,7 +120,7 @@ function dispatchClick(e) {
   if (!el) { return; }
 
   if (moMenu) {
-    try { menuToggle(el); } catch (err) { actionErrorReport(err); }
+    try { menuToggle(el); } catch (err) { errorReport(err); }
     return;
   }
 

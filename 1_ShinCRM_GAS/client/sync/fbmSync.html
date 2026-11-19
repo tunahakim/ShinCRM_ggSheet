@@ -811,7 +811,7 @@ function fbmSyncNotice(kind, text, hint) {
   if (typeof fbmSyncRenderShellWarning === 'function') { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); }
 }
 /**
- * Cửa duy nhất báo lỗi phía trình duyệt của màn đồng bộ (lời gọi GAS hỏng, Extension vắng, cầu nối lỗi): hiện ở dòng báo và ghi Log. Không vẽ status giả: lỗi chưa tới GAS thì status GAS lần trước vẫn đúng.
+ * Lỗi phía trình duyệt của màn đồng bộ (lời gọi GAS hỏng, Extension vắng, cầu nối lỗi) đi qua `errorReport` (khóa `fbmClient`, kênh Log `fbm`). Không vẽ status giả: lỗi chưa tới GAS thì status GAS lần trước vẫn đúng.
  * Màn Tài khoản đang mở thì báo thêm ở thẻ đang thao tác để lỗi nằm cạnh nút vừa bấm.
  */
 function fbmSyncReportError(error, fallback, action) {
@@ -819,11 +819,7 @@ function fbmSyncReportError(error, fallback, action) {
   if (fbmSyncUiValue('subscreen') === 'account' && typeof fbmSyncSetAccountNotice === 'function') {
     fbmSyncSetAccountNotice(FBM_SYNC_CLIENT.identityAction ? 'identity' : 'login', 'error', reason);
   }
-  fbmSyncNotice('error', reason);
-  return fbmSyncLogClientError(error, fallback, action || 'sidebar_error').then(function (logged) {
-    if (logged.ok === false) { fbmSyncNotice('error', reason, logged.message); }
-    return null;
-  });
+  return errorReport(error, { key: 'fbmClient', fallback: fallback, action: action || 'sidebar_error', redraw: function () { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); } }).then(function () { return null; });
 }
 function fbmSyncCheckIdentity() {
   var identityTarget = fbmSyncIdentityActionValues();

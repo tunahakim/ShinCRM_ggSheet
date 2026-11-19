@@ -110,12 +110,12 @@ function selectionPollTick() {
     }
     return null;
   }).then(function (result) {
-    backgroundErrorClear('selectionPoll');
+    errorReportClear('selectionPoll');
     selectionPollFinish();
     return result;
   }, function (err) {
     // Lỗi của lời hỏi đã được cổng hỏi báo; còn lại là lỗi của chính nhịp dò.
-    backgroundErrorReport('selectionPoll', err);
+    errorReport(err, { key: 'selectionPoll' });
     selectionPollFinish();
     return null;
   });

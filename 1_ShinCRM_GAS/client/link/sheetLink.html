@@ -477,9 +477,9 @@ function sheetLinkProbeSelectionAndReload(reason, options) {
       return drawn && typeof drawn.then === 'function' ? drawn.then(function () { return result; }) : result;
     };
     return applied && typeof applied.then === 'function' ? applied.then(applyView) : applyView();
-  }).then(function (result) { backgroundErrorClear('selectionProbe'); return result; }, function (error) {
+  }).then(function (result) { errorReportClear('selectionProbe'); return result; }, function (error) {
     // Cổng chung của mọi chỗ gọi: báo ở đây thì không chỗ nào quên báo, kể cả lỗi khi xử lý lời trả. Trả `null` để nhịp gọi tự thử lại; vì vậy `settled` không bao giờ từ chối.
-    backgroundErrorReport('selectionProbe', error);
+    errorReport(error, { key: 'selectionProbe' });
     return null;
   });
   var completion = settled.then(function (result) {

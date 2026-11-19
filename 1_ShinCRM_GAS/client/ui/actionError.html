@@ -1,84 +1,81 @@
 <script>
 /*
- * Cửa báo lỗi thao tác của Sidebar: lỗi của một cú bấm (`client/ui/dispatch.html`), của lệnh xóa và của việc giữ thay đổi chưa lưu đều đi qua đây. Lỗi là chuyện xảy ra một lần nên thông báo ở dòng đáy còn tới khi người dùng bấm ✕ (`ACTIONS.noticeDismiss` với khóa `actionError`) hoặc lỗi thao tác sau thay nó.
+ * Cửa báo lỗi duy nhất của Sidebar: lỗi của một cú bấm, của lệnh xóa, của việc giữ thay đổi chưa lưu, của lời gọi nền lặp lại, của lượt nạp và của màn đồng bộ FBM đều đi qua `errorReport`. Bảng chữ về sheet Log, thứ tự "hiện rồi ghi Log rồi cập nhật chữ gợi ý" và cách chống vẽ đè chỉ viết ở đây.
+ * Bên gọi chỉ nói khóa thông báo (`opts.key`, khóa của `NOTICE_TOPICS`); tiêu đề, kênh Log, có chống lặp hay không, nút đi kèm do bảng `ERROR_KINDS` quyết.
  */
 
-/** Câu nói về sheet Log theo kết quả `callServerErrorLog`. */
-var ACTION_ERROR_LOG_TEXT = {
+/** Câu nói về sheet Log theo kết quả ghi (`callServerErrorLog`). */
+var ERROR_LOG_TEXT = {
   pending: 'Đang ghi lỗi này vào sheet Log…',
   server: 'Lỗi này đã có trong sheet Log kèm vết gọi.',
   logged: 'Đã ghi lỗi này vào sheet Log.',
   not_logged: 'Chưa ghi được lỗi này vào sheet Log vì máy chủ không nhận lời gọi ghi Log; hãy chụp lại thông báo này.'
 };
-var ACTION_ERROR_SEQ = 0;
-
-/** Thông báo dòng đáy của một lỗi thao tác: chuyện xảy ra một lần nên còn tới khi người dùng bấm ✕ hoặc lỗi thao tác sau thay nó. */
-function actionErrorNotice(message, logState) {
-  return {
-    line: 'Lỗi: ' + message,
-    blocks: [{ variant: 'error', title: 'Thao tác vừa rồi bị lỗi', lines: [message], hint: ACTION_ERROR_LOG_TEXT[logState] }]
-  };
-}
 
 /**
- * Đưa lỗi của một thao tác tới mắt người dùng và vào sheet `Log`, không dùng hộp thoại bật lên (chặn cả tab Sheet). `err` là `Error` hoặc chữ.
- * Màn đồng bộ FBM đang giữ khung (dòng đáy ẩn) thì hiện ở thẻ lỗi của màn đó, vốn tự ghi Log; còn lại hiện ở dòng đáy rồi ghi Log qua `callServerErrorLog`, chữ gợi ý nói đúng đã ghi hay chưa.
- * Vẫn ghi console bản đầy đủ có vết gọi, vì thông báo chỉ có chữ còn lúc tìm nguyên nhân thì cần cả vết.
+ * Khai báo từng loại lỗi theo khóa thông báo.
+ *   - `title`: tiêu đề khối trong hộp thông báo.
+ *   - `log`: kênh ghi Log; `sheet` là sheet Log của Sidebar, `fbm` là lệnh `client_error` của màn đồng bộ.
+ *   - `dedupe`: lỗi lặp (nhịp nền) chỉ hiện và ghi Log khi lỗi mới hoặc đổi chữ; thành công lần sau gỡ bằng `errorReportClear`.
+ *   - `lead`: chữ mở đầu dòng đáy; `action`: tên ghi Log mặc định; `note`: dòng thêm cho lỗi tự hết; `button`: nút ở dòng đáy và ở hộp.
  */
-function actionErrorReport(err) {
-  if (typeof console !== 'undefined' && console.error) { console.error(err); }
-  var message = err && err.message ? err.message : String(err);
-  if (screenStateIsSync()) {
-    fbmSyncReportError(err, message, 'sidebar_action');
-    return null;
-  }
-  var luot = ACTION_ERROR_SEQ += 1;
-  noticeSet('actionError', actionErrorNotice(message, 'pending'));
-  return callServerErrorLog(err, 'sidebar_action').then(function (logState) {
-    // Lỗi sau đã thay hoặc người dùng đã đóng thì không vẽ lại thông báo cũ.
-    if (luot === ACTION_ERROR_SEQ && NOTICES.actionError) { noticeSet('actionError', actionErrorNotice(message, logState)); }
-    return logState;
-  });
-}
-
-/** Tiêu đề thông báo theo khóa của lời gọi nền; khóa cũng là tên hành động ghi Log. Khóa ngoài bảng là lỗi lập trình. */
-var BACKGROUND_ERROR_TITLE = {
-  selectionProbe: 'Không hỏi được máy chủ ô đang chọn và dữ liệu mới',
-  selectionPoll: 'Nhịp tự dò ô đang chọn bị lỗi'
+var ERROR_KINDS = {
+  actionError: { title: 'Thao tác vừa rồi bị lỗi', lead: 'Lỗi: ', action: 'sidebar_action', log: 'sheet' },
+  selectionProbe: { title: 'Không hỏi được máy chủ ô đang chọn và dữ liệu mới', lead: 'Lỗi: ', log: 'sheet', dedupe: true, note: 'Sidebar vẫn tự thử lại; thông báo tự mất khi lần thử sau thành công.' },
+  selectionPoll: { title: 'Nhịp tự dò ô đang chọn bị lỗi', lead: 'Lỗi: ', log: 'sheet', dedupe: true, note: 'Sidebar vẫn tự thử lại; thông báo tự mất khi lần thử sau thành công.' },
+  bootError: { title: 'Không nạp được dữ liệu', lead: 'Không nạp được dữ liệu: ', action: 'boot_failed', log: 'sheet', button: { label: 'Thử lại', action: 'reloadAll' }, note: 'Bấm Thử lại, hoặc đóng rồi mở lại bảng làm việc nếu bấm mấy lần vẫn vỡ.' },
+  fbmClient: { title: 'Đồng bộ FBM', lead: '', log: 'fbm' }
 };
-var BACKGROUND_ERRORS = {};
-var BACKGROUND_ERROR_SEQ = 0;
 
-function backgroundErrorNotice(key, message, logState) {
+/** Cách ghi Log theo kênh: trả `Promise` ra `'server'`, `'logged'` hoặc `'not_logged'`, không bao giờ từ chối. */
+var ERROR_LOG_CHANNELS = {
+  sheet: function (err, action) { return callServerErrorLog(err, action); },
+  fbm: function (err, action) {
+    return fbmSyncLogClientError(err, '', action).then(function (logged) { return logged.ok === false ? 'not_logged' : 'logged'; });
+  }
+};
+
+var ERROR_LAST = {};
+var ERROR_SEQ = 0;
+
+function errorNotice(kind, message, logState) {
+  var lines = kind.note ? [message, kind.note] : [message];
   return {
-    line: 'Lỗi: ' + message,
-    blocks: [{ variant: 'error', title: BACKGROUND_ERROR_TITLE[key], lines: [message, 'Sidebar vẫn tự thử lại; thông báo tự mất khi lần thử sau thành công.'], hint: ACTION_ERROR_LOG_TEXT[logState] }]
+    line: kind.lead + message,
+    button: kind.button,
+    blocks: [{ variant: 'error', title: kind.title, lines: lines, hint: ERROR_LOG_TEXT[logState], buttons: kind.button ? [kind.button] : undefined }]
   };
 }
 
 /**
- * Lỗi của lời gọi nền lặp lại (nhịp dò, nhịp an toàn, tín hiệu Sheet đổi): khác lỗi thao tác ở chỗ lặp vài giây một lần và tự hết. Theo đúng luật GAS áp cho cửa vào tự gọi (`ENTRY_POINT_LOG_ON_CHANGE`): chỉ hiện và ghi Log khi lỗi mới hoặc đổi chữ; lỗi lặp y hệt không ghi thêm dòng Log nào và không vẽ lại màn.
- * Lần gọi thành công kế tiếp gỡ bằng `backgroundErrorClear`. Không có nút ✕: thông báo đúng chừng nào lỗi còn.
+ * Đưa một lỗi tới mắt người dùng và vào sheet `Log`, không dùng hộp thoại bật lên (chặn cả tab Sheet). `err` là `Error` hoặc chữ.
+ * `opts.key` mặc định `actionError`; màn đồng bộ FBM đang giữ khung (dòng đáy ẩn) thì lỗi mặc định đi khóa `fbmClient` để hiện ở vùng cảnh báo của màn đó. `opts.action` là tên ghi Log, `opts.fallback` là chữ khi lỗi không có chữ, `opts.redraw` vẽ lại nơi hiện thông báo riêng.
+ * Lỗi sau thay lỗi trước hoặc người dùng đã đóng thì chữ gợi ý về muộn không vẽ lại thông báo cũ. Vẫn ghi console bản đầy đủ có vết gọi, vì thông báo chỉ có chữ còn lúc tìm nguyên nhân thì cần cả vết.
  */
-function backgroundErrorReport(key, err) {
-  if (!BACKGROUND_ERROR_TITLE[key]) { throw new Error('Lời gọi nền "' + key + '" không có trong BACKGROUND_ERROR_TITLE.'); }
-  var message = err && err.message ? err.message : String(err);
-  if (BACKGROUND_ERRORS[key] && BACKGROUND_ERRORS[key].message === message) { return null; }
+function errorReport(err, opts) {
+  opts = opts || {};
+  var key = opts.key || (screenStateIsSync() ? 'fbmClient' : 'actionError');
+  if (!Object.prototype.hasOwnProperty.call(ERROR_KINDS, key)) { throw new Error('Loại lỗi "' + key + '" không có trong ERROR_KINDS.'); }
+  var kind = ERROR_KINDS[key];
+  var message = String(err && err.message || err || opts.fallback || 'Thao tác thất bại.');
+  if (kind.dedupe && ERROR_LAST[key] && ERROR_LAST[key].message === message) { return null; }
   if (typeof console !== 'undefined' && console.error) { console.error(err); }
-  var seq = BACKGROUND_ERROR_SEQ += 1;
-  BACKGROUND_ERRORS[key] = { message: message, seq: seq };
-  noticeSet(key, backgroundErrorNotice(key, message, 'pending'));
-  return callServerErrorLog(err, key).then(function (logState) {
-    // Lỗi đã đổi chữ hoặc đã hết trong lúc chờ ghi Log thì không vẽ lại thông báo cũ.
-    if (BACKGROUND_ERRORS[key] && BACKGROUND_ERRORS[key].seq === seq) { noticeSet(key, backgroundErrorNotice(key, message, logState)); }
+  var seq = ERROR_SEQ += 1;
+  ERROR_LAST[key] = { message: message, seq: seq };
+  var show = function (logState) { noticeSet(key, errorNotice(kind, message, logState)); if (opts.redraw) { opts.redraw(); } };
+  // Lỗi máy chủ đã ghi (`inLog`) thì chữ đã đúng ngay từ đầu, không cần vẽ lần hai.
+  var first = kind.log === 'sheet' && err && err.inLog === true ? 'server' : 'pending';
+  show(first);
+  return ERROR_LOG_CHANNELS[kind.log](err, opts.action || kind.action || key).then(function (logState) {
+    if (logState !== first && ERROR_LAST[key] && ERROR_LAST[key].seq === seq && NOTICES[key]) { show(logState); }
     return logState;
   });
 }
 
-/** Lời gọi nền vừa thành công: gỡ thông báo lỗi của nó; chưa có lỗi thì không làm gì. */
-function backgroundErrorClear(key) {
-  if (!BACKGROUND_ERRORS[key]) { return; }
-  delete BACKGROUND_ERRORS[key];
+/** Việc vừa thành công: gỡ thông báo lỗi tự hết của khóa này; chưa có lỗi thì không làm gì. */
+function errorReportClear(key) {
+  if (!ERROR_LAST[key]) { return; }
+  delete ERROR_LAST[key];
   noticeSet(key, null);
 }
 </script>

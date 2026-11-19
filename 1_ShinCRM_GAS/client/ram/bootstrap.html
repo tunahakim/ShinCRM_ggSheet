@@ -36,7 +36,7 @@ function sidebarRenderAfterBoot(preserveView) {
 async function sidebarBoot(options) {
   // Automatic full-core reloads must refresh RAM without changing the user's current surface.
   var preserveView = !!(options && options.preserveView === true);
-  var luot = ++BOOT_RUN_SEQ;
+  errorReportClear('bootError');
   callTimingReset(Date.now());
   var finishBusy = typeof sidebarBusyBegin === 'function' ? sidebarBusyBegin('Đang nạp dữ liệu ShinCRM…', { block: true }) : null;
   bootClearStartupWarning();
@@ -106,14 +106,8 @@ async function sidebarBoot(options) {
     return { ok: true, core: core, summary: BOOT_LAST_SUMMARY };
   } catch (err) {
     var message = err && err.message ? err.message : String(err);
-    if (err && err.inLog === true) {
-      statusLoadError(message, 'server');
-      return { ok: false, error: message };
-    }
-    statusLoadError(message, 'pending');
-    var state = await callServerErrorLog(err, 'boot_failed');
-    // Đã bấm Thử lại trong lúc chờ ghi Log thì màn thuộc lượt mới, không vẽ đè.
-    if (luot === BOOT_RUN_SEQ) { statusLoadError(message, state); }
+    // Đã bấm Thử lại trong lúc chờ ghi Log thì lượt mới đã gỡ thông báo này; cửa báo lỗi không vẽ lại thông báo đã gỡ.
+    var state = await errorReport(err, { key: 'bootError', action: 'boot_failed' });
     return { ok: false, error: message, logged: state === 'logged' };
   } finally {
     if (finishBusy) { finishBusy(); }
@@ -127,7 +121,6 @@ async function sidebarBoot(options) {
  */
 var BOOT_LAST_SUMMARY = null;
 /** Số thứ tự lượt nạp, để lượt cũ đang chờ ghi Log không vẽ đè màn hình của lượt mới. */
-var BOOT_RUN_SEQ = 0;
 
 /** Vẽ lại màn tóm tắt của lượt nạp gần nhất. Không phải một trong mười lăm hành động, nên nó không có nút nào — đường vào là console lúc nghiệm thu, và nút Nạp lại đưa màn hình về lại màn xem. */
 function bootShowSummary() {

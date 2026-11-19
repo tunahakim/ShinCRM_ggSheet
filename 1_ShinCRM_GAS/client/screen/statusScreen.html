@@ -45,24 +45,6 @@ function statusBudgetBlocked(budget) {
   }]);
 }
 
-/** Câu nói về sheet Log theo việc đã thật sự xảy ra. `server`: lỗi mang dấu `runEntryPoint` đã ghi; ba trạng thái còn lại là lỗi không có dấu đó (lỗi trình duyệt, lời gọi bị Google chặn trước khi code chạy), Sidebar tự ghi qua `callServerErrorLog`. */
-var STATUS_LOAD_ERROR_LOG_TEXT = {
-  server: 'Lỗi này đã có trong sheet Log kèm vết gọi.',
-  pending: 'Đang ghi lỗi này vào sheet Log…',
-  logged: 'Đã ghi một dòng vào sheet Log nêu tên hàm và thời gian đã chờ.',
-  not_logged: 'Chưa ghi được lỗi này vào sheet Log vì máy chủ cũng không nhận lời gọi ghi Log; hãy chụp lại màn hình này.'
-};
-
-function statusLoadError(message, logState) {
-  return statusNotices('Nạp thất bại', [{
-    variant: 'error',
-    title: 'Không nạp được dữ liệu',
-    lines: [message],
-    button: { label: 'Thử lại', action: 'reloadAll' },
-    hint: STATUS_LOAD_ERROR_LOG_TEXT[logState || 'server'] + ' Bấm Thử lại, hoặc đóng rồi mở lại bảng làm việc nếu bấm mấy lần vẫn vỡ.'
-  }]);
-}
-
 /** Một dòng ngắn trong khối thông tin chung, dùng để báo tiến độ nạp nền. */
 function statusInfoLine(text) {
   if (typeof sidebarBusyActive === 'function' && sidebarBusyActive()) {

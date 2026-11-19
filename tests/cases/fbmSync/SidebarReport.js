@@ -59,9 +59,9 @@ async function testDuongBaoLoi(so) {
     [ketLog.code, ketLog.message.indexOf('GAS không nhận Log') >= 0],
     ['GAS_LOG_FAILED', true]);
   await hop.fbmSyncReportError(new Error('Lỗi gốc'), '', 'log_down');
-  check(so, 'ghi Log hỏng thì dòng báo mang cả lỗi gốc lẫn lý do ghi Log hỏng',
-    [hop.NOTICES.fbmClient.blocks[0].lines[0], hop.NOTICES.fbmClient.blocks[0].lines[1].indexOf('GAS không nhận Log') >= 0],
-    ['Lỗi gốc', true]);
+  check(so, 'ghi Log hỏng thì dòng báo mang lỗi gốc và câu chưa ghi được Log (cùng bảng chữ với mọi nơi báo lỗi)',
+    [hop.NOTICES.fbmClient.blocks[0].lines[0], hop.NOTICES.fbmClient.blocks[0].hint],
+    ['Lỗi gốc', hop.ERROR_LOG_TEXT.not_logged]);
 }
 
 async function testKhongTuHuy(so) {

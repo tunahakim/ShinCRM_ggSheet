@@ -18,6 +18,7 @@ var NOTICE_AUTO_SECONDS = 5;
 var NOTICE_TOPICS = {
   recordDeferred: { priority: 1, dismiss: 'on_success', show: 'line' },
   viewProblems: { priority: 2, dismiss: 'on_success', show: 'dialog' },
+  bootError: { priority: 0.5, dismiss: 'on_success', show: 'dialog' },
   actionError: { priority: 2.2, dismiss: 'dismiss', show: 'line' },
   selectionProbe: { priority: 2.3, dismiss: 'on_success', show: 'line' },
   selectionPoll: { priority: 2.4, dismiss: 'on_success', show: 'line' },

@@ -26,7 +26,7 @@ async function chay(so) {
   hoi().then((x) => { kq = x; });
   check(so, 'lời hỏi bị Google chặn: hiện thông báo kèm lý do, ghi Log một lần dưới tên selectionProbe, vẫn trả null để nhịp tự thử lại',
     [hop.NOTICES.selectionProbe && hop.NOTICES.selectionProbe.line, hop._errorLogs, kq, goiY()],
-    ['Lỗi: ' + CHAN, [['selectionProbe', CHAN]], null, hop.ACTION_ERROR_LOG_TEXT.logged]);
+    ['Lỗi: ' + CHAN, [['selectionProbe', CHAN]], null, hop.ERROR_LOG_TEXT.logged]);
 
   hoi(); hoi();
   check(so, 'lỗi lặp y hệt không ghi thêm dòng Log', hop._errorLogs.length, 1);
@@ -35,7 +35,7 @@ async function chay(so) {
   hoi();
   check(so, 'lỗi đổi chữ thì báo lại; lỗi máy chủ đã ghi thì câu gợi ý nói đã có trong Log',
     [hop.NOTICES.selectionProbe.blocks[0].lines[0], hop._errorLogs.length, goiY()],
-    ['Máy chủ ném', 2, hop.ACTION_ERROR_LOG_TEXT.server]);
+    ['Máy chủ ném', 2, hop.ERROR_LOG_TEXT.server]);
 
   tra = () => syncValue(ok);
   hoi();
@@ -51,7 +51,7 @@ async function chay(so) {
   check(so, 'lỗi khi xử lý lời trả cũng được báo (Sidebar đứng im vì nó cũng là lỗi)', hop.NOTICES.selectionProbe.blocks[0].lines[0], 'xử lý lời trả hỏng');
 
   let kiemThieu;
-  try { hop.backgroundErrorReport('khongCo', new Error('x')); kiemThieu = 'không ném'; } catch (err) { kiemThieu = 'ném'; }
+  try { hop.errorReport(new Error('x'), { key: 'khongCo' }); kiemThieu = 'không ném'; } catch (err) { kiemThieu = 'ném'; }
   check(so, 'khóa lời gọi nền chưa khai là lỗi lập trình', kiemThieu, 'ném');
 
   const nguon = ['client/link/sheetLink.html', 'client/link/selectionPoll.html'].map((rel) => fs.readFileSync(path.join(__dirname, '..', '..', '..', '1_ShinCRM_GAS', rel), 'utf8')).join('\n');

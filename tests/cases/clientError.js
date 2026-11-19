@@ -1,7 +1,7 @@
 /**
- * Ca kiểm lỗi sinh ở trình duyệt: cổng chung `server/log/ClientError.js`, nhánh hết hạn chờ của `callServer` và màn lỗi của lượt nạp.
+ * Ca kiểm lỗi sinh ở trình duyệt: cổng chung `server/log/ClientError.js`, nhánh hết hạn chờ của `callServer` và thông báo lỗi của lượt nạp.
  *
- * Lỗi hết hạn chờ phía client là nhánh hỏng âm thầm: máy chủ không ném gì nên không có dòng Log, còn màn lỗi từng khẳng định "đã ghi một dòng vào sheet Log". Các ca dưới đây chốt ba điều: hết hạn thì có lời gọi ghi Log nêu tên hàm và số ms; màn lỗi chỉ nói "đã ghi" khi máy chủ xác nhận; lời gọi ghi Log tự hết hạn thì không sinh thêm lời gọi ghi Log.
+ * Lỗi hết hạn chờ phía client là nhánh hỏng âm thầm: máy chủ không ném gì nên không có dòng Log, còn thông báo lỗi từng khẳng định "đã ghi một dòng vào sheet Log". Các ca dưới đây chốt ba điều: hết hạn thì có lời gọi ghi Log nêu tên hàm và số ms; thông báo lỗi chỉ nói "đã ghi" khi máy chủ xác nhận; lời gọi ghi Log tự hết hạn thì không sinh thêm lời gọi ghi Log.
  */
 
 const { dungHop } = require('../lib/dung-hop');
@@ -100,20 +100,21 @@ async function chay(so) {
     [loi.message, loi.inLog, goi.map((g) => g.name), await trangThai],
     ['Cần được cho phép để thực hiện hành động đó.', undefined, ['loadCore', 'logClientError'], 'not_logged']);
 
-  section('clientError — màn lỗi lượt nạp nói đúng việc đã ghi Log hay chưa');
+  section('clientError — thông báo lỗi lượt nạp nói đúng việc đã ghi Log hay chưa');
 
   let boot;
   try {
-    boot = dungClient({ tep: ['client/util/serverCall.html', 'client/ram/bootstrap.html'], stubs: { Promise, Date, SIDEBAR_SERVER_DATA: duLieuServer() } });
+    boot = dungClient({ tep: ['client/util/serverCall.html', 'client/ui/actionError.html', 'client/ram/bootstrap.html'], stubs: { Promise, Date, SIDEBAR_SERVER_DATA: duLieuServer() } });
   } catch (err) {
     return ghiLoiNap(so, 'nạp bootstrap', err);
   }
   const man = [];
   Object.assign(boot, {
     callTimingReset() {}, dispatchInstall() {}, formCollectInstall() {}, selectionPollInstall() {}, sheetLinkInstall() {}, changeSignalInstall() {},
-    selectionPollSetReady() {}, noticeSet() {}, statusInfoLine() {},
-    statusLoadError: (message, logState) => man.push(logState)
+    selectionPollSetReady() {}, statusInfoLine() {}, NOTICES: {}, console: { error() {} }
   });
+  const trangThaiTu = (hint) => Object.keys(boot.ERROR_LOG_TEXT).find((k) => boot.ERROR_LOG_TEXT[k] === hint);
+  boot.noticeSet = (key, notice) => { if (notice) { boot.NOTICES[key] = notice; man.push(trangThaiTu(notice.blocks[0].hint)); } else { delete boot.NOTICES[key]; } };
 
   let ghi;
   boot.callServer = () => { const e = new Error('Máy chủ không phản hồi hàm loadCore sau 30000 ms.'); e.logged = new Promise((r) => { ghi = r; }); return Promise.reject(e); };
@@ -122,28 +123,28 @@ async function chay(so) {
   const truocKhiGhi = man.slice();
   ghi(true);
   const kq1 = await chay1;
-  check(so, 'hết hạn chờ, ghi Log được: màn lỗi nói đang ghi rồi nói đã ghi', [truocKhiGhi, man, kq1.logged], [['pending'], ['pending', 'logged'], true]);
+  check(so, 'hết hạn chờ, ghi Log được: thông báo lỗi nói đang ghi rồi nói đã ghi', [truocKhiGhi, man, kq1.logged], [['pending'], ['pending', 'logged'], true]);
 
   man.length = 0;
   boot.callServer = () => { const e = new Error('hết hạn'); e.logged = Promise.resolve(false); return Promise.reject(e); };
   await boot.sidebarBoot();
-  check(so, 'hết hạn chờ, không ghi được Log: màn lỗi nói rõ là chưa ghi, không nói đã ghi', man, ['pending', 'not_logged']);
+  check(so, 'hết hạn chờ, không ghi được Log: thông báo lỗi nói rõ là chưa ghi, không nói đã ghi', man, ['pending', 'not_logged']);
 
   man.length = 0;
   boot.callServer = () => Promise.reject(Object.assign(new Error('Máy chủ ném lỗi'), { inLog: true }));
   await boot.sidebarBoot();
-  check(so, 'lỗi runEntryPoint đã ghi: màn lỗi nói lỗi đã có trong Log', man, ['server']);
+  check(so, 'lỗi runEntryPoint đã ghi: thông báo lỗi nói lỗi đã có trong Log', man, ['server']);
 
   man.length = 0;
   const goiNap = [];
   boot.callServer = (name, args) => { goiNap.push([name, args && args[0]]); return name === 'logClientError' ? Promise.resolve({ ok: true }) : Promise.reject(new Error('Cần được cho phép để thực hiện hành động đó.')); };
   await boot.sidebarBoot();
-  check(so, 'lời gọi bị Google chặn (không có dấu đã ghi): màn lỗi không nói đã ghi, Sidebar tự ghi Log rồi mới nói đã ghi', [man, goiNap.map((g) => g.join(':'))], [['pending', 'logged'], ['loadCore:', 'logClientError:boot_failed']]);
+  check(so, 'lời gọi bị Google chặn (không có dấu đã ghi): thông báo lỗi không nói đã ghi, Sidebar tự ghi Log rồi mới nói đã ghi', [man, goiNap.map((g) => g.join(':'))], [['pending', 'logged'], ['loadCore:', 'logClientError:boot_failed']]);
 
   man.length = 0;
   boot.callServer = (name) => Promise.reject(new Error(name === 'logClientError' ? 'vẫn bị chặn' : 'Cần được cho phép để thực hiện hành động đó.'));
   await boot.sidebarBoot();
-  check(so, 'lời ghi Log cũng bị chặn: màn lỗi nói rõ chưa ghi được', man, ['pending', 'not_logged']);
+  check(so, 'lời ghi Log cũng bị chặn: thông báo lỗi nói rõ chưa ghi được', man, ['pending', 'not_logged']);
 
   man.length = 0;
   boot.callServer = () => { const e = new Error('hết hạn'); e.logged = new Promise((r) => { ghi = r; }); return Promise.reject(e); };
@@ -155,8 +156,7 @@ async function chay(so) {
   await cu;
   check(so, 'người dùng bấm Thử lại trong lúc chờ ghi Log: lượt cũ không vẽ đè màn của lượt mới', man, ['pending', 'server']);
 
-  const nguonStatus = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '1_ShinCRM_GAS', 'client', 'screen', 'statusScreen.html'), 'utf8');
-  check(so, 'màn lỗi có đủ bốn câu theo trạng thái ghi Log', ['server:', 'pending:', 'logged:', 'not_logged:'].every((k) => nguonStatus.indexOf(k) >= 0), true);
+  check(so, 'bảng chữ về sheet Log chỉ có một chỗ, đủ bốn câu theo trạng thái', Object.keys(boot.ERROR_LOG_TEXT), ['pending', 'server', 'logged', 'not_logged']);
 }
 
 module.exports = { chay };

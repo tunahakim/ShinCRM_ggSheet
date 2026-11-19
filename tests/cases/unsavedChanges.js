@@ -18,7 +18,7 @@ function taoBoTest() {
   const hop = taoHopCat({
     document: dom.document,
     window: { addEventListener: (name, fn) => { calls.push({ name, fn }); } },
-    actionErrorReport: (error) => { calls.push({ name: 'error', error }); }
+    errorReport: (error) => { calls.push({ name: 'error', error }); }
   });
   hop.bottomBarPaint = () => null;
   napTheoSidebar(['client/ui/progress.html', 'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupKeys.html', 'client/ui/uiComponents.html', 'client/ui/collapse.html', 'client/ui/dispatch.html', 'client/ui/actions.html', 'client/ui/dialog.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);

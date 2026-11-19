@@ -113,7 +113,7 @@ function pendingDeleteFire() {
     }, function (err) {
       pendingDeleteUnmask(ids);
       pendingDeleteRedraw(entity);
-      actionErrorReport(err);
+      errorReport(err);
       return null;
     });
   }, { block: true }).then(function (html) {
