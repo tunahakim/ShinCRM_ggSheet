@@ -9,10 +9,10 @@ const NGOAI_LE = require('./uiChan/ngoaiLe');
 
 /** Trần đo lúc đóng băng chặng 2: `[số dòng, tổng vi phạm]`. Chỉ được hạ. */
 const TRAN = {
-  'css-tep': [2, 2], 'style-rai': [4, 5], px: [9, 117], margin: [4, 7], 'lop-ten-man': [8, 210], 'dom-cham': [11, 40],
-  'gia-tri-o': [4, 9], 'class-name': [17, 402], 'layout-rieng': [8, 67], 'han-gio-thong-bao': [2, 2], 'ten-bo': [8, 47],
-  'row-group-con-la-row': [9, 56], 'row-trong-row': [2, 2], 'row-trong-khung-chua': [6, 23], 'o-nhap-thieu-bind': [9, 69],
-  'o-nhap-thieu-id': [3, 30], 'builder-nhan-class': [1, 8]
+  'css-tep': [2, 2], 'style-rai': [4, 5], px: [9, 117], margin: [4, 7], 'lop-ten-man': [8, 210], 'dom-cham': [8, 24],
+  'gia-tri-o': [4, 9], 'class-name': [17, 402], 'layout-rieng': [8, 67], 'han-gio-thong-bao': [2, 4], 'ten-bo': [8, 47],
+  'row-group-con-la-row': [10, 59], 'row-trong-row': [3, 8], 'row-trong-khung-chua': [6, 23], 'o-nhap-thieu-bind': [9, 69],
+  'o-nhap-thieu-id': [3, 30], 'builder-nhan-class': [1, 10]
 };
 
 const dem = (ds) => [Object.keys(ds).length, Object.keys(ds).reduce((t, k) => t + ds[k], 0)];

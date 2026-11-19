@@ -1,7 +1,7 @@
 /**
  * Danh sách ngoại lệ đóng băng của các luật chặn lớp 1 (`2. Thiết kế đích.md` mục 5): mỗi luật là `{ khóa: số vi phạm }`. Khóa của luật quét chữ là đường dẫn tệp tính từ `1_ShinCRM_GAS/client/` (luật có nhiều loại thêm loại ở đầu: `css`, `js`, `innerHTML`...); khóa của luật cây là kịch bản (`loi:` màn lõi, `fbm:` màn đồng bộ FBM).
  *
- * Chỉ được co lại: sửa xong chỗ nào thì hạ số hoặc xóa dòng, không thêm dòng, không nâng số. `uiChanTran` canh tổng.
+ * Chỉ được co lại: sửa xong chỗ nào thì hạ số hoặc xóa dòng. Thêm dòng hay nâng số chỉ khi chat điều phối duyệt, kèm lý do và chặng sẽ xóa ngay tại dòng. `uiChanTran` canh tổng.
  */
 
 module.exports = {
@@ -47,13 +47,10 @@ module.exports = {
     'classList sync/fbmSync.html': 2,
     'classList ui/combo.html': 3,
     'classList ui/inputs.html': 3,
-    'classList ui/popupList.html': 9,
     'classList ui/progress.html': 2,
     'classList ui/unsavedChanges.html': 4,
     'style ui/collapse.html': 3,
-    'style ui/inputs.html': 2,
-    'style ui/popupList.html': 10,
-    'style ui/progress.html': 1
+    'style ui/popupList.html': 6
   },
   'gia-tri-o': {
     'schema/status/notices.html': 1,
@@ -91,8 +88,10 @@ module.exports = {
     'sync/screens/settings.html': 33
   },
   'han-gio-thong-bao': {
-    'ram/bootstrap.html': 1,
-    'ui/actions.html': 1
+    // 1 → 2 ở chặng 4d (duyệt): luật nay bắt cả `setTimeout` gọi hàm tắt của chính thông báo này; chặng 5 (nhóm 13, Dialog và kênh thông báo chung) xóa thông báo hẹn giờ viết tay.
+    'ram/bootstrap.html': 2,
+    // 1 → 2 ở chặng 4d (duyệt), cùng lý do; chặng 5 (nhóm 13) xóa.
+    'ui/actions.html': 2
   },
   'ten-bo': {
     'schema/status/common.html': 5,
@@ -105,34 +104,38 @@ module.exports = {
     'ui/unsavedChanges.html': 1
   },
   'row-group-con-la-row': {
-    'fbm:cai-dat': 11,
-    'fbm:ket-qua-conflict': 1,
-    'fbm:ket-qua-errors': 2,
-    'fbm:ket-qua-log': 2,
-    'fbm:ket-qua-summary': 3,
+    'fbm:settings': 11,
+    'fbm:results-conflict': 1,
+    'fbm:results-errors': 2,
+    'fbm:results-log': 2,
+    'fbm:results-summary': 3,
     'fbm:run-dang-chay': 7,
-    'fbm:run-rai': 7,
-    'fbm:tai-khoan': 21,
-    'fbm:xung-dot': 2
+    'fbm:run': 7,
+    'fbm:account': 21,
+    'fbm:xung-dot': 2,
+    // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
+    'loi:view:slot-khach': 3
   },
   'row-trong-row': {
-    'fbm:cai-dat': 1,
-    'fbm:tai-khoan': 1
+    'fbm:settings': 1,
+    'fbm:account': 1,
+    // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
+    'loi:view:slot-khach': 6
   },
   'row-trong-khung-chua': {
-    'fbm:cai-dat': 16,
-    'fbm:ket-qua-conflict': 1,
-    'fbm:ket-qua-errors': 1,
-    'fbm:ket-qua-log': 1,
-    'fbm:tai-khoan': 1,
+    'fbm:settings': 16,
+    'fbm:results-conflict': 1,
+    'fbm:results-errors': 1,
+    'fbm:results-log': 1,
+    'fbm:account': 1,
     'fbm:xung-dot': 3
   },
   'o-nhap-thieu-bind': {
-    'fbm:cai-dat': 23,
+    'fbm:settings': 23,
     'fbm:khung': 1,
     'fbm:run-dang-chay': 2,
-    'fbm:run-rai': 2,
-    'fbm:tai-khoan': 8,
+    'fbm:run': 2,
+    'fbm:account': 8,
     'fbm:xung-dot': 3,
     'loi:activityForm': 10,
     'loi:customerForm': 19,
@@ -144,6 +147,7 @@ module.exports = {
     'loi:noteForm': 1
   },
   'builder-nhan-class': {
-    'ui/uiBuilder.html': 8
+    // 8 → 10 ở chặng 4d (duyệt): đếm theo bảng đăng ký thấy cả Box, RowGroup, ActionStack (chung vai box). Màn còn truyền className cho ba component này (FBM, status, slots, unsavedChanges) đến hết chặng 6; mỗi nhóm chặng 6 bỏ `className` khỏi `legacyParams` khi hết người gọi.
+    'ui/uiCatalog.html': 10
   }
 };

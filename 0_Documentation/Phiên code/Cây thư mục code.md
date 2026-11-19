@@ -352,7 +352,8 @@ tests\
 │   │   ├── nap-sidebar.js        Nạp tệp client theo thứ tự include() của client/Sidebar.html; tệp ngoài Sidebar thì nổ.
 │   │   ├── hop-lien-ket.js       Hộp cho tầng liên kết client/link: đồng hồ, hẹn giờ, DOM giả, callServer trả ngay.
 │   │   ├── fbm-cai-dat.js        Gói cài đặt FBM đúng dạng GAS trả cho Sidebar, dùng chung cho test màn đồng bộ.
-│   │   ├── cay-man.js            Cây Block mà builder hiện tại sinh ra cho từng màn (lõi và FBM), để luật cấu trúc UI kiểm trên cây.
+│   │   ├── cay-man.js            Cây Block mà builder sinh ra cho từng màn (danh sách màn đọc từ UI_SCHEMA và FBM_SYNC_UI_SCHEMA, cây slot nở trên kho mẫu), để luật cấu trúc UI kiểm trên cây.
+│   │   ├── kho-mau.js            Kho mẫu ba khách, ba giao dịch và ctx slot, dùng chung cho ca slot và kịch bản cây.
 │   │   ├── bo-dong-bo.js         Sidebar Đồng bộ FBM thật trong hộp cát với DOM giả, renderer giả và đồng hồ giả không tự nổ.
 │   │   ├── hanh-trinh.js         Hành trình người dùng trên Sidebar Đồng bộ FBM: Sidebar đã gắn listener thật, GAS giả giữ công tắc tổng và công tắc nền, bấm/đổi ô qua listener của tài liệu.
 │   │   ├── tep-dong-bo.js        Danh sách tệp giao diện Sidebar Đồng bộ FBM cho các ca kiểm tĩnh đọc chung.

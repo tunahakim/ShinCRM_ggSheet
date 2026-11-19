@@ -243,8 +243,8 @@ function renderInputGuard() {
  *
  * `goi` là chữ mờ lúc ô rỗng và là **thứ duy nhất nói cho người dùng biết ô này có danh sách**: `--Chọn--` (chỉ chọn trong danh sách) khác `--Chọn hoặc nhập--` (được gõ giá trị mới) vì hai luật khác nhau.
  */
-function renderCombo(o, lop, goi, them) {
-  return '<div class="shin-combo ' + lop + '">'
+function renderCombo(o, goi, them) {
+  return '<div class="shin-combo">'
     + '<input type="text" role="combobox" aria-expanded="false"'
     + renderControlAttrs(o, 'shin-input') + renderAttr('value', o.value) + renderAttr('placeholder', goi)
     + renderInputGuard() + them
@@ -282,14 +282,14 @@ var RENDER_CONTROLS = {
   },
   date: function (o) {
     return '<input' + renderAttr('type', o.khai.precision === 'minute' ? 'datetime-local' : 'date')
-      + renderControlAttrs(o, 'shin-input shin-date') + renderAttr('value', valueTextDateInput(o.value))
+      + renderControlAttrs(o, 'shin-input') + renderAttr('value', valueTextDateInput(o.value))
       + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>';
   },
   select: function (o) {
-    return renderCombo(o, 'shin-combo-select', '--Chọn--', renderAttr('data-source', o.khai.source));
+    return renderCombo(o, '--Chọn--', renderAttr('data-source', o.khai.source));
   },
   customerPicker: function (o) {
-    return renderCombo(o, 'shin-combo-picker', '--Chọn hoặc nhập--', ' data-picker="customer"');
+    return renderCombo(o, '--Chọn hoặc nhập--', ' data-picker="customer"');
   },
   badge: function (o) {
     return '<span' + renderControlAttrs(o, 'shin-badge' + renderBadgeClass(o.khai)) + '>' + renderEscape(o.value) + '</span>';
@@ -372,7 +372,7 @@ function renderStandaloneControlInner(node, ctx) {
     var selected = node.options.filter(function (option) { return String(option.value) === String(node.value); })[0] || null;
     var selectedValue = selected ? selected.value : (node.options[0] ? node.options[0].value : '');
     var selectedLabel = selected ? selected.label : (node.options[0] ? node.options[0].label : '');
-    var attrs = renderAttr('class', 'shin-input shin-combo-select' + (className ? ' ' + className : ''))
+    var attrs = renderAttr('class', 'shin-input' + (className ? ' ' + className : ''))
       + renderAttr('id', node.id) + renderDataAttrs(node.data)
       + renderAttr('aria-label', node.ariaLabel || node.label)
       + renderAttr('aria-expanded', 'false') + renderAttr('data-standalone-select', '1')
@@ -400,7 +400,7 @@ function renderStandaloneControlInner(node, ctx) {
       + renderAttr('data-standalone-menu', '1') + renderAttr('data-value', selectedMenuValue)
       + renderAttr('data-standalone-options', JSON.stringify(node.options))
       + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
-    return '<div class="shin-choice shin-choice-standalone">'
+    return '<div class="shin-choice">'
       + '<button type="button"' + menuAttrs + '><span class="shin-choice-label">' + renderEscape(selectedMenuLabel) + '</span><span class="shin-choice-caret" aria-hidden="true">&#9662;</span></button>'
       + '<div class="shin-popup-list" hidden></div>'
       + '</div>';
@@ -411,7 +411,7 @@ function renderStandaloneControlInner(node, ctx) {
   // Nút tròn chọn một trong nhóm: `group` là tên nhóm, `pressed` là đang chọn.
   if (kind === 'radio') {
     if (!node.group) { throw new Error('StandaloneControl radio cần `group` để các nút cùng nhóm loại trừ nhau.'); }
-    return '<input type="radio"' + renderAttr('class', 'shin-radio' + (className ? ' ' + className : '')) + common + renderAttr('name', node.group) + renderAttr('value', node.value) + (node.pressed ? ' checked' : '') + '>';
+    return '<input type="radio"' + renderAttr('class', className) + common + renderAttr('name', node.group) + renderAttr('value', node.value) + (node.pressed ? ' checked' : '') + '>';
   }
   if (kind === 'toggle') {
     return '<button type="button"' + renderAttr('class', 'shin-toggle-control' + (className ? ' ' + className : '')) + common + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + renderAttr('data-action', node.action) + renderAttr('data-pick', node.pick) + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + '>'

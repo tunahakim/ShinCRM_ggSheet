@@ -1,16 +1,16 @@
 /**
  * Cây Block mà builder hiện tại thật sự sinh ra cho từng màn, để luật cấu trúc kiểm trên cây chứ không quét chữ.
  *
- * Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: ở đây `uiBlock` (cửa dựng chung của mọi component) được bọc để ghi mọi node vừa sinh. Màn lõi (xem, ba form) dựng qua `screenBuild` trả cây hoàn chỉnh nên chỉ cần duyệt. Mỗi kịch bản là một màn ở một trạng thái; khóa kịch bản là khóa của danh sách ngoại lệ.
- *
- * Chưa phủ: các dòng do bảng `SLOTS` (`ui/slots.html`) sinh lúc vẽ lịch sử khách; chặng 4 thêm khi có danh mục.
+ * Danh sách màn đọc từ chính bảng đăng ký màn (`UI_SCHEMA` của màn lõi, `FBM_SYNC_UI_SCHEMA.screens` và tab của màn Kết quả), nên thêm màn là có kịch bản, không phải sửa ở đây. Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: `uiBlock` (cửa dựng chung của mọi component) được bọc để ghi mọi node vừa sinh. Màn lõi dựng qua `screenBuild` trả cây hoàn chỉnh; node mang tên slot (`elements` là chuỗi) và khối thông tin chung (`infoBar`) được nở bằng chính hàm `SLOTS` trên kho mẫu, mỗi trạng thái khách (đang dùng, đã xóa, chưa chọn) một kịch bản. Khóa kịch bản là khóa của danh sách ngoại lệ.
  */
 
 const { taoSidebarDongBo } = require('./bo-dong-bo');
 const { napTheoSidebar } = require('./nap-sidebar');
 const { statusGas, stateDangChay } = require('../fbm/status-gas');
+const { gieoKho, ctxCua } = require('./kho-mau');
 
-const MAN_LOI = ['view', 'customerForm', 'activityForm', 'noteForm'];
+/** Trạng thái khách để nở slot: mã khách của kho mẫu (rỗng là chưa chọn) và nấc lọc lịch sử. */
+const KHACH_SLOT = { 'khach': ['CUS-000001', 'all'], 'khach-xoa': ['CUS-000002', ''], 'chua-chon': ['', ''] };
 
 /** Mọi node trong các nhánh `elements`, `titleActions`, `header`, `footer` của một cây. */
 function duyet(goc, ra) {
@@ -23,14 +23,29 @@ function duyet(goc, ra) {
   return ra;
 }
 
+/** Node do slot sinh dưới mọi node mang tên slot của cây, và khối thông tin chung khi màn bật `infoBar`; cùng cửa `SLOTS` mà bộ vẽ gọi. */
+function noSlot(hop, schema, nodes, ctx) {
+  const ten = nodes.filter((n) => typeof n.elements === 'string').map((n) => n.elements).concat(schema.infoBar ? [schema.infoSlot || 'infoBarContent'] : []);
+  return ten.reduce((ra, t) => duyet(hop.SLOTS[t](ctx), ra), []);
+}
+
 function cayLoi() {
-  const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
+  const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/prefs.html', 'client/util/valueText.html',
+    'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/slots.html',
     'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
     'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html']);
-  return MAN_LOI.map((ten) => {
+  const ra = [];
+  Object.keys(hop.UI_SCHEMA).forEach((ten) => {
     const man = hop.screenBuild(hop.UI_SCHEMA[ten], ten);
-    return { khoa: 'loi:' + ten, nodes: duyet([].concat(man.header || [], man.body || [], man.footer || []), []) };
+    const nodes = duyet([].concat(man.header || [], man.body || [], man.footer || []), []);
+    ra.push({ khoa: 'loi:' + ten, entity: hop.UI_SCHEMA[ten].entity, nodes: nodes });
+    if (!nodes.some((n) => typeof n.elements === 'string') && !hop.UI_SCHEMA[ten].infoBar) { return; }
+    Object.keys(KHACH_SLOT).forEach((trangThai) => {
+      gieoKho(hop, KHACH_SLOT[trangThai][1]);
+      ra.push({ khoa: 'loi:' + ten + ':slot-' + trangThai, entity: hop.UI_SCHEMA[ten].entity, nodes: noSlot(hop, hop.UI_SCHEMA[ten], nodes, Object.assign(ctxCua(hop, KHACH_SLOT[trangThai][0]), { screen: ten })) });
+    });
   });
+  return ra;
 }
 
 function cayDongBo() {
@@ -46,17 +61,14 @@ function cayDongBo() {
     return hienTai;
   };
   const rai = statusGas({ phase: 'idle' });
-  const ra = [
-    ve('run-rai', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenRun(rai)])),
-    ve('run-dang-chay', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenRun(statusGas(stateDangChay()))])),
-    ve('tai-khoan', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenAccount(rai)]))
-  ];
-  ['summary', 'errors', 'log', 'audit', 'conflict'].forEach((tab) => {
-    hop.screenStateUiSet('resultsTab', tab);
-    ra.push(ve('ket-qua-' + tab, () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenResults(rai)])));
+  const than = (man, status) => () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenNode(man, status)]);
+  const ra = [];
+  hop.FBM_SYNC_UI_SCHEMA.screens.forEach((man) => {
+    if (man.id !== 'results') { ra.push(ve(man.id, than(man.id, rai))); return; }
+    hop.FBM_SYNC_RESULTS_SCHEMA.tabs.forEach((tab) => { hop.screenStateUiSet('resultsTab', tab.id); ra.push(ve('results-' + tab.id, than('results', rai))); });
+    hop.screenStateUiSet('resultsTab', 'summary');
   });
-  hop.screenStateUiSet('resultsTab', 'summary');
-  ra.push(ve('cai-dat', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenSettings(rai)])));
+  ra.push(ve('run-dang-chay', than('run', statusGas(stateDangChay()))));
   ra.push(ve('khung', () => hop.fbmSyncRenderShell(rai)));
   Object.assign(hop.FBM_SYNC_CLIENT, { conflict: { entity: 'customer', id: 'CUS-1', snapshot: { old: {} }, fields: [{ field: 'phone', localField: 'phone', left: '1', right: '2', editable: true }] }, conflictChoices: {}, conflictDraft: {} });
   ra.push(ve('xung-dot', () => hop.fbmSyncConflictContentBlocks(rai)));

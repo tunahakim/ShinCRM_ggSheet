@@ -119,9 +119,7 @@ function fbmSyncLoginPasswordMarkerVisible(login) {
   return FBM_SYNC_CLIENT.loginPasswordMode !== 'draft' && draft === stored && FBM_SYNC_CLIENT.loginPasswordFocused !== true;
 }
 
-/**
- * Ô mật khẩu FBM là ngoại lệ có tên của kho: chữ gõ không vào kho, không vào `FBM_SYNC_CLIENT`, chỉ nằm trong ô (`data-outside-store`, bộ vẽ không ghi đè) và chỉ được đọc lúc bấm Lưu/Thử hoặc khi hỏi có thay đổi chưa lưu.
- */
+/** Ô mật khẩu FBM là ngoại lệ có tên của kho: chữ gõ không vào kho, không vào `FBM_SYNC_CLIENT`, chỉ nằm trong ô (`data-outside-store`, bộ vẽ không ghi đè) và chỉ được đọc lúc bấm Lưu/Thử hoặc khi hỏi có thay đổi chưa lưu. */
 function fbmSyncLoginPasswordInput() { return typeof document === 'undefined' ? null : document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.login.password.id); }
 /** Mật khẩu người dùng vừa gõ; dấu che của mật khẩu đã lưu tính là chưa gõ. */
 function fbmSyncLoginPasswordTyped() {
@@ -331,15 +329,18 @@ function fbmSyncPaint(status) {
   fbmSyncApplyIdentityProbeDraft(status);
   fbmSyncDraw(status);
 }
-/**
- * Đường vẽ duy nhất của màn FBM: thân màn con đang mở dựng trọn từ kho (khung `sync`) và bản sao dữ liệu GAS rồi so khớp vào `sidebar-body`, sau đó tới khung đầu. Không có đường vá riêng từng vùng: nút không đổi giữ nguyên nhờ `renderMorph`.
- * Lỗi ô GAS trả nằm ở `errors` của khung, đưa vào bộ vẽ để tô. Thiếu `status` thì vẽ theo status đang giữ; việc nhận status mới (đèn, đồng hồ hỏi GAS) là của `fbmSyncPaint`, vẽ lại không chạm.
- */
+/** Chỗ duy nhất nối mã màn con (`FBM_SYNC_UI_SCHEMA.screens`) với hàm dựng thân của nó; mã không có hàm dựng thì nổ, không lặng lẽ về màn Chạy. */
+function fbmSyncScreenNode(screen, status) {
+  var build = { run: fbmSyncScreenRun, account: fbmSyncScreenAccount, results: fbmSyncScreenResults, settings: fbmSyncScreenSettings }[screen];
+  if (!build) { throw new Error('Màn con FBM "' + screen + '" không có hàm dựng thân.'); }
+  return build(status);
+}
+/** Đường vẽ duy nhất của màn FBM: thân màn con dựng trọn từ kho (khung `sync`) và bản sao dữ liệu GAS rồi so khớp vào `sidebar-body` (nút không đổi giữ nguyên nhờ `renderMorph`), sau đó tới khung đầu; lỗi ô ở `errors` của khung đưa vào bộ vẽ để tô. Nhận status mới là việc của `fbmSyncPaint`. */
 function fbmSyncDraw(status) {
   var panel = document.getElementById('sidebar-body'), screen = fbmSyncUiValue('subscreen');
   if (!screenStateIsSync() || !panel) { return; }
   status = status || FBM_SYNC_CLIENT.lastStatus || {};
-  var node = screen === 'account' ? fbmSyncScreenAccount(status) : screen === 'results' ? fbmSyncScreenResults(status) : screen === 'settings' ? fbmSyncScreenSettings(status) : fbmSyncScreenRun(status);
+  var node = fbmSyncScreenNode(screen, status);
   fbmSyncReplaceBlocks(panel, [fbmSyncShellBodyLook(node, status)], { errors: screenStateTop().errors, locked: fbmSyncShellBodyLocked(status) });
   panel.setAttribute('data-fbm-sync-screen', screen);
   fbmSyncRenderShell(status);
@@ -488,9 +489,7 @@ function fbmSyncCommandHold(command, send) {
 }
 /** Đánh thức Extension hỏi GAS ngay; đánh thức thừa vô hại vì GAS trả lời theo ô lượt. `trigger` là lý do hỏi: `run_now` (mặc định, nhận lượt tay) hoặc `config` (cài đặt vừa đổi). */
 function fbmSyncExtensionWake(retryMs, trigger) { return fbmSyncExtensionRpc('CRM_FBM_RUN_NOW', { retryMs: retryMs, trigger: trigger || 'run_now' }, 'hỏi GAS nhận lượt'); }
-/**
- * Tin relay không tới mà lượt còn chạy thì hỏi GAS: lượt do máy khác chở (Extension máy này không gửi tin), hoặc Extension chết giữa lượt (không còn ai chở, GAS chỉ nhận ra lượt kẹt khi được hỏi). Hỏi sau mỗi `FBM_SYNC_RUN_SILENCE_MS` không có status mới, cả khi màn đồng bộ đóng vì đèn trên icon ⟳ cần biết lượt đã xong hay kẹt; mỗi lần vẽ status đặt lại đồng hồ. Thôi khi `tone` không còn là đang chạy (lượt kẹt GAS cho `tone` lỗi), hoặc khi màn mở và Sidebar chờ lượt tay của mình (chỗ chờ có đồng hồ riêng `fbmSyncRunWaitArm`, chỉ đặt khi màn mở).
- */
+/** Tin relay không tới mà lượt còn chạy thì hỏi GAS: lượt do máy khác chở, hoặc Extension chết giữa lượt (GAS chỉ nhận ra lượt kẹt khi được hỏi). Hỏi sau mỗi `FBM_SYNC_RUN_SILENCE_MS` không có status mới, cả khi màn đồng bộ đóng vì đèn trên icon ⟳ cần biết lượt đã xong hay kẹt; mỗi lần vẽ status đặt lại đồng hồ. Thôi khi `tone` không còn là đang chạy (lượt kẹt GAS cho `tone` lỗi), hoặc khi màn mở và Sidebar chờ lượt tay của mình (chỗ chờ có đồng hồ riêng `fbmSyncRunWaitArm`). */
 function fbmSyncWatchArm(status) {
   if (FBM_SYNC_CLIENT.watchTimer) { clearTimeout(FBM_SYNC_CLIENT.watchTimer); FBM_SYNC_CLIENT.watchTimer = null; }
   if (fbmSyncWaiterTimed() || !status || status.tone !== 'running') { return; }
@@ -1174,7 +1173,7 @@ function fbmSyncForceLogin() {
 }
 /**
  * Lệnh của người dùng gặp lượt nền đang chạy (GAS trả `SYNC_BACKGROUND_RUNNING`): hỏi người dùng dừng nền hay để nền chạy tiếp. Lượt nền không bao giờ bị dừng khi người dùng chưa chọn.
- * Chọn dừng: gửi lệnh Dừng nền qua `fbmSyncStop` (cắt cả lô Extension đang chở) rồi gọi lại lệnh gốc `startCall` ngay. GAS chưa đóng được lượt nền vì lát của nó đang giữ khóa (`SYNC_STOP_PENDING`) thì lệnh mở lượt chờ khóa và tự đóng lượt nền theo cờ dừng trước khi mở lượt mới, nên Sidebar không chờ không dò.
+ * Chọn dừng: gửi lệnh Dừng nền qua `fbmSyncStop` (cắt cả lô Extension đang chở) rồi gọi lại lệnh gốc `startCall` ngay. Lát nền còn giữ khóa (`SYNC_STOP_PENDING`) thì lệnh mở lượt chờ khóa và tự đóng lượt nền theo cờ dừng trước, nên Sidebar không chờ không dò.
  * Chọn để nền chạy tiếp hoặc nút X: trả mã `SYNC_BACKGROUND_SKIPPED` nghĩa là không làm gì, màn được đưa về như vừa mở (`fbmSyncScreenFresh`) nên bên gọi không báo gì thêm. Kết quả khác mã này đi thẳng qua.
  */
 function fbmSyncAfterBackground(started, task, startCall) {

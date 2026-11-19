@@ -14,6 +14,10 @@ const CSS_CHO_PHEP = ['tokens', 'components', 'frame'].map((t) => C + 'style/' +
 const TEP_TOKEN = C + 'style/tokens.html';
 /** Bộ vẽ: nơi duy nhất được chạm `innerHTML`, `classList`, `.style` và ghi giá trị ô. */
 const BO_VE = [C + 'ui/renderEngine.html', C + 'ui/renderControls.html', C + 'vendor/'];
+/** Tệp hành vi được đặt số đo tính lúc chạy, chỉ `top`/`left`/`width`/`height` (thiết kế đích mục 5): định vị popup, ô nhiều dòng tự giãn, dải tiến trình. */
+const TEP_SO_DO = ['popupList', 'inputs', 'progress'].map((t) => C + 'ui/' + t + '.html');
+/** Tệp hành vi được bật tắt lớp trạng thái tạm bên trong component của nó (thiết kế đích mục 5): dòng đang được bàn phím trỏ tới, popup lật lên. */
+const TEP_LOP_TAM = [C + 'ui/popupList.html'];
 /** Lõi UI: nơi duy nhất được tạo `className`, ánh xạ vai sang lớp, khai bố cục. Thư viện trong `client/vendor/` là một phần của bộ vẽ, chép nguyên văn nên không theo luật đặt tên của repo. */
 const LOI_UI = ['uiCatalog', 'uiBuilder', 'uiComponents', 'uiClassMap', 'renderEngine', 'renderControls', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
 /** Tệp định nghĩa hạ tầng thông báo và dải chờ, được dùng hẹn giờ. */
@@ -108,13 +112,15 @@ const LUAT = {
     });
     return ra;
   },
-  /** `innerHTML`, `classList`, `.style` ngoài bộ vẽ; mỗi loại đếm riêng theo tệp. */
+  /** `innerHTML`, `classList`, `.style` ngoài bộ vẽ; mỗi loại đếm riêng theo tệp. Tệp lớp tạm được `classList`; tệp số đo được gán `.style.top/left/width/height`, chạm `.style` kiểu khác vẫn đếm. */
   domCham(c) {
-    const boQua = khopTep(BO_VE);
+    const boQua = khopTep(BO_VE), lopTam = khopTep(BO_VE.concat(TEP_LOP_TAM)), soDo = khopTep(TEP_SO_DO);
+    const style = /\.style\b|setAttribute\(\s*['"]style['"]|\.cssText\b|\[\s*['"]style['"]\s*\]/;
+    const styleNgoaiSoDo = /\.style\b(?!\.(?:top|left|width|height)\s*=(?!=))|setAttribute\(\s*['"]style['"]|\.cssText\b|\[\s*['"]style['"]\s*\]/;
     return gop({
       innerHTML: quetMa(c, /\b(?:innerHTML|outerHTML)\b|insertAdjacentHTML/, boQua),
-      classList: gopTep(quetMa(c, /\.classList\b/, boQua), quetJs(c, /\[\s*['"]classList['"]\s*\]/, boQua)),
-      style: gopTep(quetJs(c, /\.style\b|setAttribute\(\s*['"]style['"]|\.cssText\b|\[\s*['"]style['"]\s*\]/, boQua), quetJs(c, /(?<![.\w$])style\s*=\s*["'\\]/, boQua))
+      classList: gopTep(quetMa(c, /\.classList\b/, lopTam), quetJs(c, /\[\s*['"]classList['"]\s*\]/, lopTam)),
+      style: gopTep(quetJs(c, style, (t) => boQua(t) || soDo(t)), quetJs(c, styleNgoaiSoDo, (t) => boQua(t) || !soDo(t)), quetJs(c, /(?<![.\w$])style\s*=\s*["'\\]/, boQua))
     });
   },
   /** Ghi giá trị hoặc trạng thái chọn của ô thẳng vào DOM ngoài bộ vẽ. */
@@ -133,8 +139,26 @@ const LUAT = {
   },
   /** Hàm layout riêng của module: khóa `layout` ngoài lõi UI. */
   layoutRieng(c) { return quetMa(c,/\blayout\b/, khopTep(LOI_UI)); },
-  /** Thông báo hẹn giờ tắt viết tay: nút bận không chặn (`block: false`) dùng làm thông báo, ngoài lõi thông báo. */
-  hanGioThongBao(c) { return quetMa(c,/sidebarBusyBegin\([^;]*block\s*:\s*false/, khopTep(LOI_THONG_BAO)); },
+  /**
+   * Thông báo hẹn giờ tắt viết tay ngoài lõi thông báo, ba dạng: mở dải bận không chặn (`sidebarBusyBegin(… block: false)`) làm thông báo; `setTimeout` gọi tay cầm tắt (biến nhận từ `sidebarBusyBegin`, hàm gọi biến đó) hoặc `noticeSet`; `sidebarBusyRun` mà việc bọc là một hẹn giờ.
+   * Tay cầm đọc theo từng tệp nên tên khác nhau giữa các tệp vẫn bắt được; hẹn giờ không chạm thông báo (chờ relay, bỏ focus) không tính.
+   */
+  hanGioThongBao(c) {
+    const boQua = khopTep(LOI_THONG_BAO);
+    const hen = {};
+    c.tep.filter((t) => !boQua(t)).forEach((t) => {
+      const ma = jsKhongChuoi(c.nguon[t]);
+      const bien = [...ma.matchAll(/([\w$]+)\s*=(?!=)[^;\n]*?\bsidebarBusyBegin\(/g)].map((m) => m[1]);
+      const ham = bien.length ? [...ma.matchAll(/function\s+([\w$]+)\s*\([^)]*\)\s*\{([\s\S]*?)\n\}/g)].filter((m) => new RegExp(String.raw`\b(?:${bien.join('|')})\s*\(`).test(m[2])).map((m) => m[1]) : [];
+      const tat = bien.concat(ham, ['noticeSet']).join('|');
+      hen[t] = new RegExp(String.raw`setTimeout\(\s*(?:(?:${tat})\b|function[^{]*\{[^}]*\b(?:${tat})\b)`);
+    });
+    return gopTep(
+      quetMa(c, /sidebarBusyBegin\([^;]*block\s*:\s*false/, boQua),
+      quetMa(c, /sidebarBusyRun\((?:(?!sidebarBusyRun\()[\s\S]){0,400}?setTimeout\(/, boQua),
+      ...Object.keys(hen).map((t) => quetMa({ tep: [t], nguon: c.nguon }, hen[t]))
+    );
+  },
   /** Tạo thẻ `<style>`/`<link>` bằng mã, hoặc nhúng `<link rel=stylesheet>` ở thân HTML: cửa sau thứ tư của CSS (lỗi cứng). Phần `<link>` quét cả nguồn vì nằm ngoài `<script>`. */
   taoStyle(c) {
     return gopTep(
@@ -153,4 +177,4 @@ const LUAT = {
   tenBo(c) { return quetMa(c, new RegExp('(?<![\\w.$])(?:' + TEN_BO.join('|') + ')\\s*\\('), khopTep(LOI_UI)); }
 };
 
-module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS, TEN_BO };
+module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, TEP_SO_DO, TEP_LOP_TAM, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS, TEN_BO };
