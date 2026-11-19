@@ -1,9 +1,5 @@
 <script>
-/*
- * Bộ điều phối dùng chung cho các card cấu hình FBM.
- * Card chỉ khai control và lệnh nghiệp vụ; lớp này giữ một snapshot trước khi sửa
- * để mọi icon/nút đều đi qua cùng một luồng lưu hoặc hủy.
- */
+/* Bộ điều phối dùng chung cho các card cấu hình FBM: card chỉ khai control và lệnh nghiệp vụ; lớp này giữ bản gốc lúc sửa để mọi icon/nút đi cùng một luồng lưu hoặc hủy. */
 var FBM_SYNC_CONFIG_KEYS = ['connection', 'accountSettings', 'module', 'relay', 'extension', 'background', 'loginPolicy'];
 
 function fbmSyncConfigCanonicalKey(key) {
@@ -17,10 +13,7 @@ function fbmSyncProcessEntries(entry) {
   return FBM_SYNC_SETTINGS_SCHEMA.background.processes.reduce(function (out, item) { return Object.assign(out, entry(item.key)); }, {});
 }
 
-/*
- * Đây là schema hành vi của giao diện, không phải schema dữ liệu lưu trong GAS.
- * Nó chỉ mô tả khóa cha/con để renderer dùng cùng một luật khóa cho mọi card.
- */
+/* Schema hành vi giao diện (không phải dữ liệu GAS): khóa cha/con để mọi card dùng cùng một luật khóa. */
 var FBM_SYNC_CONFIG_UI_SCHEMA = {
   module: { parentPath: 'enabled' },
   background: {
@@ -169,7 +162,7 @@ function fbmSyncConfigCancelEdit(key, skipRender) {
     FBM_SYNC_CLIENT.accountSettingsInvalid = {};
   }
   fbmSyncConfigFinishEdit(key);
-  if (skipRender !== true && typeof fbmSyncPaint === 'function') { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus || {}); }
+  if (skipRender !== true) { fbmSyncDraw(); }
   return true;
 }
 
@@ -259,15 +252,8 @@ function fbmSyncConfigStartEdit(key) {
 }
 
 function fbmSyncConfigSave(key, target) {
-  key = fbmSyncConfigCanonicalKey(key);
-  if (key === 'connection' && typeof fbmSyncSaveConnection === 'function') { return fbmSyncSaveConnection(target); }
-  if (key === 'accountSettings' && typeof fbmSyncSaveAccountSettings === 'function') { return fbmSyncSaveAccountSettings(target); }
-  if (key === 'module' && typeof fbmSyncSaveSyncSettings === 'function') { return fbmSyncSaveSyncSettings(target); }
-  if (key === 'relay' && typeof fbmSyncRotateRelay === 'function') { return fbmSyncRotateRelay(); }
-  if (key === 'extension' && typeof fbmSyncSaveExtensionSettings === 'function') { return fbmSyncSaveExtensionSettings(target); }
-  if (key === 'background' && typeof fbmSyncSaveBackgroundSettings === 'function') { return fbmSyncSaveBackgroundSettings(target); }
-  if (key === 'loginPolicy' && typeof fbmSyncSaveLoginPolicy === 'function') { return fbmSyncSaveLoginPolicy(target); }
-  return Promise.resolve(null);
+  var save = { connection: fbmSyncSaveConnection, accountSettings: fbmSyncSaveAccountSettings, module: fbmSyncSaveSyncSettings, relay: fbmSyncRotateRelay, extension: fbmSyncSaveExtensionSettings, background: fbmSyncSaveBackgroundSettings, loginPolicy: fbmSyncSaveLoginPolicy }[fbmSyncConfigCanonicalKey(key)];
+  return save ? save(target) : Promise.resolve(null);
 }
 
 /* Ánh xạ control của từng card về path trong snapshot. Đây là hợp đồng nội bộ của editor, không đưa vào screen schema. */
@@ -297,10 +283,14 @@ function fbmSyncConfigFieldSection(key, field) {
   return key === 'module' && field === 'enabled' ? 'fbm_master' : FBM_SYNC_CONFIG_SECTIONS[key][0];
 }
 
-/** Id các ô của một card, dùng để tô đỏ và bỏ tô. */
-function fbmSyncConfigFieldIds(key) {
-  var map = FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {};
-  return Object.keys(map).map(function (field) { return map[field]; });
+/** Thay lỗi ô của thẻ `key` trong `errors` của khung sync bằng `problems` GAS trả (giữ lỗi thẻ khác) rồi vẽ lại: bộ vẽ tô đỏ ô mang đúng đường, gõ lại ô đó thì kho tự bỏ lỗi. Khung sync đã đóng thì thôi. */
+function fbmSyncConfigErrorsSet(key, problems) {
+  if (!screenStateIsSync()) { return; }
+  var cu = screenStateTop().errors, dau = fbmSyncConfigFieldPath(key, ''), errors = {};
+  Object.keys(cu).forEach(function (duong) { if (duong.indexOf(dau) !== 0) { errors[duong] = cu[duong]; } });
+  (problems || []).forEach(function (problem) { errors[fbmSyncConfigFieldPath(key, problem.field)] = problem.reason; });
+  screenStateErrorsSet(errors);
+  fbmSyncDraw();
 }
 
 /** Bản nháp của một card thành `patches` gửi GAS: boolean cho công tắc, còn lại là chuỗi (ô chưa chạm cũng gửi dạng chuỗi như ô đã gõ). */
@@ -394,7 +384,7 @@ function fbmSyncConfigHandleAction(target) {
       });
       return true;
     }
-    if (fbmSyncConfigStartEdit(key)) { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus || {}); }
+    if (fbmSyncConfigStartEdit(key)) { fbmSyncDraw(); }
     return true;
   }
   if (action === 'cancel') { fbmSyncConfigCancelEdit(key); return true; }

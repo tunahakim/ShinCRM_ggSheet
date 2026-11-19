@@ -14,7 +14,7 @@ function taoBo() {
   return bo;
 }
 
-const theLienKet = (hop) => { const n = hop.FBM_SYNC_CLIENT.accountNotices && hop.FBM_SYNC_CLIENT.accountNotices.identity; return n ? [n.kind, n.message] : null; };
+const theLienKet = (hop) => { const n = hop.fbmSyncUi().accountNotices && hop.fbmSyncUi().accountNotices.identity; return n ? [n.kind, n.message] : null; };
 
 const binding = { spreadsheetId: 'sheet-1', userId: 'u-1', username: 'an', accountName: 'An FBM' };
 function daLienKet(hop) { hop.FBM_SYNC_CLIENT.identityStatus = { status: 'BOUND', binding: Object.assign({}, binding) }; }

@@ -7,7 +7,7 @@ const { statusGas, stateDangChay, hangGas } = require('../../lib/fbm/status-gas'
 function ve(hop, content, fn, status) {
   content.textContent = '';
   hop.RENDER_INDEX = { nodes: {}, menus: {}, ctx: null, dem: 0 };
-  fn(content, status);
+  hop.fbmSyncReplaceBlocks(content, [fn(status)]);
   return content;
 }
 
@@ -34,7 +34,7 @@ function testNutChay(so) {
 
 function testPipelineVaTienDo(so) {
   const { hop, content } = taoBoGoc();
-  const pipeline = (status) => { const dom = ve(hop, content, hop.fbmSyncRenderRun, status); const goc = dom.querySelector('.shin-sync-pipeline'); return goc ? [dom.querySelector('.shin-sync-pipeline-title').textContent, Array.from(dom.querySelectorAll('.shin-sync-pipeline-marker')).map((node) => node.textContent).join('')] : null; };
+  const pipeline = (status) => { const dom = ve(hop, content, hop.fbmSyncScreenRun, status); const goc = dom.querySelector('.shin-sync-pipeline'); return goc ? [dom.querySelector('.shin-sync-pipeline-title').textContent, Array.from(dom.querySelectorAll('.shin-sync-pipeline-marker')).map((node) => node.textContent).join('')] : null; };
   const m = hop.FBM_SYNC_RUN_SCHEMA.pipeline.marker;
   check(so, 'pipeline luôn có trên màn Chạy kể cả khi rảnh (GAS dựng `pipeline.visible`), mọi chặng chờ',
     pipeline(statusGas({ phase: 'idle' })),
@@ -49,10 +49,10 @@ function testPipelineVaTienDo(so) {
     pipeline(statusGas({ phase: 'error', runId: 'r3', mode: 'push', cursor: { kind: 'push_wait' }, lastFailureCode: 'FBM_VERIFY_FAILED' }))[0],
     'Pipeline dừng vì lỗi');
   check(so, 'phiên tạm dừng giữ pipeline và lý do GAS',
-    [pipeline(statusGas({ phase: 'paused', runId: 'r4', message: 'Cầu nối FBM không phản hồi.' }))[0], ve(hop, content, hop.fbmSyncRenderRun, statusGas({ phase: 'paused', runId: 'r4', message: 'Cầu nối FBM không phản hồi.' })).textContent.indexOf('Cầu nối FBM không phản hồi.') >= 0],
+    [pipeline(statusGas({ phase: 'paused', runId: 'r4', message: 'Cầu nối FBM không phản hồi.' }))[0], ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'paused', runId: 'r4', message: 'Cầu nối FBM không phản hồi.' })).textContent.indexOf('Cầu nối FBM không phản hồi.') >= 0],
     ['Pipeline đã tạm dừng', true]);
   check(so, 'lỗi do Sidebar phát hiện nhưng đã được GAS ghi vào status hiện ra màn Chạy',
-    ve(hop, content, hop.fbmSyncRenderRun, statusGas({ phase: 'error', message: 'Máy chủ không phản hồi hàm fbmStartSync sau 30000 ms.' })).textContent.indexOf('không phản hồi hàm fbmStartSync') >= 0, true);
+    ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'error', message: 'Máy chủ không phản hồi hàm fbmStartSync sau 30000 ms.' })).textContent.indexOf('không phản hồi hàm fbmStartSync') >= 0, true);
 
   const roi = statusGas({ phase: 'idle' });
   const khoiTienDo = hop.fbmSyncProgressBlocks(roi, {}).elements[1];
@@ -74,19 +74,19 @@ function testKhoaOChon(so) {
   const rai = statusGas({ phase: 'idle' }), tay = statusGas(stateDangChay()), nen = statusGas(stateDangChay({ origin: 'background' }));
   hop.FBM_SYNC_CLIENT.mode = 'read';
   check(so, 'lượt tay đang chạy theo `actions.busy`: khóa cả Loại đồng bộ và Mức quét',
-    oChon(ve(hop, content, hop.fbmSyncRenderRun, tay)),
+    oChon(ve(hop, content, hop.fbmSyncScreenRun, tay)),
     [true, true]);
-  hop.fbmSyncPatchRun(content, rai);
+  hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenRun(rai)]);
   check(so, 'GAS báo đã dừng thì vẽ lại một phần mở cả hai ô chọn, không cần cờ nào ở Sidebar',
     oChon(content),
     [false, false]);
   check(so, 'vẽ cả màn theo status rảnh cũng mở cả hai ô chọn',
-    oChon(ve(hop, content, hop.fbmSyncRenderRun, rai)),
+    oChon(ve(hop, content, hop.fbmSyncScreenRun, rai)),
     [false, false]);
-  check(so, 'lượt nền đang chạy không khóa ô chọn', oChon(ve(hop, content, hop.fbmSyncRenderRun, nen)), [false, false]);
+  check(so, 'lượt nền đang chạy không khóa ô chọn', oChon(ve(hop, content, hop.fbmSyncScreenRun, nen)), [false, false]);
   const co = { runId: 'r-1', verdict: 'cancelled' };
   check(so, 'đã bấm dừng mà lượt chưa đóng vẫn khóa ô chọn theo `busy`',
-    oChon(ve(hop, content, hop.fbmSyncRenderRun, statusGas(stateDangChay(), { stopFlag: co }))),
+    oChon(ve(hop, content, hop.fbmSyncScreenRun, statusGas(stateDangChay(), { stopFlag: co }))),
     [true, true]);
 }
 
@@ -96,7 +96,7 @@ function testMucQuet(so) {
   const goi = hop.FBM_SYNC_RUN_SCHEMA.pack;
   const xem = (mode, pack) => {
     hop.FBM_SYNC_CLIENT.mode = mode; hop.FBM_SYNC_CLIENT.pack = pack;
-    ve(hop, content, hop.fbmSyncRenderRun, rai);
+    ve(hop, content, hop.fbmSyncScreenRun, rai);
     const hien = content.textContent.indexOf(goi.label) >= 0;
     return [hien, hien ? content.textContent.indexOf(goi.options.find((option) => option.value === (pack || 'quick')).hint) >= 0 : false];
   };
@@ -119,17 +119,17 @@ function testBangPhamViVaNut(so) {
     [bang.indexOf('warning') >= 0, bang.indexOf('ALT00010, CUS-020061') >= 0, hop.fbmSyncRunScopeBlocks(statusGas({ phase: 'idle' }, { run: { scopeLimited: false, scopeCodes: [] } }))],
     [true, true, []]);
   const kep = hangGas().stateStuckView(new Error('state hỏng'));
-  const nutDatLai = ve(hop, content, hop.fbmSyncRenderRun, kep);
+  const nutDatLai = ve(hop, content, hop.fbmSyncScreenRun, kep);
   const coDatLai = coNut(nutDatLai, 'fbm-sync-reset-state'), nhan = nutDatLai.querySelector('#fbm-sync-reset-state');
   check(so, 'FBM-044: status kẹt hiện lý do, nút Đặt lại phiên đồng bộ và pipeline ẩn theo GAS; lỗi thường không có nút',
-    [coDatLai, nhan && nhan.textContent, nutDatLai.textContent.indexOf('state hỏng') >= 0, coNut(ve(hop, content, hop.fbmSyncRenderRun, statusGas({ phase: 'error', runId: 'r1', message: 'lỗi thường' })), 'fbm-sync-reset-state')],
+    [coDatLai, nhan && nhan.textContent, nutDatLai.textContent.indexOf('state hỏng') >= 0, coNut(ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'error', runId: 'r1', message: 'lỗi thường' })), 'fbm-sync-reset-state')],
     [true, 'Đặt lại phiên đồng bộ', true, false]);
   const mo = statusGas({ phase: 'paused', runId: 'r2', loginForceOffered: true, lastFailureCode: 'AUTO_LOGIN_FAILED', message: 'FBM từ chối đăng nhập' });
   check(so, 'FBM-057: nút Hủy phiên cũ và đăng nhập chỉ hiện khi GAS mở (`actions.forceLogin`)',
-    [coNut(ve(hop, content, hop.fbmSyncRenderRun, mo), 'fbm-sync-force-login'), coNut(ve(hop, content, hop.fbmSyncRenderRun, statusGas({ phase: 'paused', runId: 'r2', message: 'FBM từ chối đăng nhập' })), 'fbm-sync-force-login')],
+    [coNut(ve(hop, content, hop.fbmSyncScreenRun, mo), 'fbm-sync-force-login'), coNut(ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'paused', runId: 'r2', message: 'FBM từ chối đăng nhập' })), 'fbm-sync-force-login')],
     [true, false]);
   const cho = { status: 'pending', count: 12, fingerprint: 'abcd1234-12' };
-  const duyet = (status) => { const nut = ve(hop, content, hop.fbmSyncRenderRun, status).querySelector('#fbm-sync-approve'); return nut ? [nut.getAttribute('data-fingerprint'), nut.disabled === true] : null; };
+  const duyet = (status) => { const nut = ve(hop, content, hop.fbmSyncScreenRun, status).querySelector('#fbm-sync-approve'); return nut ? [nut.getAttribute('data-fingerprint'), nut.disabled === true] : null; };
   check(so, 'Chấp thuận: nút hiện khi GAS báo tập chờ duyệt, mang dấu tập, mở khi không có lượt chạy và khóa khi lượt đang chạy; không có tập thì không có nút',
     [duyet(statusGas({ phase: 'paused' }, { gate: cho })), duyet(statusGas(stateDangChay(), { gate: cho })), duyet(statusGas({ phase: 'paused' }))],
     [['abcd1234-12', false], ['abcd1234-12', true], null]);

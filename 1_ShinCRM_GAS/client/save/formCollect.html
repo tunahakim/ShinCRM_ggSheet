@@ -41,7 +41,7 @@ function formCollectPath(node) {
 /**
  * Một sự kiện `input`/`change` thành một lần ghi kho. Ô vừa gõ đang có dấu lỗi thì vẽ lại form để dấu mất; còn lại không vẽ, vì màn hình đã đúng bằng kho. Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
  *
- * Ô thẻ FBM không có trong bảng khai trường (`Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung `sync`, không vẽ lại — màn FBM tự vẽ từ kho ở lượt sau.
+ * Ô thẻ FBM không có trong bảng khai trường (`Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung `sync`; chỉ vẽ lại màn FBM khi ô vừa gõ đang có dấu lỗi.
  *
  * Lỗi (không có form nào mở, trường không có trong bảng khai) đi qua cửa báo lỗi thao tác: tai nghe sự kiện ném lỗi thì trình duyệt chỉ ghi console, người dùng tưởng đã gõ vào form.
  */
@@ -50,7 +50,7 @@ function formCollectListen(e) {
   if (!duong) { return false; }
 
   try {
-    if (duong.entity === 'fbm') { screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null)); return true; }
+    if (duong.entity === 'fbm') { if (screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null))) { fbmSyncDraw(); } return true; }
     var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
     if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
     if (screenStateDraftSet(duong.entity + '.' + duong.name, formCollectValue(e.target, khai))) {

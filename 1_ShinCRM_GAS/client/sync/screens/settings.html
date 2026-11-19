@@ -12,7 +12,7 @@
 </style>
 <script>
 function fbmSyncSettingsNoticeBlocks(scope, fallback) {
-  var notice = (FBM_SYNC_CLIENT.settingsNotices || {})[scope] || fallback, message = notice && notice.message;
+  var notice = (fbmSyncUi().settingsNotices || {})[scope] || fallback, message = notice && notice.message;
   var corrupt = fbmSyncCorruptBlocks(FBM_SYNC_CONFIG_SECTIONS[scope === 'login' ? 'loginPolicy' : scope] || []);
   if (!message) { return corrupt; }
   return [Notice({ kind: notice.kind, text: String(message) })].concat(corrupt);
@@ -30,12 +30,7 @@ function fbmSyncCorruptBlocks(sections) {
 function fbmSyncSetSettingsNotice(scope, kind, message) {
   var allowed = ['module', 'relay', 'extension', 'background', 'machine', 'login'];
   if (allowed.indexOf(scope) < 0) { return null; }
-  FBM_SYNC_CLIENT.settingsNotices = FBM_SYNC_CLIENT.settingsNotices || {};
-  var notice = { kind: kind || 'info', message: String(message || '') };
-  FBM_SYNC_CLIENT.settingsNotices[scope] = notice;
-  var targetId = FBM_SYNC_SETTINGS_SCHEMA.regions[scope + 'Notice'];
-  if (typeof RENDER_INDEX !== 'undefined' && RENDER_INDEX.nodes[targetId] && document.getElementById(targetId)) { fbmSyncRenderTarget(targetId, fbmSyncSettingsNoticeBlocks(scope)); }
-  return notice;
+  return fbmSyncCardNoticeSet('settingsNotices', scope, { kind: kind || 'info', message: String(message || '') });
 }
 /** Chữ của lượt nền (GAS đánh dấu bằng `origin`) hiện ở card lịch nền để người dùng thấy lịch vừa chạy gì. */
 function fbmSyncSettingsSchedulerNotice(status) {
@@ -100,13 +95,6 @@ function fbmSyncSettingsMachineBlocks(status) {
 function fbmSyncSettingsMachineCard(status) {
   return FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.machine, [], fbmSyncSettingsMachineBlocks(status));
 }
-/** Vẽ lại riêng khối máy nền (mã máy Extension vừa đọc xong, lệnh giao/gỡ đang chạy); màn khác đang mở thì thôi. */
-function fbmSyncSettingsMachineRepaint() {
-  var regionId = FBM_SYNC_SETTINGS_SCHEMA.regions.machine;
-  if (typeof RENDER_INDEX === 'undefined' || !RENDER_INDEX.nodes[regionId] || !document.getElementById(regionId)) { return false; }
-  fbmSyncRenderTarget(regionId, [fbmSyncSettingsMachineCard(FBM_SYNC_CLIENT.lastStatus)]);
-  return true;
-}
 function fbmSyncSettingsLoginBlocks(loginPolicy) {
   loginPolicy = fbmSyncConfigDraft('loginPolicy', loginPolicy || {});
   var parentEnabled = loginPolicy.enabled !== false;
@@ -125,24 +113,6 @@ function fbmSyncSettingsLoginBlocks(loginPolicy) {
   });
 }
 
-function fbmSyncSetLoginPolicyDependencyState(parentEnabled) {
-  [FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.openId, FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryId, FBM_SYNC_SETTINGS_SCHEMA.loginPolicy.retryMinutesId].forEach(function (id, index) {
-    var path = index === 0 ? 'autoOpenTab' : index === 1 ? 'retryEnabled' : 'retryMinutes';
-    fbmSyncSetTargetState(id, { disabled: fbmSyncConfigControlDisabled('loginPolicy', path) });
-  });
-  return parentEnabled !== true;
-}
-function fbmSyncSetBackgroundDependencyState(parentEnabled) {
-  var process = FBM_SYNC_SETTINGS_SCHEMA.background.processes.map(function (item) { return item.key; });
-  fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.background.directionId, { disabled: fbmSyncConfigControlDisabled('background', 'direction') });
-  process.forEach(function (kind) {
-    fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.background.processPrefix + kind, { disabled: fbmSyncConfigControlDisabled('background', kind + 'Enabled') });
-    fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.background.processPrefix + kind + FBM_SYNC_SETTINGS_SCHEMA.background.minutesSuffix, { disabled: fbmSyncConfigControlDisabled('background', kind + 'Minutes') });
-  });
-  FBM_SYNC_SETTINGS_SCHEMA.defaults.detailSuffixes.forEach(function (suffix) { fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.defaults.detailFieldPrefix + suffix, { disabled: fbmSyncConfigControlDisabled('background', 'detailCustomersPerRun') }); });
-  fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.defaults.backgroundSwitchId, { disabled: fbmSyncConfigControlDisabled('background', 'enabled') });
-  return parentEnabled !== true;
-}
 function fbmSyncSettingsModuleBlocks(settings, enabled) {
   var draft = fbmSyncConfigDraft('module', settings || {}), parentEnabled = draft.enabled !== false;
   var moduleSchema = FBM_SYNC_SETTINGS_SCHEMA.module;
@@ -173,47 +143,17 @@ function fbmSyncSettingsScopeLinesText(lines) {
     return line.code + (line.status === 'fbm_new' ? schema.fbmNew + (line.lengthExpected ? schema.lengthWarning.replace('{length}', line.lengthExpected) : '') : schema.notFound);
   }).join('\n');
 }
-function fbmSyncRenderSettings(panel, status) {
+function fbmSyncScreenSettings(status) {
   fbmSyncLocalMachineLoad();
   var loginPolicy = fbmSyncSettingsSection('fbm_login_policy') || {};
   var enabled = !(status && status.enabled === false);
-  return fbmSyncAppendBox(panel, FBM_SYNC_SETTINGS_UI.rootClass, FBM_SYNC_SETTINGS_SCHEMA.rootId, FBM_SYNC_SETTINGS_UI.layout.screen({
+  return FBM_SYNC_SETTINGS_UI.layout.screen({
     module: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.module, FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.module, fbmSyncConfigTitleActions('module'), fbmSyncSettingsModuleBlocks(fbmSyncModuleValues(), enabled))),
     relay: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.relay, FBM_SYNC_SETTINGS_UI.layout.relayCard(fbmSyncConfigTitleActions('relay'), fbmSyncSettingsNoticeBlocks('relay'), fbmSyncRelayStateBlocks(), fbmSyncConfigButtonRow('relay', { edit: FBM_SYNC_SETTINGS_SCHEMA.relay.edit, save: FBM_SYNC_SETTINGS_SCHEMA.relay.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.relay.rotateId, disabled: fbmSyncBusy() }))),
     extension: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.extension, FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.extension, fbmSyncConfigTitleActions('extension'), fbmSyncSettingsExtensionBlocks())),
     background: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.background, FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.background, fbmSyncConfigTitleActions('background'), fbmSyncSettingsBackgroundBlocks())),
     machine: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.machine, fbmSyncSettingsMachineCard(status)),
     loginPolicy: FBM_SYNC_SETTINGS_UI.layout.cardRegion(FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicy, FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.loginPolicy, fbmSyncConfigTitleActions('loginPolicy'), fbmSyncSettingsLoginBlocks(loginPolicy)))
-  }).elements);
-}
-function fbmSyncPatchSettings(panel, status) {
-  if (!panel || !RENDER_INDEX.nodes[FBM_SYNC_SETTINGS_SCHEMA.rootId]) { return false; }
-  var schedulerNotice = fbmSyncSettingsSchedulerNotice(status);
-  if (schedulerNotice) { FBM_SYNC_CLIENT.settingsNotices = FBM_SYNC_CLIENT.settingsNotices || {}; FBM_SYNC_CLIENT.settingsNotices.background = schedulerNotice; }
-  var syncEnabled = !(status && status.enabled === false);
-  var backgroundEnabled = !(status && status.backgroundEnabled === false);
-  var settingCards = [
-    [FBM_SYNC_SETTINGS_SCHEMA.regions.module, 'module', function () { return FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.module, fbmSyncConfigTitleActions('module'), fbmSyncSettingsModuleBlocks(Object.assign(fbmSyncModuleValues(), { enabled: syncEnabled }), syncEnabled)); }],
-    [FBM_SYNC_SETTINGS_SCHEMA.regions.relay, 'relay', function () { return FBM_SYNC_SETTINGS_UI.layout.relayCard(fbmSyncConfigTitleActions('relay'), fbmSyncSettingsNoticeBlocks('relay'), fbmSyncRelayStateBlocks(), fbmSyncConfigButtonRow('relay', { edit: FBM_SYNC_SETTINGS_SCHEMA.relay.edit, save: FBM_SYNC_SETTINGS_SCHEMA.relay.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.relay.rotateId, disabled: fbmSyncBusy() })); }],
-    [FBM_SYNC_SETTINGS_SCHEMA.regions.extension, 'extension', function () { return FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.extension, fbmSyncConfigTitleActions('extension'), fbmSyncSettingsExtensionBlocks()); }],
-    [FBM_SYNC_SETTINGS_SCHEMA.regions.background, 'background', function () { return FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.background, fbmSyncConfigTitleActions('background'), fbmSyncSettingsBackgroundBlocks()); }],
-    [FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicy, 'loginPolicy', function () { return FBM_SYNC_SETTINGS_UI.layout.card(FBM_SYNC_SETTINGS_SCHEMA.cards.loginPolicy, fbmSyncConfigTitleActions('loginPolicy'), fbmSyncSettingsLoginBlocks(fbmSyncSettingsSection('fbm_login_policy') || {})); }]
-  ];
-  settingCards.forEach(function (item) { if (document.getElementById(item[0])) { fbmSyncRenderTarget(item[0], [item[2]()]); } });
-  if (!fbmSyncConfigIsEditing('module')) { fbmSyncSetToggleState(FBM_SYNC_SETTINGS_SCHEMA.defaults.masterId, syncEnabled, true); }
-  if (!fbmSyncConfigIsEditing('background')) { fbmSyncSetBackgroundSwitchState(backgroundEnabled, true); }
-  var loginEnabled = fbmSyncConfigDraft('loginPolicy', fbmSyncSettingsSection('fbm_login_policy') || {}).enabled !== false;
-  fbmSyncSetLoginPolicyDependencyState(loginEnabled);
-  fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.module.thresholdId, { disabled: !fbmSyncConfigIsEditing('module') || fbmSyncBusy() || fbmSyncConfigDraftValue('module', 'enabled', syncEnabled) !== true });
-  fbmSyncSetTargetState(FBM_SYNC_SETTINGS_SCHEMA.module.saveId, { disabled: fbmSyncBusy() });
-  if (syncEnabled) { fbmSyncSetTargetState(FBM_SYNC_UI_SCHEMA.shell.ids.body, { disabledDescendants: false, except: [FBM_SYNC_UI_SCHEMA.shell.ids.master] }); }
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.relayNotice, fbmSyncSettingsNoticeBlocks('relay'));
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.extensionNotice, fbmSyncSettingsNoticeBlocks('extension'));
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.moduleNotice, fbmSyncSettingsNoticeBlocks('module'));
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.backgroundNotice, fbmSyncSettingsNoticeBlocks('background', schedulerNotice));
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.loginNotice, fbmSyncSettingsNoticeBlocks('login'));
-  fbmSyncRenderTarget(FBM_SYNC_SETTINGS_SCHEMA.regions.relayState, fbmSyncRelayStateBlocks());
-  fbmSyncSettingsMachineRepaint();
-  return true;
+  });
 }
 </script>

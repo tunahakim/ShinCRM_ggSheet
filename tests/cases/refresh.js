@@ -147,7 +147,7 @@ async function chay(so) {
     FBM_SYNC_CLIENT: { lastStatus: { phase: 'idle' } },
     screenStateIsSync: () => syncRefreshHop.ScreenState.screen === 'sync',
     screenViewRender: () => { syncRefreshHop._viewRendered = true; },
-    fbmSyncPaint: (status) => { syncRefreshHop._syncPainted = status; }
+    fbmSyncDraw: () => { syncRefreshHop._syncPainted = syncRefreshHop.FBM_SYNC_CLIENT.lastStatus; }
   });
   napTheoSidebar(['client/ram/refresh.html'], syncRefreshHop);
   const syncRender = syncRefreshHop.refreshDecideAndRender({ ok: true, applied: true, mode: 'fullCore' });

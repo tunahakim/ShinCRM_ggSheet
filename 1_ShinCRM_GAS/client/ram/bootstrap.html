@@ -25,7 +25,7 @@ function sidebarRenderAfterBoot(preserveView) {
 
   if (screenStateIsSync()) {
     // Sync owns the shell while it is open; only patch its current snapshot.
-    if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncPaint === 'function') { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus); }
+    if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncDraw === 'function') { fbmSyncDraw(); }
     return;
   }
 

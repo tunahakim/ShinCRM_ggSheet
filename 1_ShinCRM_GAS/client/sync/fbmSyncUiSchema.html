@@ -11,7 +11,6 @@ function fbmSyncRenderTarget(id, elements) {
   return fbmSyncGrown(renderTarget(id));
 }
 function fbmSyncSetTargetState(id, state) { return renderTargetState(id, state || {}); }
-function fbmSyncAppendBox(parent, className, id, elements, data) { return fbmSyncAppendBlock(parent, Box({ id: id || null, className: className || '', elements: elements || [], data: data || null })); }
 
 /* Layout Sync thuộc lớp UI; screen schema chỉ giữ dữ liệu, ID vùng và nhãn. */
 var FBM_SYNC_RUN_UI = {

@@ -47,13 +47,6 @@ function fbmSyncRunPack(mode) {
 function fbmSyncRunModeBlock(status) {
   return StandaloneField(FBM_SYNC_RUN_SCHEMA.mode.label, { id: FBM_SYNC_RUN_SCHEMA.mode.id, kind: FBM_SYNC_RUN_SCHEMA.mode.kind, options: FBM_SYNC_UI_SCHEMA.modes, value: FBM_SYNC_CLIENT.mode, disabled: fbmSyncBusy(status), ariaLabel: FBM_SYNC_RUN_SCHEMA.mode.label });
 }
-/** Đổi ô chọn thì vẽ lại theo status Sidebar đang hiện; cập nhật từ GAS thì truyền status mới. */
-function fbmSyncPatchRunPack(status) {
-  if (!RENDER_INDEX.nodes[FBM_SYNC_RUN_SCHEMA.regions.pack]) { return false; }
-  status = status || FBM_SYNC_CLIENT.lastStatus;
-  fbmSyncRenderTarget(FBM_SYNC_RUN_SCHEMA.regions.pack, fbmSyncRunPackBlocks(status));
-  return true;
-}
 /** Băng cảnh báo phạm vi giới hạn (`scopeNotice` GAS dựng cả chữ), để người dùng luôn thấy lượt chạy chỉ chạy cho những khách nào. */
 function fbmSyncRunScopeBlocks(status) {
   var notice = status && status.scopeNotice;
@@ -76,24 +69,15 @@ function fbmSyncRunDetailsBlocks(status) {
   if (!fbmSyncRunHasSnapshot(status)) { return reset; }
   return reset.concat([fbmSyncPipelineBlock(status, FBM_SYNC_RUN_SCHEMA.regions.pipeline), FBM_SYNC_RUN_UI.layout.liveStatus(FBM_SYNC_RUN_SCHEMA.regions.liveStatus, fbmSyncStatusBlocks(status, status.counts || {}))]);
 }
-function fbmSyncRenderRun(panel, status) {
+function fbmSyncScreenRun(status) {
   status = status || {};
-  return fbmSyncAppendBox(panel, FBM_SYNC_RUN_UI.rootClass, FBM_SYNC_RUN_SCHEMA.rootId, FBM_SYNC_RUN_UI.layout.screen({
+  return FBM_SYNC_RUN_UI.layout.screen({
     mode: fbmSyncRunModeBlock(status),
     pack: fbmSyncRunPackBlocks(status),
     action: FBM_SYNC_RUN_UI.layout.actionRow(fbmSyncRunActionBlock(status)),
     settings: fbmSyncRunBackgroundSettingsBlock(status),
     details: fbmSyncRunDetailsBlocks(status)
-  }).elements);
-}
-function fbmSyncPatchRun(panel, status) {
-  if (!panel || !RENDER_INDEX.nodes[FBM_SYNC_RUN_SCHEMA.rootId]) { return false; }
-  fbmSyncRenderTarget(FBM_SYNC_RUN_SCHEMA.regions.action, [FBM_SYNC_RUN_UI.layout.actionStack([FBM_SYNC_RUN_UI.layout.actionRow(fbmSyncRunActionBlock(status)), fbmSyncRunBackgroundSettingsBlock(status)])]);
-  fbmSyncRenderTarget(FBM_SYNC_RUN_SCHEMA.regions.details, fbmSyncRunDetailsBlocks(status));
-  // Ô Loại đồng bộ không dựng lại để giữ node và focus khi người dùng đang chọn; chỉ đổi trạng thái khóa.
-  fbmSyncSetTargetState(FBM_SYNC_RUN_SCHEMA.mode.id, { disabled: fbmSyncBusy(status) });
-  fbmSyncPatchRunPack(status);
-  return true;
+  });
 }
 /** Khối pipeline và trạng thái lượt hiện theo `pipeline.visible` của GAS; khung dựng trước khi có status GAS không có pipeline. */
 function fbmSyncRunHasSnapshot(status) {

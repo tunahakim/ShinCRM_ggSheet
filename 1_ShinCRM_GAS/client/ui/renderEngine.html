@@ -259,7 +259,7 @@ var RENDER_CONTROLS = {
       + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>' + renderEscape(o.value) + '</textarea>';
   },
   /**
-   * Chữ chỉ đọc, cao theo nội dung. Control thứ tám, thêm vào vì card GHI CHÚ của màn xem khai `overflow: 'collapse'` mà một ô nhập thì cao cố định nên phép thu gọn không bao giờ chạm tới — nút "Xem thêm" không bao giờ hiện, và một ghi chú dài nằm gọn trong một dòng ô nhập.
+   * Chữ chỉ đọc, cao theo nội dung: card GHI CHÚ khai `overflow: 'collapse'` mà ô nhập cao cố định thì phép thu gọn không chạm tới, nút "Xem thêm" không bao giờ hiện.
    *
    * Luôn chỉ đọc, không phải theo cờ ở bản khai: nó vẽ ra `div` nên không có đường gõ, và để bộ thu thập lúc lưu chắc chắn bỏ qua thay vì đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
    *
@@ -309,7 +309,7 @@ function renderFieldReadonly(node, khai) {
   return khai.readonly === true || node.readonly === true;
 }
 
-/** Ô này có đang mang giá trị kế tục từ bản ghi trước không — tài liệu 03 dòng 96 giao việc đánh dấu cho engine. `ctx.carried` là danh sách tên trường của chính thực thể màn đang mở, nên phải so cả `entity`: `customer.note` nằm trên màn giao dịch không được ăn dấu vì `activity` tình cờ cũng có trường tên `note`. */
+/** Ô này có đang mang giá trị kế tục từ bản ghi trước không. `ctx.carried` là danh sách tên trường của chính thực thể màn đang mở, nên phải so cả `entity`: `customer.note` nằm trên màn giao dịch không được ăn dấu vì `activity` tình cờ cũng có trường tên `note`. */
 function renderFieldCarried(ctx, duong) {
   if (!ctx.carried || duong.entity !== ctx.entity) { return false; }
   return ctx.carried.indexOf(duong.name) !== -1;
@@ -350,9 +350,9 @@ function renderFieldInner(node, ctx) {
     + RENDER_CONTROLS[control](o);
 }
 
-/** StandaloneControl không mang `data-field`, nên không bao giờ đi vào luồng lưu dữ liệu nghiệp vụ. `menu` là trigger button; `select` mới là combo input. */
-function renderStandaloneControlInner(node) {
-  var kind = String(node.kind || 'input'), className = String(node.className || ''), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (node.disabled ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
+/** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. `menu` là nút mở; `select` là combo. */
+function renderStandaloneControlInner(node, ctx) {
+  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (node.disabled ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
   if (!node.id) { throw new Error('Block vai "standaloneControl" cần `id` để thao tác và giữ node ổn định.'); }
   if (kind === 'input') {
     var inputType = String(node.inputType || 'text');

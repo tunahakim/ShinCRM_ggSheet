@@ -21,7 +21,6 @@ function taoMay(machineReply, gas) {
   hop.fbmSyncCommand = (name, payload) => { calls.push([name, payload]); return Promise.resolve().then(() => gas(name, payload)); };
   hop.noticeSet = (key, value) => { notices.push([key, value]); };
   hop.fbmSyncReportError = (error) => { errors.push(String(error && error.message || error)); };
-  hop.fbmSyncSettingsMachineRepaint = () => false;
   hop.FBM_SYNC_CLIENT.syncSettings = goiCaiDat();
   return { hop, rpc, calls, notices, errors };
 }
@@ -62,7 +61,7 @@ async function chay(so) {
   await c.hop.fbmSyncLocalMachineLoad();
   await c.hop.fbmSyncAssignBackgroundMachine();
   check(so, 'Nút "Dùng máy này chạy nền": gửi GAS mã máy Extension và tên máy dựng từ trình duyệt, báo thành công, đánh thức Extension hỏi GAS với lý do config để bật lại chuông, mở khóa nút', [
-    c.calls[0], c.hop.FBM_SYNC_CLIENT.settingsNotices.machine.kind, c.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').map((item) => item[1]), c.hop.FBM_SYNC_CLIENT.machineBusy
+    c.calls[0], c.hop.fbmSyncUi().settingsNotices.machine.kind, c.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').map((item) => item[1]), c.hop.FBM_SYNC_CLIENT.machineBusy
   ], [['assign_background_machine', { machineId: 'may-A-123456', name: 'Máy Windows · 123456' }], 'success', [{ retryMs: [], trigger: 'config' }], false]);
 
   const d = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: false, code: 'MACHINE_ID_REQUIRED', message: 'Chưa có mã máy Extension.' }));
@@ -70,7 +69,7 @@ async function chay(so) {
   await d.hop.fbmSyncLocalMachineLoad();
   await d.hop.fbmSyncAssignBackgroundMachine();
   check(so, 'GAS từ chối giao máy: báo lỗi ở khối máy nền kèm chữ GAS, ghi lỗi qua cửa lỗi Sidebar, không đánh thức Extension', [
-    d.hop.FBM_SYNC_CLIENT.settingsNotices.machine.kind, d.hop.FBM_SYNC_CLIENT.settingsNotices.machine.message.indexOf('Chưa có mã máy Extension.') >= 0, d.errors.length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
+    d.hop.fbmSyncUi().settingsNotices.machine.kind, d.hop.fbmSyncUi().settingsNotices.machine.message.indexOf('Chưa có mã máy Extension.') >= 0, d.errors.length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
   ], ['error', true, 1, 0]);
 
   const e = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: true, status }));

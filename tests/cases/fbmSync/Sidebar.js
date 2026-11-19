@@ -75,7 +75,7 @@ async function testVongDoiMoDong(so) {
   hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'idle' });
   let remountStatus = null;
-  hop.fbmSyncPaint = (status) => { remountStatus = status; };
+  hop.fbmSyncDraw = () => { remountStatus = hop.FBM_SYNC_CLIENT.lastStatus; };
   await hop.syncPanelToggle();
   check(so, 'cờ active lệch với DOM vẫn cho phép icon Đồng bộ tự gắn lại shell',
     remountStatus,

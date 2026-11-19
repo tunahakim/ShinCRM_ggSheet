@@ -18,7 +18,7 @@ function fbmSyncLocalMachineLoad() {
     return { machineId: '', error: String(error && error.message || error) };
   }).then(function (local) {
     FBM_SYNC_CLIENT.localMachine = local;
-    fbmSyncSettingsMachineRepaint();
+    fbmSyncDraw();
     return local;
   });
   FBM_SYNC_CLIENT.localMachine = { machineId: '', error: '', flight: flight };
@@ -37,7 +37,7 @@ function fbmSyncExtensionWakeConfig() {
 function fbmSyncBackgroundMachineCommand(command, payload, doneText) {
   var schema = FBM_SYNC_SETTINGS_SCHEMA.machine, ticket = fbmSyncStatusTicket();
   FBM_SYNC_CLIENT.machineBusy = true;
-  fbmSyncSettingsMachineRepaint();
+  fbmSyncDraw();
   return fbmSyncCommand(command, payload).then(function (result) {
     if (!result || result.ok === false) { throw new Error(result && (result.message || result.error || result.code) || schema.failed); }
     fbmSyncSetSettingsNotice('machine', 'success', doneText);
@@ -48,7 +48,7 @@ function fbmSyncBackgroundMachineCommand(command, payload, doneText) {
     fbmSyncReportError(error, schema.failed + '.', 'background_machine');
   }).then(function () {
     FBM_SYNC_CLIENT.machineBusy = false;
-    fbmSyncSettingsMachineRepaint();
+    fbmSyncDraw();
   });
 }
 /** Nút "Dùng máy này chạy nền": GAS giao máy có mã Extension này; máy này vừa thành máy nền nên đánh thức Extension bật lại chuông. */

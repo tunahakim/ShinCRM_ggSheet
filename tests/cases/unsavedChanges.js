@@ -37,6 +37,7 @@ function khungFbm(bo, client) {
   hop.fbmSyncLoginPasswordTyped = () => (bo.matKhau === '********' ? '' : bo.matKhau);
   hop.fbmSyncLoginPasswordReset = () => { bo.matKhau = ''; };
   hop.fbmSyncSyncLoginPasswordState = () => true;
+  hop.fbmSyncDraw = () => {};
   hop.fbmSyncIdentityBindingValues = () => Object.assign({ spreadsheetId: '', userId: '', username: '', accountName: '' }, hop.FBM_SYNC_CLIENT.identityStatus.binding);
   hop.FBM_SYNC_CLIENT = Object.assign({ syncSettings: {}, loginStatus: {}, identityStatus: { binding: {} }, lastStatus: {} }, client);
   hop.FBM_SYNC_SETTINGS_SCHEMA = { defaults: { approvalThreshold: 100, pollMinutes: 5, retryMinutes: 30 } };

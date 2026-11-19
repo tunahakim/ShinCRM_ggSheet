@@ -93,7 +93,7 @@ async function chay(so) {
 
   // Kiểm liên kết: câu kết quả và các dòng mã chưa thấy là identityResult của GAS, Sidebar chỉ đặt vào thẻ Liên kết.
   const goc = dung('account');
-  goc.hop.FBM_SYNC_CLIENT.accountNotices = { identity: { kind: 'warning', message: 'Câu GAS', lines: ['Dòng 1', 'Dòng 2'] } };
+  goc.hop.screenStateUiSet('accountNotices', { identity: { kind: 'warning', message: 'Câu GAS', lines: ['Dòng 1', 'Dòng 2'] } });
   const khoi = JSON.stringify(goc.hop.fbmSyncAccountNoticeBlocks('identity'));
   check(so, 'thẻ Liên kết vẽ câu GAS rồi đúng các dòng GAS trả, màn Tài khoản không còn thẻ kết quả thứ hai',
     [khoi.indexOf('Câu GAS') >= 0 && khoi.indexOf('Câu GAS') < khoi.indexOf('Dòng 1') && khoi.indexOf('Dòng 1') < khoi.indexOf('Dòng 2'), typeof goc.hop.fbmSyncIdentityResultBlocks, 'identityResult' in goc.hop.FBM_SYNC_ACCOUNT_SCHEMA.regions],

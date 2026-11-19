@@ -4,7 +4,7 @@
  *
  * Gom vào một object `ScreenState` chứ không để ba biến toàn cục rời, vì một trong ba tên là `screen` — mà `window.screen` là thuộc tính có sẵn của trình duyệt và chỉ có getter, nên `var screen = 'view'` sẽ **im lặng không ăn**. Đúng loại bọ mà tài liệu 01 gọi là bọ tên trùng trong một không gian tên duy nhất.
  *
- * Mỗi khung form trong `formStack` là kho trạng thái của màn đó và là chủ duy nhất của chữ đang gõ: `record` là bản gốc lúc mở (mốc kiểm xung đột), `draft` là chữ người dùng đã gõ theo đường `phạm vi.trường`, `errors` là lỗi ô GAS trả về. Dữ liệu GAS mới về không ghi đè `draft`.
+ * Mỗi khung form trong `formStack` là kho trạng thái của màn đó và là chủ duy nhất của chữ đang gõ: `record` là bản gốc lúc mở (mốc kiểm xung đột), `draft` là chữ người dùng đã gõ theo đường `phạm vi.trường`, `errors` là lỗi ô GAS trả về, `ui` là trạng thái thuần giao diện của khung. Dữ liệu GAS mới về không ghi đè `draft`.
  *
  * Tệp này không chạm DOM và không gọi máy chủ: nó chỉ giữ số. Bộ nghe chung (`client/save/formCollect.html`) là đường duy nhất ghi chữ gõ vào kho; vẽ là của `renderEngine`.
  */
@@ -58,7 +58,7 @@ function screenStatePushForm(man, entity, record, carried, themMoi) {
   if (man === SCREEN_SYNC && entity !== 'fbm') { throw new Error('Màn đồng bộ chỉ mở qua `screenStateOpenSync`.'); }
   if (typeof entity !== 'string' || !entity) { throw new Error('Mở màn "' + man + '" mà thiếu tên thực thể — thực thể quyết định form này ghi vào sheet nào.'); }
   ScreenState.formStack.push({
-    screen: man, entity: entity, record: record || {}, draft: {}, errors: {},
+    screen: man, entity: entity, record: record || {}, draft: {}, errors: {}, ui: {},
     carried: carried || [], themMoi: themMoi === true
   });
   ScreenState.screen = man;
@@ -131,9 +131,10 @@ function screenStateDraftDrop(names) {
 }
 
 /** Đặt bản gốc của một phần trong khung đang hiện. Khung `sync` giữ ở đây bản gốc của thẻ FBM đang sửa: có bản gốc là đang sửa, không có cờ riêng để lệch. */
-function screenStateRecordSet(phan, giaTri) {
-  screenStateTopOrThrow('đặt bản gốc').record[phan] = giaTri;
-}
+function screenStateRecordSet(phan, giaTri) { screenStateTopOrThrow('đặt bản gốc').record[phan] = giaTri; }
+
+/** Trạng thái thuần giao diện của khung đang hiện (dòng báo của thẻ FBM...): đổi thì vẽ lại, không phải chữ gõ nên không tính vào "có thay đổi chưa lưu"; khung đóng là mất theo. */
+function screenStateUiSet(khoa, giaTri) { screenStateTopOrThrow('đặt trạng thái giao diện').ui[khoa] = giaTri; }
 
 /** Bỏ bản gốc của một phần cùng mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện. */
 function screenStateRecordDrop(phan, phamVi) {

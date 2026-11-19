@@ -47,16 +47,16 @@ function cayDongBo() {
   };
   const rai = statusGas({ phase: 'idle' });
   const ra = [
-    ve('run-rai', () => hop.fbmSyncRenderRun(content, rai)),
-    ve('run-dang-chay', () => hop.fbmSyncRenderRun(content, statusGas(stateDangChay()))),
-    ve('tai-khoan', () => hop.fbmSyncRenderAccount(content, rai))
+    ve('run-rai', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenRun(rai)])),
+    ve('run-dang-chay', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenRun(statusGas(stateDangChay()))])),
+    ve('tai-khoan', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenAccount(rai)]))
   ];
   ['summary', 'errors', 'log', 'audit', 'conflict'].forEach((tab) => {
     hop.FBM_SYNC_CLIENT.resultsTab = tab;
-    ra.push(ve('ket-qua-' + tab, () => hop.fbmSyncRenderResults(content, rai)));
+    ra.push(ve('ket-qua-' + tab, () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenResults(rai)])));
   });
   hop.FBM_SYNC_CLIENT.resultsTab = 'summary';
-  ra.push(ve('cai-dat', () => hop.fbmSyncRenderSettings(content, rai)));
+  ra.push(ve('cai-dat', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenSettings(rai)])));
   ra.push(ve('khung', () => hop.fbmSyncRenderShell(rai)));
   Object.assign(hop.FBM_SYNC_CLIENT, { conflict: { entity: 'customer', id: 'CUS-1', snapshot: { old: {} }, fields: [{ field: 'phone', localField: 'phone', left: '1', right: '2', editable: true }] }, conflictChoices: {}, conflictDraft: {}, conflictInvalid: {}, conflictSheetChanged: {} });
   ra.push(ve('xung-dot', () => hop.fbmSyncConflictContentBlocks(rai)));

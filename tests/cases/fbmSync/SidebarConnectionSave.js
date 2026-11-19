@@ -19,7 +19,8 @@ async function chay(so) {
   hop.fbmSyncSetAccountNotice = (area, level, message) => { notices.push({ area, level, message }); };
   const paintError = hop.fbmSyncReportError;
   hop.fbmSyncReportError = (error, message) => { errors.push(String(message || error || '')); return paintError(error, message); };
-  hop.fbmSyncPaint = () => {};
+  // Ca chỉ kiểm luồng lưu và máy trạng thái ô mật khẩu trên ô tự dựng: không vẽ màn thật (màn thật có ô mật khẩu cùng id).
+  hop.fbmSyncDraw = () => {};
   hop.fbmSyncStatusOnce = () => Promise.resolve({ phase: 'idle' });
   hop.fbmSyncConfigFinishEdit = () => {};
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name, payload) => { if (name === 'client_error') { logs.push({ name, payload }); return Promise.resolve({ ok: true }); } calls.push({ name, payload }); return Promise.resolve({ ok: true, binding: lienKet, identityStatus: hop.FBM_SYNC_CLIENT.identityStatus, login: hop.FBM_SYNC_CLIENT.loginStatus }); };

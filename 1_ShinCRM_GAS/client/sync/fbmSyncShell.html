@@ -158,22 +158,14 @@ function fbmSyncRenderShell(status) {
   fbmSyncSetTargetState(schema.ids.menu, { disabled: !fbmSyncStatusReady() });
   fbmSyncSetTargetState(schema.ids.body, { addClass: fbmSyncShellEnabled(status) ? [] : [uiSyncClass('shell', 'disabled')], removeClass: fbmSyncShellEnabled(status) ? [uiSyncClass('shell', 'disabled')] : [] });
 }
-/** Dựng ngay khung màn mặc định bằng trạng thái trung tính; snapshot GAS sẽ vá vào sau. */
+/** Dựng ngay màn mặc định bằng trạng thái trung tính trong lúc chờ gói mở màn của GAS; status GAS về sẽ vẽ đè qua `fbmSyncPaint`. */
 function fbmSyncRenderInitial() {
-  var panel = document.getElementById(FBM_SYNC_UI_SCHEMA.shell.ids.body); if (!panel) { return; }
-  fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
-  panel.removeAttribute('data-fbm-sync-screen');
-  fbmSyncReplaceBlocks(panel, []);
-  if (typeof fbmSyncRenderRun === 'function') {
-    fbmSyncRenderRun(panel, { phase: 'initializing', mode: FBM_SYNC_CLIENT.mode || 'read', counts: {} });
-    panel.setAttribute('data-fbm-sync-screen', 'run');
-  }
-  fbmSyncApplyMasterDisabled({});
+  fbmSyncDraw({ phase: 'initializing', mode: FBM_SYNC_CLIENT.mode || 'read', counts: {} });
 }
 function fbmSyncSetScreen(screenId) {
   var ids = FBM_SYNC_UI_SCHEMA.screens.map(function (item) { return item.id; });
   FBM_SYNC_CLIENT.subscreen = ids.indexOf(screenId) >= 0 ? screenId : 'run';
-  if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus); }
+  if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncDraw(); }
 }
 /** Đổi công tắc tổng: không vẽ trước kết quả; công tắc khóa trên DOM tới khi GAS trả status mới, lỗi thì công tắc giữ như status GAS lần trước. */
 function fbmSyncToggleMaster() {

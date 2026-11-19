@@ -101,7 +101,7 @@ async function chay(so) {
   renders.length = 0;
   hop.ScreenState.screen = 'sync';
   hop.FBM_SYNC_CLIENT = { lastStatus: { phase: 'idle' } };
-  hop.fbmSyncPaint = (status) => paints.push(status);
+  hop.fbmSyncDraw = () => paints.push(hop.FBM_SYNC_CLIENT.lastStatus);
   hop.sidebarRenderAfterBoot(true);
   check(so, 'full-core reload khi đang ở Đồng bộ chỉ vá snapshot, không dựng màn chính',
     [renders, paints],

@@ -38,20 +38,6 @@ function taoSidebarDongBo() {
     ]
   };
 
-  // Renderer giả chỉ tạo cây DOM đủ để kiểm tra màn hình, không thay đổi code sản phẩm.
-  hop.fbmSyncAppendBox = null;
-  hop.renderBlockInto = (parent, node) => {
-    const element = dom.document.createElement(node && node.kind === 'text' ? 'span' : 'div');
-    if (node && node.className) { element.className = node.className; }
-    if (node && node.id) { element.id = node.id; }
-    if (node && node.text !== undefined) { element.textContent = node.text; }
-    return parent.appendChild(element);
-  };
-  hop.fbmSyncAppendBox = (parent, className, id) => {
-    const box = dom.document.createElement('div'); box.className = className || ''; if (id) { box.id = id; }
-    box.classList = { add: (name) => { box.className = (box.className + ' ' + name).trim(); } };
-    return parent.appendChild(box);
-  };
   hop.fbmSyncReportError = null;
   // Màn dưới màn đồng bộ (view hoặc form) không nạp ở đây: vẽ màn đỉnh đặt lớp gốc khung như `renderScreen` thật rồi gọi bộ vẽ giả mà ca tự đặt, ca không đặt thì không vẽ gì.
   hop.screenTopRender = () => { hop.renderShellPaint(); const ve = hop.screenStateTop() ? hop.screenFormRender : hop.screenViewRender; return ve ? ve() : ''; };

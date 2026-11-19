@@ -50,15 +50,7 @@ function fbmSyncLoginCard() {
 function fbmSyncConnectionCard(status) {
   return FBM_SYNC_ACCOUNT_UI.layout.connectionCard({ titleActions: fbmSyncConfigTitleActions('connection'), identity: fbmSyncIdentityBlock(status), login: fbmSyncLoginCard() });
 }
-function fbmSyncRenderAccount(panel, status) {
-  status = status || {};
-  return fbmSyncAppendBox(panel, FBM_SYNC_ACCOUNT_UI.rootClass, FBM_SYNC_ACCOUNT_SCHEMA.rootId, FBM_SYNC_ACCOUNT_UI.layout.screen({ connection: fbmSyncConnectionCard(status), accountSettings: fbmSyncAccountSettingsCard() }).elements);
-}
-/** Vá màn Tài khoản tại chỗ: hai thẻ vẽ lại từ kho và status GAS; ô đang có con trỏ và ô mật khẩu đang sửa giữ chữ nhờ `renderMorph`. */
-function fbmSyncPatchAccount(panel, status) {
-  if (!panel || !RENDER_INDEX.nodes[FBM_SYNC_ACCOUNT_SCHEMA.rootId]) { return false; }
-  fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.connectionCard, [fbmSyncConnectionCard(status)]);
-  fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.accountSettings, [fbmSyncAccountSettingsCard()]);
-  return true;
+function fbmSyncScreenAccount(status) {
+  return FBM_SYNC_ACCOUNT_UI.layout.screen({ connection: fbmSyncConnectionCard(status || {}), accountSettings: fbmSyncAccountSettingsCard() });
 }
 </script>
