@@ -30,6 +30,15 @@ async function testDongBaoVaGo(so) {
   hop.fbmSyncNotice('error', 'Lỗi thứ hai');
   hop.fbmSyncNotice('error', '');
   check(so, 'text rỗng thì gỡ dòng báo', [dongBao(hop), info.hidden], [[], true]);
+  // Rời màn FBM: `sidebar-info` lại là khối tóm tắt khách của form; gõ vào ô form (qua bộ nghe input chung của FBM) hay báo lỗi FBM đều không được vẽ đè lên đó.
+  hop.FBM_SYNC_CLIENT.active = false;
+  hop.NOTICES.fbmExtension = { line: 'Extension báo', blocks: [{ variant: 'error', title: 'Extension', lines: ['Extension báo'] }] };
+  info.hidden = false; info.innerHTML = 'Tóm tắt khách';
+  const o = dom.document.createElement('textarea'); o.setAttribute('data-field', 'content'); dom.root.appendChild(o);
+  dom.document.listeners.input({ target: o });
+  hop.fbmSyncNotice('error', 'Lỗi khi đã rời màn');
+  check(so, 'màn FBM không giữ khung thì gõ ở form hay báo lỗi FBM đều không vẽ đè khối tóm tắt khách',
+    [info.hidden, info.textContent], [false, 'Tóm tắt khách']);
 }
 
 async function testDuongBaoLoi(so) {

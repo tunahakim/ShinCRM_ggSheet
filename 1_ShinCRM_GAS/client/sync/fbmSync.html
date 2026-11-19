@@ -1051,7 +1051,7 @@ function fbmSyncLogClientError(error, fallback, action) {
 /** Dòng báo của màn đồng bộ (khóa `fbmClient` của `noticeSet`; vùng cảnh báo đầu màn FBM vẽ nó vì dòng đáy Sidebar ẩn khi màn FBM giữ khung). Chữ do nơi gọi đưa (của GAS hoặc lỗi gốc), không soạn ở đây; `text` rỗng thì gỡ. */
 function fbmSyncNotice(kind, text, hint) {
   noticeSet('fbmClient', text ? { line: String(text), blocks: [{ variant: kind, title: 'Đồng bộ FBM', lines: hint ? [String(text), hint] : [String(text)] }] } : null);
-  if (FBM_SYNC_CLIENT.active && typeof fbmSyncRenderShellWarning === 'function') { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); }
+  if (typeof fbmSyncRenderShellWarning === 'function') { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); }
 }
 /**
  * Cửa duy nhất báo lỗi phía trình duyệt của màn đồng bộ (lời gọi GAS hỏng, Extension vắng, cầu nối lỗi): hiện ở dòng báo và ghi Log. Không vẽ status giả: lỗi chưa tới GAS thì status GAS lần trước vẫn đúng.
