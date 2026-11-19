@@ -23,3 +23,12 @@ Phép kiểm mới `tests/cases/blockKeys.js` bắt được bốn cặp vai–k
 ### Máy chạy nền (B6): các lựa chọn tạm
 
 Tự quyết khi làm B6, chủ dự án xem lại: (1) tắt công tắc tổng hoặc lịch nền thì mọi máy tắt chuông, bật lại thì Sidebar đánh thức máy đang mở; (2) chưa giao máy nào thì không máy nào tự nhận, kể cả khi bật "Tự nhận máy nền"; (3) người dùng dừng lượt nền thì kết quả tiến trình ghi là bỏ (`dropped`), không tính lỗi để dời giờ thử lại; (4) Giữ phiên tốn hai request mỗi lần (dò phiên rồi đếm khách); (6) Sidebar mở gửi cấu hình relay không đổi thì Extension chỉ đặt lại chuông, không hỏi GAS (cấu hình mới mới hỏi); (7) Sidebar ở máy không chở lượt hỏi GAS mỗi 60 giây (dùng lại `FBM_SYNC_RUN_SILENCE_MS`); (8) máy chưa cài Extension chỉ báo trong card máy nền, không ghi Log vì không phải lỗi.
+
+## Refactor UI: bỏ chạy song song hệ cũ từ chặng 4 (chat điều phối quyết 2026-11-19, chủ dự án giao)
+
+Chọn cách ở giữa: không giữ màn chưa chuyển chạy được (được hỏng trên DEV, kể cả màn đồng bộ FBM cho tới chặng 6b), nhưng vẫn chuyển từng màn theo thứ tự và đọc code cũ làm bản yêu cầu trước khi viết lại. Lý do: bỏ được phần cầu nối và phân loại ngoại lệ (ước tiết kiệm 20–30% chặng 4–6) mà không dồn lỗi về cuối và không mất các bản vá ẩn trong code cũ. Ghi ở checklist mục "Cách điều phối". Hệ quả cần biết: trong lúc làm, muốn thử đồng bộ FBM trên DEV thì dùng bản `main`.
+
+## Refactor UI: hai ngoại lệ thêm ở chặng 3 chờ chủ dự án duyệt
+
+Trần `tests/lib/dom-gia.js` 203 → 334 dòng (trình duyệt giả cho test phải đủ giống thật để test giữ chữ khi đang gõ) và dòng cho `client/vendor/idiomorph.html` (thư viện đã được cho tải, chép nguyên, đóng vai bộ vẽ). Chat điều phối đề xuất duyệt cả hai; tạm giữ nguyên trong code.
+
