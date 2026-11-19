@@ -63,7 +63,7 @@ async function testNutXMoiThaoTac(so) {
     chuanBi(hop);
     await bam(hop);
     const c = hop.FBM_SYNC_CLIENT;
-    ghi.sau = [c.mode, c.identityAction, c.identityLastAction, c.resultsTab, c.conflictNote, (hop.fbmSyncUi().accountNotices || {}).identity || null, (hop.fbmSyncUi().accountNotices || {}).login || null];
+    ghi.sau = [c.mode, c.identityAction, c.identityLastAction, hop.fbmSyncUiValue('resultsTab'), c.conflictNote, (hop.fbmSyncUi().accountNotices || {}).identity || null, (hop.fbmSyncUi().accountNotices || {}).login || null];
     ghi.veCuoi = ghi.ve[ghi.ve.length - 1] === nen;
     ghi.dangMo = c.conflictOpening;
     return ghi;
@@ -77,7 +77,7 @@ async function testNutXMoiThaoTac(so) {
   const xungDot = await ban((hop) => {
     hop.FBM_SYNC_CLIENT.conflict = null; hop.FBM_SYNC_CLIENT.conflictOpening = false;
     hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'done', metadata: { conflictCount: 2 } });
-    hop.FBM_SYNC_CLIENT.resultsTab = 'conflict';
+    hop.screenStateUiSet('resultsTab', 'conflict');
   }, (hop) => hop.fbmSyncConflictTabLoad());
   check(so, 'Nút X: màn quay về như vừa mở và vẽ bằng status thật GAS, chỉ một lần gọi lệnh gốc (kiểm liên kết, tự điền, tab Xung đột)',
     [lienKet.goi, lienKet.sau, lienKet.veCuoi, tuDien.goi, tuDien.sau, tuDien.veCuoi, xungDot.goi, xungDot.sau, xungDot.veCuoi, xungDot.dangMo],

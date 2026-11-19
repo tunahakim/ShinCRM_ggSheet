@@ -92,9 +92,6 @@ function chay(so) {
   check(so, 'đủ mười lăm tên và đúng thứ tự bảng tài liệu 04 Phần 7 — bảng này là chỗ nhìn một phát thấy hết việc sidebar làm được',
     Object.keys(hop.ACTIONS), TEN_HANH_DONG);
 
-  check(so, '`ACTIONS_NAMES` tính từ chính bảng nên không có bản danh sách thứ hai để lệch',
-    hop.ACTIONS_NAMES, Object.keys(hop.ACTIONS));
-
   check(so, 'mọi ô trong bảng là hàm — một tên trỏ vào `undefined` hiện ra đúng dạng "bấm nút không có gì xảy ra"',
     TEN_HANH_DONG.filter((ten) => typeof hop.ACTIONS[ten] !== 'function'), []);
 

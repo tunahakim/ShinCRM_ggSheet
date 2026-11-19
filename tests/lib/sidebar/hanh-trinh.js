@@ -8,10 +8,10 @@ const { statusGas } = require('../fbm/status-gas');
 /** Chờ một vòng hẹn giờ để Promise của listener chạy xong. */
 function choVong() { return new Promise((resolve) => setTimeout(resolve, 0)); }
 
-/** Bấm qua listener `click` của tài liệu. */
+/** Bấm qua bộ phát click của khung (`sidebar-root`), như trình duyệt nổi bọt cú bấm lên gốc. */
 function bamNut(dom, target) {
-  const listener = dom.document.listeners.click;
-  if (!listener) throw new Error('Sidebar chưa đăng ký listener click.');
+  const listener = dom.root.listeners.click;
+  if (!listener) throw new Error('Sidebar chưa gắn bộ phát click.');
   listener({ target, preventDefault() {} });
 }
 
@@ -49,4 +49,13 @@ function taoHanhTrinh() {
   return { hop, dom, content, calls };
 }
 
-module.exports = { taoHanhTrinh, bamNut, doiChon, goChu, choVong, statusNghi };
+/** Nút giả mang lệnh đúng dạng bộ vẽ sinh: `data-action`, kèm `data-pick`/`data-value` khi có. */
+function nutLenh(dom, action, pick, value) {
+  const nut = dom.document.createElement('button');
+  nut.setAttribute('data-action', action);
+  if (pick !== undefined) nut.setAttribute('data-pick', pick);
+  if (value !== undefined) nut.setAttribute('data-value', String(value));
+  return nut;
+}
+
+module.exports = { taoHanhTrinh, bamNut, nutLenh, doiChon, goChu, choVong, statusNghi };

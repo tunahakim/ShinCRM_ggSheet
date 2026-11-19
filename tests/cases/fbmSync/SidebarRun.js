@@ -129,7 +129,7 @@ function testBangPhamViVaNut(so) {
     [coNut(ve(hop, content, hop.fbmSyncScreenRun, mo), 'fbm-sync-force-login'), coNut(ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'paused', runId: 'r2', message: 'FBM từ chối đăng nhập' })), 'fbm-sync-force-login')],
     [true, false]);
   const cho = { status: 'pending', count: 12, fingerprint: 'abcd1234-12' };
-  const duyet = (status) => { const nut = ve(hop, content, hop.fbmSyncScreenRun, status).querySelector('#fbm-sync-approve'); return nut ? [nut.getAttribute('data-fingerprint'), nut.disabled === true] : null; };
+  const duyet = (status) => { const nut = ve(hop, content, hop.fbmSyncScreenRun, status).querySelector('#fbm-sync-approve'); return nut ? [nut.getAttribute('data-value'), nut.disabled === true] : null; };
   check(so, 'Chấp thuận: nút hiện khi GAS báo tập chờ duyệt, mang dấu tập, mở khi không có lượt chạy và khóa khi lượt đang chạy; không có tập thì không có nút',
     [duyet(statusGas({ phase: 'paused' }, { gate: cho })), duyet(statusGas(stateDangChay(), { gate: cho })), duyet(statusGas({ phase: 'paused' }))],
     [['abcd1234-12', false], ['abcd1234-12', true], null]);

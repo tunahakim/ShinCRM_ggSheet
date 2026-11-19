@@ -15,7 +15,7 @@ async function chay(so) {
   hop.fbmSyncConfigBeginEdit('connection', { identity: Object.assign({}, lienKet), loginUsername: '' });
   const nhap = (path, value) => hop.fbmSyncConfigSetDraftValue('connection', path, value);
   hop.FBM_SYNC_CLIENT.loginStatus = { enabled: true };
-  hop.FBM_SYNC_CLIENT.subscreen = 'account';
+  hop.screenStateUiSet('subscreen', 'account');
   hop.fbmSyncSetAccountNotice = (area, level, message) => { notices.push({ area, level, message }); };
   const paintError = hop.fbmSyncReportError;
   hop.fbmSyncReportError = (error, message) => { errors.push(String(message || error || '')); return paintError(error, message); };

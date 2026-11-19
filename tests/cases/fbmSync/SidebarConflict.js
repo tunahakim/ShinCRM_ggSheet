@@ -150,11 +150,11 @@ async function testMoBanGhi(so) {
   };
   const co = await chay({ ok: true, conflict: banGhi(), status: statusGas({ phase: 'idle' }) });
   check(so, 'mở được bản ghi: màn Kết quả tab Xung đột hiện bản ghi và vẽ bằng status GAS',
-    [co.hop.FBM_SYNC_CLIENT.resultsTab, co.hop.FBM_SYNC_CLIENT.conflict.id, co.ve],
+    [co.hop.fbmSyncUiValue('resultsTab'), co.hop.FBM_SYNC_CLIENT.conflict.id, co.ve],
     ['conflict', 'CUS-1', 1]);
   const rong = await chay({ ok: true, empty: true });
   check(so, 'hết xung đột: về tab Tóm tắt và đọc lại status GAS một lần, không vẽ giả',
-    [rong.hop.FBM_SYNC_CLIENT.resultsTab, rong.hop.FBM_SYNC_CLIENT.conflict, rong.status, rong.ve],
+    [rong.hop.fbmSyncUiValue('resultsTab'), rong.hop.FBM_SYNC_CLIENT.conflict, rong.status, rong.ve],
     ['summary', null, 1, 0]);
   const hong = await chay({ ok: true });
   check(so, 'GAS không trả bản ghi mà cũng không báo hết: lỗi hợp đồng, ghi chú ngay trên màn xung đột',

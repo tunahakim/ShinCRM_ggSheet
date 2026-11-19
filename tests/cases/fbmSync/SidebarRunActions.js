@@ -2,7 +2,7 @@
 const { taoSidebarDongBo, dongBao } = require('../../lib/sidebar/bo-dong-bo');
 const { section, check, ghiLoiNap } = require('../../lib/assert');
 const { statusGas, stateDangChay } = require('../../lib/fbm/status-gas');
-const { bamNut, choVong } = require('../../lib/sidebar/hanh-trinh');
+const { bamNut, nutLenh, choVong } = require('../../lib/sidebar/hanh-trinh');
 /** Sidebar chỉ được gọi GAS qua `fbmSyncCommand`; gọi thẳng `callServer` là lỗi. */
 const CAM_GOI_THANG = () => Promise.reject(new Error('Sidebar gọi thẳng callServer, phải đi qua fbmSyncCommand'));
 
@@ -141,18 +141,21 @@ async function testChapThuan(so) {
 }
 
 async function testKhoaNutKhiDangLam(so) {
-  // Chống bấm đúp: nút khóa trên DOM tới khi việc của nó xong; mở lại không cần status. Việc của nút tự bắt lỗi nên không bao giờ từ chối.
+  // Chống bấm đúp: lệnh đang bay nằm trong `flights`, bộ vẽ tắt đúng nút đó; bấm lại khi còn bay không gửi lần hai, xong thì nút mở lại không cần status.
   const { hop, dom } = taoBo();
   hop.fbmSyncInstall();
-  let xong = null;
-  hop.fbmSyncRun = () => new Promise((resolve) => { xong = () => resolve(null); });
-  const nut = dom.document.createElement('button');
-  nut.id = 'fbm-sync-start';
-  bamNut(dom, nut);
-  const khiDang = nut.disabled;
-  xong();
+  let xong = null, goi = 0;
+  hop.fbmSyncRun = () => { goi += 1; return new Promise((resolve) => { xong = () => resolve(null); }); };
+  const nut = nutLenh(dom, 'syncRun');
+  bamNut(dom, nut); bamNut(dom, nut);
   await choVong();
-  check(so, 'nút Bắt đầu khóa trong lúc việc chạy và mở lại khi xong', [khiDang, nut.disabled], [true, false]);
+  const veNut = () => dom.document.querySelector('[data-action="syncRun"]');
+  const khiDang = [goi, Object.keys(hop.FBM_SYNC_CLIENT.flights), !!(veNut() && veNut().disabled)];
+  xong();
+  await choVong(); await choVong();
+  check(so, 'bấm đúp Bắt đầu chỉ gửi một lệnh, nút vẽ tắt trong lúc bay và mở lại khi xong',
+    [khiDang, Object.keys(hop.FBM_SYNC_CLIENT.flights), !!(veNut() && veNut().disabled)],
+    [[1, ['syncRun'], true], [], false]);
 }
 
 async function testGiuLenhTrongState(so) {

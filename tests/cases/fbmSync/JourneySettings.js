@@ -8,7 +8,7 @@ async function chay(so) {
   const { hop, dom, content, calls } = taoHanhTrinh();
   hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.statusReady = true;
-  hop.FBM_SYNC_CLIENT.subscreen = 'settings';
+  hop.screenStateUiSet('subscreen', 'settings');
   hop.FBM_SYNC_CLIENT.loginStatus = { configured: false };
   hop.FBM_SYNC_CLIENT.syncSettings = goiCaiDat({ fbm_background: { activityFullEnabled: true, activityFullMinutes: 30, detailMinutes: 60, detailCustomersPerRun: 50 } });
   hop.FBM_SYNC_CLIENT.lastStatus = statusNghi();

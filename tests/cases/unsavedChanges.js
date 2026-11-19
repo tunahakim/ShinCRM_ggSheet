@@ -8,6 +8,8 @@ const { goiCaiDat } = require('../lib/sidebar/fbm-cai-dat');
 const { section, check } = require('../lib/assert');
 
 const ROOT = path.join(__dirname, '..', '..');
+/** Ý định bấm như bộ phát click gửi cho cổng chưa lưu: tên hành động, `pick` của nút và phần tử bấm. */
+function yDinh(action, pick, target) { return { source: 'dispatch', action, payload: { pick: pick || '' }, target: target || null }; }
 function docClient(relative) { return fs.readFileSync(path.join(ROOT, '1_ShinCRM_GAS', 'client', relative), 'utf8'); }
 
 function taoBoTest() {
@@ -222,8 +224,7 @@ async function testFormVaFbm(so) {
   const provider = hop.fbmSyncConfigUnsavedProvider(), passwordState = provider.read();
   const loginDirtyState = provider.read();
   const card = bo.dom.document.createElement('div'); card.id = 'fbm-sync-connection-card-region'; bo.dom.root.appendChild(card);
-  const cancel = bo.dom.document.createElement('button'); cancel.setAttribute('data-sync-config-action', 'cancel'); cancel.setAttribute('data-sync-config-key', 'connection'); card.appendChild(cancel);
-  const save = bo.dom.document.createElement('button'); save.setAttribute('data-sync-config-action', 'save'); save.setAttribute('data-sync-config-key', 'connection'); card.appendChild(save);
+  const cancel = yDinh('syncCardCancel', 'connection'), save = yDinh('syncCardSave', 'connection');
   check(so, 'FBM connection dirty theo từng path trong kho, mật khẩu không vào bản gốc',
     [passwordState.dirty, passwordState.keys, hop.fbmSyncConfigSnapshot('connection').password, passwordState.fields, Object.keys(hop.screenStateTop().draft)],
     [true, ['connection'], undefined, ['connection.identity.username', 'connection.password'], ['fbm.connection.identity.username']]);
@@ -233,7 +234,7 @@ async function testFormVaFbm(so) {
     [markerCleanState.dirty, markerCleanState.fields],
     [false, []]);
   check(so, 'FBM chặn nút Hủy và action ngoài card nhưng cho nút Lưu cùng card',
-    [provider.canRunTarget(cancel, loginDirtyState), provider.canRunTarget(save, loginDirtyState), provider.canRunTarget(bo.dom.document.createElement('button'), loginDirtyState)],
+    [provider.canRun(cancel, loginDirtyState), provider.canRun(save, loginDirtyState), provider.canRun(yDinh('syncRun', '', bo.dom.document.createElement('button')), loginDirtyState)],
     [false, true, false]);
 
   hop.fbmSyncConfigFinishEdit('connection');
@@ -406,17 +407,16 @@ function testFbmAdapterUseCaseMatrix(so) {
 
   const provider = hop.fbmSyncConfigUnsavedProvider(), state = { editing: true, editingKey: 'connection', dirty: false };
   const card = bo.dom.document.createElement('div'); card.id = 'fbm-sync-connection-card-region'; bo.dom.root.appendChild(card);
-  const inside = bo.dom.document.createElement('button'); card.appendChild(inside);
-  const save = bo.dom.document.createElement('button'); save.setAttribute('data-sync-config-action', 'save'); save.setAttribute('data-sync-config-key', 'connection'); card.appendChild(save);
-  const cancel = bo.dom.document.createElement('button'); cancel.setAttribute('data-sync-config-action', 'cancel'); cancel.setAttribute('data-sync-config-key', 'connection'); card.appendChild(cancel);
-  const outside = bo.dom.document.createElement('button'); bo.dom.root.appendChild(outside);
-  const screen = bo.dom.document.createElement('button'); screen.setAttribute('data-sync-screen', 'settings');
-  check(so, 'FBM adapter phân biệt nội bộ, cancel sạch, save, màn hình và target rỗng',
-    [provider.canRunTarget(inside, state), provider.canRunTarget(cancel, state), provider.canRunTarget(save, state), provider.canRunTarget(outside, state), provider.canRunTarget(screen, state), provider.canRunTarget(null, state)],
-    [true, true, true, false, false, false]);
+  const insideButton = bo.dom.document.createElement('button'); card.appendChild(insideButton);
+  const outsideButton = bo.dom.document.createElement('button'); bo.dom.root.appendChild(outsideButton);
+  const inside = yDinh('syncLoginTest', '', insideButton), save = yDinh('syncCardSave', 'login'), cancel = yDinh('syncCardCancel', 'identity');
+  const outside = yDinh('syncRun', '', outsideButton), screen = yDinh('syncScreen', 'login-policy', insideButton);
+  check(so, 'FBM adapter phân biệt nội bộ, cancel sạch, save (kể cả tên cũ của thẻ), đổi màn từ trong thẻ, ô nháp của thẻ và target rỗng',
+    [provider.canRun(inside, state), provider.canRun(cancel, state), provider.canRun(save, state), provider.canRun(outside, state), provider.canRun(screen, state), provider.canRun(yDinh('syncSet', 'fbm.connection.identity.username'), state), provider.canRun(yDinh('syncSet', 'fbm.module.enabled'), state), provider.canRun(null, state)],
+    [true, true, true, false, false, true, false, false]);
   state.dirty = true;
   check(so, 'cancel cùng connection chỉ bị chặn khi thật sự dirty',
-    [provider.canRunTarget(cancel, state), provider.canRunTarget(save, state)],
+    [provider.canRun(cancel, state), provider.canRun(save, state)],
     [false, true]);
 }
 
@@ -424,26 +424,28 @@ async function testAllFbmSurfaceActionMatrix(so) {
   const bo = taoBoTest(), hop = khungFbm(bo, { syncSettings: goiCaiDat() });
   const keys = ['connection', 'accountSettings', 'module', 'relay', 'extension', 'background', 'loginPolicy'];
   const provider = hop.fbmSyncConfigUnsavedProvider();
-  const outside = bo.dom.document.createElement('button'); bo.dom.root.appendChild(outside);
+  const outsideButton = bo.dom.document.createElement('button'); bo.dom.root.appendChild(outsideButton);
+  const outside = yDinh('syncRun', '', outsideButton);
   const targets = [
     outside,
-    Object.assign(bo.dom.document.createElement('button'), { id: 'fbm-sync-module-menu' }),
-    Object.assign(bo.dom.document.createElement('button'), { id: 'fbm-sync-back' }),
-    Object.assign(bo.dom.document.createElement('button'), { id: 'fbm-sync-open-login-policy' }),
-    (() => { const node = bo.dom.document.createElement('button'); node.setAttribute('data-sync-screen', 'settings'); return node; })(),
-    (() => { const node = bo.dom.document.createElement('button'); node.setAttribute('data-sync-results-tab', 'summary'); return node; })(),
-    (() => { const node = bo.dom.document.createElement('button'); node.setAttribute('data-sync-page', 'log:1'); return node; })()
+    yDinh('syncSet', 'navOpen', outsideButton),
+    yDinh('syncClose', '', outsideButton),
+    yDinh('syncMaster', '', outsideButton),
+    yDinh('syncScreen', 'login-policy', outsideButton),
+    yDinh('syncScreen', '', outsideButton),
+    yDinh('syncSet', 'resultsTab', outsideButton),
+    yDinh('syncSet', 'page.log', outsideButton)
   ];
   const outsideAllowed = [];
   for (const key of keys) {
     hop.fbmSyncConfigStartEdit(key);
     const card = bo.dom.document.createElement('div'); card.id = hop.FBM_SYNC_CONFIG_UNSAVED_CARDS[key]; bo.dom.root.appendChild(card);
     const state = provider.read();
-    outsideAllowed.push({ key, clean: !state.dirty, targets: targets.map((target) => provider.canRunTarget(target, state)) });
+    outsideAllowed.push({ key, clean: !state.dirty, targets: targets.map((target) => provider.canRun(target, state)) });
     check(so, 'surface ' + key + ' sạch vẫn khóa toàn bộ action ngoài card',
       [state.editingKey, state.dirty, outsideAllowed[outsideAllowed.length - 1].targets.some(Boolean)],
       [key, false, false]);
-    const blocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: outside }, () => {});
+    const blocked = hop.unsavedChangesGuardTransition(outside, () => {});
     check(so, 'surface ' + key + ' sạch vẫn mở modal qua coordinator',
       [blocked, hop.UNSAVED_CHANGES.dialogOpen],
       [true, true]);
@@ -475,7 +477,7 @@ async function testAllFbmSurfaceActionMatrix(so) {
       goVaoThe(hop, key, path, 'save-original', 'save-value');
     }
     let pendingCalls = 0;
-    const blocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: outside }, () => { pendingCalls += 1; });
+    const blocked = hop.unsavedChangesGuardTransition(outside, () => { pendingCalls += 1; });
     hop.unsavedChangesResolve('save');
     await new Promise((resolve) => setImmediate(resolve));
     check(so, 'surface ' + key + ' save thành công kết thúc edit và chạy action chờ',
@@ -497,20 +499,19 @@ async function testAllFbmSurfaceActionMatrix(so) {
     const field = bo.dom.document.createElement('input'); field.id = fieldId; bo.dom.root.appendChild(field);
     goVaoThe(hop, key, path, 'original', 'changed');
     const dirtyState = provider.read();
-    const blocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: outside }, () => {});
+    const blocked = hop.unsavedChangesGuardTransition(outside, () => {});
     dirtyResults.push({ key, blocked, dirty: dirtyState.dirty, highlighted: field.getAttribute('data-unsaved-changed') === '1' && hop.UNSAVED_CHANGES.dialogOpen });
     hop.unsavedChangesResolve('continue');
     check(so, 'surface ' + key + ' dirty tô màu và giữ action ngoài',
       [blocked, dirtyState.dirty, field.classList.contains('shin-field-changed'), hop.fbmSyncConfigIsEditing(key)],
       [true, true, true, true]);
-    const cancel = bo.dom.document.createElement('button'); cancel.setAttribute('data-sync-config-action', 'cancel'); cancel.setAttribute('data-sync-config-key', key); const cancelCard = bo.dom.document.createElement('div'); cancelCard.id = hop.FBM_SYNC_CONFIG_UNSAVED_CARDS[key]; cancelCard.appendChild(cancel); bo.dom.root.appendChild(cancelCard);
-    const cancelBlocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: cancel }, () => {});
+    const cancelBlocked = hop.unsavedChangesGuardTransition(yDinh('syncCardCancel', key), () => {});
     hop.unsavedChangesResolve('discard');
     await new Promise((resolve) => setImmediate(resolve));
     check(so, 'surface ' + key + ' discard thoát edit và xóa màu',
       [cancelBlocked, hop.fbmSyncConfigIsEditing(key), field.classList.contains('shin-field-changed'), hop.UNSAVED_CHANGES.provider],
       [true, false, false, null]);
-    field.remove(); cancelCard.remove();
+    field.remove();
   }
   check(so, 'mọi surface có field đều chạy đủ nhánh dirty/Continue/Discard',
     [dirtyResults.length, dirtyResults.every((item) => item.blocked && item.dirty && item.highlighted)],
@@ -552,11 +553,7 @@ function testHopDongTichHop(so) {
     docClient('save/saveFlow.html').indexOf("action === 'saveForm'") >= 0,
     docClient('save/saveFlow.html').indexOf("action === 'cancelForm'") >= 0
   ], [true, true, true, true]);
-  check(so, 'dispatcher FBM giữ action chờ trong ActionCoordinator trước khi chạy target', [
-    fbm.indexOf('unsavedChangesGuardTransition') >= 0,
-    fbm.indexOf('function fbmSyncDispatchClickTarget(') >= 0,
-    fbm.indexOf('document.addEventListener(\'change\'') > fbm.indexOf('function fbmSyncDispatchClickTarget(')
-  ], [true, true, true]);
+  check(so, 'FBM không có tai nghe click riêng: mọi nút FBM đi qua bộ phát chung nên cổng chưa lưu luôn được hỏi', [fbm.indexOf("addEventListener('click'") < 0, docClient('sync/fbmSyncActions.html').indexOf('ACTIONS.syncSet') >= 0], [true, true]);
   check(so, 'editor có mapping dirty cho đủ surface và giữ password ngoài snapshot', [
     ['connection:', 'accountSettings:', 'module:', 'relay:', 'extension:', 'background:', 'loginPolicy:'].every((key) => editor.indexOf(key) >= 0),
     editor.indexOf("path === 'password'") >= 0
@@ -564,13 +561,13 @@ function testHopDongTichHop(so) {
   check(so, 'editor chỉ cho một khối ở chế độ sửa và nút sửa login đi qua cổng chung', [
     editor.indexOf('function fbmSyncConfigEditingKey()') >= 0,
     editor.indexOf('if (activeKey && activeKey !== key) { return false; }') >= 0,
-    fbm.indexOf("if (fbmSyncConfigStartEdit('login'))") >= 0,
+    docClient('sync/fbmSyncActions.html').indexOf('if (fbmSyncConfigStartEdit(key))') >= 0,
     !editor.includes('loginEditMode') && !fbm.includes('loginEditMode')
   ], [true, true, true, true]);
   check(so, 'mọi dispatch dùng một ActionCoordinator và provider có adapter canRun', [
     dispatch.indexOf('unsavedChangesGuardTransition') >= 0,
     !dispatch.includes('unsavedChangesGuardCore'),
-    fbm.indexOf('unsavedChangesGuardTransition') >= 0,
+    !fbm.includes('unsavedChangesGuardTransition'),
     !fbm.includes('unsavedChangesGuardFbmTarget'),
     guard.indexOf('function unsavedChangesRegisterSurface') >= 0,
     guard.indexOf('function unsavedChangesGuardTransition') >= 0,

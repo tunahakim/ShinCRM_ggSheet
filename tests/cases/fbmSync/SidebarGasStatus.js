@@ -12,7 +12,7 @@ function dung(subscreen) {
   hop.noticeSet = (key, value) => { notices[key] = value; };
   hop.callServer = () => Promise.reject(new Error('Sidebar gọi thẳng callServer, phải đi qua fbmSyncCommand'));
   hop.fbmSyncCommand = (name, payload) => { calls.push([name, payload]); return Promise.resolve({ ok: true }); };
-  hop.FBM_SYNC_CLIENT.subscreen = subscreen;
+  hop.screenStateUiSet('subscreen', subscreen);
   hop.FBM_SYNC_CLIENT.statusReady = true;
   return { hop, dom, content, notices, calls };
 }

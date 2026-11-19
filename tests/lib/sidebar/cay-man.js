@@ -52,10 +52,10 @@ function cayDongBo() {
     ve('tai-khoan', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenAccount(rai)]))
   ];
   ['summary', 'errors', 'log', 'audit', 'conflict'].forEach((tab) => {
-    hop.FBM_SYNC_CLIENT.resultsTab = tab;
+    hop.screenStateUiSet('resultsTab', tab);
     ra.push(ve('ket-qua-' + tab, () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenResults(rai)])));
   });
-  hop.FBM_SYNC_CLIENT.resultsTab = 'summary';
+  hop.screenStateUiSet('resultsTab', 'summary');
   ra.push(ve('cai-dat', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenSettings(rai)])));
   ra.push(ve('khung', () => hop.fbmSyncRenderShell(rai)));
   Object.assign(hop.FBM_SYNC_CLIENT, { conflict: { entity: 'customer', id: 'CUS-1', snapshot: { old: {} }, fields: [{ field: 'phone', localField: 'phone', left: '1', right: '2', editable: true }] }, conflictChoices: {}, conflictDraft: {}, conflictInvalid: {}, conflictSheetChanged: {} });

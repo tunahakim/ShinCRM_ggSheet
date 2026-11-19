@@ -123,7 +123,7 @@ async function testHeaderVaMenu(so) {
     [shellHeader[0].elements[1].className.indexOf('shin-header-title') >= 0],
     [true]);
 
-  hop.FBM_SYNC_CLIENT.subscreen = 'run';
+  hop.screenStateUiSet('subscreen', 'run');
   hop.FBM_SYNC_CLIENT.statusReady = false;
   hop.fbmSyncRenderInitial();
   check(so, 'mở FBM vẽ ngay khung Chạy đồng bộ trước snapshot GAS',
@@ -149,7 +149,7 @@ function testVungBaoDauMan(so) {
     [mau.usernameMismatch, info.hidden, info.textContent.indexOf(hop.FBM_SYNC_ACCOUNT_SCHEMA.connection.usernameMismatchBanner) >= 0],
     [true, false, true]);
   ['run', 'account', 'results', 'settings'].forEach((man) => {
-    hop.FBM_SYNC_CLIENT.subscreen = man;
+    hop.screenStateUiSet('subscreen', man);
     hop.fbmSyncRenderShell(mau);
     check(so, 'cảnh báo username lệch giữ nguyên khi chuyển màn ' + man, info.hidden, false);
   });
@@ -170,7 +170,7 @@ function testVungBaoDauMan(so) {
     [1, true]);
   hop.fbmSyncRenderShell(statusGas({ phase: 'idle' }));
   check(so, 'không có gì để báo thì vùng báo ẩn', info.hidden, true);
-  hop.FBM_SYNC_CLIENT.subscreen = 'run';
+  hop.screenStateUiSet('subscreen', 'run');
   hop.fbmSyncPaint(statusGas({ phase: 'idle' }));
   check(so, 'vẽ lại bằng status sạch thì thân màn vẫn là màn Chạy',
     content.getAttribute('data-fbm-sync-screen'),

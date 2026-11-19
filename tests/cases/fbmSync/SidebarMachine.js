@@ -88,7 +88,7 @@ async function chay(so) {
   f.hop.fbmSyncMachineNotice({ phase: 'running' });
   f.hop.fbmSyncMachineNotice({ backgroundMachine: MAY_NEN });
   check(so, 'Lời báo máy nền của GAS: màn Chạy hiện kèm nút mở thẳng khối máy nền ở Cài đặt; thông báo chung đặt khi có, giữ nguyên khi status không mang khối máy nền, bỏ khi GAS hết báo', [
-    runBlocks.indexOf(im.notice.text) >= 0, runBlocks.indexOf('"sync-settings-target":"machine"') >= 0, JSON.stringify(f.hop.fbmSyncRunMachineBlocks({ backgroundMachine: MAY_NEN })),
+    runBlocks.indexOf(im.notice.text) >= 0, /"pick":"machine"/.test(runBlocks), JSON.stringify(f.hop.fbmSyncRunMachineBlocks({ backgroundMachine: MAY_NEN })),
     f.notices.map((item) => [item[0], item[1] && item[1].line])
   ], [true, true, '[]', [['fbmBackgroundMachine', im.notice.text], ['fbmBackgroundMachine', null]]]);
 

@@ -7,7 +7,7 @@ const { statusGas } = require('../../lib/fbm/status-gas');
 function taoBo() {
   const bo = taoSidebarDongBo();
   const { hop } = bo;
-  hop.FBM_SYNC_CLIENT.subscreen = 'account';
+  hop.screenStateUiSet('subscreen', 'account');
   hop.fbmSyncPaint = () => undefined;
   hop.callServer = () => Promise.reject(new Error('Sidebar gọi thẳng callServer, phải đi qua fbmSyncCommand'));
   hop.fbmSyncExtensionRpc = (action) => Promise.resolve(action === 'CRM_FBM_MACHINE_ID' ? { machineId: 'may-A' } : { accepted: true });

@@ -1,12 +1,12 @@
 /** Hành trình người dùng trên màn Chạy và Tài khoản của Sidebar Đồng bộ FBM: thao tác qua listener thật, kiểm lệnh gửi GAS và thứ người dùng thấy. */
 const { section, check } = require('../../lib/assert');
 const { statusGas, stateDangChay } = require('../../lib/fbm/status-gas');
-const { taoHanhTrinh, bamNut, doiChon, choVong, statusNghi } = require('../../lib/sidebar/hanh-trinh');
+const { taoHanhTrinh, bamNut, nutLenh, doiChon, choVong, statusNghi } = require('../../lib/sidebar/hanh-trinh');
 
 async function chay(so) {
   section('FBM sync — hành trình người dùng: màn Chạy, menu, công tắc tổng, Tài khoản');
   const { hop, dom, content, calls } = taoHanhTrinh();
-  hop.FBM_SYNC_CLIENT.subscreen = 'run';
+  hop.screenStateUiSet('subscreen', 'run');
   hop.fbmSyncPaint(statusNghi());
   const runNode = content.children[0];
   hop.fbmSyncPaint(statusGas(stateDangChay({ runId: 'run-snapshot', counts: { completed: 3, succeeded: 2 } })));
@@ -15,11 +15,9 @@ async function chay(so) {
     [true, true]);
 
   ['run', 'account', 'results', 'settings'].forEach((screen) => {
-    const button = dom.document.createElement('button');
-    button.setAttribute('data-sync-screen', screen);
-    bamNut(dom, button);
+    bamNut(dom, nutLenh(dom, 'syncScreen', '', screen));
     check(so, 'menu mo dung man hinh ' + screen,
-      [hop.FBM_SYNC_CLIENT.subscreen, content.getAttribute('data-fbm-sync-screen')],
+      [hop.fbmSyncUiValue('subscreen'), content.getAttribute('data-fbm-sync-screen')],
       [screen, screen]);
   });
   const menu = dom.document.getElementById('fbm-sync-module-menu');
@@ -35,8 +33,7 @@ async function chay(so) {
   hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.statusReady = true;
 
-  const master = dom.document.createElement('button');
-  master.id = 'fbm-sync-master-switch';
+  const master = nutLenh(dom, 'syncMaster');
   const callsBeforeMaster = calls.length;
   bamNut(dom, master);
   await choVong();
@@ -48,21 +45,23 @@ async function chay(so) {
     ['set_master']);
 
   hop.FBM_SYNC_CLIENT.lastStatus = statusNghi();
-  hop.FBM_SYNC_CLIENT.subscreen = 'run';
+  hop.screenStateUiSet('subscreen', 'run');
   const selectedModes = [];
   hop.fbmSyncRun = (mode) => { selectedModes.push(mode); return Promise.resolve({ ok: true }); };
-  ['check', 'read', 'push', 'write'].forEach((mode) => {
+  // Lệnh Chạy khóa theo tên khi đang bay, nên mỗi lần bấm chờ lệnh trước xong như người dùng thật.
+  for (const mode of ['check', 'read', 'push', 'write']) {
     hop.fbmSyncPaint(statusNghi());
     const select = dom.document.getElementById('fbm-sync-mode');
     select.value = mode;
     doiChon(dom, select);
     bamNut(dom, dom.document.getElementById('fbm-sync-start'));
-  });
+    await choVong();
+  }
   check(so, 'nguoi dung chon bon loai dong bo thi Sidebar gui dung mode da chon',
     selectedModes,
     ['check', 'read', 'push', 'write']);
 
-  hop.FBM_SYNC_CLIENT.subscreen = 'run';
+  hop.screenStateUiSet('subscreen', 'run');
   const awaiting = statusGas({ phase: 'paused' }, { gate: { status: 'pending', count: 12, fingerprint: 'abcd1234-12' } });
   const approved = [];
   hop.fbmSyncApprovePush = (fingerprint) => { approved.push(fingerprint); return Promise.resolve({ ok: true }); };
@@ -77,7 +76,7 @@ async function chay(so) {
     [approved, cancelled],
     [['abcd1234-12'], 1]);
 
-  hop.FBM_SYNC_CLIENT.subscreen = 'account';
+  hop.screenStateUiSet('subscreen', 'account');
   hop.FBM_SYNC_CLIENT.lastStatus = statusNghi();
   hop.fbmSyncPaint(statusNghi());
   bamNut(dom, dom.document.getElementById(hop.fbmSyncConfigActionId('connection', 'edit')));
@@ -91,18 +90,18 @@ async function chay(so) {
   hop.fbmSyncConfigCancelEdit('connection');
   bamNut(dom, dom.document.getElementById('fbm-sync-open-login-policy'));
   check(so, 'nút Cài đặt đăng nhập tự động mở đúng màn hình Cài đặt phiên',
-    [hop.FBM_SYNC_CLIENT.subscreen, content.getAttribute('data-fbm-sync-screen'), !!dom.document.getElementById('fbm-sync-login-policy-card-region')],
+    [hop.fbmSyncUiValue('subscreen'), content.getAttribute('data-fbm-sync-screen'), !!dom.document.getElementById('fbm-sync-login-policy-card-region')],
     ['settings', 'settings', true]);
-  const accountScreenButton = dom.document.createElement('button'); accountScreenButton.setAttribute('data-sync-screen', 'account'); bamNut(dom, accountScreenButton);
+  bamNut(dom, nutLenh(dom, 'syncScreen', '', 'account'));
   const accountActions = [];
   hop.fbmSyncAutoFill = () => { accountActions.push('autofill'); return Promise.resolve(null); };
   hop.fbmSyncCheckIdentity = () => { accountActions.push('check'); return Promise.resolve(null); };
   hop.fbmSyncSaveConnection = () => { accountActions.push('save-connection'); return Promise.resolve(null); };
   hop.fbmSyncTestLogin = () => { accountActions.push('test-login'); return Promise.resolve(null); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-connection-edit'));
-  hop.fbmSyncConfigFinishEdit('connection');
+  hop.fbmSyncConfigFinishEdit('connection'); hop.fbmSyncDraw();
   bamNut(dom, dom.document.getElementById('fbm-sync-config-connection-edit'));
-  ['fbm-sync-probe-identity', 'fbm-sync-check-identity', 'fbm-sync-login-test', 'fbm-sync-config-connection-save'].forEach((id) => bamNut(dom, dom.document.getElementById(id)));
+  for (const id of ['fbm-sync-probe-identity', 'fbm-sync-check-identity', 'fbm-sync-login-test', 'fbm-sync-config-connection-save']) { bamNut(dom, dom.document.getElementById(id)); await choVong(); }
   check(so, 'tai khoan FBM gui dung tung thao tac sau khi ket thuc surface connection truoc',
     accountActions,
     ['autofill', 'check', 'test-login', 'save-connection']);
