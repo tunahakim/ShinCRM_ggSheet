@@ -16,7 +16,7 @@ function fbmSyncDraftToggle(id, card, path, pressed, ariaLabel, disabled) {
   return StandaloneControl({ id: id, kind: 'toggle', pressed: pressed, className: pressed ? FBM_SYNC_SETTINGS_UI.classes.toggleOn : FBM_SYNC_SETTINGS_UI.classes.toggleOff, action: 'syncSet', pick: fbmSyncConfigFieldPath(card, path), disabled: disabled === undefined ? fbmSyncConfigControlDisabled(card, path) : disabled, ariaLabel: ariaLabel });
 }
 function fbmSyncSettingsNoticeBlocks(scope, fallback) {
-  var notice = (fbmSyncUi().settingsNotices || {})[scope] || fallback, message = notice && notice.message;
+  var notice = fallback, message = notice && notice.message;
   var corrupt = fbmSyncCorruptBlocks((FBM_SYNC_CONFIG_CARDS[scope === 'login' ? 'loginPolicy' : scope] || {}).sections || []);
   if (!message) { return corrupt; }
   return [Notice({ level: notice.kind, text: String(message) })].concat(corrupt);
@@ -30,11 +30,6 @@ function fbmSyncCorruptBlocks(sections) {
     blocks.push(Button({ id: schema.resetIdPrefix + item.section, label: schema.reset, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(), action: 'syncResetSection', pick: item.section }));
   });
   return blocks;
-}
-function fbmSyncSetSettingsNotice(scope, kind, message) {
-  var allowed = ['module', 'relay', 'extension', 'background', 'machine', 'login'];
-  if (allowed.indexOf(scope) < 0) { return null; }
-  return fbmSyncCardNoticeSet('settingsNotices', scope, { kind: kind || 'info', message: String(message || '') });
 }
 /** Chữ của lượt nền (GAS đánh dấu bằng `origin`) hiện ở card lịch nền để người dùng thấy lịch vừa chạy gì. */
 function fbmSyncSettingsSchedulerNotice(status) {

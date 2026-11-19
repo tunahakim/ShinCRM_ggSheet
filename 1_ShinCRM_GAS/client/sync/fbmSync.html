@@ -83,26 +83,12 @@ function fbmSyncApplyIdentityProbeDraft(status) {
   Object.keys(values).forEach(function (name) { if (values[name]) { fbmSyncConfigSetDraftValue('connection', 'identity.' + name, values[name]); } });
   return true;
 }
-/** Thông báo thao tác chỉ là trạng thái hiển thị cục bộ, không chứa bí mật hoặc quyết định nghiệp vụ. */
-function fbmSyncSetAccountNotice(scope, kind, message, lines) {
-  var name = scope === 'identity' ? 'identity' : scope === 'accountSettings' ? 'accountSettings' : 'login';
-  return fbmSyncCardNoticeSet('accountNotices', name, { kind: kind || 'info', message: String(message || ''), lines: (lines || []).map(String) });
-}
 /** Trạng thái thuần giao diện của khung `sync` (màn con, menu, thẻ kết quả, trang `page.<loại>`, dòng báo thẻ); màn FBM đóng thì khung mất, mở lại về mặc định. */
 var FBM_SYNC_UI_DEFAULTS = { subscreen: 'run', navOpen: false, resultsTab: 'summary' };
 function fbmSyncUi() { return screenStateIsSync() ? screenStateTop().ui : {}; }
 function fbmSyncUiValue(key) { var ui = fbmSyncUi(); return Object.prototype.hasOwnProperty.call(ui, key) ? ui[key] : key.indexOf('page.') === 0 ? 0 : FBM_SYNC_UI_DEFAULTS[key]; }
 /** Màn FBM đã đóng thì không còn màn để giữ trạng thái giao diện nên bỏ qua. */
 function fbmSyncUiSet(key, value) { if (screenStateIsSync()) { screenStateUiSet(key, value); } }
-/** Dòng báo của thẻ là dữ liệu ở `ui` của khung `sync`, vẽ cùng lượt; màn FBM đã đóng thì khung mất và dòng báo bỏ theo (lỗi vẫn đi `fbmSyncReportError`). */
-function fbmSyncCardNoticeSet(group, scope, notice) {
-  if (!screenStateIsSync()) { return null; }
-  var notices = Object.assign({}, fbmSyncUi()[group]);
-  notices[scope] = notice;
-  screenStateUiSet(group, notices);
-  fbmSyncDraw();
-  return notice;
-}
 /** Nạp cấu hình đăng nhập GAS trả. Extension chỉ giữ khóa giải mã, không giữ tên đăng nhập; tên đã lưu đọc được hay không do GAS quyết ở `status.usernameDisplay`. */
 function fbmSyncApplyLoginStatus(login) {
   return Promise.resolve(login).then(function (login) {
@@ -148,7 +134,7 @@ function fbmSyncLoginPasswordEnterDraft(input) {
   if (input.value === FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) { input.value = ''; }
   input.placeholder = FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder;
   FBM_SYNC_CLIENT.loginPasswordMode = 'draft';
-  fbmSyncClearAccountNotice('login');
+  noticeZoneClear('account.login');
   return true;
 }
 function fbmSyncSyncLoginPasswordState() {
@@ -272,10 +258,9 @@ function fbmSyncConfigureRelay() {
 function fbmSyncRelayFailed(error) {
   // Người dùng chọn giữ Sheet cũ không phải lỗi; lựa chọn đã ghi Log ở GAS, chỉ cần nói rõ ở màn cài đặt.
   if (error && error.code === 'RELAY_SPREADSHEET_KEPT') {
-    if (typeof fbmSyncSetSettingsNotice === 'function') { fbmSyncSetSettingsNotice('relay', 'info', error.message); }
+    noticeZoneSet('settings.relay', 'info', error.message);
     return null;
   }
-  if (typeof fbmSyncSetSettingsNotice === 'function') { fbmSyncSetSettingsNotice('relay', 'error', 'Không gửi được cấu hình kết nối tới Extension: ' + String(error && error.message || error)); }
   fbmSyncReportError(error, 'Không gửi được cấu hình kết nối tới Extension.');
   return null;
 }
@@ -408,9 +393,8 @@ function fbmSyncInstall() {
     // Chữ gõ vào ô thẻ đã được bộ nghe chung ghi vào kho theo `data-field`; ở đây chỉ còn việc phụ theo thẻ của ô.
     var field = String(target && target.getAttribute && target.getAttribute('data-field') || ''), name = field.split('.').pop();
     if (field.indexOf('fbm.connection.') === 0) { FBM_SYNC_CLIENT.pendingLoginEnvelope = null; }
-    if (field === fbmSyncConfigFieldPath('connection', 'loginUsername')) { fbmSyncClearAccountNotice('login'); fbmSyncScheduleLoginPasswordState(); }
-    if (id === 'fbm-login-password') { FBM_SYNC_CLIENT.pendingLoginEnvelope = null; if (target.value !== FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) { FBM_SYNC_CLIENT.loginPasswordMode = 'draft'; } fbmSyncClearAccountNotice('login'); }
-    if (typeof fbmSyncRenderShellWarning === 'function') { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); }
+    if (field === fbmSyncConfigFieldPath('connection', 'loginUsername')) { noticeZoneClear('account.login'); fbmSyncScheduleLoginPasswordState(); }
+    if (id === 'fbm-login-password') { FBM_SYNC_CLIENT.pendingLoginEnvelope = null; if (target.value !== FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) { FBM_SYNC_CLIENT.loginPasswordMode = 'draft'; } noticeZoneClear('account.login'); }
   });
   document.addEventListener('focusin', function (event) { if (event.target && event.target.id === 'fbm-login-password') { fbmSyncLoginPasswordEnterDraft(event.target); } });
   document.addEventListener('focusout', function (event) { if (event.target && event.target.id === 'fbm-login-password') { fbmSyncBlurLoginPassword(event.target); } });
@@ -595,10 +579,6 @@ function fbmSyncStatusReceived(data) {
 function fbmSyncDriveFailure(result, fallback) {
   var status = result && result.status || {};
   return Object.assign(new Error(String(result && (result.error || result.message || status.lastError || result.code) || fallback)), { code: String(result && result.code || ''), status: status });
-}
-function fbmSyncClearAccountNotice(scope) {
-  var name = scope === 'identity' ? 'identity' : scope === 'accountSettings' ? 'accountSettings' : 'login';
-  fbmSyncCardNoticeSet('accountNotices', name, null);
 }
 /** Lấy status một lần, không tạo vòng polling khi không chạy. */
 /** Phiếu lấy ngay trước mỗi lời gọi GAS sẽ trả status (hỏi trạng thái hoặc thao tác đổi state): chụp lượt mở và số thứ tự lời gọi, để status về muộn không vẽ đè status mới hơn. */
@@ -805,26 +785,20 @@ function fbmSyncLogClientError(error, fallback, action) {
     return { ok: false, code: 'GAS_LOG_FAILED', message: 'Không ghi được Log lên GAS: ' + String(logError && logError.message || logError) };
   });
 }
-/** Dòng báo của màn đồng bộ (khóa `fbmClient` của `noticeSet`; vùng cảnh báo đầu màn FBM vẽ nó vì dòng đáy Sidebar ẩn khi màn FBM giữ khung). Chữ do nơi gọi đưa (của GAS hoặc lỗi gốc), không soạn ở đây; `text` rỗng thì gỡ. */
+/** Dòng báo của màn đồng bộ (khóa `fbmClient` của `noticeSet`, hiện ở dòng đáy chung). Chữ do nơi gọi đưa (của GAS hoặc lỗi gốc), không soạn ở đây; `text` rỗng thì gỡ. */
 function fbmSyncNotice(kind, text, hint) {
   noticeSet('fbmClient', text ? { line: String(text), blocks: [{ variant: kind, title: 'Đồng bộ FBM', lines: hint ? [String(text), hint] : [String(text)] }] } : null);
-  if (typeof fbmSyncRenderShellWarning === 'function') { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); }
 }
 /**
  * Lỗi phía trình duyệt của màn đồng bộ (lời gọi GAS hỏng, Extension vắng, cầu nối lỗi) đi qua `errorReport` (khóa `fbmClient`, kênh Log `fbm`). Không vẽ status giả: lỗi chưa tới GAS thì status GAS lần trước vẫn đúng.
- * Màn Tài khoản đang mở thì báo thêm ở thẻ đang thao tác để lỗi nằm cạnh nút vừa bấm.
  */
 function fbmSyncReportError(error, fallback, action) {
-  var reason = String(error && error.message || error || fallback || 'Thao tác đồng bộ thất bại.');
-  if (fbmSyncUiValue('subscreen') === 'account' && typeof fbmSyncSetAccountNotice === 'function') {
-    fbmSyncSetAccountNotice(FBM_SYNC_CLIENT.identityAction ? 'identity' : 'login', 'error', reason);
-  }
-  return errorReport(error, { key: 'fbmClient', fallback: fallback, action: action || 'sidebar_error', redraw: function () { fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {}); } }).then(function () { return null; });
+  return errorReport(error, { key: 'fbmClient', fallback: fallback, action: action || 'sidebar_error' }).then(function () { return null; });
 }
 function fbmSyncCheckIdentity() {
   var identityTarget = fbmSyncIdentityActionValues();
   if (!identityTarget.spreadsheetId || !identityTarget.userId || !identityTarget.username || !identityTarget.accountName) {
-    fbmSyncSetAccountNotice('identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi kiểm tra liên kết.');
+    noticeZoneSet('account.identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi kiểm tra liên kết.');
     return Promise.resolve(null);
   }
   FBM_SYNC_CLIENT.identityAction = 'check';
@@ -838,7 +812,7 @@ function fbmSyncCheckIdentity() {
     // Câu và dòng kết quả do GAS dựng (`identityResult`).
     var result = value && value.status && value.status.identityResult;
     if (!result) { throw fbmSyncDriveFailure(value, 'Không bắt đầu được kiểm tra liên kết.'); }
-    fbmSyncSetAccountNotice('identity', result.tone, result.text, result.lines);
+    noticeZoneSet('account.identity', result.tone, result.text, result.lines);
     return fbmSyncLoadIdentityStatus().then(function () { return value; });
   }).catch(function (error) {
     FBM_SYNC_CLIENT.identityAction = 'check';
@@ -864,26 +838,27 @@ function fbmSyncProbeIdentity() {
 }
 /** Tự điền thẻ Liên kết từ lượt lấy nhận diện: lượt GAS lỗi thì câu lỗi là của GAS (`lastError`), lượt xong mà thiếu ô thì báo ở thẻ; không vẽ status giả. */
 function fbmSyncAutoFill() {
-  fbmSyncSetAccountNotice('identity', 'pending', 'Đang tự động điền thông tin tài khoản FBM...');
+  noticeZoneSet('account.identity', 'pending', 'Đang tự động điền thông tin tài khoản FBM...');
   return fbmSyncProbeIdentity().then(function (value) {
-    if (!value || value.code === 'SYNC_BACKGROUND_SKIPPED') { return value; }
+    // Lượt hỏng đã báo ở `fbmClient`; dòng "đang điền" không được ở lại làm thông báo treo.
+    if (!value || value.code === 'SYNC_BACKGROUND_SKIPPED') { noticeZoneClear('account.identity'); return value; }
     var status = value.status, probe = status.metadata && status.metadata.identityProbe || {};
     if (value.ok === false || status.phase === 'error') {
-      fbmSyncSetAccountNotice('identity', 'error', fbmSyncDriveFailure(value, FBM_SYNC_ACCOUNT_SCHEMA.identity.messages.probeError).message);
+      noticeZoneSet('account.identity', 'error', fbmSyncDriveFailure(value, FBM_SYNC_ACCOUNT_SCHEMA.identity.messages.probeError).message);
       return value;
     }
     if (!probe.spreadsheetId || !probe.userId || !probe.username || !probe.accountName) {
-      fbmSyncSetAccountNotice('identity', 'error', 'Không đọc đủ Spreadsheet ID, mã user hoặc tên tài khoản từ tab FBM.');
+      noticeZoneSet('account.identity', 'error', 'Không đọc đủ Spreadsheet ID, mã user hoặc tên tài khoản từ tab FBM.');
       return null;
     }
-    fbmSyncSetAccountNotice('identity', 'success', FBM_SYNC_ACCOUNT_SCHEMA.identity.messages.probeSuccess);
+    noticeZoneSet('account.identity', 'success', FBM_SYNC_ACCOUNT_SCHEMA.identity.messages.probeSuccess);
     return { ok: true, code: 'IDENTITY_DRAFT_READY', status: status };
   });
 }
 function fbmSyncSaveAccountSettings() {
   return fbmSyncSettingsSave({
     key: 'accountSettings', okText: 'Đã lưu cấu hình tài khoản FBM.', failText: 'Không lưu được cấu hình tài khoản FBM',
-    notify: function (kind, text) { fbmSyncSetAccountNotice('accountSettings', kind, text); }
+    notify: function (kind, text) { noticeZoneSet('account.accountSettings', kind, text); }
   });
 }
 function fbmSyncControlValue(id) {
@@ -938,15 +913,15 @@ function fbmSyncSettingsSave(spec) {
   });
 }
 function fbmSyncSaveExtensionSettings() {
-  return fbmSyncSettingsSave({ key: 'extension', okText: 'Đã lưu nhịp hỏi GAS của Extension.', failText: 'Không lưu được nhịp hỏi GAS của Extension', notify: function (kind, text) { fbmSyncSetSettingsNotice('extension', kind, text); } });
+  return fbmSyncSettingsSave({ key: 'extension', okText: 'Đã lưu nhịp hỏi GAS của Extension.', failText: 'Không lưu được nhịp hỏi GAS của Extension', notify: function (kind, text) { noticeZoneSet('settings.extension', kind, text); } });
 }
 function fbmSyncSaveBackgroundSettings() {
-  return fbmSyncSettingsSave({ key: 'background', okText: 'Đã lưu lịch đồng bộ nền.', failText: 'Không lưu được lịch đồng bộ nền', notify: function (kind, text) { fbmSyncSetSettingsNotice('background', kind, text); } });
+  return fbmSyncSettingsSave({ key: 'background', okText: 'Đã lưu lịch đồng bộ nền.', failText: 'Không lưu được lịch đồng bộ nền', notify: function (kind, text) { noticeZoneSet('settings.background', kind, text); } });
 }
 /** Tham số phiên và công tắc tổng đi một gói `{ fbm_run, fbm_master }`: phần nào sai thì cả gói không ghi. */
 function fbmSyncSaveSyncSettings() {
   return fbmSyncSettingsSave({
-    key: 'module', okText: 'Đã lưu cài đặt chung.', failText: 'Không lưu được cài đặt chung', notify: function (kind, text) { fbmSyncSetSettingsNotice('module', kind, text); },
+    key: 'module', okText: 'Đã lưu cài đặt chung.', failText: 'Không lưu được cài đặt chung', notify: function (kind, text) { noticeZoneSet('settings.module', kind, text); },
     done: function (result) {
       var scopeText = fbmSyncSettingsScopeLinesText(result.scopeLines);
       return { kind: (result.scopeLines || []).some(function (line) { return line.lengthExpected; }) ? 'warning' : 'success', text: 'Đã lưu cài đặt chung.' + (scopeText ? '\n' + scopeText : '') };
@@ -954,7 +929,7 @@ function fbmSyncSaveSyncSettings() {
   });
 }
 function fbmSyncSaveLoginPolicy() {
-  return fbmSyncSettingsSave({ key: 'loginPolicy', okText: 'Đã lưu chính sách tự đăng nhập.', failText: 'Không lưu được chính sách tự đăng nhập', notify: function (kind, text) { fbmSyncSetSettingsNotice('login', kind, text); } });
+  return fbmSyncSettingsSave({ key: 'loginPolicy', okText: 'Đã lưu chính sách tự đăng nhập.', failText: 'Không lưu được chính sách tự đăng nhập', notify: function (kind, text) { noticeZoneSet('settings.login', kind, text); } });
 }
 /** Nút "Đặt về mặc định" của phần cài đặt khóa hỏng: GAS đặt lại phần đó rồi trả gói cài đặt và status mới, Sidebar không tự dựng giá trị. */
 function fbmSyncResetSettings(section) {
@@ -983,7 +958,7 @@ function fbmSyncConfirmConnectionUsernameMismatch(binding, credentials) {
   if (!fbmSyncConnectionUsernamesDiffer(binding, { public: { usernameHint: credentials.username } })) { return Promise.resolve(true); }
   var schema = FBM_SYNC_ACCOUNT_SCHEMA.connection;
   return dialogConfirm({ title: schema.usernameMismatchTitle, message: schema.usernameMismatchWarning, cancelLabel: 'Quay lại', confirmLabel: 'Vẫn lưu' }).then(function (confirmed) {
-    if (!confirmed) { fbmSyncSetAccountNotice('login', 'warning', 'Đã hủy lưu vì hai username đang khác nhau.'); }
+    if (!confirmed) { noticeZoneSet('account.login', 'warning', 'Đã hủy lưu vì hai username đang khác nhau.'); }
     return confirmed === true;
   });
 }
@@ -996,7 +971,7 @@ function fbmSyncApplyConnectionSaveResult(saved, password) {
   FBM_SYNC_CLIENT.loginPasswordFocused = false;
   FBM_SYNC_CLIENT.pendingLoginEnvelope = null;
   if (typeof fbmSyncConfigFinishEdit === 'function') { fbmSyncConfigFinishEdit('connection'); }
-  fbmSyncSetAccountNotice('identity', 'success', 'Đã lưu kết nối tài khoản FBM.');
+  noticeZoneSet('account.identity', 'success', 'Đã lưu kết nối tài khoản FBM.');
   return fbmSyncStatusOnce();
 }
 /**
@@ -1011,7 +986,7 @@ function fbmSyncConnectionSaved(saved) {
   return fbmSyncClearCredentialInExtension(ref).then(function () { return saved; }, function (error) {
     var reason = 'GAS đã xóa thông tin đăng nhập cũ nhưng Extension chưa xóa được khóa giải mã cũ: ' + String(error && error.message || error);
     fbmSyncLogClientError(error, reason, 'credential_key_remove');
-    fbmSyncSetAccountNotice('login', 'warning', reason);
+    noticeZoneSet('account.login', 'warning', reason);
     return saved;
   });
 }
@@ -1035,14 +1010,14 @@ function fbmSyncSaveConnection() {
   var hasUsername = !!credentials.username, hasPassword = !!credentials.password;
   var savedLogin = FBM_SYNC_CLIENT.loginStatus || {}, savedCredentialUsername = fbmSyncLoginUsernameValue(savedLogin), preservingCredential = hasUsername && !hasPassword && credentials.username === savedCredentialUsername, wantsCredentialDelete = savedLogin.configured === true && !hasUsername && !hasPassword;
   if (fbmSyncSavedUsernameUnavailable() && !hasUsername) {
-    fbmSyncSetAccountNotice('login', 'error', 'Không xác định được username đã lưu. Hãy nhập lại username và mật khẩu trước khi lưu hoặc xóa thông tin đăng nhập.');
+    noticeZoneSet('account.login', 'error', 'Không xác định được username đã lưu. Hãy nhập lại username và mật khẩu trước khi lưu hoặc xóa thông tin đăng nhập.');
     return Promise.resolve(null);
   }
-  if (partialIdentity) { fbmSyncSetAccountNotice('identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi lưu.'); return Promise.resolve(null); }
+  if (partialIdentity) { noticeZoneSet('account.identity', 'error', 'Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi lưu.'); return Promise.resolve(null); }
   if (wantsCredentialDelete) {
     return fbmSyncDeleteLoginCredential(binding);
   }
-  if (hasUsername !== hasPassword && !preservingCredential) { fbmSyncSetAccountNotice('login', 'error', hasUsername ? 'Đã nhập username nhưng chưa có mật khẩu tương ứng.' : 'Đã nhập mật khẩu nhưng chưa có username tương ứng.'); return Promise.resolve(null); }
+  if (hasUsername !== hasPassword && !preservingCredential) { noticeZoneSet('account.login', 'error', hasUsername ? 'Đã nhập username nhưng chưa có mật khẩu tương ứng.' : 'Đã nhập mật khẩu nhưng chưa có username tương ứng.'); return Promise.resolve(null); }
   // Chỉ gửi nội dung form; giữ, lưu hay xóa credential do GAS quyết.
   var credential = { username: credentials.username }, saving = false;
   return fbmSyncConfirmConnectionUsernameMismatch(binding, credentials).then(function (confirmed) {
@@ -1062,14 +1037,14 @@ function fbmSyncSaveConnection() {
 function fbmSyncTestLogin() {
   var editing = fbmSyncConfigIsEditing('connection'), credentials = editing ? fbmSyncLoginCredentialsFromForm() : null, login = FBM_SYNC_CLIENT.loginStatus || {}, expectedIdentity = editing ? fbmSyncIdentityActionValues() : (FBM_SYNC_CLIENT.identityStatus && FBM_SYNC_CLIENT.identityStatus.binding || {});
   if (editing && (!credentials.username || !credentials.password)) {
-    fbmSyncSetAccountNotice('login', 'error', 'Đăng nhập thử không thành công: cần nhập username và mật khẩu FBM.');
+    noticeZoneSet('account.login', 'error', 'Đăng nhập thử không thành công: cần nhập username và mật khẩu FBM.');
     return Promise.resolve(null);
   }
   if (!editing && (!login.configured || !login.credentialRef)) {
-    fbmSyncSetAccountNotice('login', 'error', 'Chưa có thông tin đăng nhập đã lưu để thử. Hãy bấm Sửa thông tin và lưu credential trước.');
+    noticeZoneSet('account.login', 'error', 'Chưa có thông tin đăng nhập đã lưu để thử. Hãy bấm Sửa thông tin và lưu credential trước.');
     return Promise.resolve(null);
   }
-  fbmSyncSetAccountNotice('login', 'pending', 'Đang đăng nhập thử và xác minh tài khoản FBM...');
+  noticeZoneSet('account.login', 'pending', 'Đang đăng nhập thử và xác minh tài khoản FBM...');
   // Đang sửa: mã hóa bản nháp và gửi bản mã kèm lượt thử (GAS không lưu); không sửa thì GAS dùng credential đã lưu.
   var draft = editing ? fbmSyncEncryptCredentials(credentials).then(function (encrypted) { FBM_SYNC_CLIENT.pendingLoginEnvelope = { username: credentials.username, encrypted: encrypted }; return { credentialRef: encrypted.credentialRef, ciphertext: encrypted.envelope, public: encrypted.public || {} }; }) : Promise.resolve(null);
   return draft.then(function (credentialDraft) {
@@ -1080,11 +1055,12 @@ function fbmSyncTestLogin() {
     if (!result || result.ok === false) { throw fbmSyncDriveFailure(result, 'Đăng nhập thử không thành công.'); }
     // Câu báo là `message` GAS ghi khi đóng lượt đăng nhập; thiếu là hợp đồng GAS sai, báo lỗi chứ không thay chữ.
     if (!snapshot.message) { throw new Error('GAS không trả câu báo của lượt đăng nhập thử.'); }
-    fbmSyncSetAccountNotice('login', 'success', String(snapshot.message));
+    noticeZoneSet('account.login', 'success', String(snapshot.message));
     return result;
   }).catch(function (error) {
     // Lượt GAS kết thúc lỗi: câu báo là của GAS và status (kèm `actions.forceLogin` mở nút hủy phiên cũ) đã vẽ ở chỗ chờ lượt (`fbmSyncDrive` vẽ mọi status nó nhận, qua relay hay lần hỏi GAS); chỉ đặt câu vào thẻ. Lỗi chưa tới GAS thì báo và ghi Log, giữ status GAS gần nhất.
-    if (error && error.status && error.status.phase) { fbmSyncSetAccountNotice('login', 'error', String(error.message)); return null; }
+    if (error && error.status && error.status.phase) { noticeZoneSet('account.login', 'error', String(error.message)); return null; }
+    noticeZoneClear('account.login');
     return fbmSyncReportError(error, 'Đăng nhập thử không thành công.', 'login_test');
   });
 }
@@ -1096,12 +1072,11 @@ function fbmSyncRotateRelay() {
       return fbmSyncPostRelayConfigConfirmed(config).then(function () {
         FBM_SYNC_CLIENT.relayConfigured = true;
         FBM_SYNC_CLIENT.relayConfig = config;
-        fbmSyncSetSettingsNotice('relay', 'success', 'Đã đổi cấu hình kết nối và Extension đã xác nhận lưu khóa mới.');
+        noticeZoneSet('settings.relay', 'success', 'Đã đổi cấu hình kết nối và Extension đã xác nhận lưu khóa mới.');
         return config;
       });
     });
   }).catch(function (error) {
-    fbmSyncSetSettingsNotice('relay', 'error', 'Không đổi được cấu hình kết nối: ' + String(error && error.message || error));
     return fbmSyncReportError(error, 'Không đổi được cấu hình kết nối.', 'relay_rotate');
   });
 }
@@ -1195,7 +1170,7 @@ function fbmSyncScreenFresh(status) {
   FBM_SYNC_CLIENT.identityProbeSignature = '';
   FBM_SYNC_CLIENT.conflictNote = '';
   fbmSyncUiSet('resultsTab', 'summary');
-  ['identity', 'accountSettings', 'login'].forEach(fbmSyncClearAccountNotice);
+  ['identity', 'accountSettings', 'login'].forEach(function (scope) { noticeZoneClear('account.' + scope); });
   fbmSyncPaint(status);
   return status;
 }

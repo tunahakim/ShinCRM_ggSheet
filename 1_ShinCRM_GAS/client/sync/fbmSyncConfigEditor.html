@@ -128,11 +128,7 @@ function fbmSyncConfigCancelEdit(key, skipRender) {
   key = fbmSyncConfigCanonicalKey(key);
   if (!fbmSyncConfigIsEditing(key)) { return false; }
   if (key === 'connection') { FBM_SYNC_CLIENT.identityAction = ''; }
-  fbmSyncConfigCard(key).notices.forEach(function (notice) {
-    var group = Object.assign({}, fbmSyncConfigFrame().ui[notice[0]]);
-    delete group[notice[1]];
-    screenStateUiSet(notice[0], group);
-  });
+  fbmSyncConfigCard(key).notices.forEach(noticeZoneClear);
   fbmSyncConfigFinishEdit(key);
   if (skipRender !== true) { fbmSyncDraw(); }
   return true;

@@ -40,6 +40,7 @@ function khungFbm(bo, client) {
   hop.fbmSyncLoginPasswordTyped = () => (bo.matKhau === '********' ? '' : bo.matKhau);
   hop.fbmSyncLoginPasswordReset = () => { bo.matKhau = ''; };
   hop.fbmSyncSyncLoginPasswordState = () => true;
+  hop.noticeZoneClear = () => {}; // notices.html không nạp ở bộ này
   hop.fbmSyncDraw = () => {};
   hop.fbmSyncIdentityBindingValues = () => Object.assign({ spreadsheetId: '', userId: '', username: '', accountName: '' }, hop.FBM_SYNC_CLIENT.identityStatus.binding);
   hop.FBM_SYNC_CLIENT = Object.assign({ syncSettings: {}, loginStatus: {}, identityStatus: { binding: {} }, lastStatus: {} }, client);

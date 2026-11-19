@@ -18,6 +18,8 @@ function taoSidebarDongBo() {
   // Dòng thông báo của notices.html; bộ test không nạp tệp đó nên giữ thông báo đang hiện trong `hop.NOTICES` (khóa → dòng), `null` là gỡ.
   hop.NOTICES = {};
   hop.noticeSet = (key, notice) => { if (notice) { hop.NOTICES[key] = notice; } else { delete hop.NOTICES[key]; } };
+  hop.noticeZoneSet = (zone, kind, text, lines) => hop.noticeSet('zone:' + zone, text ? { kind, line: String(text), lines: (lines || []).map(String) } : null);
+  hop.noticeZoneClear = (zone) => hop.noticeSet('zone:' + zone, null);
   // Đồng hồ giả không tự nổ: ca cần chạy đồng hồ lấy hàm trong `hop.timers` rồi gọi.
   hop.timers = []; hop.setTimeout = (fn, ms) => hop.timers.push({ fn, ms }); hop.clearTimeout = (id) => { if (hop.timers[id - 1]) { hop.timers[id - 1].cleared = true; } };
   hop.FBM_SYNC_CLIENT = {

@@ -20,7 +20,7 @@ function taoKenh(ackOk) {
   hop.FBM_SYNC_CLIENT.relayOpenId = 0;
   hop.callServer = () => Promise.reject(new Error('Sidebar gọi thẳng callServer, phải đi qua fbmSyncCommand'));
   hop.fbmSyncCommand = (name) => { gasCalls.push(name); return Promise.resolve({ url: 'https://script.example/exec', key: 'khoa-relay', spreadsheetId: 'sheet-dev' }); };
-  hop.fbmSyncSetSettingsNotice = (key, kind, message) => { notices.push({ key, kind, message }); };
+  hop.noticeZoneSet = (zone, kind, message) => { notices.push({ key: zone.replace('settings.', ''), kind, message }); };
   return { hop, posts, gasCalls, notices };
 }
 
@@ -52,8 +52,8 @@ async function chay(so) {
   tuChoi.hop.SHEET_LINK_EXTENSION_SESSION = 'phien-2';
   tuChoi.hop.fbmSyncNotifyBridgeReady();
   await cho(); await cho(); await cho();
-  check(so, 'Extension mới từ chối cấu hình: Sidebar giữ trạng thái chưa xác nhận và báo lỗi ở Cài đặt',
-    [tuChoi.hop.FBM_SYNC_CLIENT.relayConfigured, tuChoi.notices.some((item) => item.key === 'relay' && item.kind === 'error' && item.message.indexOf('Extension từ chối') >= 0), tuChoi.notices.some((item) => item.message.indexOf('khoa-relay') >= 0)],
+  check(so, 'Extension mới từ chối cấu hình: Sidebar giữ trạng thái chưa xác nhận và báo lỗi ở dòng báo chung',
+    [tuChoi.hop.FBM_SYNC_CLIENT.relayConfigured, /Extension từ chối/.test(tuChoi.hop.NOTICES.fbmClient && tuChoi.hop.NOTICES.fbmClient.line), Object.keys(tuChoi.hop.NOTICES).some((key) => String(tuChoi.hop.NOTICES[key].line).indexOf('khoa-relay') >= 0)],
     [false, true, false]);
 }
 

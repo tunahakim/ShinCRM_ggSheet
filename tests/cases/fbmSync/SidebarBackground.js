@@ -63,14 +63,14 @@ async function testNutXMoiThaoTac(so) {
     chuanBi(hop);
     await bam(hop);
     const c = hop.FBM_SYNC_CLIENT;
-    ghi.sau = [c.mode, c.identityAction, c.identityLastAction, hop.fbmSyncUiValue('resultsTab'), c.conflictNote, (hop.fbmSyncUi().accountNotices || {}).identity || null, (hop.fbmSyncUi().accountNotices || {}).login || null];
+    ghi.sau = [c.mode, c.identityAction, c.identityLastAction, hop.fbmSyncUiValue('resultsTab'), c.conflictNote, hop.NOTICES['zone:account.identity'] || null, hop.NOTICES['zone:account.login'] || null];
     ghi.veCuoi = ghi.ve[ghi.ve.length - 1] === nen;
     ghi.dangMo = c.conflictOpening;
     return ghi;
   };
   const sach = ['read', '', '', 'summary', '', null, null];
   const lienKet = await ban((hop) => {
-    hop.screenStateUiSet('accountNotices', { identity: { kind: 'success', message: 'cũ' }, accountSettings: null, login: { kind: 'info', message: 'cũ' } });
+    hop.noticeZoneSet('account.identity', 'success', 'cũ'); hop.noticeZoneSet('account.login', 'info', 'cũ');
     hop.FBM_SYNC_CLIENT.identityStatus = { status: 'BOUND', binding: { spreadsheetId: 's', userId: 'u', username: 'n', accountName: 'a' } };
   }, (hop) => hop.fbmSyncCheckIdentity());
   const tuDien = await ban(() => {}, (hop) => hop.fbmSyncAutoFill());

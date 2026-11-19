@@ -14,7 +14,7 @@ function taoBo() {
   return bo;
 }
 
-const theLienKet = (hop) => { const n = hop.fbmSyncUi().accountNotices && hop.fbmSyncUi().accountNotices.identity; return n ? [n.kind, n.message] : null; };
+const theLienKet = (hop) => { const n = hop.NOTICES['zone:account.identity']; return n ? [n.kind, n.line] : null; };
 
 const binding = { spreadsheetId: 'sheet-1', userId: 'u-1', username: 'an', accountName: 'An FBM' };
 function daLienKet(hop) { hop.FBM_SYNC_CLIENT.identityStatus = { status: 'BOUND', binding: Object.assign({}, binding) }; }
@@ -25,7 +25,7 @@ async function testKiemLienKet(so) {
   thieu.FBM_SYNC_CLIENT.identityStatus = { status: 'NONE', binding: { spreadsheetId: 'sheet-1', userId: '', username: 'an', accountName: '' } };
   const kq = await thieu.fbmSyncCheckIdentity();
   check(so, 'kiểm liên kết thiếu ô: báo ở thẻ Liên kết, không gọi GAS, không ghi Log, không đổi chế độ',
-    [kq, goi, theLienKet(thieu)[0], thieu.FBM_SYNC_CLIENT.mode, dongBao(thieu)], [null, [], 'error', 'read', []]);
+    [kq, goi, theLienKet(thieu)[0], thieu.FBM_SYNC_CLIENT.mode, dongBao(thieu)], [null, [], 'error', 'read', ['zone:account.identity:Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi kiểm tra liên kết.']]);
 
   const ok = taoBo().hop, ghi = [];
   daLienKet(ok);
@@ -40,8 +40,8 @@ async function testKiemLienKet(so) {
   hong.fbmSyncDrive = () => Promise.resolve({ ok: false, code: 'FBM_TAB_NOT_FOUND', error: 'Không thấy tab FBM', status: statusGas({ phase: 'error', lastError: 'Không thấy tab FBM' }) });
   hong.fbmSyncCommand = (name, payload) => { log.push(name === 'client_error' ? [name, payload.action] : name); return Promise.resolve({ ok: true }); };
   await hong.fbmSyncCheckIdentity();
-  check(so, 'GAS không trả identityResult: lỗi hợp đồng mang chữ GAS, hiện ở thẻ Liên kết và dòng báo, ghi Log một lần, nút mở lại',
-    [theLienKet(hong), dongBao(hong), log, hong.FBM_SYNC_CLIENT.identityAction], [['error', 'Không thấy tab FBM'], ['fbmClient:Không thấy tab FBM'], [['client_error', 'identity_check']], '']);
+  check(so, 'GAS không trả identityResult: lỗi hợp đồng mang chữ GAS, chỉ hiện ở dòng báo chung, ghi Log một lần, nút mở lại',
+    [theLienKet(hong), dongBao(hong), log, hong.FBM_SYNC_CLIENT.identityAction], [null, ['fbmClient:Không thấy tab FBM'], [['client_error', 'identity_check']], '']);
 }
 
 async function testLayNhanDien(so) {
@@ -149,9 +149,9 @@ async function testCauHinhKetNoi(so) {
   giu.hop.fbmSyncExtensionRpc = (action, fields) => { lanGiu += 1; giu.rpc.push([action, fields.config.switchFrom]); const error = new Error('bận'); error.code = 'RELAY_SPREADSHEET_SWITCH_REQUIRED'; error.currentSpreadsheetId = 'sheet-khac'; return Promise.reject(error); };
   giu.hop.window.dialogConfirm = () => Promise.resolve(false);
   await giu.hop.fbmSyncPrepareRelayForSidebarOpen();
-  check(so, 'người dùng giữ Sheet cũ: chỉ một lần gửi, ghi Log lựa chọn keep, không phải lỗi nên không ghi Log lỗi và không báo ở dòng báo',
+  check(so, 'người dùng giữ Sheet cũ: chỉ một lần gửi, ghi Log lựa chọn keep, không phải lỗi nên không ghi Log lỗi, chỉ báo nhẹ ở dòng báo chung',
     [lanGiu, giu.goi.filter((n) => n.indexOf('relay_switch_log') === 0), giu.goi.some((n) => n.indexOf('client_error') === 0), dongBao(giu.hop), giu.hop.FBM_SYNC_CLIENT.relayConfigured],
-    [1, ['relay_switch_log:keep,sheet-khac'], false, [], false]);
+    [1, ['relay_switch_log:keep,sheet-khac'], false, ['zone:settings.relay:Bạn đã giữ Extension đồng bộ nền cho Sheet sheet-khac; Sheet này chưa nhận đồng bộ nền. Mở lại Sidebar nếu muốn chuyển.'], false]);
 
   const hong = dung();
   hong.hop.fbmSyncExtensionRpc = () => Promise.resolve(false);

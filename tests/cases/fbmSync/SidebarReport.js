@@ -8,7 +8,7 @@ const CAM_GOI_THANG = () => Promise.reject(new Error('Sidebar gọi thẳng call
 
 
 async function testDongBaoVaGo(so) {
-  // Dòng báo `fbmClient` hiện ở vùng báo đầu màn (dòng đáy ẩn khi màn FBM giữ khung); nút Bỏ gỡ đúng các khóa của màn.
+  // Dòng báo `fbmClient` đi dòng đáy chung; vùng báo đầu màn chỉ còn cảnh báo và vấn đề GAS dựng.
   const { hop, dom } = taoSidebarDongBo();
   const info = dom.document.getElementById('sidebar-info');
   hop.fbmSyncInstall();
@@ -16,23 +16,12 @@ async function testDongBaoVaGo(so) {
   hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'idle' });
   hop.fbmSyncRenderShell(hop.FBM_SYNC_CLIENT.lastStatus);
   hop.fbmSyncNotice('error', 'Lỗi do thử');
-  const nutBo = () => dom.document.getElementById('fbm-sync-notice-dismiss');
-  check(so, 'dòng báo hiện ở vùng báo đầu màn kèm nút Bỏ, vùng báo hết ẩn',
-    [dongBao(hop), info.hidden, info.textContent.indexOf('Lỗi do thử') >= 0, !!nutBo()],
-    [['fbmClient:Lỗi do thử'], false, true, true]);
-  hop.NOTICES.fbmExtension = { line: 'Extension báo', blocks: [{ variant: 'error', title: 'Extension', lines: ['Extension báo'] }] };
-  hop.fbmSyncRenderShellWarning(hop.FBM_SYNC_CLIENT.lastStatus);
-  bamNut(dom, nutBo());
-  await choVong();
-  check(so, 'bấm Bỏ gỡ cả dòng báo của màn lẫn dòng báo Extension rồi ẩn vùng báo',
-    [dongBao(hop), info.hidden],
-    [[], true]);
-  hop.fbmSyncNotice('error', 'Lỗi thứ hai');
+  check(so, 'dòng báo của màn đi dòng đáy chung, vùng báo đầu màn không vẽ nó và vẫn ẩn',
+    [dongBao(hop), info.hidden, info.textContent.indexOf('Lỗi do thử') >= 0], [['fbmClient:Lỗi do thử'], true, false]);
   hop.fbmSyncNotice('error', '');
-  check(so, 'text rỗng thì gỡ dòng báo', [dongBao(hop), info.hidden], [[], true]);
-  // Rời màn FBM: `sidebar-info` lại là khối tóm tắt khách của form; gõ vào ô form (qua bộ nghe input chung của FBM) hay báo lỗi FBM đều không được vẽ đè lên đó.
+  check(so, 'text rỗng thì gỡ dòng báo', dongBao(hop), []);
+  // Rời màn FBM: `sidebar-info` lại là khối tóm tắt khách của form; gõ vào ô form hay báo lỗi FBM đều không được vẽ đè lên đó.
   hop.screenStateGoView();
-  hop.NOTICES.fbmExtension = { line: 'Extension báo', blocks: [{ variant: 'error', title: 'Extension', lines: ['Extension báo'] }] };
   info.hidden = false; info.innerHTML = 'Tóm tắt khách';
   const o = dom.document.createElement('textarea'); o.setAttribute('data-field', 'content'); dom.root.appendChild(o);
   o.dispatchEvent({ type: 'input' });

@@ -35,6 +35,15 @@ var NOTICE_TOPICS = {
 var NOTICE_SERVER_PRIORITY = { error: 2.5, warning: 3.5, info: 4.5 };
 var NOTICE_SERVER_PREFIX = 'server:';
 
+/**
+ * Kết quả thao tác theo vùng (thẻ cấu hình, màn tài khoản của FBM...): khóa `zone:<vùng>`, vùng là tham số của `noticeZoneSet` nên không thêm một khóa tĩnh cho mỗi thẻ. Cách tắt theo loại chứ không do bên gọi chọn: "đã lưu" tự tắt (kết quả đã thấy trên màn), "đang làm" hết khi có kết quả, còn lỗi, cảnh báo, thông tin đứng tới khi bấm ✕ hoặc vùng bị gỡ (Hủy sửa thẻ).
+ */
+var NOTICE_ZONE_PREFIX = 'zone:';
+var NOTICE_ZONE_DISMISS = { success: 'auto', pending: 'on_success', info: 'dismiss', warning: 'dismiss', error: 'dismiss' };
+/** Mức hiện ở dòng đáy theo loại: loại không khai mức thì lấy cảnh báo, như thông báo Sidebar khác. */
+var NOTICE_ZONE_LEVEL = { success: 'info', pending: 'info', info: 'info', warning: 'warning', error: 'error' };
+var NOTICE_ZONE_PRIORITY = 3.25;
+
 /** Hình dạng thẻ theo mức của khối thông báo. */
 var NOTICE_CARD_TONES = { error: 'error', warning: 'warning', normal: 'normal' };
 
@@ -47,6 +56,9 @@ function noticeRule(key) {
   if (key.indexOf(NOTICE_SERVER_PREFIX) === 0) {
     var item = NOTICES[key] || {};
     return { priority: NOTICE_SERVER_PRIORITY[item.level] || NOTICE_SERVER_PRIORITY.error, dismiss: item.clear || 'dismiss', show: item.show || 'line' };
+  }
+  if (key.indexOf(NOTICE_ZONE_PREFIX) === 0) {
+    return { priority: NOTICE_ZONE_PRIORITY, dismiss: NOTICE_ZONE_DISMISS[(NOTICES[key] || {}).kind] || 'dismiss', show: 'line' };
   }
   if (!Object.prototype.hasOwnProperty.call(NOTICE_TOPICS, key)) { throw new Error('Loại thông báo "' + key + '" không có trong NOTICE_TOPICS.'); }
   return NOTICE_TOPICS[key];
@@ -79,6 +91,19 @@ function noticeSet(key, notice) {
   return noticeDialogSync();
 }
 
+/** Đặt kết quả thao tác của một vùng; `text` rỗng thì gỡ. `kind`: info, pending, success, warning, error. `lines` là các dòng chi tiết GAS dựng, hiện ở hộp thông báo. */
+function noticeZoneSet(zone, kind, text, lines) {
+  if (!text) { return noticeZoneClear(zone); }
+  kind = Object.prototype.hasOwnProperty.call(NOTICE_ZONE_DISMISS, kind) ? kind : 'info';
+  return noticeSet(NOTICE_ZONE_PREFIX + zone, {
+    kind: kind, line: String(text), blocks: [{ variant: kind === 'success' || kind === 'pending' || kind === 'info' ? 'normal' : kind, title: String(text), lines: (lines || []).map(String) }],
+    level: NOTICE_ZONE_LEVEL[kind]
+  });
+}
+
+/** Gỡ thông báo của một vùng (Hủy sửa thẻ, làm mới màn); chưa có thì không làm gì. */
+function noticeZoneClear(zone) { return noticeSet(NOTICE_ZONE_PREFIX + zone, null); }
+
 /** Dòng đáy do vùng đáy chung vẽ (`client/ui/bottomBar`); thông báo đổi thì gọi vẽ lại. */
 function noticePaint() { return bottomBarPaint(); }
 
@@ -107,7 +132,7 @@ function noticeServerApply(list) {
 
 /** Người dùng bỏ một thông báo: khóa của Sidebar bỏ tại chỗ; thông báo GAS thì GAS bỏ khỏi kho chung rồi trả danh sách mới để vẽ lại ngay. */
 function noticeDismissKey(key) {
-  if (Object.prototype.hasOwnProperty.call(NOTICE_TOPICS, key)) { return noticeSet(key, null); }
+  if (Object.prototype.hasOwnProperty.call(NOTICE_TOPICS, key) || key.indexOf(NOTICE_ZONE_PREFIX) === 0) { return noticeSet(key, null); }
   return callServer('shinNoticeDismiss', [key]).then(function (result) { return noticeServerApply(result && result.notices); });
 }
 

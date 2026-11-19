@@ -22,7 +22,7 @@ function dungKhungForm() {
   khungGia(hop);
   hop.DISPATCH_ROOT_ID = 'sidebar-root';
   hop.dispatchAfter = () => null;
-  hop.actionErrorReport = (err) => { throw err; };
+  hop.errorReport = (err) => { throw err; };
   hop.formCollectInstall();
   hop.storeReset();
   hop.prefsReset();

@@ -62,8 +62,8 @@ async function chay(so) {
     [true, '45', '45']);
   hop.fbmSyncConfigCancelEdit('background', true);
   // Lưu cài đặt FBM: GAS báo ô sai thì tô đúng ô, hỏi xác nhận lịch dày, phần khóa hỏng chỉ còn nút đặt về mặc định.
-  const keepCall = hop.fbmSyncCommand, keepNotice = hop.fbmSyncSetSettingsNotice, keepDecision = hop.dialogConfirm, keepSettings = hop.FBM_SYNC_CLIENT.syncSettings, sent = [], notices = [];
-  hop.fbmSyncSetSettingsNotice = (card, kind, text) => { notices.push([card, kind, text]); };
+  const keepCall = hop.fbmSyncCommand, keepNotice = hop.noticeZoneSet, keepDecision = hop.dialogConfirm, keepSettings = hop.FBM_SYNC_CLIENT.syncSettings, sent = [], notices = [];
+  hop.noticeZoneSet = (zone, kind, text) => { notices.push([zone.replace('settings.', ''), kind, text]); };
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.patches, payload.confirmLow]); return Promise.resolve({ ok: false, code: 'SETTINGS_INVALID', problems: [{ section: 'fbm_extension', field: 'pollMinutes', label: 'Chu kỳ hỏi GAS', reason: 'Chu kỳ hỏi GAS phải từ 1 đến 60 phút.' }] }); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
   const badPoll = dom.document.getElementById('fbm-extension-poll-minutes');
@@ -92,13 +92,13 @@ async function chay(so) {
   check(so, 'Lịch nền dày mà người dùng quay lại sửa: chỉ một lần gửi, không ghi, vẫn ở chế độ sửa',
     [lowAsked, sent, hop.fbmSyncConfigIsEditing('background'), notices.length], [1, [['save_settings', false]], true, 0]);
   hop.fbmSyncConfigCancelEdit('background', true);
-  hop.fbmSyncSetSettingsNotice = keepNotice;
+  hop.noticeZoneSet = keepNotice;
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
-  hop.fbmSyncSetSettingsNotice('extension', 'error', 'Không lưu được nhịp hỏi GAS của Extension: lỗi cũ');
-  const extensionNotice = dom.document.getElementById('fbm-sync-settings-extension-notice-region').textContent;
+  hop.noticeZoneSet('settings.extension', 'error', 'Không lưu được nhịp hỏi GAS của Extension: lỗi cũ');
+  const coLoiCu = !!hop.NOTICES['zone:settings.extension'];
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-cancel'));
-  check(so, 'Hủy sửa thẻ bỏ dòng báo lỗi của lần lưu trước: thẻ về như lúc chưa sửa',
-    [extensionNotice.indexOf('lỗi cũ') >= 0, hop.fbmSyncConfigIsEditing('extension'), dom.document.getElementById('fbm-sync-settings-extension-notice-region').textContent], [true, false, '']);
+  check(so, 'Hủy sửa thẻ bỏ thông báo lỗi của lần lưu trước (dòng đáy): thẻ về như lúc chưa sửa',
+    [coLoiCu, hop.fbmSyncConfigIsEditing('extension'), hop.NOTICES['zone:settings.extension']], [true, false, undefined]);
   hop.FBM_SYNC_CLIENT.syncSettings = Object.assign(goiCaiDat({ fbm_extension: null }), { corrupt: [{ section: 'fbm_extension', label: 'Nhịp hỏi GAS của Extension', message: 'Khóa cài đặt bị hỏng.' }] });
   hop.fbmSyncPaint(statusNghi());
   const resetButton = dom.document.getElementById('fbm-sync-reset-fbm_extension');
@@ -120,10 +120,10 @@ async function chay(so) {
   check(so, 'Cài đặt phiên không còn vùng thông báo chung trên đầu màn',
     [dom.document.getElementById('fbm-sync-settings-message-region'), !!dom.document.getElementById('fbm-sync-settings-extension-notice-region'), !!dom.document.getElementById('fbm-sync-settings-background-notice-region'), !!dom.document.getElementById('fbm-sync-settings-login-notice-region')],
     [null, true, true, true]);
-  hop.fbmSyncSetSettingsNotice('background', 'success', 'Đã nhận lượt scheduler customer; chờ Extension chuyển request.');
-  check(so, 'Thông báo scheduler nằm trong đúng khối Lịch đồng bộ nền',
-    [dom.document.getElementById('fbm-sync-settings-background-notice-region').textContent, dom.document.getElementById('fbm-sync-settings-background-notice-region').textContent.indexOf('Đã nhận lượt scheduler customer; chờ Extension chuyển request.') >= 0],
-    ['Đã nhận lượt scheduler customer; chờ Extension chuyển request.', true]);
+  hop.noticeZoneSet('settings.background', 'success', 'Đã nhận lượt scheduler customer; chờ Extension chuyển request.');
+  check(so, 'Kết quả thao tác của Lịch nền đi dòng đáy chung, không nằm cố định trong thẻ',
+    [hop.NOTICES['zone:settings.background'].line, dom.document.getElementById('fbm-sync-settings-background-notice-region').textContent.indexOf('Đã nhận lượt scheduler') >= 0],
+    ['Đã nhận lượt scheduler customer; chờ Extension chuyển request.', false]);
   const settingsActions = [];
   hop.fbmSyncSaveExtensionSettings = () => { settingsActions.push('extension'); return Promise.resolve(null); };
   hop.fbmSyncSaveBackgroundSettings = () => { settingsActions.push('background'); return Promise.resolve(null); };

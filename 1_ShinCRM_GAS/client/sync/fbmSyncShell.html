@@ -97,31 +97,12 @@ function fbmSyncShellNavBlock() {
     return Button({ label: item.label, className: uiClassJoin(uiSyncClass('shell', 'navItem'), item.id === fbmSyncUiValue('subscreen') ? uiSyncClass('shell', 'activeItem') : ''), action: 'syncScreen', data: { value: item.id } });
   }) });
 }
-/** Vùng báo đầu mọi màn FBM: dòng báo của màn (`fbmClient`, `fbmExtension` trong kho `noticeSet`, vì dòng đáy Sidebar ẩn khi màn FBM giữ khung), cảnh báo và vấn đề GAS dựng (`warnings`, `issues`), lệch username (`usernameMismatch`). */
+/** Vùng báo đầu mọi màn FBM: cảnh báo và vấn đề GAS dựng (`warnings`, `issues`), lệch username (`usernameMismatch`). Thông báo thao tác và lỗi đi dòng đáy chung (`noticeSet`), không vẽ ở đây. */
 function fbmSyncShellWarningBlocks(status) {
-  var schema = FBM_SYNC_UI_SCHEMA.shell, blocks = [];
-  schema.noticeKeys.forEach(function (key) {
-    var notice = typeof NOTICES !== 'undefined' && NOTICES[key];
-    (notice && notice.blocks || []).forEach(function (block) { blocks.push(Notice({ level: block.variant, text: block.lines.join(' ') })); });
-  });
-  if (blocks.length) { blocks.push(FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.ids.noticeDismiss, label: schema.noticeDismiss, className: uiResolveActionClass('edit', 'button'), action: 'syncNoticeDismiss' }))); }
+  var blocks = [];
   ((status && status.warnings) || []).concat((status && status.issues) || []).forEach(function (item) { blocks.push(Notice({ level: item.level, text: item.text })); });
   if (fbmSyncShellEnabled(status) && status && status.usernameMismatch === true) { blocks.push(Notice({ level: 'warning', text: FBM_SYNC_ACCOUNT_SCHEMA.connection.usernameMismatchBanner })); }
   return blocks;
-}
-/** Người dùng bỏ dòng báo của màn FBM. */
-function fbmSyncShellNoticeDismiss() {
-  FBM_SYNC_UI_SCHEMA.shell.noticeKeys.forEach(function (key) { noticeSet(key, null); });
-  fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {});
-}
-/** Vùng `sidebar-info` chỉ là của màn FBM khi màn này giữ khung; ngoài lúc đó nó là khối tóm tắt khách của màn chuẩn, nên cửa vẽ tự chặn khi màn đồng bộ không ở đỉnh ngăn xếp màn để mọi nơi gọi (bộ nghe `input` chung của FBM, nút bỏ dòng báo) không ghi đè được. */
-function fbmSyncRenderShellWarning(status) {
-  if (!screenStateIsSync()) { return false; }
-  var schema = FBM_SYNC_UI_SCHEMA.shell, info = document.getElementById(schema.ids.info), blocks = fbmSyncShellWarningBlocks(status);
-  if (!info) { return false; }
-  fbmSyncReplaceBlocks(info, [Box({ id: schema.ids.warning, elements: blocks })]);
-  fbmSyncSetTargetState(schema.ids.info, { hidden: blocks.length === 0 });
-  return true;
 }
 /** Menu màn con đóng bằng bấm ra ngoài: ghi kho rồi vẽ lại vùng đầu, để giá trị nút ⋮ mang (mở hay đóng ở lần bấm sau) theo kho chứ không đứng ở lúc menu còn mở. */
 function fbmSyncShellNavClosed() {
@@ -133,7 +114,12 @@ function fbmSyncRenderShell(status) {
   var schema = FBM_SYNC_UI_SCHEMA.shell, headerMount = document.getElementById(schema.ids.header), panel = document.getElementById(schema.ids.body);
   if (!headerMount || !panel) { return; }
   renderShellPaint();
-  fbmSyncRenderShellWarning(status);
+  // Vùng `sidebar-info` chỉ là của màn FBM khi màn này giữ khung; ngoài lúc đó nó là khối tóm tắt khách của màn chuẩn.
+  var infoMount = document.getElementById(schema.ids.info), warnings = fbmSyncShellWarningBlocks(status);
+  if (infoMount && screenStateIsSync()) {
+    fbmSyncReplaceBlocks(infoMount, [Box({ id: schema.ids.warning, elements: warnings })]);
+    fbmSyncSetTargetState(schema.ids.info, { hidden: warnings.length === 0 });
+  }
   fbmSyncSetTargetState(schema.ids.footer, { hidden: true });
   fbmSyncReplaceBlocks(headerMount, fbmSyncShellHeaderBlocks(status).concat([fbmSyncShellNavBlock()]));
   // Menu mang lớp hộp thả xuống nên lượt so khớp vùng đầu bỏ qua nó (để không đóng hộp đang mở); ruột (mục đang chọn) vẽ riêng qua vùng của nó.

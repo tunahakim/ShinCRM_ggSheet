@@ -16,7 +16,7 @@ var FBM_SYNC_CONFIG_CARDS = {
     region: 'fbm-sync-connection-card-region', sections: [],
     fields: { 'identity.spreadsheetId': 'fbm-identity-spreadsheet', 'identity.userId': 'fbm-identity-user', 'identity.username': 'fbm-identity-username', 'identity.accountName': 'fbm-identity-account', loginUsername: 'fbm-login-username' },
     outside: { password: { id: 'fbm-login-password', typed: function () { return fbmSyncLoginPasswordTyped(); } } },
-    notices: [['accountNotices', 'identity'], ['accountNotices', 'login']],
+    notices: ['account.identity', 'account.login'],
     snapshot: function () { return { identity: fbmSyncIdentityBindingValues(), loginUsername: fbmSyncSavedUsernameUnavailable() ? '' : String(fbmSyncLoginUsernameValue(FBM_SYNC_CLIENT.loginStatus) || '') }; },
     save: function () { return fbmSyncSaveConnection(); },
     runs: ['syncIdentityCheck', 'syncIdentityProbe', 'syncLoginTest', 'syncLoginDelete', 'syncForceLogin']
@@ -24,27 +24,27 @@ var FBM_SYNC_CONFIG_CARDS = {
   accountSettings: {
     region: 'fbm-sync-account-settings-region', sections: ['fbm_account'],
     fields: { customerPrefix: 'fbm-account-customer-prefix', customerCodeLength: 'fbm-account-customer-length' },
-    notices: [['accountNotices', 'accountSettings']],
+    notices: ['account.accountSettings'],
     snapshot: function () { var account = fbmSyncSettingsSection('fbm_account') || {}; return { customerPrefix: String(account.customerPrefix || ''), customerCodeLength: String(account.customerCodeLength || '') }; },
     save: function () { return fbmSyncSaveAccountSettings(); }
   },
   module: {
     region: 'fbm-sync-module-card-region', sections: ['fbm_run', 'fbm_master'], parentPath: 'enabled',
     fields: { enabled: 'fbm-sync-settings-master-switch', approvalThreshold: 'fbm-sync-setting-approval-threshold', scopeLimited: 'fbm-sync-setting-scope-limited', scopeCodes: 'fbm-sync-setting-scope-codes', requestGapMinSeconds: 'fbm-sync-setting-request-gap-min', requestGapMaxSeconds: 'fbm-sync-setting-request-gap-max' },
-    notices: [['settingsNotices', 'module']],
+    notices: ['settings.module'],
     snapshot: function () { return fbmSyncModuleValues(); },
     save: function () { return fbmSyncSaveSyncSettings(); }
   },
   relay: {
     region: 'fbm-sync-relay-card-region', sections: [], fields: {},
-    notices: [['settingsNotices', 'relay']],
+    notices: ['settings.relay'],
     snapshot: function () { return {}; },
     save: function () { return fbmSyncRotateRelay(); }
   },
   extension: {
     region: 'fbm-sync-extension-card-region', sections: ['fbm_extension'],
     fields: { pollMinutes: 'fbm-extension-poll-minutes', runOnStartup: 'fbm-sync-run-on-startup' },
-    notices: [['settingsNotices', 'extension']],
+    notices: ['settings.extension'],
     snapshot: function () { return fbmSyncConfigClone(fbmSyncSettingsSection('fbm_extension') || {}); },
     save: function () { return fbmSyncSaveExtensionSettings(); }
   },
@@ -58,7 +58,7 @@ var FBM_SYNC_CONFIG_CARDS = {
       row[key + 'Enabled'] = id;
       return row;
     }), { detailCustomersPerRun: 'fbm-sync-detail-count' }),
-    notices: [['settingsNotices', 'background']],
+    notices: ['settings.background'],
     snapshot: function () {
       var draft = fbmSyncConfigClone(fbmSyncSettingsSection('fbm_background') || {});
       draft.enabled = !(FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.lastStatus.backgroundEnabled === false);
@@ -70,7 +70,7 @@ var FBM_SYNC_CONFIG_CARDS = {
     region: 'fbm-sync-login-policy-card-region', sections: ['fbm_login_policy'], parentPath: 'enabled',
     dependencies: { autoOpenTab: 'enabled', retryEnabled: 'enabled', retryMinutes: 'retryEnabled' },
     fields: { enabled: 'fbm-sync-policy-auto-login', autoOpenTab: 'fbm-sync-policy-auto-open', retryEnabled: 'fbm-sync-policy-retry', retryMinutes: 'fbm-sync-login-retry-minutes' },
-    notices: [['settingsNotices', 'login']],
+    notices: ['settings.login'],
     snapshot: function () { return fbmSyncConfigClone(fbmSyncSettingsSection('fbm_login_policy') || {}); },
     save: function () { return fbmSyncSaveLoginPolicy(); }
   }

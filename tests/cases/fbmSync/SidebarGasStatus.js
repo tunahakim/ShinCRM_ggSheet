@@ -115,14 +115,12 @@ async function chay(so) {
 
   // Kiểm liên kết: câu kết quả và các dòng mã chưa thấy là identityResult của GAS, Sidebar chỉ đặt vào thẻ Liên kết.
   const goc = dung('account');
-  goc.hop.screenStateUiSet('accountNotices', { identity: { kind: 'warning', message: 'Câu GAS', lines: ['Dòng 1', 'Dòng 2'] } });
-  const khoi = JSON.stringify(goc.hop.fbmSyncAccountNoticeBlocks('identity'));
-  check(so, 'thẻ Liên kết vẽ câu GAS rồi đúng các dòng GAS trả, màn Tài khoản không còn thẻ kết quả thứ hai',
-    [khoi.indexOf('Câu GAS') >= 0 && khoi.indexOf('Câu GAS') < khoi.indexOf('Dòng 1') && khoi.indexOf('Dòng 1') < khoi.indexOf('Dòng 2'), typeof goc.hop.fbmSyncIdentityResultBlocks, 'identityResult' in goc.hop.FBM_SYNC_ACCOUNT_SCHEMA.regions],
-    [true, 'undefined', false]);
+  check(so, 'thẻ Liên kết không giữ kết quả thao tác (kết quả đi dòng đáy chung), màn Tài khoản không còn thẻ kết quả thứ hai',
+    [goc.hop.fbmSyncAccountNoticeBlocks('identity'), typeof goc.hop.fbmSyncIdentityResultBlocks, 'identityResult' in goc.hop.FBM_SYNC_ACCOUNT_SCHEMA.regions],
+    [[], 'undefined', false]);
   const tk = dung('account');
   const theTk = [];
-  tk.hop.fbmSyncSetAccountNotice = (area, tone, text, lines) => { theTk.push([area, tone, text].concat(lines === undefined ? [] : [lines])); };
+  tk.hop.noticeZoneSet = (zone, tone, text, lines) => { theTk.push([zone.replace('account.', ''), tone, text].concat(lines === undefined ? [] : [lines])); };
   tk.hop.fbmSyncIdentityActionValues = () => ({ spreadsheetId: 's', userId: 'u', username: 'n', accountName: 'a' });
   tk.hop.fbmSyncRequireBridge = () => Promise.resolve(null);
   tk.hop.fbmSyncLoadIdentityStatus = () => Promise.resolve(null);
@@ -141,9 +139,9 @@ async function chay(so) {
   const coCau = theTk[theTk.length - 1];
   tk.hop.fbmSyncDrive = () => Promise.resolve({ ok: true, status: Object.assign(statusGas({ phase: 'done', scan: 'login_test' }), { message: '' }) });
   await tk.hop.fbmSyncTestLogin(null); await tam();
-  check(so, 'đăng nhập thử: thẻ hiện message GAS; GAS thiếu message thì báo lỗi hợp đồng và ghi Log, không có câu dự phòng', [
-    coCau, theTk[theTk.length - 1][1], /GAS không trả câu báo/.test(tk.notices.fbmClient && tk.notices.fbmClient.line), tk.calls.some((c) => c[0] === 'client_error')
-  ], [['login', 'success', 'Câu GAS báo đăng nhập.'], 'error', true, true]);
+  check(so, 'đăng nhập thử: thẻ hiện message GAS; GAS thiếu message thì báo lỗi hợp đồng, gỡ dòng đang đăng nhập và ghi Log, không có câu dự phòng', [
+    coCau, tk.hop.NOTICES['zone:account.login'], /GAS không trả câu báo/.test(tk.notices.fbmClient && tk.notices.fbmClient.line), tk.calls.some((c) => c[0] === 'client_error')
+  ], [['login', 'success', 'Câu GAS báo đăng nhập.'], undefined, true, true]);
 
   // Cầu nối Extension chưa bắt tay: lỗi chưa tới GAS nên không có status mới; status GAS gần nhất giữ nguyên.
   const cn = dung('run');

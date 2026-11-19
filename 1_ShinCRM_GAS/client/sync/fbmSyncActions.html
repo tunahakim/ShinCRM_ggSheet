@@ -53,7 +53,6 @@ ACTIONS.syncSet = function (payload) { return fbmSyncSetValue(actionsPick(payloa
 ACTIONS.syncScreen = function (payload) { return fbmSyncGoScreen(actionsValue(payload, 'Chuyển màn Đồng bộ FBM'), payload && payload.pick); };
 ACTIONS.syncCardEdit = function (payload) { return fbmSyncCardEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Sửa thẻ cấu hình FBM'))); };
 ACTIONS.syncCardCancel = function (payload) { fbmSyncConfigCancelEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Hủy sửa thẻ cấu hình FBM'))); return null; };
-ACTIONS.syncNoticeDismiss = function () { fbmSyncShellNoticeDismiss(); return null; };
 ACTIONS.syncClose = function () { syncScreenClose(); return null; };
 
 /** Lệnh dài: tên hành động → [việc nhận payload, chữ báo khi lỗi]. Mỗi lệnh khóa theo `tên:pick` nên hai thẻ khác nhau lưu song song được. */

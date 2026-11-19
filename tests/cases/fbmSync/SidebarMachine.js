@@ -25,6 +25,9 @@ function taoMay(machineReply, gas) {
   return { hop, rpc, calls, notices, errors };
 }
 
+/** Thông báo cuối cùng đặt cho một khóa (thông báo chung bị thay bằng bản ghi lại). */
+const cuoi = (canh, key) => canh.notices.filter((n) => n[0] === key).pop()[1];
+
 async function chay(so) {
   section('FBM sync — Sidebar: máy chạy nền và nhịp hỏi GAS khi im');
 
@@ -61,7 +64,7 @@ async function chay(so) {
   await c.hop.fbmSyncLocalMachineLoad();
   await c.hop.fbmSyncAssignBackgroundMachine();
   check(so, 'Nút "Dùng máy này chạy nền": gửi GAS mã máy Extension và tên máy dựng từ trình duyệt, báo thành công, đánh thức Extension hỏi GAS với lý do config để bật lại chuông, mở khóa nút', [
-    c.calls[0], c.hop.fbmSyncUi().settingsNotices.machine.kind, c.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').map((item) => item[1]), c.hop.FBM_SYNC_CLIENT.machineBusy
+    c.calls[0], cuoi(c, 'zone:settings.machine').kind, c.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').map((item) => item[1]), c.hop.FBM_SYNC_CLIENT.machineBusy
   ], [['assign_background_machine', { machineId: 'may-A-123456', name: 'Máy Windows · 123456' }], 'success', [{ retryMs: [], trigger: 'config' }], false]);
 
   const d = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: false, code: 'MACHINE_ID_REQUIRED', message: 'Chưa có mã máy Extension.' }));
@@ -69,7 +72,7 @@ async function chay(so) {
   await d.hop.fbmSyncLocalMachineLoad();
   await d.hop.fbmSyncAssignBackgroundMachine();
   check(so, 'GAS từ chối giao máy: báo lỗi ở khối máy nền kèm chữ GAS, ghi lỗi qua cửa lỗi Sidebar, không đánh thức Extension', [
-    d.hop.fbmSyncUi().settingsNotices.machine.kind, d.hop.fbmSyncUi().settingsNotices.machine.message.indexOf('Chưa có mã máy Extension.') >= 0, d.errors.length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
+    cuoi(d, 'zone:settings.machine').kind, cuoi(d, 'zone:settings.machine').line.indexOf('Chưa có mã máy Extension.') >= 0, d.errors.length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
   ], ['error', true, 1, 0]);
 
   const e = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: true, status }));

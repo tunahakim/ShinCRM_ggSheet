@@ -16,7 +16,7 @@ async function chay(so) {
   const nhap = (path, value) => hop.fbmSyncConfigSetDraftValue('connection', path, value);
   hop.FBM_SYNC_CLIENT.loginStatus = { enabled: true };
   hop.screenStateUiSet('subscreen', 'account');
-  hop.fbmSyncSetAccountNotice = (area, level, message) => { notices.push({ area, level, message }); };
+  hop.noticeZoneSet = (zone, level, message) => { notices.push({ area: zone.replace('account.', ''), level, message }); };
   const paintError = hop.fbmSyncReportError;
   hop.fbmSyncReportError = (error, message) => { errors.push(String(message || error || '')); return paintError(error, message); };
   // Ca chỉ kiểm luồng lưu và máy trạng thái ô mật khẩu trên ô tự dựng: không vẽ màn thật (màn thật có ô mật khẩu cùng id).
@@ -51,7 +51,7 @@ async function chay(so) {
   hop.fbmSyncEncryptCredentials = () => Promise.reject(new Error('ENCRYPT_FAIL'));
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client vẫn cho lưu sau khi xác nhận lệch, nhưng giữ bản nháp khi mã hóa lỗi',
-    [calls.length, button.disabled, password.value, notices.some((item) => String(item.message).indexOf('ENCRYPT_FAIL') >= 0)],
+    [calls.length, button.disabled, password.value, /ENCRYPT_FAIL/.test(hop.NOTICES.fbmClient && hop.NOTICES.fbmClient.line)],
     [0, false, 'secret', true]);
 
   password.value = ''; nhap('loginUsername', '');
@@ -111,7 +111,7 @@ async function chay(so) {
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name, payload) => { if (name === 'client_error') { logs.push({ name, payload }); return Promise.resolve({ ok: true }); } if (name === 'save_credential') { gasFailOrder.push('gas'); return Promise.resolve({ ok: false, code: 'SYNC_BUSY', message: 'Đang có phiên đồng bộ' }); } calls.push({ name, payload }); return Promise.resolve({ ok: true }); };
   await hop.fbmSyncDeleteLoginCredential(button);
   check(so, 'GAS từ chối xóa thì không đụng khóa ở Extension và báo lỗi',
-    [gasFailOrder, hop.FBM_SYNC_CLIENT.loginStatus.configured, notices[notices.length - 1] && notices[notices.length - 1].level],
+    [gasFailOrder, hop.FBM_SYNC_CLIENT.loginStatus.configured, hop.NOTICES.fbmClient && hop.NOTICES.fbmClient.blocks[0].variant],
     [['gas'], true, 'error']);
   const keyFailOrder = [];
   hop.fbmSyncClearCredentialInExtension = () => { keyFailOrder.push('extension'); return Promise.reject(new Error('EXTENSION_CLEAR_FAILED')); };

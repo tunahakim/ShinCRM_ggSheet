@@ -61,8 +61,8 @@ module.exports = {
     'sync/fbmSync.html': 5,
     'sync/fbmSyncAuditScreen.html': 52,
     'sync/fbmSyncConfigEditor.html': 14,
-    'sync/fbmSyncSettingsScreen.html': 10,
-    'sync/fbmSyncShell.html': 17,
+    'sync/fbmSyncSettingsScreen.html': 8,
+    'sync/fbmSyncShell.html': 15,
     'sync/fbmSyncStatusScreen.html': 36,
     'sync/fbmSyncUiSchema.html': 103,
     'sync/screens/account.html': 6,
@@ -75,7 +75,6 @@ module.exports = {
   },
   'layout-rieng': {
     'sync/fbmSyncSettingsScreen.html': 1,
-    'sync/fbmSyncShell.html': 1,
     'sync/fbmSyncStatusScreen.html': 2,
     'sync/fbmSyncUiSchema.html': 8,
     'sync/screens/account.html': 8,
