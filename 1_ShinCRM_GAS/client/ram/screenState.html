@@ -9,15 +9,12 @@
  * Tệp này không chạm DOM và không gọi máy chủ: nó chỉ giữ số. Bộ nghe chung (`client/save/formCollect.html`) là đường duy nhất ghi chữ gõ vào kho; vẽ là của `renderEngine`.
  */
 
-/** Bốn màn của hệ, tài liệu 04 Phần 8. Ba màn form đẩy được vào ngăn xếp; `view` thì không, nó là đáy. */
-var SCREEN_NAMES = ['view', 'customerForm', 'activityForm', 'noteForm'];
+/** Năm màn của hệ, tài liệu 04 Phần 8. Ba màn form và màn đồng bộ FBM đẩy được vào ngăn xếp; `view` thì không, nó là đáy. */
+var SCREEN_NAMES = ['view', 'customerForm', 'activityForm', 'noteForm', 'sync'];
 var SCREEN_VIEW = 'view';
+var SCREEN_SYNC = 'sync';
 
-/**
- * `formStack` giữ **mọi** form đang mở, đỉnh là form đang hiện. Nhờ vậy bản ghi gốc của form đang gõ có chỗ ở, và lúc đóng form lồng thì bỏ đỉnh đi là đỉnh mới thành form cần vẽ lại.
- *
- * `screen` vẫn là một trường thật chứ không suy ra từ đỉnh ngăn xếp, vì tài liệu khai nó là một trong ba thứ của trạng thái — push và pop có nhiệm vụ giữ hai bên khớp nhau.
- */
+/** `formStack` giữ **mọi** form đang mở, đỉnh là form đang hiện. Nhờ vậy bản ghi gốc của form đang gõ có chỗ ở, và lúc đóng form lồng thì bỏ đỉnh đi là đỉnh mới thành form cần vẽ lại. `screen` vẫn là một trường thật chứ không suy ra từ đỉnh ngăn xếp, vì tài liệu khai nó là một trong ba thứ của trạng thái — push và pop có nhiệm vụ giữ hai bên khớp nhau. */
 
 var ScreenState = {
   currentCustomerId: '',
@@ -41,11 +38,7 @@ function screenStateSetCustomer(id) {
   return ScreenState.currentCustomerId;
 }
 
-/**
- * Hàng người dùng vừa nhấp không dẫn tới khách nào trong RAM: `{ kind: 'notFound', code }` hoặc `{ kind: 'empty' }`. Bỏ khách đang xem để màn không giữ khách của hàng trước — người dùng sẽ tưởng hàng mới là khách cũ.
- *
- * Chọn khách bằng bất kỳ đường nào (`screenStateSetCustomer`) đều xóa trạng thái này, nên không có hai chủ cùng nói "đang xem ai".
- */
+/** Hàng người dùng vừa nhấp không dẫn tới khách nào trong RAM: `{ kind: 'notFound', code }` hoặc `{ kind: 'empty' }`. Bỏ khách đang xem để màn không giữ khách của hàng trước — người dùng sẽ tưởng hàng mới là khách cũ. Chọn khách bằng bất kỳ đường nào (`screenStateSetCustomer`) đều xóa trạng thái này, nên không có hai chủ cùng nói "đang xem ai". */
 function screenStateSetSelectionMiss(miss) {
   ScreenState.currentCustomerId = '';
   ScreenState.selectionMiss = miss && (miss.kind === 'notFound' || miss.kind === 'empty')
@@ -62,11 +55,12 @@ function screenStateTop() {
 /** Đẩy một khung vào ngăn xếp. Hai cửa mở form dưới đây chỉ khác nhau ở hai thứ, nên phần kiểm tên và chuyển màn nằm chung ở đây. */
 function screenStatePushForm(man, entity, record, carried, themMoi) {
   if (SCREEN_NAMES.indexOf(man) === -1) {
-    throw new Error('Không có màn "' + man + '". Bốn màn: ' + SCREEN_NAMES.join(', ') + '.');
+    throw new Error('Không có màn "' + man + '". Các màn: ' + SCREEN_NAMES.join(', ') + '.');
   }
   if (man === SCREEN_VIEW) {
     throw new Error('`view` không phải form nên không đẩy vào ngăn xếp được. Muốn về màn xem thì gọi `screenStateGoView`.');
   }
+  if (man === SCREEN_SYNC && entity !== 'fbm') { throw new Error('Màn đồng bộ chỉ mở qua `screenStateOpenSync`.'); }
   if (typeof entity !== 'string' || !entity) {
     throw new Error('Mở màn "' + man + '" mà thiếu tên thực thể — thực thể quyết định form này ghi vào sheet nào.');
   }
@@ -85,12 +79,25 @@ function screenStateOpenForm(man, entity, record) {
 }
 
 /**
- * Mở form **thêm mới**. Tài liệu 04 Phần 8 phân biệt hai ca bằng "bản ghi rỗng hay có mã", nhưng ở đây phải là một cờ riêng: bản ghi mới đã mang mã **xem trước** do `nextActivityCode` sinh ra, nên đọc `record.id` sẽ ra "sửa" ở mọi form thêm.
- *
- * `carried` là danh sách tên trường đang mang giá trị kế tục. Nó ở trong khung ngăn xếp cùng `record` và `draft` vì nó cũng phải sống qua một form lồng: đóng form lồng ra thì ô kế tục vẫn phải còn dấu.
+ * Mở form **thêm mới**. Tài liệu 04 Phần 8 phân biệt hai ca bằng "bản ghi rỗng hay có mã", nhưng ở đây phải là một cờ riêng: bản ghi mới đã mang mã **xem trước** do `nextActivityCode` sinh ra, nên đọc `record.id` sẽ ra "sửa" ở mọi form thêm. `carried` là danh sách tên trường đang mang giá trị kế tục. Nó ở trong khung ngăn xếp cùng `record` và `draft` vì nó cũng phải sống qua một form lồng: đóng form lồng ra thì ô kế tục vẫn phải còn dấu.
  */
 function screenStateOpenFormNew(man, entity, record, carried) {
   return screenStatePushForm(man, entity, record, carried, true);
+}
+
+/** Mở màn đồng bộ FBM: một khung trên đỉnh ngăn xếp đè lên màn đang hiện (xem hoặc form gõ dở), cùng bộ `record`/`draft`/`errors` như form để thẻ cài đặt đang sửa dùng chung kho và chung hàm "có thay đổi chưa lưu"; đang mở rồi thì trả khung cũ, không chồng hai khung. */
+function screenStateOpenSync() {
+  var top = screenStateTop();
+  return top && top.screen === SCREEN_SYNC ? top : screenStatePushForm(SCREEN_SYNC, 'fbm', {}, [], false);
+}
+
+/** Màn đồng bộ đang ở đỉnh, tức đang giữ khung Sidebar. Mọi nơi cần biết "FBM có đang mở không" hỏi hàm này, không có cờ riêng. */
+function screenStateIsSync() { return ScreenState.screen === SCREEN_SYNC; }
+
+/** Đóng màn đồng bộ, trả khung bên dưới (form cần vẽ lại) hoặc `null` khi về màn xem. Đỉnh không phải màn đồng bộ thì ném: đóng nhầm là bỏ form người dùng đang gõ. */
+function screenStateCloseSync() {
+  if (!screenStateIsSync()) { throw new Error('Màn đồng bộ không ở đỉnh nên không đóng được; màn hiện tại là "' + ScreenState.screen + '".'); }
+  return screenStateCloseForm();
 }
 
 /** Khung đang hiện, ném lỗi khi không có form nào mở: mọi hàm ghi kho cần một chủ để ghi vào, ghi rơi vào khoảng không là mất chữ người dùng. */
@@ -140,9 +147,7 @@ function screenStateErrorsSet(errors) {
 
 /** Đắp `values` lên ảnh chụp lúc mở form của form đang hiện, trên một bản sao để không chạm object đang nằm trong RAM. Dùng khi người dùng đã được cho xem giá trị mới trên Sheet: giá trị đó thành mốc kiểm xung đột của lần lưu kế. */
 function screenStateSetBaseline(values) {
-  var top = screenStateTop();
-  if (!top) { throw new Error('Không có form nào đang mở để cập nhật giá trị lúc mở.'); }
-
+  var top = screenStateTopOrThrow('cập nhật giá trị lúc mở');
   var record = {};
   Object.keys(top.record || {}).forEach(function (ten) { record[ten] = top.record[ten]; });
   Object.keys(values || {}).forEach(function (ten) { record[ten] = values[ten]; });
@@ -152,19 +157,14 @@ function screenStateSetBaseline(values) {
 
 /** Chuyển form sửa đang hiện thành form thêm mới, giữ nguyên bản nháp: bản ghi đang sửa vừa bị xóa trên Sheet và người dùng chọn lưu nội dung đang nhập thành bản ghi mới. */
 function screenStateMarkNew() {
-  var top = screenStateTop();
-  if (!top) { throw new Error('Không có form nào đang mở để chuyển thành thêm mới.'); }
-
+  var top = screenStateTopOrThrow('chuyển thành thêm mới');
   top.themMoi = true;
   return top;
 }
 
 /** Đóng form đang hiện. Trả về form cần vẽ lại (mang theo `draft` của chính nó), hoặc `null` khi đã về màn `view`. */
 function screenStateCloseForm() {
-  if (!ScreenState.formStack.length) {
-    throw new Error('Không có form nào đang mở để đóng. Màn hiện tại là "' + ScreenState.screen + '".');
-  }
-
+  if (!ScreenState.formStack.length) { throw new Error('Không có form nào đang mở để đóng. Màn hiện tại là "' + ScreenState.screen + '".'); }
   ScreenState.formStack.pop();
   var top = screenStateTop();
   ScreenState.screen = top ? top.screen : SCREEN_VIEW;
@@ -182,7 +182,6 @@ function screenStateGoView() {
 function screenStateFormRecord() {
   var top = screenStateTop();
   if (!top) { return null; }
-
   var out = {}, nhap = screenStateDraftScope(top, top.entity);
   Object.keys(top.record).forEach(function (k) { out[k] = top.record[k]; });
   Object.keys(nhap).forEach(function (k) { out[k] = nhap[k]; });

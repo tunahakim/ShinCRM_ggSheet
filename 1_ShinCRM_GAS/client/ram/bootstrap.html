@@ -23,18 +23,14 @@ function sidebarRenderAfterBoot(preserveView) {
     return;
   }
 
-  if (typeof FBM_SYNC_CLIENT !== 'undefined' && FBM_SYNC_CLIENT.active) {
+  if (screenStateIsSync()) {
     // Sync owns the shell while it is open; only patch its current snapshot.
     if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncPaint === 'function') { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus); }
     return;
   }
 
   screenViewDropStale();
-  if (typeof ScreenState !== 'undefined' && ScreenState.screen !== SCREEN_VIEW && typeof screenFormRender === 'function' && typeof screenStateTop === 'function' && screenStateTop()) {
-    screenFormRender();
-  } else if (typeof screenViewRender === 'function') {
-    screenViewRender();
-  }
+  screenTopRender();
 }
 
 async function sidebarBoot(options) {

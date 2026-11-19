@@ -1,6 +1,6 @@
 <script>
 /* Sidebar chỉ hiển thị tiến độ; GAS là nguồn state duy nhất. */
-var FBM_SYNC_CLIENT = { installed: false, commandPending: '', conflictNote: '', active: false, rpcWaiters: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, returnScreen: 'view', returnUi: null, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, subscreen: 'run', navOpen: false, resultsTab: 'summary', resultPages: {}, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', identityInvalid: {}, identityDraft: { spreadsheetId: '', userId: '', username: '', accountName: '' }, accountSettingsDraft: {}, accountSettingsInvalid: {}, loginStatus: null, loginDraft: { username: '' }, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, configEdits: {}, accountNotices: { identity: null, accountSettings: null, login: null }, settingsNotices: { module: null, relay: null, extension: null, background: null, machine: null, login: null }, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
+var FBM_SYNC_CLIENT = { installed: false, commandPending: '', conflictNote: '', rpcWaiters: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, subscreen: 'run', navOpen: false, resultsTab: 'summary', resultPages: {}, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', identityInvalid: {}, identityDraft: { spreadsheetId: '', userId: '', username: '', accountName: '' }, accountSettingsDraft: {}, accountSettingsInvalid: {}, loginStatus: null, loginDraft: { username: '' }, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, configEdits: {}, accountNotices: { identity: null, accountSettings: null, login: null }, settingsNotices: { module: null, relay: null, extension: null, background: null, machine: null, login: null }, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
 /** Hạn chờ Extension trả lời một lệnh qua cầu nối (mã máy, nhận lượt, mã hóa, lưu cấu hình); các lệnh này không gọi FBM nên trả lời gần như ngay. */
 var FBM_SYNC_EXTENSION_RPC_MS = 5000;
 /** Extension im lâu hơn mức này trong lượt tay thì Sidebar hỏi GAS một lần xem lượt còn chạy không, để lượt không treo khi Chrome tắt worker giữa chừng. */
@@ -13,21 +13,10 @@ var FBM_SYNC_BACKGROUND_TASKS = { run: 'chạy đồng bộ', identity: 'kiểm 
 
 
 
-/** Cất màn hiện tại trước khi FBM dùng chung bốn vùng render của Sidebar. */
-function fbmSyncCaptureReturnScreen() {
-  FBM_SYNC_CLIENT.returnScreen = typeof ScreenState !== 'undefined' && ScreenState.screen ? ScreenState.screen : 'view';
-  FBM_SYNC_CLIENT.returnUi = {};
-  ['shin-search', 'shin-undo', 'shin-notice'].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) { FBM_SYNC_CLIENT.returnUi[id] = el.hidden; el.hidden = true; }
-  });
-}
-
-/** Mở FBM như một màn bình thường, chỉ giữ trạng thái phiên chạy trong GAS. */
+/** Mở FBM như một màn trên đỉnh ngăn xếp màn (`screenStateOpenSync`); màn bên dưới và chữ đang gõ ở đó nằm nguyên trong kho, không phải cất. */
 function syncPanelToggle() {
-  if (FBM_SYNC_CLIENT.active) {
-    // A stale automatic reload can leave the active flag while the shell is gone.
-    // Repaint the existing module instead of making the icon appear inert.
+  if (screenStateIsSync()) {
+    // Màn đồng bộ đã ở đỉnh mà khung FBM chưa gắn (khung vừa mở chưa vẽ): vẽ lại thay vì để icon bấm không ăn.
     var syncRoot = typeof document !== 'undefined' && document.getElementById ? document.getElementById('sidebar-root') : null;
     var mounted = !!(syncRoot && syncRoot.classList && syncRoot.classList.contains(uiSyncClass('shell', 'active')) && document.getElementById('fbm-sync-module-title'));
     if (mounted) { return null; }
@@ -37,8 +26,7 @@ function syncPanelToggle() {
     }
     return typeof fbmSyncStatusOnce === 'function' ? fbmSyncStatusOnce() : null;
   }
-  fbmSyncCaptureReturnScreen();
-  FBM_SYNC_CLIENT.active = true;
+  screenStateOpenSync();
   FBM_SYNC_CLIENT.statusReady = false;
   FBM_SYNC_CLIENT.subscreen = 'run'; FBM_SYNC_CLIENT.openedAt = Date.now(); FBM_SYNC_CLIENT.viewEpoch += 1; FBM_SYNC_CLIENT.configEdits = {}; FBM_SYNC_CLIENT.pendingLoginEnvelope = null; FBM_SYNC_CLIENT.loginPasswordMode = 'saved'; FBM_SYNC_CLIENT.loginPasswordFocused = false; FBM_SYNC_CLIENT.loginPasswordTimer = null; FBM_SYNC_CLIENT.accountNotices = { identity: null, accountSettings: null, login: null }; FBM_SYNC_CLIENT.accountSettingsDraft = {}; FBM_SYNC_CLIENT.accountSettingsInvalid = {}; FBM_SYNC_CLIENT.settingsNotices = { module: null, relay: null, extension: null, background: null, machine: null, login: null }; FBM_SYNC_CLIENT.localMachine = null; FBM_SYNC_CLIENT.machineBusy = false;
   if (typeof fbmSyncRenderInitial === 'function') { fbmSyncRenderInitial(); }
@@ -378,7 +366,7 @@ function fbmSyncPaint(status) {
   status = status && (status.status || status);
   // Đèn trên icon ⟳ và đồng hồ hỏi GAS sống cả khi màn đồng bộ đóng: đây là chỗ mọi status đi qua, nên đặt trước dòng chặn màn đóng.
   if (status) { fbmSyncToneTake(status.tone, status.updatedAt); fbmSyncWatchArm(status); }
-  if (!FBM_SYNC_CLIENT.active) { return; }
+  if (!screenStateIsSync()) { return; }
   var panel = document.getElementById('sidebar-body');
   if (!panel || !status) { return; }
   FBM_SYNC_CLIENT.lastStatus = status;
@@ -612,34 +600,17 @@ function fbmSyncInstall() {
   document.addEventListener('focusout', function (event) { if (event.target && event.target.id === 'fbm-login-password') { fbmSyncBlurLoginPassword(event.target); } });
   document.addEventListener('focusout', function () { setTimeout(fbmSyncFlushDeferredPaint, 0); });
 }
-/** Dựng lại màn chuẩn đã bị FBM tạm thay, gồm cả footer và bản nháp form nếu có. */
-function fbmSyncRestoreReturnScreen() {
-  var isForm = FBM_SYNC_CLIENT.returnScreen && FBM_SYNC_CLIENT.returnScreen !== 'view';
-  if (isForm && typeof screenFormRender === 'function' && typeof screenStateTop === 'function' && screenStateTop()) { return screenFormRender(); }
-  return typeof screenViewRender === 'function' ? screenViewRender() : null;
-}
-
 /** Đóng FBM về đúng màn trước; phiên GAS vẫn tiếp tục nếu người dùng chỉ rời Sidebar. */
 function syncScreenClose() {
-  if (!FBM_SYNC_CLIENT.active) { return false; }
-  FBM_SYNC_CLIENT.active = false;
+  if (!screenStateIsSync()) { return false; }
+  screenStateCloseSync();
   FBM_SYNC_CLIENT.statusReady = false;
   FBM_SYNC_CLIENT.navOpen = false;
   fbmSyncRunWaitPause();
   // Màn đóng mà lượt còn chạy thì đồng hồ hỏi GAS vẫn giữ, để đèn trên icon ⟳ không đứng ở "đang chạy" khi tin relay không còn tới.
   fbmSyncWatchArm(FBM_SYNC_CLIENT.lastStatus);
-  fbmSyncSetTargetState('sidebar-root', { removeClass: [uiSyncClass('shell', 'active')] });
   fbmSyncSetTargetState('sidebar-body', { removeClass: [uiSyncClass('shell', 'disabled')] });
-  var restored = fbmSyncRestoreReturnScreen();
-  var savedUi = FBM_SYNC_CLIENT.returnUi || {};
-  Object.keys(savedUi).forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) { el.hidden = !!savedUi[id]; }
-  });
-  FBM_SYNC_CLIENT.returnUi = null;
-  // Thông báo có thể đổi trong lúc màn FBM mở; vẽ lại theo chủ sở hữu thay vì trả trạng thái đã cất.
-  if (typeof noticePaint === 'function') { noticePaint(); }
-  return restored;
+  return screenTopRender();
 }
 /**
  * Cổng duy nhất Sidebar gọi Extension qua cầu nối: chờ kênh sẵn sàng, gửi lệnh, chờ trả lời cùng `id`. Bridge trả mọi lệnh một dạng `{ ok, result, code, error }`; lỗi giữ mã của Extension để nơi gọi báo đúng việc.
@@ -700,7 +671,7 @@ function fbmSyncDrive(command, payload, task) {
 }
 /** Ô `commandPending` (một chủ) giữ lệnh đang gửi tới khi GAS trả lời và người dùng chọn xong ở popup lượt nền; nút Chạy vẽ theo ô này nên status về giữa chừng (đồng hồ hỏi GAS) không mở lại nút, không có lần bấm thứ hai sinh popup thứ hai. Không kéo dài qua lúc chờ lượt chạy xong để nút Dừng bấm được. */
 function fbmSyncCommandHold(command, send) {
-  var paint = function (value) { FBM_SYNC_CLIENT.commandPending = value; if (FBM_SYNC_CLIENT.active && FBM_SYNC_CLIENT.lastStatus) { fbmSyncPatchRun(document.getElementById('sidebar-body'), FBM_SYNC_CLIENT.lastStatus); } };
+  var paint = function (value) { FBM_SYNC_CLIENT.commandPending = value; if (screenStateIsSync() && FBM_SYNC_CLIENT.lastStatus) { fbmSyncPatchRun(document.getElementById('sidebar-body'), FBM_SYNC_CLIENT.lastStatus); } };
   paint(String(command));
   return Promise.resolve().then(send).finally(function () { paint(''); });
 }
@@ -719,7 +690,7 @@ function fbmSyncWatchArm(status) {
   }, FBM_SYNC_RUN_SILENCE_MS);
 }
 /** Chỗ chờ lượt tay đang tự hỏi GAS bằng đồng hồ riêng (chỉ khi màn đồng bộ mở). */
-function fbmSyncWaiterTimed() { return !!(FBM_SYNC_CLIENT.active && FBM_SYNC_CLIENT.runWaiter); }
+function fbmSyncWaiterTimed() { return !!(screenStateIsSync() && FBM_SYNC_CLIENT.runWaiter); }
 /** Hỏi GAS trạng thái một lần khi tin relay không tới được (đồng hồ im lặng, Extension báo lỗi) rồi vẽ qua cửa nhận status; lỗi đi cửa báo lỗi chung. */
 function fbmSyncStatusAsk(failMessage, task) {
   var ticket = fbmSyncStatusTicket();
@@ -742,7 +713,7 @@ function fbmSyncRunWaitArm() {
   if (!waiter) { return; }
   clearTimeout(waiter.timer);
   waiter.timer = null;
-  if (!FBM_SYNC_CLIENT.active) { return; }
+  if (!screenStateIsSync()) { return; }
   waiter.timer = setTimeout(function () {
     if (FBM_SYNC_CLIENT.runWaiter !== waiter) { return; }
     // Status hỏi được qua cổng vẽ như tin relay: lượt kết thúc theo đường này mà không vẽ thì màn giữ status cũ (mất nút Hủy phiên cũ, lượt kẹt vẫn như đang chạy).

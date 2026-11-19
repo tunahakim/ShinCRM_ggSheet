@@ -12,7 +12,7 @@ function chay(so) {
 
   let hop;
   try {
-    hop = napTheoSidebar(['client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html',
+    hop = napTheoSidebar(['client/ram/screenState.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html',
       'client/util/valueText.html', 'client/schema/schemaAccess.html', 'client/ui/renderEngine.html']);
     hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   } catch (err) {

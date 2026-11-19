@@ -12,7 +12,7 @@ async function testDongBaoVaGo(so) {
   const { hop, dom } = taoSidebarDongBo();
   const info = dom.document.getElementById('sidebar-info');
   hop.fbmSyncInstall();
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'idle' });
   hop.fbmSyncRenderShell(hop.FBM_SYNC_CLIENT.lastStatus);
   hop.fbmSyncNotice('error', 'Lỗi do thử');
@@ -31,7 +31,7 @@ async function testDongBaoVaGo(so) {
   hop.fbmSyncNotice('error', '');
   check(so, 'text rỗng thì gỡ dòng báo', [dongBao(hop), info.hidden], [[], true]);
   // Rời màn FBM: `sidebar-info` lại là khối tóm tắt khách của form; gõ vào ô form (qua bộ nghe input chung của FBM) hay báo lỗi FBM đều không được vẽ đè lên đó.
-  hop.FBM_SYNC_CLIENT.active = false;
+  hop.screenStateGoView();
   hop.NOTICES.fbmExtension = { line: 'Extension báo', blocks: [{ variant: 'error', title: 'Extension', lines: ['Extension báo'] }] };
   info.hidden = false; info.innerHTML = 'Tóm tắt khách';
   const o = dom.document.createElement('textarea'); o.setAttribute('data-field', 'content'); dom.root.appendChild(o);
@@ -71,7 +71,7 @@ async function testKhongTuHuy(so) {
   hop.setTimeout = () => 1; hop.clearTimeout = () => {};
   hop.fbmSyncExtensionRpc = (action) => Promise.resolve(action === 'CRM_FBM_MACHINE_ID' ? { machineId: 'may-A' } : { accepted: true });
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name) => { calls.push(name); return Promise.resolve(name === 'start' ? { ok: true, runId: 'run-9', relayRetryMs: [], status: statusGas(stateDangChay({ runId: 'run-9' })) } : {}); };
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   const luot = hop.fbmSyncRun('read');
   await new Promise((resolve) => setImmediate(resolve));
   await new Promise((resolve) => setImmediate(resolve));
@@ -93,7 +93,7 @@ async function testLoiExtensionKhongCoChoCho(so) {
   await choVong();
   check(so, 'lỗi Extension không có chỗ chờ: hỏi GAS trạng thái lượt ngay một lần (đèn icon ⟳ không chờ đồng hồ im), hiện ở khóa fbmExtension và ghi Log extension_failure',
     [dongBao(hop).map((d) => d.split(':')[0]), log, hop.NOTICES.fbmExtension.blocks[0].title], [['fbmExtension'], [['status'], ['client_error', 'extension_failure']], 'Extension đồng bộ FBM báo lỗi']);
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.fbmSyncStatusReceived({ status: statusGas({ phase: 'idle' }) });
   check(so, 'status relay về thì gỡ dòng báo Extension', dongBao(hop), []);
 }

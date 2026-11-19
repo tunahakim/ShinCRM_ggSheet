@@ -6,7 +6,7 @@ const { taoHanhTrinh, bamNut, doiChon, choVong, statusNghi } = require('../../li
 async function chay(so) {
   section('FBM sync — hành trình người dùng: Cài đặt phiên');
   const { hop, dom, content, calls } = taoHanhTrinh();
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.statusReady = true;
   hop.FBM_SYNC_CLIENT.subscreen = 'settings';
   hop.FBM_SYNC_CLIENT.loginStatus = { configured: false };

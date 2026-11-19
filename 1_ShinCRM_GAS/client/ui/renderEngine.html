@@ -2,7 +2,7 @@
 /*
  * Dịch cây Block thành HTML rồi gán vào các vùng của sidebar. Tài liệu 04 Phần 5, 6, 9.
  *
- * Đúng bốn việc: thoát ký tự, dịch `spatialConfig` thành style nội tuyến, dựng chuỗi HTML đệ quy, và `renderTarget` vẽ lại một vùng theo `id`. Menu sổ xuống (Phần 4B) và phép đo của chế độ thu gọn (Phần 5) ở tệp anh em — nhồi vào đây là dựng đúng cái tệp giao diện phình to mà luật nhà cấm.
+ * Đúng bốn việc: thoát ký tự, dịch `spatialConfig` thành style nội tuyến, dựng chuỗi HTML đệ quy, và `renderTarget` vẽ lại một vùng theo `id`. Menu sổ xuống (Phần 4B) và phép đo của chế độ thu gọn (Phần 5) ở tệp anh em.
  *
  * Nửa dựng chuỗi **không chạm DOM**: chỉ ba hàm cuối tệp gọi `document`. Nhờ vậy bộ kiểm offline gọi được hàm thật thay vì phải mở sidebar trên Google.
  */
@@ -43,11 +43,7 @@ var RENDER_OVERFLOW_VALUES = ['scroll', 'collapse'];
 /** Năm khóa của tài liệu 04 Phần 5, không có khóa thứ sáu. Khai tên lạ thì ném lỗi, vì một khóa engine không biết là một dòng schema không làm gì mà cũng không báo gì. */
 var RENDER_SPATIAL_KEYS = ['width', 'autoExpand', 'maxHeight', 'overflow', 'collapsedLines'];
 
-/**
- * `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, mà mặc định thì để CSS nói một lần ở `components.html` chứ không lặp vào từng thẻ.
- *
- * `autoExpand: false` cần `maxHeight` mới có số để ghim chiều cao; thiếu thì ném lỗi chứ không lặng lẽ không làm gì. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần.
- */
+/** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, mà mặc định thì để CSS nói một lần ở `components.html` chứ không lặp vào từng thẻ. `autoExpand: false` cần `maxHeight` mới có số để ghim chiều cao; thiếu thì ném lỗi chứ không lặng lẽ không làm gì. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
 function renderSpatialStyle(kg) {
   var c = kg || {};
   var out = [];
@@ -132,11 +128,7 @@ function renderActionAttrs(node) {
   return ra;
 }
 
-/**
- * Thuộc tính của thẻ ngoài, theo vai.
- *
- * Ba chỗ lệch, mỗi chỗ một lý do: `card` nhường style không gian cho thẻ ruột để hàng tiêu đề không bị cuộn mất; `field` không nhận `data-action` vì `action` của trường là nút bút chì cạnh nhãn chứ không phải cả ô bấm được; hai vai nút cần `type="button"` để khỏi tự gửi form.
- */
+/** Thuộc tính của thẻ ngoài, theo vai. Ba chỗ lệch, mỗi chỗ một lý do: `card` nhường style không gian cho thẻ ruột để hàng tiêu đề không bị cuộn mất; `field` không nhận `data-action` vì `action` của trường là nút bút chì cạnh nhãn chứ không phải cả ô bấm được; hai vai nút cần `type="button"` để khỏi tự gửi form. */
 function renderNodeAttrs(node) {
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
   ra += (node.role === 'standaloneControl' ? renderAttr('class', 'shin-standalone-control') : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
@@ -233,11 +225,9 @@ function renderControlAttrs(o, lop) {
 /**
  * Hai thuộc tính tắt trợ giúp của trình duyệt, đặt trên mọi ô nhập.
  *
- * `autocomplete="new-password"`: Chrome coi `autocomplete="off"` là góp ý và vẫn có thể bật hộp autofill địa chỉ/email. Token này
- * ngăn Chrome dựng popup đen đè lên popup của sidebar; nó không biến ô nhập thành ô mật khẩu.
+ * `autocomplete="new-password"`: Chrome bỏ qua `off` và tự mở popup autofill đè lên popup của sidebar; token này chặn được mà không biến ô nhập thành ô mật khẩu.
  *
  * `spellcheck="false"`: tên riêng và mã khách gạch chân đỏ hết, mà không có chữ nào để sửa.
- * `autocomplete="new-password"` được dùng vì Chrome có thể bỏ qua `off` và tự mở popup autofill địa chỉ/email.
  */
 function renderInputGuard() {
   return ' autocomplete="new-password" spellcheck="false"';
@@ -246,7 +236,7 @@ function renderInputGuard() {
 /**
  * Khung chung của hai control gõ-để-lọc: ô nhập và một hộp danh sách rỗng để phần bàn phím đổ nội dung vào sau. Không mũi tên — bù lại bằng phép tự bung lúc ô nhận con trỏ, xem `client/ui/inputs.html`.
  *
- * `goi` là chữ mờ trong ô lúc ô còn rỗng, và nó là **thứ duy nhất nói cho người dùng biết ô này có danh sách**: không có mũi tên thì một ô trống của `select` trông y hệt một ô chữ tự do. Bản cũ đặt `--Chọn--` cho ô chỉ chọn được trong danh sách và `--Chọn hoặc nhập--` cho ô cho phép gõ giá trị mới; hai chữ khác nhau vì hai luật khác nhau, và người dùng biết trước mình có được gõ tay hay không.
+ * `goi` là chữ mờ lúc ô rỗng và là **thứ duy nhất nói cho người dùng biết ô này có danh sách**: `--Chọn--` (chỉ chọn trong danh sách) khác `--Chọn hoặc nhập--` (được gõ giá trị mới) vì hai luật khác nhau.
  */
 function renderCombo(o, lop, goi, them) {
   return '<div class="shin-combo ' + lop + '">'
@@ -319,11 +309,7 @@ function renderFieldReadonly(node, khai) {
   return khai.readonly === true || node.readonly === true;
 }
 
-/**
- * Ô này có đang mang giá trị kế tục từ bản ghi trước không — tài liệu 03 dòng 96 giao việc đánh dấu cho engine.
- *
- * `ctx.carried` là danh sách tên trường của chính thực thể màn đang mở, nên phải so cả `entity`: `customer.note` nằm trên màn giao dịch không được ăn dấu vì `activity` tình cờ cũng có trường tên `note`.
- */
+/** Ô này có đang mang giá trị kế tục từ bản ghi trước không — tài liệu 03 dòng 96 giao việc đánh dấu cho engine. `ctx.carried` là danh sách tên trường của chính thực thể màn đang mở, nên phải so cả `entity`: `customer.note` nằm trên màn giao dịch không được ăn dấu vì `activity` tình cờ cũng có trường tên `note`. */
 function renderFieldCarried(ctx, duong) {
   if (!ctx.carried || duong.entity !== ctx.entity) { return false; }
   return ctx.carried.indexOf(duong.name) !== -1;
@@ -554,11 +540,19 @@ function renderScreen(man, boiCanh) {
   Object.keys(RENDER_REGIONS).forEach(function (ten) { renderMorph(renderRegionElement(ten), html[ten]); });
   renderRegionElement('info').hidden = !man.infoBar;
   renderRegionElement('footer').hidden = man.footer.length === 0;
+  renderShellPaint();
   if (typeof selectionPollPaint === 'function') { selectionPollPaint(); }
   // Đèn trạng thái đồng bộ trên icon ⟳ của thanh công cụ vừa dựng lại.
   if (typeof fbmSyncToolbarPaint === 'function') { fbmSyncToolbarPaint(); }
 
   return html;
+}
+
+/** Lớp của gốc khung theo màn ở đỉnh: màn đồng bộ mang lớp vỏ FBM và lớp giấu các dải ngoài khung; chỉ hàm này đặt nên đóng màn bằng đường nào cũng không sót. */
+function renderShellPaint() {
+  var goc = document.getElementById('sidebar-root');
+  if (!goc) { throw new Error('Khung sidebar thiếu vùng "sidebar-root".'); }
+  goc.setAttribute('class', screenStateIsSync() ? uiClassJoin(uiSyncClass('shell', 'active'), uiResolveComponentClass('shellSolo')) : '');
 }
 
 /**

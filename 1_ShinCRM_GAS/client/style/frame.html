@@ -84,8 +84,7 @@ html, body {
   scrollbar-gutter: stable both-edges;
 }
 
-/* Vùng 1 — Header. Cao cố định, ghim đỉnh, hàng icon xếp ngang. Khe 4 pixel đúng như bản cũ: nút icon đã tròn 32 pixel nên
-   mắt tự tách chúng ra, khe rộng thêm chỉ ăn chỗ của cái nút thứ bảy sau này. */
+/* Vùng 1 — Header. Cao cố định, ghim đỉnh, hàng icon xếp ngang. Khe 4 pixel: nút icon tròn 32 pixel đã tự tách nhau. */
 #sidebar-header,
 .shin-shell-header,
 .shin-box.shin-shell-header {
@@ -121,11 +120,10 @@ html, body {
 /* Mốc để danh sách gợi ý neo vào, nhờ vậy nó rơi xuống **đè lên** thân màn thay vì đẩy thân xuống. */
 .shin-search-wrap { position: relative; }
 
-/* Popup dùng chung cho tìm kiếm, dropdown, customer picker và menu module. Mỗi controller chỉ chọn kiểu neo/rộng riêng. */
-/* Vùng 3 — Khối thông tin chung. Cao theo nội dung, **nền trắng như một card**: đây là khối chữ to nhất và quan trọng nhất
-   của cả sidebar, nên nó đứng cùng hạng với card chứ không phải một dải phụ màu xám. Cỡ chữ và màu chữ của ruột khối thì ở
-   `client/style/slots.html`, cùng chỗ với slot dựng ra nó. Nội dung cao hơn khung (câu báo dài) thì khối tự co và cuộn bên trong;
-   chỉ khối này co được vì thân đặt gốc co giãn bằng 0, nên thân dài không bao giờ bóp khối thông tin. */
+/* Màn ở đỉnh giữ trọn khung (lớp do `renderShellPaint` đặt): giấu ba dải ngoài, mỗi dải vẫn giữ trạng thái của chủ nó. */
+.shin-shell-solo > #shin-search, .shin-shell-solo > #shin-undo, .shin-shell-solo > #shin-notice { display: none; }
+
+/* Vùng 3 — Khối thông tin chung. Cao theo nội dung, **nền trắng như một card**: đây là khối chữ to nhất và quan trọng nhất của cả sidebar, nên nó đứng cùng hạng với card chứ không phải một dải phụ màu xám. Nội dung cao hơn khung (câu báo dài) thì khối tự co và cuộn bên trong; chỉ khối này co được vì thân đặt gốc co giãn bằng 0, nên thân dài không bao giờ bóp khối thông tin. */
 #sidebar-info {
   flex: 0 1 auto;
   min-height: 0;
@@ -139,16 +137,12 @@ html, body {
   background: var(--shin-bg);
 }
 
-/* Khoảng giữa ba hàng của khối: tên công ty, rồi hai hàng hai cột. Bốn pixel, đúng con số bản cũ đặt cho `.info-row` — dày
-   hơn thì khối này chiếm chỗ của phần thân, mỏng hơn thì ba hàng dính thành một mảng chữ. */
-/* Vùng 4 — Thân. Chiếm hết phần dư và cuộn dọc khi tràn. `min-height: 0` là điều kiện để một con flex biết cuộn; thiếu nó
-   thì thân nở ra theo nội dung và đẩy vùng chân ra khỏi khung.
+/* Khoảng giữa ba hàng của khối: tên công ty, rồi hai hàng hai cột. Bốn pixel: dày hơn thì khối này chiếm chỗ của phần thân, mỏng hơn thì ba hàng dính thành một mảng chữ. */
+/* Vùng 4 — Thân. Chiếm hết phần dư và cuộn dọc khi tràn. `min-height: 0` là điều kiện để một con flex biết cuộn; thiếu nó thì thân nở ra theo nội dung và đẩy vùng chân ra khỏi khung.
 
-   Nền **lõm** chứ không trắng: mọi thứ trong thân đều nằm trong card trắng, nên một nền lõm là cách làm mép card hiện ra mà
-   không phải kẻ thêm một đường viền nào. Đúng nếp bản cũ — trang màu #f8f9fa, card màu trắng.
+   Nền **lõm** chứ không trắng: mọi thứ trong thân đều nằm trong card trắng, nên một nền lõm là cách làm mép card hiện ra mà không phải kẻ thêm một đường viền nào.
 
-   Các card giữ cùng trục trái/phải nhờ `scrollbar-gutter: stable both-edges` ở chính vùng cuộn. Không đặt padding ngang
-   riêng ở đây, vì một lớp lề nữa sẽ cộng dồn với gutter và làm card lệch hoặc mất bề ngang cần thiết. */
+   Các card giữ cùng trục trái/phải nhờ `scrollbar-gutter: stable both-edges` ở chính vùng cuộn. Không đặt padding ngang riêng ở đây, vì một lớp lề nữa sẽ cộng dồn với gutter và làm card lệch hoặc mất bề ngang cần thiết. */
 #sidebar-body {
   flex: 1 1 0;
   display: flex;
@@ -172,8 +166,7 @@ html, body {
   background: var(--shin-bg);
 }
 
-/* Dải hoàn tác việc xóa — món đồ cố định thứ bảy, nằm dưới cùng và **đè lên** vùng chân trong lúc đếm ngược.
-   Nền vàng cảnh báo chứ không đỏ: việc chưa xảy ra, người dùng còn đường lùi. */
+/* Dải hoàn tác việc xóa — món đồ cố định thứ bảy, nằm dưới cùng và **đè lên** vùng chân trong lúc đếm ngược. Nền vàng cảnh báo chứ không đỏ: việc chưa xảy ra, người dùng còn đường lùi. */
 .shin-undo {
   flex: 0 0 auto;
   display: flex;

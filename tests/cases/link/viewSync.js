@@ -132,7 +132,7 @@ async function chay(so) {
 
   // Lượt đồng bộ đang chạy không còn là lý do hoãn: mỗi lần chạy GAS có thay đổi phát một tín hiệu, Sidebar áp ngay và vẽ view cùng lúc.
   const syncing = dungHopView({ probeSelectionAndReload: Object.assign({}, probeRender, { reload: { revision: 12 }, processedRevision: 12, payload: { parts: [{ mode: 'records' }] } }), renderViewIfDirty: drawn });
-  syncing.FBM_SYNC_CLIENT = { running: true, active: false };
+  syncing.FBM_SYNC_CLIENT = { running: true };
   syncing._payloads = [];
   syncing._busy = [];
   syncing.refreshReloadPayload = (payload) => { syncing._payloads.push(payload.parts.map((part) => part.mode).join('+')); return payload; };

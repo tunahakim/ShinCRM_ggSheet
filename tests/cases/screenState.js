@@ -20,7 +20,7 @@ function chay(so) {
   check(so, 'trạng thái trắng: không khách, màn view, ngăn xếp rỗng',
     [hop.ScreenState.currentCustomerId, hop.ScreenState.screen, hop.ScreenState.formStack.length], ['', 'view', 0]);
 
-  check(so, 'bốn màn đúng như tài liệu khai', hop.SCREEN_NAMES, ['view', 'customerForm', 'activityForm', 'noteForm']);
+  check(so, 'năm màn đúng như tài liệu khai', hop.SCREEN_NAMES, ['view', 'customerForm', 'activityForm', 'noteForm', 'sync']);
 
   // Bẫy `window.screen`: giữ trong một object thì gán mới ăn. Đây là lý do tệp không dùng ba biến rời.
   hop.ScreenState.screen = 'customerForm';
@@ -97,8 +97,8 @@ function chay(so) {
     [hop.screenStateCloseForm().themMoi, hop.screenStateFormCarried()], [true, ['priority']]);
   hop.screenStateGoView();
 
-  checkThrows(so, 'mở màn không có tên trong bốn màn thì nói rõ bốn màn là gì',
-    () => hop.screenStateOpenForm('khachForm', 'customer', {}), 'Bốn màn');
+  checkThrows(so, 'mở màn không có tên trong danh sách màn thì nói rõ các màn là gì',
+    () => hop.screenStateOpenForm('khachForm', 'customer', {}), 'Các màn: view, customerForm, activityForm, noteForm, sync');
   checkThrows(so, 'view không đẩy vào ngăn xếp được, và câu lỗi chỉ đúng hàm phải gọi',
     () => hop.screenStateOpenForm('view', 'customer', {}), 'screenStateGoView');
   checkThrows(so, 'mở form mà thiếu thực thể thì chặn — thực thể quyết định form ghi vào sheet nào',
@@ -107,6 +107,24 @@ function chay(so) {
     () => hop.screenStateDraftSet('customer.note', 'x'), 'Không có form nào đang mở để ghi chữ');
   checkThrows(so, 'đóng form khi không có form nào mở thì chặn và nói màn hiện tại',
     () => hop.screenStateCloseForm(), 'Không có form nào đang mở để đóng');
+
+  // Màn đồng bộ là một khung trên đỉnh ngăn xếp: mở đè form đang gõ dở, đóng thì form đó lên lại cùng chữ đã gõ; không có cờ riêng nào để lệch.
+  hop.screenStateOpenForm('activityForm', 'activity', { id: 'GD1', content: 'gốc' });
+  hop.screenStateDraftSet('activity.content', 'đang gõ dở');
+  const khungSync = hop.screenStateOpenSync();
+  check(so, 'mở màn đồng bộ đè lên form đang gõ: đỉnh là khung sync với kho riêng, form vẫn nằm dưới',
+    [hop.screenStateIsSync(), hop.ScreenState.screen, khungSync.entity, khungSync.draft, hop.ScreenState.formStack.length],
+    [true, 'sync', 'fbm', {}, 2]);
+  check(so, 'mở màn đồng bộ lần nữa trả lại khung cũ, không chồng hai khung', [hop.screenStateOpenSync() === khungSync, hop.ScreenState.formStack.length], [true, 2]);
+  const duoi = hop.screenStateCloseSync();
+  check(so, 'đóng màn đồng bộ thì form bên dưới lên đỉnh cùng chữ đang gõ dở',
+    [hop.screenStateIsSync(), hop.ScreenState.screen, duoi.screen, hop.screenStateFormRecord().content], [false, 'activityForm', 'activityForm', 'đang gõ dở']);
+  checkThrows(so, 'đóng màn đồng bộ khi đỉnh là form thì chặn, không bỏ nhầm form đang gõ',
+    () => hop.screenStateCloseSync(), 'Màn đồng bộ không ở đỉnh');
+  checkThrows(so, 'màn đồng bộ chỉ mở qua cửa riêng của nó', () => hop.screenStateOpenForm('sync', 'customer', {}), 'screenStateOpenSync');
+  hop.screenStateGoView();
+  hop.screenStateOpenSync();
+  check(so, 'đóng màn đồng bộ mở từ màn xem thì về màn xem', [hop.screenStateCloseSync(), hop.ScreenState.screen], [null, 'view']);
 }
 
 module.exports = { chay };

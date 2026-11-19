@@ -273,6 +273,8 @@ function testCoreDraftProvider(so) {
   const result = provider.discard();
   check(so, 'bỏ thay đổi: xóa bản nháp trong kho rồi vẽ lại form ngay, để ô về bản gốc kể cả khi hành động đang chờ không vẽ lại',
     [result.ok, hop.screenStateTop().draft, ve, provider.read().dirty], [true, {}, 1, false]);
+  hop.screenStateOpenSync(); hop.screenStateDraftSet('fbm.a', 'y');
+  check(so, 'kho khung đồng bộ không thuộc form lõi', provider.read().dirty, false);
   hop.screenStateReset();
 }
 
@@ -682,7 +684,7 @@ async function testSaveFlowPopup(so) {
   const huaB = b.hop.saveFlowSubmit();
   await bamPopup(b.hop, 'sheet');
   const kqB = await huaB;
-  check(so, 'chọn dùng giá trị trên Sheet: ô xung đột bỏ bản nháp nên vẽ ra giá trị Sheet (đã là mốc), ô khác giữ chữ đang nhập, form vẽ lại và vẫn mở, không gửi thêm', [
+  check(so, 'chọn giá trị Sheet: ô xung đột bỏ nháp ra giá trị Sheet (đã là mốc), ô khác giữ chữ, form vẫn mở, không gửi thêm', [
     b.hop.screenStateFormRecord(), b.top.draft, b.ghi.ve, b.ghi.gui.length, b.ghi.dong, kqB.focusId
   ], [{ ten: 'An Mới', ghiChu: 'Sheet sửa' }, { 'customer.ten': 'An Mới' }, 1, 1, 0, 'f-ghiChu']);
 

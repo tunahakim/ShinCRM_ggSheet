@@ -93,12 +93,14 @@ async function chay(so) {
   hop.screenViewGo = () => renders.push('go-view');
   hop.screenViewRender = () => renders.push('view-render');
   hop.screenFormRender = () => renders.push('form-render');
-  hop.screenStateTop = () => ({ screen: 'customerForm' });
+  hop.screenStateIsSync = () => hop.ScreenState.screen === 'sync';
+  hop.screenTopRender = () => renders.push(hop.ScreenState.screen === 'view' ? 'view-render' : 'form-render');
   hop.sidebarRenderAfterBoot(false);
   check(so, 'lượt khởi tạo ban đầu vẫn vào màn chính', renders, ['drop-stale', 'go-view']);
 
   renders.length = 0;
-  hop.FBM_SYNC_CLIENT = { active: true, lastStatus: { phase: 'idle' } };
+  hop.ScreenState.screen = 'sync';
+  hop.FBM_SYNC_CLIENT = { lastStatus: { phase: 'idle' } };
   hop.fbmSyncPaint = (status) => paints.push(status);
   hop.sidebarRenderAfterBoot(true);
   check(so, 'full-core reload khi đang ở Đồng bộ chỉ vá snapshot, không dựng màn chính',
@@ -106,8 +108,7 @@ async function chay(so) {
     [[], [{ phase: 'idle' }]]);
 
   renders.length = 0;
-  hop.FBM_SYNC_CLIENT.active = false;
-  hop.ScreenState.screen = 'customerForm';
+    hop.ScreenState.screen = 'customerForm';
   hop.sidebarRenderAfterBoot(true);
   check(so, 'full-core reload khi đang ở form giữ nguyên form', renders, ['drop-stale', 'form-render']);
 }

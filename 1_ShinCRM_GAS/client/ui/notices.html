@@ -44,9 +44,8 @@ function noticeSet(key, notice) {
   return noticeScreenOpen();
 }
 
-/** Khung đang bận việc khác thì không hiện gì của tệp này: màn FBM giữ khung, hoặc dải hoàn tác đang đếm ngược. */
+/** Dải hoàn tác đang đếm ngược thì dòng báo đáy nhường chỗ. Màn đồng bộ giữ khung thì CSS của gốc khung giấu dòng báo (`renderShellPaint`), tệp này không phải hỏi. */
 function noticeShellBusy() {
-  if (typeof FBM_SYNC_CLIENT !== 'undefined' && FBM_SYNC_CLIENT && FBM_SYNC_CLIENT.active === true) { return true; }
   var undo = typeof document !== 'undefined' && document.getElementById ? document.getElementById(NOTICE_UNDO_ID) : null;
   return !!undo && undo.hidden === false;
 }

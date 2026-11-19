@@ -50,6 +50,16 @@ function chay(so) {
         hop.document._els['sidebar-info'].hidden, hop.document.querySelector('[data-field="activity.content"]').value],
       [true, true, false, 'Giao dịch đang gõ']);
     hop.screenStateSetCustomer('CUS-000001');
+
+    // Mở màn đồng bộ FBM đè form đang gõ rồi đóng (đúng hai bước `syncPanelToggle`/`syncScreenClose` làm với ngăn xếp và gốc khung): form lên lại cùng chữ, gốc khung hết lớp giấu dải.
+    hop.screenStateOpenSync();
+    hop.renderShellPaint();
+    const giauKhiMo = hop.document._els['sidebar-root'].getAttribute('class');
+    hop.screenStateCloseSync();
+    hop.screenTopRender();
+    check(so, 'mở rồi đóng màn đồng bộ khi form đang gõ dở: form vẽ lại còn nguyên chữ, gốc khung giấu dải lúc mở và bỏ giấu lúc đóng',
+      [giauKhiMo.indexOf('shin-shell-solo') >= 0, hop.document._els['sidebar-root'].getAttribute('class'), hop.ScreenState.screen, hop.document.querySelector('[data-field="activity.content"]').value],
+      [true, '', 'activityForm', 'Giao dịch đang gõ']);
     hop.screenFormClose();
 
     hop.screenFormOpen('noteForm', khach);

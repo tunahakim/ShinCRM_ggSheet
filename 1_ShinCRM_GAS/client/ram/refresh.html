@@ -70,7 +70,7 @@ function refreshDecideAndRender(context) {
 
   // The sync module overlays the normal view; a RAM refresh must not repaint
   // that underlying surface while the module owns the shell.
-  if (typeof FBM_SYNC_CLIENT !== 'undefined' && FBM_SYNC_CLIENT.active) {
+  if (screenStateIsSync()) {
     if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncPaint === 'function') { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus); }
     return { rendered: false, screen: 'sync', reason: 'Module Đồng bộ đang giữ shell.' };
   }

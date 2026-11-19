@@ -7,6 +7,7 @@ async function chay(so) {
   let hop;
   try {
     hop = taoHopCat({
+      screenStateIsSync: () => false,
       Store: {
         customers: { KH1: { id: 'KH1' }, KH2: { id: 'KH2' } },
         activitiesByCustomer: { KH1: [{ id: 'GD1', customerId: 'KH1' }] },
@@ -55,6 +56,7 @@ async function chay(so) {
   let counterHop;
   try {
     counterHop = taoHopCat({
+      screenStateIsSync: () => false,
       Store: { config: { counters: { customer: 12, activity: 34 } }, customers: {}, activitiesByCustomer: {}, upsertRecord(entity, record) { this.customers[record.id] = record; }, removeRecord() {} },
       ingestUnpack: (fields, rows) => rows.map((row) => fields.reduce((record, field, i) => { record[field] = row[i]; return record; }, {})),
       ScreenState: { screen: 'view', currentCustomerId: '', formStack: [] },
@@ -75,6 +77,7 @@ async function chay(so) {
     ['CUS-000013', 'CUS-000014', 'CUS-000015', 'ACT-000035']);
 
   const entityHop = taoHopCat({
+    screenStateIsSync: () => false,
     Store: {
       customers: { KH1: { id: 'KH1' }, KH2: { id: 'KH2' } },
       activitiesByCustomer: { KH1: [{ id: 'GD1', customerId: 'KH1' }], KH2: [{ id: 'GD2', customerId: 'KH2' }] },
@@ -117,6 +120,7 @@ async function chay(so) {
     [['KH1', 'KH3'], 'Khách mới', ['GD9']]);
 
   const configHop = taoHopCat({
+    screenStateIsSync: () => false,
     Store: { categories: {}, config: {}, customers: {}, activitiesByCustomer: {} },
     ScreenState: { screen: 'view', currentCustomerId: '', formStack: [] },
     SCREEN_VIEW: 'view',
@@ -127,7 +131,7 @@ async function chay(so) {
   check(so, 'Config reload thay Store.config và vẽ màn hiện tại',
     [configHop.Store.config.params.X, configHop._rendered, configManual.ok], ['1', true, true]);
 
-  const fullCoreHop = taoHopCat();
+  const fullCoreHop = taoHopCat({ screenStateIsSync: () => false });
   napTheoSidebar(['client/ram/refresh.html'], fullCoreHop);
   let bootOptions = null;
   let resetCalled = false;
@@ -138,9 +142,10 @@ async function chay(so) {
     [resetCalled, bootOptions], [false, { preserveView: true }]);
 
   const syncRefreshHop = taoHopCat({
-    ScreenState: { screen: 'view', currentCustomerId: 'KH1', formStack: [] },
+    ScreenState: { screen: 'sync', currentCustomerId: 'KH1', formStack: [{ screen: 'sync', entity: 'fbm' }] },
     SCREEN_VIEW: 'view',
-    FBM_SYNC_CLIENT: { active: true, lastStatus: { phase: 'idle' } },
+    FBM_SYNC_CLIENT: { lastStatus: { phase: 'idle' } },
+    screenStateIsSync: () => syncRefreshHop.ScreenState.screen === 'sync',
     screenViewRender: () => { syncRefreshHop._viewRendered = true; },
     fbmSyncPaint: (status) => { syncRefreshHop._syncPainted = status; }
   });
@@ -151,6 +156,7 @@ async function chay(so) {
     ['sync', false, undefined, { phase: 'idle' }]);
 
   const missRefreshHop = taoHopCat({
+    screenStateIsSync: () => false,
     ScreenState: { screen: 'view', currentCustomerId: '', formStack: [], selectionMiss: { kind: 'notFound', code: 'CUS-NEW' } },
     SCREEN_VIEW: 'view',
     screenViewResolveSelectionMiss: () => { missRefreshHop.ScreenState.currentCustomerId = 'CUS-NEW'; return 'CUS-NEW'; },

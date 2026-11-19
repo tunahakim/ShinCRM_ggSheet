@@ -11,7 +11,7 @@ const nghi = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Sidebar với GAS giả: `calls` ghi lời gọi máy chủ; `ghiLog` là kết quả máy chủ trả cho lời ghi Log. */
 function taoCanh(ghiLog) {
   const dom = domGia();
-  const hop = napTheoSidebar(['client/util/serverCall.html', 'client/ui/notices.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/notices.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window }));
   const calls = [], alerts = [];
   hop.callServer = (name, args) => { calls.push([name, args]); return name === 'logClientError' ? (ghiLog instanceof Error ? Promise.reject(ghiLog) : Promise.resolve(ghiLog)) : Promise.resolve({ notices: [] }); };
   hop.alert = (text) => alerts.push(text);
@@ -47,7 +47,7 @@ async function chay(so) {
   ], [['logClientError'], true]);
 
   const d = taoCanh({ ok: true }), veLoi = [];
-  d.hop.FBM_SYNC_CLIENT = { active: true };
+  d.hop.screenStateIsSync = () => true;
   d.hop.fbmSyncReportError = (err, message, action) => { veLoi.push([message, action]); };
   d.hop.actionErrorReport(new Error('Lỗi trong màn FBM'));
   check(so, 'Màn đồng bộ FBM giữ khung (dòng đáy ẩn): lỗi sang thẻ lỗi của màn FBM (tự ghi Log), không đặt dòng đáy và không ghi Log lần hai', [

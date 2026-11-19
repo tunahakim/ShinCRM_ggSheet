@@ -185,14 +185,15 @@ function screenFormOpenNew(man, seed) {
   return screenFormRender();
 }
 
-/**
- * Đóng đúng một form — đường của nút ✕ và nút Hủy.
- *
- * Dưới nó còn form thì vẽ lại form đó cùng bản nháp của chính nó; hết form thì về màn xem. Không dùng `screenViewGo` vì `screenStateCloseForm` đã đặt màn về `view` rồi, gọi thêm chỉ dọn lại một ngăn xếp đang rỗng.
- */
+/** Vẽ màn đang ở đỉnh ngăn xếp sau khi bỏ một khung: còn form thì vẽ form đó cùng bản nháp của nó, hết form thì màn xem. Màn đồng bộ có đường vẽ riêng nên không đi qua đây. */
+function screenTopRender() {
+  return screenStateTop() ? screenFormRender() : screenViewRender();
+}
+
+/** Đóng đúng một form — đường của nút ✕ và nút Hủy. Không dùng `screenViewGo` vì `screenStateCloseForm` đã đặt màn về `view` khi hết form, gọi thêm chỉ dọn lại một ngăn xếp đang rỗng. */
 function screenFormClose() {
-  var duoi = screenStateCloseForm();
-  var html = duoi ? screenFormRender() : screenViewRender();
+  screenStateCloseForm();
+  var html = screenTopRender();
   if (typeof sheetLinkFormClosed === 'function') { sheetLinkFormClosed(); }
   return html;
 }

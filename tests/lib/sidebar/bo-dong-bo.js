@@ -21,7 +21,7 @@ function taoSidebarDongBo() {
   // Đồng hồ giả không tự nổ: ca cần chạy đồng hồ lấy hàm trong `hop.timers` rồi gọi.
   hop.timers = []; hop.setTimeout = (fn, ms) => hop.timers.push({ fn, ms }); hop.clearTimeout = (id) => { if (hop.timers[id - 1]) { hop.timers[id - 1].cleared = true; } };
   hop.FBM_SYNC_CLIENT = {
-    active: true, statusReady: true, mode: 'read', resultPages: {}, resultsTab: 'summary', identityStatus: {},
+    statusReady: true, mode: 'read', resultPages: {}, resultsTab: 'summary', identityStatus: {},
     subscreen: 'run',
     identityDraft: { spreadsheetId: '', userId: '', accountName: '' }, loginDraft: { username: '' },
     identityAction: '', identityLastAction: '', commandPending: '', loginStatus: null, syncSettings: null, lastStatus: null,
@@ -54,9 +54,11 @@ function taoSidebarDongBo() {
     return parent.appendChild(box);
   };
   hop.fbmSyncReportError = null;
+  // Màn dưới màn đồng bộ (view hoặc form) không nạp ở đây: vẽ màn đỉnh đặt lớp gốc khung như `renderScreen` thật rồi gọi bộ vẽ giả mà ca tự đặt, ca không đặt thì không vẽ gì.
+  hop.screenTopRender = () => { hop.renderShellPaint(); const ve = hop.screenStateTop() ? hop.screenFormRender : hop.screenViewRender; return ve ? ve() : ''; };
   // Theo thứ tự Sidebar thật và có dữ liệu GAS chèn lúc dựng khung (tên mức quét, tiến trình nền).
   napTheoSidebar([
-    'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
+    'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
     'client/schema/sync/screens/run.html', 'client/schema/sync/screens/account.html', 'client/schema/sync/screens/results.html', 'client/schema/sync/screens/settings.html', 'client/schema/sync/screens/index.html',
     'client/schema/sync/results/status.html', 'client/schema/sync/results/issues.html', 'client/schema/sync/results/audit.html', 'client/schema/sync/results/conflict.html',
     'client/sync/fbmSyncUiSchema.html', 'client/sync/fbmSyncConfigEditor.html',
@@ -64,8 +66,8 @@ function taoSidebarDongBo() {
     'client/sync/screens/run.html', 'client/sync/screens/results.html',
     'client/sync/screens/settings.html', 'client/sync/fbmSyncSettingsScreen.html',
     'client/sync/fbmSyncStatusScreen.html', 'client/sync/fbmSyncAuditScreen.html', 'client/sync/fbmSyncShell.html', 'client/sync/fbmSyncMachine.html', 'client/ui/popupList.html', 'client/ui/recordDecision.html', 'client/sync/fbmSync.html'], hop);
-  // fbmSync.html khai lại FBM_SYNC_CLIENT khi nạp; Sidebar dựng sẵn coi như đã nhận status đầu tiên, ca cần trạng thái chưa nhận thì tự đặt `statusReady = false`.
-  hop.FBM_SYNC_CLIENT.active = true; hop.FBM_SYNC_CLIENT.statusReady = true;
+  // Màn đồng bộ mở sẵn trên đỉnh ngăn xếp màn; fbmSync.html khai lại FBM_SYNC_CLIENT khi nạp nên Sidebar dựng sẵn coi như đã nhận status đầu tiên, ca cần trạng thái chưa nhận thì tự đặt `statusReady = false`.
+  hop.screenStateOpenSync(); hop.FBM_SYNC_CLIENT.statusReady = true;
   return { hop, dom, screen: dom.root, content };
 }
 

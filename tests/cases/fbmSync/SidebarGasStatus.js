@@ -48,7 +48,7 @@ function testIconTheoTone(so) {
   const lop = (nut, ten) => nut.className.split(/\s+/).indexOf(ten) >= 0;
   const quay = hop.uiSyncClass('shell', 'statusRunning'), loi = hop.uiSyncClass('shell', 'statusError');
   const t = stateDangChay().updatedAt;
-  hop.FBM_SYNC_CLIENT.active = false;
+  hop.screenStateGoView();
   hop.fbmSyncPaint(statusGas(stateDangChay(), { enabled: false }));
   check(so, 'công tắc tổng tắt thì tone off: icon không quay, nhãn không kèm trạng thái',
     [lop(icon, quay), icon.getAttribute('aria-label')],

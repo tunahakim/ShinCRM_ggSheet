@@ -102,7 +102,7 @@ async function testDocTrangThai(so) {
 async function testChoLuot(so) {
   const { hop } = taoSidebarDongBo();
   const hen = demHen(hop);
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.runWaiter = { runId: 'run-10', resolve() {}, reject() {}, timer: null };
   hop.fbmSyncRunWaitArm();
   const daDat = hen.length;
@@ -128,7 +128,7 @@ async function testLuotKep(so) {
   const hen = demHen(hop), calls = [];
   const kep = statusGas(stateDangChay({ runId: 'run-11', activeRequestId: '', deadlineAt: 0, updatedAt: 1 }));
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name) => { calls.push(name); return Promise.resolve(name === 'status' ? { status: kep } : {}); };
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   let ketQua = null;
   hop.FBM_SYNC_CLIENT.runWaiter = { runId: 'run-11', resolve(value) { ketQua = value; }, reject() {}, timer: null };
   hop.fbmSyncRunWaitArm();
@@ -142,7 +142,7 @@ async function testLuotKep(so) {
   // Lượt còn sống thì chờ tiếp bằng đồng hồ mới; lượt đã đóng thì kết thúc theo status GAS.
   const song = taoSidebarDongBo().hop, henSong = demHen(song);
   song.callServer = CAM_GOI_THANG; song.fbmSyncCommand = () => Promise.resolve({ status: statusGas(stateDangChay({ runId: 'run-12' })) });
-  song.FBM_SYNC_CLIENT.active = true;
+  song.screenStateOpenSync();
   song.FBM_SYNC_CLIENT.runWaiter = { runId: 'run-12', resolve() { throw new Error('không được kết thúc'); }, reject() {}, timer: null };
   song.fbmSyncRunWaitArm();
   henSong[0].fn();
@@ -153,7 +153,7 @@ async function testLuotKep(so) {
   const dong = taoSidebarDongBo().hop, henDong = demHen(dong);
   let dongKet = null;
   dong.callServer = CAM_GOI_THANG; dong.fbmSyncCommand = () => Promise.resolve({ status: statusGas({ phase: 'error', runId: 'run-13', lastFailureCode: 'FBM_VERIFY_FAILED', lastError: 'không xác nhận' }) });
-  dong.FBM_SYNC_CLIENT.active = true;
+  dong.screenStateOpenSync();
   dong.FBM_SYNC_CLIENT.runWaiter = { runId: 'run-13', resolve(value) { dongKet = value; }, reject() {}, timer: null };
   dong.fbmSyncRunWaitArm();
   henDong[0].fn();

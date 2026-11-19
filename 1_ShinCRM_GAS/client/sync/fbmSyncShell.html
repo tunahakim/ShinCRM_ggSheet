@@ -114,9 +114,9 @@ function fbmSyncShellNoticeDismiss() {
   FBM_SYNC_UI_SCHEMA.shell.noticeKeys.forEach(function (key) { noticeSet(key, null); });
   fbmSyncRenderShellWarning(FBM_SYNC_CLIENT.lastStatus || {});
 }
-/** Vùng `sidebar-info` chỉ là của màn FBM khi màn này giữ khung; ngoài lúc đó nó là khối tóm tắt khách của màn chuẩn, nên cửa vẽ tự chặn để mọi nơi gọi (bộ nghe `input` chung của FBM, nút bỏ dòng báo) không ghi đè được. */
+/** Vùng `sidebar-info` chỉ là của màn FBM khi màn này giữ khung; ngoài lúc đó nó là khối tóm tắt khách của màn chuẩn, nên cửa vẽ tự chặn khi màn đồng bộ không ở đỉnh ngăn xếp màn để mọi nơi gọi (bộ nghe `input` chung của FBM, nút bỏ dòng báo) không ghi đè được. */
 function fbmSyncRenderShellWarning(status) {
-  if (!FBM_SYNC_CLIENT.active) { return false; }
+  if (!screenStateIsSync()) { return false; }
   var schema = FBM_SYNC_UI_SCHEMA.shell, info = document.getElementById(schema.ids.info), blocks = fbmSyncShellWarningBlocks(status);
   if (!info) { return false; }
   if (!RENDER_INDEX.nodes[schema.ids.warning]) {
@@ -130,7 +130,7 @@ function fbmSyncRenderShellWarning(status) {
 function fbmSyncRenderShell(status) {
   var shell = FBM_SYNC_UI_SCHEMA.shell, headerMount = document.getElementById(shell.ids.header), panel = document.getElementById(shell.ids.body);
   if (!headerMount || !panel || typeof RENDER_INDEX === 'undefined') { return; }
-  fbmSyncSetTargetState(shell.ids.root, { addClass: [uiSyncClass('shell', 'active')] });
+  renderShellPaint();
   fbmSyncRenderShellWarning(status);
   fbmSyncSetTargetState(shell.ids.footer, { hidden: true });
   var schema = shell;

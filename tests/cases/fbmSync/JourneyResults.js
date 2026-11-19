@@ -5,7 +5,7 @@ const { taoHanhTrinh, bamNut, doiChon, choVong, statusNghi } = require('../../li
 async function chay(so) {
   section('FBM sync — hành trình người dùng: Kết quả');
   const { hop, dom, content } = taoHanhTrinh();
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.statusReady = true;
   hop.FBM_SYNC_CLIENT.subscreen = 'results';
   hop.FBM_SYNC_CLIENT.resultsTab = 'summary';

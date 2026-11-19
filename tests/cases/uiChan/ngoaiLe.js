@@ -70,11 +70,11 @@ module.exports = {
   'class-name': {
     'schema/status/common.html': 26,
     'screen/formScreen.html': 3,
-    'sync/fbmSync.html': 49,
+    'sync/fbmSync.html': 47,
     'sync/fbmSyncAuditScreen.html': 52,
     'sync/fbmSyncConfigEditor.html': 14,
     'sync/fbmSyncSettingsScreen.html': 16,
-    'sync/fbmSyncShell.html': 26,
+    'sync/fbmSyncShell.html': 24,
     'sync/fbmSyncStatusScreen.html': 36,
     'sync/fbmSyncUiSchema.html': 106,
     'sync/screens/account.html': 9,

@@ -626,7 +626,7 @@ function sheetLinkOnAutoRenderOn() {
 function sheetLinkApplyCustomerContext(ctx) {
   // Sync overlays the normal `view` screen; changing the selected customer must
   // never repaint the underlying screen while that module owns the shell.
-  if (!Prefs.followSelection || ScreenState.screen !== SCREEN_VIEW || (typeof FBM_SYNC_CLIENT !== 'undefined' && FBM_SYNC_CLIENT.active)) { return false; }
+  if (!Prefs.followSelection || ScreenState.screen !== SCREEN_VIEW) { return false; }
   // Đứng ở sheet `!` đang lỗi thì thân Sidebar là màn lỗi; nhấp dòng trên sheet đó (dữ liệu cũ) không thay màn. Tìm khách bằng icon vẫn mở khách như thường.
   if (typeof NOTICES !== 'undefined' && NOTICES.viewProblems && noticeScreenShowing()) { return false; }
 

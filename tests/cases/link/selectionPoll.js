@@ -289,7 +289,7 @@ async function chay(so) {
   immediate.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Activity', row: 4, col: 2, reads: [{ status: 'ok', matched: true, value: 'KH000002' }] });
   check(so, 'đổi sheet áp dụng khách ngay dù RPC kiểm tra dirty chưa trả', immediate._picked, ['KH000002']);
 
-  const syncOpen = dungHopLienKet(); batDauLienKet(syncOpen); syncOpen.FBM_SYNC_CLIENT = { active: true };
+  const syncOpen = dungHopLienKet(); batDauLienKet(syncOpen); syncOpen.ScreenState.screen = 'sync';
   syncOpen.Store.hasCustomer = () => true; syncOpen._picked = [];
   syncOpen.ACTIONS.setCurrentCustomer = ({ pick }) => { syncOpen._picked.push(pick); };
   syncOpen.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', row: 4, col: 1, reads: [{ status: 'ok', matched: true, value: 'KH-SYNC' }] });
@@ -358,7 +358,7 @@ async function chay(so) {
 
   const missForm = missHop('Customer'); missForm.ScreenState.screen = 'customerForm';
   missForm.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', cellRef: 'A5', row: 5, col: 1, reads: [codeRead('ok', 'CUS-999999')] });
-  const missSync = missHop('Customer'); missSync.FBM_SYNC_CLIENT = { active: true };
+  const missSync = missHop('Customer'); missSync.ScreenState.screen = 'sync';
   missSync.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', cellRef: 'A5', row: 5, col: 1, reads: [codeRead('ok', 'CUS-999999')] });
   check(so, 'form đang mở hoặc đang đồng bộ FBM thì nhấp hàng không ra khách không đổi màn',
     [missForm._misses, missSync._misses],

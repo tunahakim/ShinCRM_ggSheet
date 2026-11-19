@@ -25,7 +25,6 @@ async function testVongDoiMoDong(so) {
     return 'form-rendered';
   };
   hop.screenViewRender = () => { lifecycleCalls.push('view-render'); return 'view-rendered'; };
-  hop.FBM_SYNC_CLIENT.active = false;
   hop.FBM_SYNC_CLIENT.viewEpoch = 0;
   hop.FBM_SYNC_CLIENT.statusRequestSeq = 0;
   hop.FBM_SYNC_CLIENT.lastServerUpdatedAt = 0;
@@ -42,7 +41,7 @@ async function testVongDoiMoDong(so) {
     [openCalls, hop.FBM_SYNC_CLIENT.statusReady, hop.FBM_SYNC_CLIENT.identityDraft.userId, hop.FBM_SYNC_CLIENT.syncSettings.fbm_run.approvalThreshold, hop.FBM_SYNC_CLIENT.loginStatus.configured, hop.FBM_SYNC_CLIENT.loginPasswordMode],
     [['status'], true, 'u-1', 7, false, 'draft']);
   check(so, 'mo FBM dung chung header body va an info footer cua man truoc',
-    [hop.FBM_SYNC_CLIENT.active,
+    [hop.screenStateIsSync(),
       dom.document.getElementById('sidebar-root').classList.contains('shin-sync-active'),
       !!dom.document.getElementById('fbm-sync-module-title'),
       info.hidden,
@@ -50,14 +49,14 @@ async function testVongDoiMoDong(so) {
       content.getAttribute('data-fbm-sync-screen'),
       lifecycleCalls],
     [true, true, true, true, true, 'run', []]);
-  check(so, 'mo FBM cat cac dai ngoai shell de khong chong len man dong bo',
-    [search.hidden, undo.hidden, warning.hidden],
-    [true, true, true]);
+  check(so, 'mở FBM: gốc khung mang lớp giấu ba dải ngoài, còn trạng thái ẩn hiện của từng dải vẫn nguyên của chủ nó',
+    [dom.document.getElementById('sidebar-root').classList.contains('shin-shell-solo'), search.hidden, undo.hidden, warning.hidden],
+    [true, false, true, false]);
 
   const closeResult = hop.syncScreenClose();
   check(so, 'dong FBM phuc hoi dung form va footer, khong con class man dong bo',
     [closeResult,
-      hop.FBM_SYNC_CLIENT.active,
+      hop.screenStateIsSync(),
       dom.document.getElementById('sidebar-root').classList.contains('shin-sync-active'),
       header.textContent,
       content.textContent,
@@ -65,15 +64,15 @@ async function testVongDoiMoDong(so) {
       footer.hidden,
       lifecycleCalls],
     ['form-rendered', false, false, 'Man form da phuc hoi', 'Noi dung form da phuc hoi', false, false, ['form-render']]);
-  check(so, 'dong FBM phuc hoi trang thai an hien ban dau cua cac dai ngoai shell',
-    [search.hidden, undo.hidden, warning.hidden],
-    [false, true, false]);
+  check(so, 'đóng FBM: gốc khung bỏ lớp giấu dải, ba dải hiện lại đúng như trước mà không ai phải cất',
+    [dom.document.getElementById('sidebar-root').classList.contains('shin-shell-solo'), search.hidden, undo.hidden, warning.hidden],
+    [false, false, true, false]);
 
   const restoredBody = content.textContent;
   hop.fbmSyncPaint(statusGas(stateDangChay()));
   check(so, 'status den muon sau khi dong khong ve de len man form da phuc hoi', content.textContent, restoredBody);
 
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'idle' });
   let remountStatus = null;
   hop.fbmSyncPaint = (status) => { remountStatus = status; };
@@ -92,7 +91,7 @@ async function testMoManLoi(so) {
     calls.push([name, name === 'client_error' ? [payload.message, payload.action] : null]);
     return name === 'status' ? Promise.reject(new Error('GAS hỏng')) : Promise.resolve({ ok: true });
   };
-  hop.FBM_SYNC_CLIENT.active = false;
+  hop.screenStateGoView();
   const kq = await hop.syncPanelToggle();
   check(so, 'Gói mở màn lỗi thì báo một lần ở dòng báo và ghi Log một lần, không nuốt lỗi',
     [kq, dongBao(hop), calls.filter((c) => c[0] === 'client_error').map((c) => c[1])], [null, ['fbmClient:GAS hỏng'], [['GAS hỏng', 'sidebar_open']]]);
@@ -103,7 +102,7 @@ async function testMoManLoi(so) {
   const dangCho = statusGas(stateDangChay({ activeRequestId: hangGas().PICKUP_PREFIX + 'r-1' }));
   wake.hop.callServer = () => Promise.reject(new Error('Sidebar gọi thẳng callServer, phải đi qua fbmSyncCommand'));
   wake.hop.fbmSyncCommand = (name) => Promise.resolve(name === 'status' ? { ok: true, status: dangCho, identity: { status: 'UNBOUND', binding: { userId: 'u-1' } }, settings: {}, login: { configured: false } } : { ok: true });
-  wake.hop.FBM_SYNC_CLIENT.active = false;
+  wake.hop.screenStateGoView();
   await wake.hop.syncPanelToggle();
   check(so, 'Mở màn thấy lượt tay còn chờ Extension nhận thì đánh thức Extension hỏi GAS',
     [dangCho.awaitingPickup, wakes],
@@ -142,7 +141,7 @@ async function testHeaderVaMenu(so) {
 function testVungBaoDauMan(so) {
   const { hop, dom, content } = taoBoTest();
   const info = dom.document.getElementById('sidebar-info');
-  hop.FBM_SYNC_CLIENT.active = true;
+  hop.screenStateOpenSync();
   const lech = { login: { configured: true, public: { usernameHint: 'other-user' } }, binding: { username: 'anhlt' } };
   const mau = statusGas({ phase: 'idle' }, lech);
   hop.fbmSyncRenderShell(mau);
