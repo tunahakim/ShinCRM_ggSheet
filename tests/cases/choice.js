@@ -38,10 +38,12 @@ function chay(so) {
     [false, 'true', 2, 'BUTTON']);
 
   const second = list.children[1];
+  const doi = [];
+  trigger.addEventListener('change', (e) => doi.push(e.target.getAttribute('data-value')));
   dom.root.listeners.click({ target: second, preventDefault() {} });
-  check(so, 'click một dòng cập nhật data-value và nhãn trigger',
-    [trigger.getAttribute('data-value'), trigger.querySelector('.shin-choice-label').textContent, list.hidden, trigger.getAttribute('aria-expanded')],
-    ['push', 'Đẩy từ ShinCRM → FBM', true, 'false']);
+  check(so, 'click một dòng cập nhật data-value và nhãn trigger, phát đúng một change mang giá trị mới',
+    [trigger.getAttribute('data-value'), trigger.querySelector('.shin-choice-label').textContent, list.hidden, trigger.getAttribute('aria-expanded'), doi],
+    ['push', 'Đẩy từ ShinCRM → FBM', true, 'false', ['push']]);
 
   dom.root.listeners.keydown({ target: trigger, key: 'ArrowDown', keyCode: 40, preventDefault() {} });
   check(so, 'mũi tên bàn phím mở lại menu dùng chung',

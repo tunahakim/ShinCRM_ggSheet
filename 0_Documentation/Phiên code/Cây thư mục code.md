@@ -231,7 +231,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── unsavedChanges.html   Cổng dirty dùng chung: giữ action chờ, modal ba lựa chọn, highlight trường thay đổi và cảnh báo mặc định khi đóng tab.
 │   │   ├── menu.html             `Menu` của họ popup: danh sách mở bằng bấm nút. Menu nổi (mục mang data-action, chạy qua bộ phát click) và `Choice` (chọn là ghi giá trị vào nút rồi phát change); dòng, phím, nguồn gọi bốn công cụ popup.
 │   │   ├── collapse.html         Đo xem khối có tràn trần chiều cao hay không rồi mới quyết có nút Xem thêm — phép đo mà bản khai không nói được vì nó phụ thuộc nội dung thật.
-│   │   ├── popupList.html        Công cụ vỏ của họ popup: hàm dựng dòng duy nhất (dòng khách, dòng danh mục, mục menu), dòng sáng đọc từ DOM, định vị, lật lên gần đáy, đóng khi bấm ngoài.
+│   │   ├── popupList.html        Công cụ vỏ của họ popup: hàm dựng dòng duy nhất (dòng khách, dòng danh mục, mục menu), dòng sáng đọc từ DOM, định vị, lật lên gần đáy, đóng khi bấm ngoài; `open` (đổ dòng, hiện, giữ `aria-expanded`) và `commit` (ghi `data-value`, phát `change`) là cửa chung của Combo và Menu.
 │   │   ├── popupKeys.html        Công cụ bàn phím của họ popup: đổi một cú phím thành ý định (mũi tên, Enter, Tab, Esc); phím lúc đang ghép chữ tiếng Việt thuộc bộ gõ. Hộp quyết định cũng dùng.
 │   │   ├── popupFilter.html      Công cụ lọc theo chữ gõ của họ popup: lọc không dấu, mục khớp đúng lên đầu, có nên sáng dòng đầu.
 │   │   ├── popupSource.html      Công cụ nguồn danh sách của họ popup: tại chỗ (options, danh mục), tìm khách (trần số dòng), mục menu (dấu đọc từ Prefs).

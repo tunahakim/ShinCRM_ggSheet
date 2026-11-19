@@ -68,9 +68,7 @@ function comboHide(inp) {
 function comboPaint(inp, result) {
   var box = comboListOf(inp);
   if (!result || !box) { comboHide(inp); return null; }
-  PopupList.fill(box, result, 'option');
-  PopupList.show(box, inp, { onClose: function () { inp.setAttribute('aria-expanded', 'false'); } });
-  inp.setAttribute('aria-expanded', 'true');
+  PopupList.open(box, inp, result, 'option');
   if (result.markFirst) { PopupList.mark(box, 0); } else { PopupList.unmark(box); }
   return result;
 }
@@ -100,10 +98,9 @@ function comboOpen(inp) {
 function comboPick(inp, row) {
   var value = row.getAttribute('data-value');
   var labelEl = row.querySelector('.shin-popup-label');
-  inp.setAttribute('data-value', value);
   inp.value = inp.hasAttribute('data-standalone-options') && labelEl ? labelEl.textContent : value;
   inp.classList.remove('is-filled');
-  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  PopupList.commit(inp, value);
   inputsFocusNext(inp);
   return value;
 }

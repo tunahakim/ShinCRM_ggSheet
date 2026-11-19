@@ -63,12 +63,9 @@ function menuOpen(trigger) {
   var key = trigger.getAttribute('data-menu');
   var items = popupSourceMenu(key);
   var layer = menuClose() || menuLayer();
-  PopupList.fill(layer, { items: items }, 'menuitem');
   layer.setAttribute('data-of', key);
-  trigger.setAttribute('aria-expanded', 'true');
   menuPlaceLayer(layer, trigger);
-  PopupList.show(layer, trigger, { region: menuBodyRegion(), onClose: function () { menuReset(layer); } });
-  return layer;
+  return PopupList.open(layer, trigger, { items: items }, 'menuitem', { region: menuBodyRegion(), onClose: function () { menuReset(layer); } });
 }
 
 /** Bấm nút mở menu: đang mở menu của chính nó thì đóng, còn lại thì mở. */
@@ -99,9 +96,7 @@ function menuChoiceOpen(trigger) {
   var box = menuChoiceListOf(trigger);
   var current = String(trigger.getAttribute('data-value') || '');
   var items = popupSourceOptions(trigger).map(function (o) { return { value: o.value, label: o.label, selected: String(o.value) === current }; });
-  PopupList.fill(box, { items: items }, 'option');
-  PopupList.show(box, trigger, { region: menuBodyRegion(), onClose: function () { trigger.setAttribute('aria-expanded', 'false'); } });
-  trigger.setAttribute('aria-expanded', 'true');
+  PopupList.open(box, trigger, { items: items }, 'option', { region: menuBodyRegion() });
   var at = items.map(function (i) { return i.selected; }).indexOf(true);
   PopupList.mark(box, at < 0 ? 0 : at);
   return box;
@@ -111,12 +106,10 @@ function menuChoiceOpen(trigger) {
 function menuChoicePick(trigger, value) {
   var option = popupSourceOptions(trigger).filter(function (o) { return String(o.value) === String(value); })[0];
   if (!option) { return false; }
-  trigger.setAttribute('data-value', option.value);
   var labelEl = trigger.querySelector('.shin-choice-label');
   if (labelEl) { labelEl.textContent = String(option.label); }
   menuChoiceHide(trigger);
-  trigger.dispatchEvent(new Event('change', { bubbles: true }));
-  return option.value;
+  return PopupList.commit(trigger, option.value);
 }
 
 /* ─── Bàn phím và chuột ─── */

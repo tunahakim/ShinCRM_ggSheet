@@ -304,8 +304,25 @@ var PopupList = (function () {
     return box;
   }
 
+  /** Đổ dòng rồi hiện neo vào `anchor`; công cụ duy nhất giữ `aria-expanded` của `anchor` theo lúc mở và lúc tự đóng. `onClose` của bên điều phối chạy sau khi đã hạ cờ. */
+  function open(box, anchor, result, role, options) {
+    var opts = Object.assign({}, options), onClose = opts.onClose;
+    opts.onClose = function (b) { anchor.setAttribute('aria-expanded', 'false'); if (onClose) { onClose(b); } };
+    fill(box, result, role);
+    show(box, anchor, opts);
+    anchor.setAttribute('aria-expanded', 'true');
+    return box;
+  }
+
+  /** Ghi giá trị đã chọn vào `data-value` rồi phát `change` cho bộ ghi kho; nhãn hiển thị bên điều phối ghi trước khi gọi. */
+  function commit(target, value) {
+    target.setAttribute('data-value', value);
+    target.dispatchEvent(new Event('change', { bubbles: true }));
+    return value;
+  }
+
   function isOpen(box) { return !!box && !box.hidden; }
 
-  return { rows: rows, row: row, fill: fill, active: active, mark: mark, unmark: unmark, hide: hide, show: show, isOpen: isOpen, closeAll: closeAll, place: place, install: install, refresh: refreshOpen };
+  return { rows: rows, row: row, fill: fill, active: active, mark: mark, unmark: unmark, hide: hide, show: show, open: open, commit: commit, isOpen: isOpen, closeAll: closeAll, place: place, install: install, refresh: refreshOpen };
 }());
 </script>
