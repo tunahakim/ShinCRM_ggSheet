@@ -27,8 +27,3 @@ Tự quyết khi làm B6, chủ dự án xem lại: (1) tắt công tắc tổng
 ## Refactor UI: bỏ chạy song song hệ cũ từ chặng 4 (chat điều phối quyết 2026-11-19, chủ dự án giao)
 
 Chọn cách ở giữa: không giữ màn chưa chuyển chạy được (được hỏng trên DEV, kể cả màn đồng bộ FBM cho tới chặng 6b), nhưng vẫn chuyển từng màn theo thứ tự và đọc code cũ làm bản yêu cầu trước khi viết lại. Lý do: bỏ được phần cầu nối và phân loại ngoại lệ (ước tiết kiệm 20–30% chặng 4–6) mà không dồn lỗi về cuối và không mất các bản vá ẩn trong code cũ. Ghi ở checklist mục "Cách điều phối". Hệ quả cần biết: trong lúc làm, muốn thử đồng bộ FBM trên DEV thì dùng bản `main`.
-
-## Refactor UI: hai ngoại lệ thêm ở chặng 3 chờ chủ dự án duyệt
-
-Trần `tests/lib/dom-gia.js` 203 → 334 dòng (trình duyệt giả cho test phải đủ giống thật để test giữ chữ khi đang gõ) và dòng cho `client/vendor/idiomorph.html` (thư viện đã được cho tải, chép nguyên, đóng vai bộ vẽ). Chat điều phối đề xuất duyệt cả hai; tạm giữ nguyên trong code.
-
