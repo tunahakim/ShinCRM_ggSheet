@@ -115,7 +115,7 @@ async function chay(so) {
 
   // Kiểm liên kết: câu kết quả và các dòng mã chưa thấy là identityResult của GAS, Sidebar chỉ đặt vào thẻ Liên kết.
   const goc = dung('account');
-  check(so, 'thẻ Liên kết không giữ kết quả thao tác (kết quả đi dòng đáy chung), màn Tài khoản không còn thẻ kết quả thứ hai',
+  check(so, 'thẻ Liên kết không giữ kết quả thao tác (kết quả đi dải chữ chung), màn Tài khoản không còn thẻ kết quả thứ hai',
     [goc.hop.fbmSyncAccountNoticeBlocks('identity'), typeof goc.hop.fbmSyncIdentityResultBlocks, 'identityResult' in goc.hop.FBM_SYNC_ACCOUNT_SCHEMA.regions],
     [[], 'undefined', false]);
   const tk = dung('account');

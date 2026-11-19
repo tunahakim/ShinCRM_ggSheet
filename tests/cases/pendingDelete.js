@@ -11,7 +11,7 @@ async function chay(so) {
   try { hop = napTheoSidebar(['client/save/pendingDelete.html'], taoHopCat()); } catch (err) { return ghiLoiNap(so, 'nạp pendingDelete', err); }
   const tra = [];
   Object.assign(hop, {
-    bottomBarPaint: () => null,
+    statusStripPaint: () => null,
     Store: { removeRecord: () => null, upsertRecord: () => null },
     sidebarBusyRun: (label, fn) => Promise.resolve().then(fn),
     pendingDeleteRedraw: () => 'vẽ',

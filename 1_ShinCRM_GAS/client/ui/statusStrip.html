@@ -1,16 +1,16 @@
 <script>
 /*
- * Vùng đáy duy nhất của Sidebar (`#sidebar-bottom`): mỗi lúc chỉ một dải, chọn theo thứ tự ưu tiên từ ba kho đang giữ trạng thái và vẽ bằng component của danh mục. Nơi này không giữ trạng thái nào, chỉ đọc.
+ * Dải chữ duy nhất của Sidebar (`#sidebar-status`): mỗi lúc chỉ một dải, chọn theo thứ tự ưu tiên từ ba kho đang giữ trạng thái và vẽ bằng component của danh mục. Nơi này không giữ trạng thái nào, chỉ đọc.
  * Thứ tự: việc bận có khóa (người dùng phải chờ, chạm vào cũng vô nghĩa) > đếm ngược hoàn tác xóa (có hạn, bỏ lỡ là mất đường lùi) > việc bận không khóa > thông báo cao nhất kèm số việc còn lại.
- * Ba kho và hàm đọc của chúng: `SIDEBAR_BUSY` qua `sidebarBusyTop` (progress.html), bộ chờ xóa qua `pendingDeleteStatus` (pendingDelete.html), thông báo qua `noticeList` (notices.html). Kho nào đổi thì gọi `bottomBarPaint`.
+ * Ba kho và hàm đọc của chúng: `SIDEBAR_BUSY` qua `sidebarBusyTop` (progress.html), bộ chờ xóa qua `pendingDeleteStatus` (pendingDelete.html), thông báo qua `noticeList` (notices.html). Kho nào đổi thì gọi `statusStripPaint`.
  */
-var BOTTOM_BAR_ID = 'sidebar-bottom';
+var STATUS_STRIP_ID = 'sidebar-status';
 
 /** Mức của thông báo → tông thẻ; thông báo của Sidebar không khai mức nên lấy cảnh báo. */
-var BOTTOM_BAR_TONES = { error: 'error', warning: 'warning', info: 'normal' };
+var STATUS_STRIP_TONES = { error: 'error', warning: 'warning', info: 'normal' };
 
 /** Dải cần hiện lúc này: `{ kind, text, tone, buttons }` hoặc `null` khi cả ba kho đều rảnh. */
-function bottomBarState() {
+function statusStripState() {
   var blocking = sidebarBusyTop(true);
   if (blocking) { return { kind: 'busy', text: blocking, tone: 'normal', buttons: [] }; }
   var undo = pendingDeleteStatus();
@@ -21,26 +21,25 @@ function bottomBarState() {
   if (!list.length) { return null; }
   var top = list[0], buttons = [{ label: 'Xem', action: 'openNotices' }];
   if (top.button) { buttons.unshift({ label: top.button.label, action: top.button.action }); }
-  return { kind: 'notice', text: top.line + (list.length > 1 ? ' · +' + (list.length - 1) : ''), tone: BOTTOM_BAR_TONES[top.level] || 'warning', buttons: buttons };
+  return { kind: 'notice', text: top.line + (list.length > 1 ? ' · +' + (list.length - 1) : ''), tone: STATUS_STRIP_TONES[top.level] || 'warning', buttons: buttons };
 }
 
-/** Cây của dải: chữ, rồi thanh chạy nếu đang chờ, hoặc dãy nút. */
-function bottomBarNode(state) {
+/** Cây của dải: chữ, rồi dãy nút nếu có. Không có thanh chạy riêng: dải tiến trình toàn cục ngay trên đầu đã là thanh duy nhất của Sidebar. */
+function statusStripNode(state) {
   var cells = [uiNode('Text', { text: state.text })];
-  if (state.kind === 'busy') { cells.push(Progress()); }
   if (state.buttons.length) {
     cells.push(ActionBar({ actions: state.buttons.map(function (button) { return uiNode('Button', { label: button.label, action: button.action }); }) }));
   }
   return uiNode('Card', { tone: state.tone, elements: cells });
 }
 
-/** Vẽ lại vùng đáy từ ba kho. Chưa có khung (đường nạp sớm, bộ kiểm không có DOM) thì bỏ qua. */
-function bottomBarPaint() {
-  var host = typeof document === 'undefined' ? null : document.getElementById(BOTTOM_BAR_ID);
+/** Vẽ lại dải chữ từ ba kho. Chưa có khung (đường nạp sớm, bộ kiểm không có DOM) thì bỏ qua. */
+function statusStripPaint() {
+  var host = typeof document === 'undefined' ? null : document.getElementById(STATUS_STRIP_ID);
   if (!host || typeof renderReplaceChildren !== 'function') { return null; }
-  var state = bottomBarState();
+  var state = statusStripState();
   host.hidden = !state;
-  renderReplaceChildren(host, state ? [bottomBarNode(state)] : [], {});
+  renderReplaceChildren(host, state ? [statusStripNode(state)] : [], {});
   return state;
 }
 </script>

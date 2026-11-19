@@ -78,18 +78,19 @@ function sidebarBusyBlocked() {
   return SIDEBAR_BUSY.operations.some(function (operation) { return operation.block; });
 }
 
-/** Chữ của việc bận mới nhất trong nhóm có khóa (`blocked` true) hoặc không khóa (false); `null` khi nhóm không có việc nào kèm chữ. Vùng đáy đọc qua đây. */
+/** Chữ của việc bận mới nhất trong nhóm có khóa (`blocked` true) hoặc không khóa (false); `null` khi nhóm không có việc nào kèm chữ. Dải chữ đọc qua đây. */
 function sidebarBusyTop(blocked) {
   var list = SIDEBAR_BUSY.operations.filter(function (operation) { return operation.block === blocked && operation.message; });
   return list.length ? list[list.length - 1].message : null;
 }
 
-/** Vẽ phần của kho bận: khóa khung (`inert`), lớp phủ chặn chuột và dải đáy. */
+/** Vẽ phần của kho bận: khóa khung (`inert`), dải chữ trạng thái và lớp phủ chặn chuột. Dải chữ vẽ trước vì lớp phủ bắt đầu từ đáy của nó: dải chữ nằm trên lớp phủ nên không bị tối đi, không cần `z-index`. */
 function sidebarBusyPaint() {
   var root = document.getElementById('sidebar-root');
   var progress = document.getElementById('sidebar-progress');
   var overlay = document.getElementById('shin-busy-overlay');
   var blocked = sidebarBusyBlocked();
+  statusStripPaint();
 
   if (root) {
     root.setAttribute('aria-busy', blocked ? 'true' : 'false');
@@ -99,11 +100,12 @@ function sidebarBusyPaint() {
   if (overlay) {
     overlay.hidden = !blocked;
     if (blocked) {
-      var edge = progress && typeof progress.getBoundingClientRect === 'function' ? progress.getBoundingClientRect().bottom : 0;
+      var strip = document.getElementById('sidebar-status');
+      var anchor = strip && !strip.hidden ? strip : progress;
+      var edge = anchor && typeof anchor.getBoundingClientRect === 'function' ? anchor.getBoundingClientRect().bottom : 0;
       overlay.style.top = Math.max(0, Math.ceil(edge)) + 'px';
     }
   }
-  bottomBarPaint();
 }
 
 /**

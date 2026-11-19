@@ -2,7 +2,7 @@
 /*
  * Thông báo của Sidebar: nơi duy nhất giữ các việc người dùng cần biết đang còn (nạp lại bị hoãn vì form đang mở, lỗi sheet quản trị đang đứng, Extension không chạy, sheet quản trị chưa cập nhật, lỗi thao tác...), dòng báo ở đáy và hộp danh sách thông báo.
  * Nguồn nào cũng chỉ gọi `noticeSet(key, notice)`; thứ tự, cách tắt và cách hiện do bảng `NOTICE_TOPICS` quyết, bên gọi không chọn. Thông báo của GAS (Tài liệu 10 Phần 8) đổ vào đây qua `noticeServerApply` dưới khóa `server:<key>`, cùng hình dạng bảng khai (`level`, `clear`, `show` do `NOTICE_TOPICS` của GAS quyết).
- * `notice`: `{ line, blocks, button }` — `line` là chữ ở dòng đáy; `blocks` là các khối của hộp danh sách (`title`, `lines`, `hint`, `variant`, `buttons`); `button` (`{ label, action }`) là nút ở dòng đáy.
+ * `notice`: `{ line, blocks, button }` — `line` là chữ ở dải chữ; `blocks` là các khối của hộp danh sách (`title`, `lines`, `hint`, `variant`, `buttons`); `button` (`{ label, action }`) là nút ở dải chữ.
  * Hộp danh sách là `Dialog` trên lớp nổi nên mở ra không đổi màn đang đứng: đóng hộp thì thấy đúng màn cũ, chữ đang gõ còn nguyên.
  */
 
@@ -11,9 +11,9 @@ var NOTICE_AUTO_SECONDS = 5;
 
 /**
  * Bảng khai thông báo riêng của trình duyệt này, cùng hình dạng với `NOTICE_TOPICS` của GAS.
- *   - `priority`: số nhỏ đứng trước ở dòng đáy và trong hộp. Hoãn nạp đứng đầu vì nó chỉ có khi form đang mở và nói về chính chữ người dùng đang gõ.
+ *   - `priority`: số nhỏ đứng trước ở dải chữ và trong hộp. Hoãn nạp đứng đầu vì nó chỉ có khi form đang mở và nói về chính chữ người dùng đang gõ.
  *   - `dismiss`: cách tắt. `auto` tự tắt sau `NOTICE_AUTO_SECONDS`; `on_success` hết khi việc đó chạy lại thành công hoặc tình trạng hết (nguồn gọi `noticeSet(key, null)`); `dismiss` hết khi bấm ✕.
- *   - `show`: cách hiện. `line` chỉ ở dòng đáy; `dialog` mở hộp danh sách ngay khi thông báo xuất hiện hoặc đổi nội dung (con trỏ đang ở ô nhập thì chờ rời ô), đồng thời vẫn ở dòng đáy tới khi hết.
+ *   - `show`: cách hiện. `line` chỉ ở dải chữ; `dialog` mở hộp danh sách ngay khi thông báo xuất hiện hoặc đổi nội dung (con trỏ đang ở ô nhập thì chờ rời ô), đồng thời vẫn ở dải chữ tới khi hết.
  */
 var NOTICE_TOPICS = {
   recordDeferred: { priority: 1, dismiss: 'on_success', show: 'line' },
@@ -40,7 +40,7 @@ var NOTICE_SERVER_PREFIX = 'server:';
  */
 var NOTICE_ZONE_PREFIX = 'zone:';
 var NOTICE_ZONE_DISMISS = { success: 'auto', pending: 'on_success', info: 'dismiss', warning: 'dismiss', error: 'dismiss' };
-/** Mức hiện ở dòng đáy theo loại: loại không khai mức thì lấy cảnh báo, như thông báo Sidebar khác. */
+/** Mức hiện ở dải chữ theo loại: loại không khai mức thì lấy cảnh báo, như thông báo Sidebar khác. */
 var NOTICE_ZONE_LEVEL = { success: 'info', pending: 'info', info: 'info', warning: 'warning', error: 'error' };
 var NOTICE_ZONE_PRIORITY = 3.25;
 
@@ -104,8 +104,8 @@ function noticeZoneSet(zone, kind, text, lines) {
 /** Gỡ thông báo của một vùng (Hủy sửa thẻ, làm mới màn); chưa có thì không làm gì. */
 function noticeZoneClear(zone) { return noticeSet(NOTICE_ZONE_PREFIX + zone, null); }
 
-/** Dòng đáy do vùng đáy chung vẽ (`client/ui/bottomBar`); thông báo đổi thì gọi vẽ lại. */
-function noticePaint() { return bottomBarPaint(); }
+/** Dải chữ do dải chữ chung vẽ (`client/ui/statusStrip`); thông báo đổi thì gọi vẽ lại. */
+function noticePaint() { return statusStripPaint(); }
 
 /**
  * Đổ danh sách thông báo GAS gửi kèm lời trả: thay trọn phần `server:` (thông báo đã hết ở GAS thì mất ở đây). `undefined` là lời trả không mang danh sách, giữ nguyên.
@@ -179,7 +179,7 @@ function noticeDialogSync() {
   return null;
 }
 
-/** Con trỏ đang ở ô nhập thì phím đang gõ không được lọt vào hộp: chờ tới khi con trỏ rời ô; trong lúc chờ dòng đáy đã hiện thông báo. */
+/** Con trỏ đang ở ô nhập thì phím đang gõ không được lọt vào hộp: chờ tới khi con trỏ rời ô; trong lúc chờ dải chữ đã hiện thông báo. */
 function noticeDialogAuto() {
   var active = document.activeElement;
   var typing = !!active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || '');

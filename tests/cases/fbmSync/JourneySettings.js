@@ -97,7 +97,7 @@ async function chay(so) {
   hop.noticeZoneSet('settings.extension', 'error', 'Không lưu được nhịp hỏi GAS của Extension: lỗi cũ');
   const coLoiCu = !!hop.NOTICES['zone:settings.extension'];
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-cancel'));
-  check(so, 'Hủy sửa thẻ bỏ thông báo lỗi của lần lưu trước (dòng đáy): thẻ về như lúc chưa sửa',
+  check(so, 'Hủy sửa thẻ bỏ thông báo lỗi của lần lưu trước (dải chữ): thẻ về như lúc chưa sửa',
     [coLoiCu, hop.fbmSyncConfigIsEditing('extension'), hop.NOTICES['zone:settings.extension']], [true, false, undefined]);
   hop.FBM_SYNC_CLIENT.syncSettings = Object.assign(goiCaiDat({ fbm_extension: null }), { corrupt: [{ section: 'fbm_extension', label: 'Nhịp hỏi GAS của Extension', message: 'Khóa cài đặt bị hỏng.' }] });
   hop.fbmSyncPaint(statusNghi());
@@ -121,7 +121,7 @@ async function chay(so) {
     [dom.document.getElementById('fbm-sync-settings-message-region'), !!dom.document.getElementById('fbm-sync-settings-extension-notice-region'), !!dom.document.getElementById('fbm-sync-settings-background-notice-region'), !!dom.document.getElementById('fbm-sync-settings-login-notice-region')],
     [null, true, true, true]);
   hop.noticeZoneSet('settings.background', 'success', 'Đã nhận lượt scheduler customer; chờ Extension chuyển request.');
-  check(so, 'Kết quả thao tác của Lịch nền đi dòng đáy chung, không nằm cố định trong thẻ',
+  check(so, 'Kết quả thao tác của Lịch nền đi dải chữ chung, không nằm cố định trong thẻ',
     [hop.NOTICES['zone:settings.background'].line, dom.document.getElementById('fbm-sync-settings-background-notice-region').textContent.indexOf('Đã nhận lượt scheduler') >= 0],
     ['Đã nhận lượt scheduler customer; chờ Extension chuyển request.', false]);
   const settingsActions = [];

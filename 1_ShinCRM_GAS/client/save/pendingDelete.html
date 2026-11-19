@@ -34,7 +34,7 @@ function pendingDeleteFilter(list) {
   return (list || []).filter(function (ban) { return !pendingDeleteHas(ban.id); });
 }
 
-/** Chữ của dải đếm ngược, hoặc `null` khi không có gì đang chờ. Số giây làm tròn lên, để giây cuối vẫn đọc là "1 giây" chứ không phải "0 giây". Vùng đáy đọc qua đây. */
+/** Chữ của dải đếm ngược, hoặc `null` khi không có gì đang chờ. Số giây làm tròn lên, để giây cuối vẫn đọc là "1 giây" chứ không phải "0 giây". Dải chữ đọc qua đây. */
 function pendingDeleteStatus() {
   var so = PENDING_DELETE.ids.length;
   if (!so) { return null; }
@@ -42,9 +42,9 @@ function pendingDeleteStatus() {
   return 'Đã xóa ' + so + ' ' + (PENDING_DELETE_LABEL[PENDING_DELETE.entity] || 'bản ghi') + ' — ' + giay + ' giây';
 }
 
-/** Kho đổi thì vẽ lại vùng đáy. Trả số giây còn lại để bên kiểm biết dải đang đếm. */
+/** Kho đổi thì vẽ lại dải chữ. Trả số giây còn lại để bên kiểm biết dải đang đếm. */
 function pendingDeletePaint() {
-  bottomBarPaint();
+  statusStripPaint();
   return PENDING_DELETE.ids.length ? Math.max(1, Math.ceil((PENDING_DELETE.deadline - Date.now()) / 1000)) : null;
 }
 

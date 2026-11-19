@@ -224,12 +224,12 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
 │   │   ├── actions.html          Mười lăm hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mười lăm thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
-│   │   ├── actionError.html      Cửa báo lỗi duy nhất `errorReport(err, { key, action, fallback })`: bảng ERROR_KINDS quyết tiêu đề, kênh Log (sheet hoặc fbm) và chống lặp; lỗi thành thông báo ở dòng đáy, ghi Log đúng một lần. Không hộp thoại bật lên.
+│   │   ├── actionError.html      Cửa báo lỗi duy nhất `errorReport(err, { key, action, fallback })`: bảng ERROR_KINDS quyết tiêu đề, kênh Log (sheet hoặc fbm) và chống lặp; lỗi thành thông báo ở dải chữ, ghi Log đúng một lần. Không hộp thoại bật lên.
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
 │   │   ├── fieldInvalid.html     Câu báo cho kết quả kiểm ô của GAS (gộp lý do mỗi ô một dòng); tô đỏ ô thuộc kho của khung, tệp này không tự kiểm gì.
 │   │   ├── recordDecision.html   Popup xung đột và popup bận khi lưu theo ảnh chụp người dùng đã xem bị cửa ghi từ chối. Form sửa và màn xung đột FBM cùng một luật nên cùng tệp này, chỉ khác bộ chữ.
 │   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết (bảng NOTICE_TOPICS quyết thứ tự, cách tắt, cách hiện; noticeZoneSet/noticeZoneClear cho kết quả thao tác theo vùng) và hộp danh sách thông báo; không đổi màn đang đứng.
-│   │   ├── bottomBar.html        Vùng đáy duy nhất #sidebar-bottom: chọn một dải theo ưu tiên (bận có khóa, đếm ngược hoàn tác, bận không khóa, thông báo) từ ba kho và vẽ bằng component danh mục. Không giữ trạng thái.
+│   │   ├── statusStrip.html        Dải chữ duy nhất #sidebar-status: chọn một dải theo ưu tiên (bận có khóa, đếm ngược hoàn tác, bận không khóa, thông báo) từ ba kho và vẽ bằng component danh mục. Không giữ trạng thái.
 │   │   ├── dialog.html           Hộp nổi duy nhất trên lớp #shin-layer: dialogOpen, dialogChoose, dialogConfirm, dialogResolve; Esc, bấm nền và nút X ra cancel.
 │   │   ├── unsavedChanges.html   Cổng dirty dùng chung: giữ action chờ, modal ba lựa chọn, highlight trường thay đổi và cảnh báo mặc định khi đóng tab.
 │   │   ├── menu.html             `Menu` của họ popup: danh sách mở bằng bấm nút. Menu nổi (mục mang data-action, chạy qua bộ phát click) và `Choice` (chọn là ghi giá trị vào nút rồi phát change); dòng, phím, nguồn gọi bốn công cụ popup.
@@ -354,7 +354,7 @@ tests\
 │   ├── sidebar\                  Mảnh nạp tệp client của Sidebar.
 │   │   ├── nap-sidebar.js        Nạp tệp client theo thứ tự include() của client/Sidebar.html; tệp ngoài Sidebar thì nổ.
 │   │   ├── hop-lien-ket.js       Hộp cho tầng liên kết client/link: đồng hồ, hẹn giờ, DOM giả, callServer trả ngay.
-│   │   ├── dai-day.js            Vỏ vùng đáy cho bộ kiểm không có DOM: đọc bottomBarState thành banner/nút như các phép kiểm dòng báo cũ.
+│   │   ├── dai-day.js            Vỏ dải chữ cho bộ kiểm không có DOM: đọc statusStripState thành banner/nút như các phép kiểm dòng báo cũ.
 │   │   ├── fbm-cai-dat.js        Gói cài đặt FBM đúng dạng GAS trả cho Sidebar, dùng chung cho test màn đồng bộ.
 │   │   ├── cay-man.js            Cây Block mà builder sinh ra cho từng màn (danh sách màn đọc từ UI_SCHEMA và FBM_SYNC_UI_SCHEMA, cây slot nở trên kho mẫu), để luật cấu trúc UI kiểm trên cây.
 │   │   ├── kho-mau.js            Kho mẫu ba khách, ba giao dịch và ctx slot, dùng chung cho ca slot và kịch bản cây.
@@ -614,8 +614,8 @@ tests\
     │   ├── lib\                   gas.js, sidebar.js, ext.js, quet.js: mỗi tệp kiểm một thư mục con cùng tên của tests/lib.
     │   ├── view.js                Điều phối ba tệp kiểm của server/view.
     │   └── view\                  viewSheetRenderer.js (vẽ theo giao dịch sống gần nhất, cột động, lọc, sắp), viewLedger.js (lượt vẽ hỏng không tự đánh thức, mỗi lỗi một dòng Log), viewTabTint.js (tab cam khi sheet cũ).
-    ├── actionError.js            Cửa báo lỗi errorReport: dòng đáy thay hộp thoại, ghi Log một lần theo kênh, chống lặp theo khóa, nút ✕ bỏ tại chỗ.
-    ├── bottomBar.js              Vùng đáy: thứ tự ưu tiên chọn dải từ ba kho.
+    ├── actionError.js            Cửa báo lỗi errorReport: dải chữ thay hộp thoại, ghi Log một lần theo kênh, chống lặp theo khóa, nút ✕ bỏ tại chỗ.
+    ├── statusStrip.js              Dải chữ: thứ tự ưu tiên chọn dải từ ba kho.
     ├── pendingDelete.js          Bộ chờ xóa: hai lô xóa liên tiếp giữ mặt nạ `dangGui` riêng từng lô.
     └── domUi.js                  DOM giả tối thiểu kiểm ba đường UI: phát click, menu nổi và thu gọn nội dung.
 ```

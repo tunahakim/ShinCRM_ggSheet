@@ -17,7 +17,7 @@ var ERROR_LOG_TEXT = {
  *   - `title`: tiêu đề khối trong hộp thông báo.
  *   - `log`: kênh ghi Log; `sheet` là sheet Log của Sidebar, `fbm` là lệnh `client_error` của màn đồng bộ.
  *   - `dedupe`: lỗi lặp (nhịp nền) chỉ hiện và ghi Log khi lỗi mới hoặc đổi chữ; thành công lần sau gỡ bằng `errorReportClear`.
- *   - `lead`: chữ mở đầu dòng đáy; `action`: tên ghi Log mặc định; `note`: dòng thêm cho lỗi tự hết; `button`: nút ở dòng đáy và ở hộp.
+ *   - `lead`: chữ mở đầu dải chữ; `action`: tên ghi Log mặc định; `note`: dòng thêm cho lỗi tự hết; `button`: nút ở dải chữ và ở hộp.
  */
 var ERROR_KINDS = {
   actionError: { title: 'Thao tác vừa rồi bị lỗi', lead: 'Lỗi: ', action: 'sidebar_action', log: 'sheet' },
@@ -49,7 +49,7 @@ function errorNotice(kind, message, logState) {
 
 /**
  * Đưa một lỗi tới mắt người dùng và vào sheet `Log`, không dùng hộp thoại bật lên (chặn cả tab Sheet). `err` là `Error` hoặc chữ.
- * `opts.key` mặc định `actionError`; màn đồng bộ FBM đang giữ khung (dòng đáy ẩn) thì lỗi mặc định đi khóa `fbmClient` để hiện ở vùng cảnh báo của màn đó. `opts.action` là tên ghi Log, `opts.fallback` là chữ khi lỗi không có chữ.
+ * `opts.key` mặc định `actionError`; màn đồng bộ FBM đang giữ khung (dải chữ ẩn) thì lỗi mặc định đi khóa `fbmClient` để hiện ở vùng cảnh báo của màn đó. `opts.action` là tên ghi Log, `opts.fallback` là chữ khi lỗi không có chữ.
  * Lỗi sau thay lỗi trước hoặc người dùng đã đóng thì chữ gợi ý về muộn không vẽ lại thông báo cũ. Vẫn ghi console bản đầy đủ có vết gọi, vì thông báo chỉ có chữ còn lúc tìm nguyên nhân thì cần cả vết.
  */
 function errorReport(err, opts) {

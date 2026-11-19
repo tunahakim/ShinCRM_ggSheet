@@ -11,7 +11,7 @@ const SIDEBAR = 'client/Sidebar.html';
 /** Thẻ chèn dữ liệu GAS trong Sidebar.html, đứng trước mọi tệp client. */
 const THE_DU_LIEU_SERVER = '<?!= sidebarServerData() ?>';
 /** Tệp GAS mà `sidebarServerData()` cần: bảng dãy chặng, bảng tiến trình nền và tên của chúng, cùng chính hàm chèn. */
-const TEP_DU_LIEU_SERVER = ['fbm_sync/state/RunPlan.js', 'fbm_sync/state/Scheduler.js', 'fbm_sync/schema/FbmFields.js', 'fbm_sync/state/FbmSettings.js', 'server/entry/EntryPoint.js', 'server/entry/Menu.js'];
+const TEP_DU_LIEU_SERVER = ['fbm_sync/state/RunPlan.js', 'fbm_sync/state/Scheduler.js', 'fbm_sync/schema/FbmFields.js', 'fbm_sync/state/FbmSettings.js', 'server/entry/EntryPoint.js', 'server/entry/Menu.js', 'server/config/Settings.js', 'server/service/SelectionService.js'];
 let banDuLieuServer = null;
 
 /** Chuỗi `<script>` mà GAS thật in vào chỗ thẻ chèn dữ liệu: chạy đúng hàm `sidebarServerData()` trên các tệp GAS thật, không chép lại dữ liệu. */
@@ -66,8 +66,8 @@ function duLieuServer() {
 /** Nạp `danhSach` vào `hop` (bỏ trống thì tạo hộp mới) theo thứ tự Sidebar, trả lại hộp. Dữ liệu GAS chèn lúc dựng khung luôn vào trước, như Sidebar thật. */
 function napTheoSidebar(danhSach, hop) {
   const ra = napClient(napDuLieuServer(hop || taoHopCat()), ...xepTheoSidebar(danhSach));
-  // Vùng đáy chỉ vẽ khi có khung; ca nào không nạp bottomBar.html thì hàm vẽ đáy là hàm rỗng để kho bận chạy được.
-  if (vm.runInContext('typeof sidebarBusyPaint', ra) === 'function' && vm.runInContext('typeof bottomBarPaint', ra) === 'undefined') { ra.bottomBarPaint = () => null; }
+  // Dải chữ chỉ vẽ khi có khung; ca nào không nạp statusStrip.html thì hàm vẽ đáy là hàm rỗng để kho bận chạy được.
+  if (vm.runInContext('typeof sidebarBusyPaint', ra) === 'function' && vm.runInContext('typeof statusStripPaint', ra) === 'undefined') { ra.statusStripPaint = () => null; }
   return ra;
 }
 

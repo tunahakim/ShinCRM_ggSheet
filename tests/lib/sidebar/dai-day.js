@@ -1,8 +1,8 @@
 /**
- * Vùng đáy trong bộ kiểm: không có DOM thật nên bộ vẽ của `bottomBar.html` không chạy; bộ kiểm đọc thẳng trạng thái nó chọn (`bottomBarState`) qua một vỏ có `hidden`, `textContent` và nút đầu (khi thông báo có nút riêng, nút "Xem" luôn đứng cuối), giữ nguyên cách viết của các phép kiểm cũ về dòng báo.
+ * Dải chữ trong bộ kiểm: không có DOM thật nên bộ vẽ của `statusStrip.html` không chạy; bộ kiểm đọc thẳng trạng thái nó chọn (`statusStripState`) qua một vỏ có `hidden`, `textContent` và nút đầu (khi thông báo có nút riêng, nút "Xem" luôn đứng cuối), giữ nguyên cách viết của các phép kiểm cũ về dòng báo.
  */
 function daiDay(layHop) {
-  const trang = () => (layHop() && layHop().bottomBarState ? layHop().bottomBarState() : null);
+  const trang = () => (layHop() && layHop().statusStripState ? layHop().statusStripState() : null);
   const nutRieng = () => { const t = trang(); return t && t.buttons.length > 1 ? t.buttons[0] : null; };
   return {
     banner: { get hidden() { return !trang(); }, get textContent() { const t = trang(); return t ? t.text : ''; } },
@@ -10,7 +10,7 @@ function daiDay(layHop) {
   };
 }
 
-/** Hai kho mà vùng đáy đọc ngoài danh sách thông báo: giả rảnh. */
+/** Hai kho mà dải chữ đọc ngoài danh sách thông báo: giả rảnh. */
 function khoRanh(hop) { hop.sidebarBusyTop = () => null; hop.pendingDeleteStatus = () => null; }
 
 module.exports = { daiDay, khoRanh };

@@ -69,7 +69,7 @@ async function sidebarBoot(options) {
     if (typeof sheetLinkApplyCoreHints === 'function') { sheetLinkApplyCoreHints(core); }
     if (typeof sheetLinkSetRamReady === 'function') { sheetLinkSetRamReady(true); }
     selectionPollSetReady(true);
-    statusInfoLine('Tra cứu khách đã chạy — đang nạp giao dịch ở chế độ nền…');
+    statusInfoLine('Đã nạp danh sách khách — đang nạp giao dịch, vui lòng chờ…');
     callTimingFirstPaint(Date.now());
 
     var loaded = await bootLoadActivities(core.activity.total);

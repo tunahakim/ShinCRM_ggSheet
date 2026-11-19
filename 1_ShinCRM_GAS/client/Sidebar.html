@@ -41,6 +41,9 @@
       <div class="shin-loading-fill is-indeterminate" aria-hidden="true"></div>
     </div>
 
+    <!-- Dải chữ trạng thái duy nhất, ngay dưới dải tiến trình để chữ đứng cạnh thanh nó giải thích: `client/ui/statusStrip` chọn dải (bận có khóa, hoàn tác xóa, bận không khóa, thông báo) và vẽ vào đây. Nằm ngoài ba vùng engine vẽ theo màn để đổi màn không xóa dải đang đếm ngược. Lớp phủ bận bắt đầu từ đáy của dải này nên dải không bao giờ nằm dưới lớp phủ. -->
+    <div id="sidebar-status" class="shin-strip" hidden></div>
+
     <!--
       Hộp tìm khách. Ẩn sẵn, nút kính lúp ở header mở ra. Nằm ngoài bốn vùng engine vẽ vì một ô `<input>` bị vẽ lại sau
       từng chữ thì con trỏ nhảy ra khỏi ô — cùng lý do dải tiến trình ở trên cũng nằm ngoài.
@@ -60,9 +63,6 @@
 
     <!-- Vùng 5 — Chân. Ghim đáy, ẩn khi màn không khai vùng này. -->
     <div id="sidebar-footer" hidden></div>
-
-    <!-- Vùng đáy duy nhất: `client/ui/bottomBar` chọn dải (bận có khóa, hoàn tác xóa, bận không khóa, thông báo) và vẽ vào đây. Nằm ngoài ba vùng engine vẽ theo màn để đổi màn không xóa dải đang đếm ngược. -->
-    <div id="sidebar-bottom" class="shin-bottom" hidden></div>
 
     <!-- Lớp hộp nổi: `client/ui/dialog` vẽ component Dialog vào đây. Nằm trong khung để nút trong hộp đi qua bộ phát click. -->
     <div id="shin-layer" class="shin-layer" role="dialog" aria-modal="true" aria-hidden="true" hidden></div>
@@ -129,7 +129,7 @@
   <?!= include('client/schema/status/loadSummary') ?>
   <?!= include('client/screen/statusScreen') ?>
   <?!= include('client/ui/notices') ?>
-  <?!= include('client/ui/bottomBar') ?>
+  <?!= include('client/ui/statusStrip') ?>
   <?!= include('client/screen/viewScreen') ?>
   <?!= include('client/screen/formScreen') ?>
   <?!= include('client/ui/fieldInvalid') ?>

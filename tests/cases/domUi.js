@@ -18,7 +18,7 @@ function dungCanh() {
   overlay.id = 'shin-busy-overlay';
   overlay.hidden = true;
   dom.document.body.appendChild(overlay);
-  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/bottomBar.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
+  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/statusStrip.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
   hop.noticeList = () => []; hop.pendingDeleteStatus = () => null;
   const notice = daiDay(() => hop).banner;
   hop._alerts = [];
@@ -59,7 +59,7 @@ async function chay(so) {
 
   const moToanBo = hop.sidebarBusyBegin('Đang lưu khách hàng…', { block: true });
   const moLong = hop.sidebarBusyBegin('Đang đồng bộ dữ liệu…', { block: true });
-  check(so, 'trạng thái bận lồng nhau khóa toàn gốc, đưa lời báo mới nhất vào vùng đáy và phủ từ dưới dải tiến trình',
+  check(so, 'trạng thái bận lồng nhau khóa toàn gốc, đưa lời báo mới nhất vào dải chữ và phủ từ dưới dải tiến trình',
     [dom.root.getAttribute('inert'), dom.root.getAttribute('aria-busy'), overlay.hidden, notice.hidden, notice.textContent, overlay.style.top],
     ['', 'true', false, false, 'Đang đồng bộ dữ liệu…', '53px']);
   moLong();
@@ -74,7 +74,7 @@ async function chay(so) {
     [dom.root.hasAttribute('inert'), overlay.hidden, notice.hidden, notice.textContent], [false, true, false, 'Đang kiểm tra…']);
   noticeOnly();
   const blockOnly = hop.sidebarBusyBegin('', { block: true });
-  check(so, 'chỉ khóa dưới thanh loading mà không dựng dải ở vùng đáy',
+  check(so, 'chỉ khóa dưới thanh loading, không dựng dải chữ',
     [dom.root.hasAttribute('inert'), overlay.hidden, notice.hidden, overlay.style.top], [true, false, true, '53px']);
   blockOnly();
   let thieuKhaiBao = '';

@@ -97,7 +97,7 @@ function fbmSyncShellNavBlock() {
     return Button({ label: item.label, className: uiClassJoin(uiSyncClass('shell', 'navItem'), item.id === fbmSyncUiValue('subscreen') ? uiSyncClass('shell', 'activeItem') : ''), action: 'syncScreen', data: { value: item.id } });
   }) });
 }
-/** Vùng báo đầu mọi màn FBM: cảnh báo và vấn đề GAS dựng (`warnings`, `issues`), lệch username (`usernameMismatch`). Thông báo thao tác và lỗi đi dòng đáy chung (`noticeSet`), không vẽ ở đây. */
+/** Vùng báo đầu mọi màn FBM: cảnh báo và vấn đề GAS dựng (`warnings`, `issues`), lệch username (`usernameMismatch`). Thông báo thao tác và lỗi đi dải chữ chung (`noticeSet`), không vẽ ở đây. */
 function fbmSyncShellWarningBlocks(status) {
   var blocks = [];
   ((status && status.warnings) || []).concat((status && status.issues) || []).forEach(function (item) { blocks.push(Notice({ level: item.level, text: item.text })); });

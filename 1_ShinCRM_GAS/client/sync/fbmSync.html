@@ -785,7 +785,7 @@ function fbmSyncLogClientError(error, fallback, action) {
     return { ok: false, code: 'GAS_LOG_FAILED', message: 'Không ghi được Log lên GAS: ' + String(logError && logError.message || logError) };
   });
 }
-/** Dòng báo của màn đồng bộ (khóa `fbmClient` của `noticeSet`, hiện ở dòng đáy chung). Chữ do nơi gọi đưa (của GAS hoặc lỗi gốc), không soạn ở đây; `text` rỗng thì gỡ. */
+/** Dòng báo của màn đồng bộ (khóa `fbmClient` của `noticeSet`, hiện ở dải chữ chung). Chữ do nơi gọi đưa (của GAS hoặc lỗi gốc), không soạn ở đây; `text` rỗng thì gỡ. */
 function fbmSyncNotice(kind, text, hint) {
   noticeSet('fbmClient', text ? { line: String(text), blocks: [{ variant: kind, title: 'Đồng bộ FBM', lines: hint ? [String(text), hint] : [String(text)] }] } : null);
 }

@@ -4,7 +4,7 @@
  * Mỗi loại quyết `level` (mức độ, kênh dùng để chọn màu và thứ tự), `clear` (cách hết) và `show` (cách hiện ở Sidebar). Bên phát chỉ đưa loại và phạm vi, nên không thể ghép một lỗi tự hết với cách hết "bấm ✕" hay ngược lại.
  *   - `on_success`: tự hết khi đúng việc gây ra chạy thành công lần sau.
  *   - `dismiss`: chuyện xảy ra một lần, không có việc nào chạy lại; chỉ hết khi người dùng bấm ✕.
- * `show`: `line` chỉ hiện ở dòng đáy của Sidebar; `dialog` còn mở hộp bắt buộc đọc ngay khi thông báo xuất hiện hoặc đổi nội dung.
+ * `show`: `line` chỉ hiện ở dải chữ của Sidebar; `dialog` còn mở hộp bắt buộc đọc ngay khi thông báo xuất hiện hoặc đổi nội dung.
  */
 var NOTICE_TOPICS = {
   /** Một cửa vào ném lỗi. Phạm vi là tên cửa vào; `runEntryPoint` gỡ khi cửa vào đó chạy thành công. */

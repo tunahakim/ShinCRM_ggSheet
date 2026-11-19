@@ -41,7 +41,7 @@ function dungHopLienKet() {
   const windowListeners = {};
   const rootListeners = {};
   let nextTimer = 1;
-  // Dòng báo ở đáy: vỏ đọc `bottomBarState` (xem `dai-day.js`).
+  // Dòng báo ở đáy: vỏ đọc `statusStripState` (xem `dai-day.js`).
   const { banner, nut: noticeButton } = daiDay(() => hop);
   const root = { addEventListener: (name, fn) => { rootListeners[name] = fn; } };
   const document = {
@@ -83,7 +83,7 @@ function dungHopLienKet() {
   // Ghi Log lỗi nền: ghi lại lời gọi; `callServerErrorLog` thật được kiểm ở `tests/cases/clientError.js`.
   hop._errorLogs = [];
   hop.callServerErrorLog = (err, action) => { hop._errorLogs.push([action, err && err.message]); return syncValue(err && err.inLog ? 'server' : 'logged'); };
-  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/bottomBar.html', 'client/ui/actionError.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
+  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/statusStrip.html', 'client/ui/actionError.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
   // Hộp thông báo là phần của lớp nổi thật; ở đây chỉ ghi lại lần mở.
   khoRanh(hop);
   hop._dialogOpens = [];

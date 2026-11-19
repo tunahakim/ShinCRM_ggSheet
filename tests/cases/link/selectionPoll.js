@@ -403,7 +403,7 @@ async function chay(so) {
     await khoa.sheetLinkApplyDecisionResult({ reload: { revision: 7 }, decision: { ram: { action: 'none', mode: 'none', deferredRecordIds: [] } }, processedRevision: 0 });
     khoa._calls = [];
     khoa.sheetLinkFormClosed();
-    check(so, 'GAS hoãn thì dòng đáy báo ngay từ chính kết quả lời hỏi, không thêm lời gọi; đóng form lúc đang hoãn thì hỏi lại ngay; hết hoãn thì bỏ dòng báo và đóng form không tốn lời gọi nào',
+    check(so, 'GAS hoãn thì dải chữ báo ngay từ chính kết quả lời hỏi, không thêm lời gọi; đóng form lúc đang hoãn thì hỏi lại ngay; hết hoãn thì bỏ dòng báo và đóng form không tốn lời gọi nào',
       [dongHoan, dongTron, goiKhiDong, khoa._banner.hidden, khoa._calls],
       [[false, 'Khách này vừa được sửa trên Sheet, khi lưu sẽ hỏi lại', 0], 'Dữ liệu vừa đổi trên Sheet, sẽ nạp lại khi đóng form', ['probeSelectionAndReload'], true, []]);
   }

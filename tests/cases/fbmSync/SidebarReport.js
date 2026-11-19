@@ -8,7 +8,7 @@ const CAM_GOI_THANG = () => Promise.reject(new Error('Sidebar gọi thẳng call
 
 
 async function testDongBaoVaGo(so) {
-  // Dòng báo `fbmClient` đi dòng đáy chung; vùng báo đầu màn chỉ còn cảnh báo và vấn đề GAS dựng.
+  // Dòng báo `fbmClient` đi dải chữ chung; vùng báo đầu màn chỉ còn cảnh báo và vấn đề GAS dựng.
   const { hop, dom } = taoSidebarDongBo();
   const info = dom.document.getElementById('sidebar-info');
   hop.fbmSyncInstall();
@@ -16,7 +16,7 @@ async function testDongBaoVaGo(so) {
   hop.FBM_SYNC_CLIENT.lastStatus = statusGas({ phase: 'idle' });
   hop.fbmSyncRenderShell(hop.FBM_SYNC_CLIENT.lastStatus);
   hop.fbmSyncNotice('error', 'Lỗi do thử');
-  check(so, 'dòng báo của màn đi dòng đáy chung, vùng báo đầu màn không vẽ nó và vẫn ẩn',
+  check(so, 'dòng báo của màn đi dải chữ chung, vùng báo đầu màn không vẽ nó và vẫn ẩn',
     [dongBao(hop), info.hidden, info.textContent.indexOf('Lỗi do thử') >= 0], [['fbmClient:Lỗi do thử'], true, false]);
   hop.fbmSyncNotice('error', '');
   check(so, 'text rỗng thì gỡ dòng báo', dongBao(hop), []);

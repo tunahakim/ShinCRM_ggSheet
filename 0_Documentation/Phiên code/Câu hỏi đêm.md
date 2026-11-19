@@ -39,3 +39,7 @@ Gộp ba bộ dựng dòng popup (listPicker, choiceMenu, customerPicker, đã x
 ## Refactor UI: hai ngoại lệ cây cho slot lịch sử khách ở chặng 4d (chat điều phối quyết 2026-11-19)
 
 Đưa cây do `SLOTS` sinh vào test luật cây làm lộ vi phạm có sẵn của `slotActivityRow` (RowGroup chứa Text: 3; Row trong Row: 6, ở kịch bản khách có 3 giao dịch). Sửa gốc là chuyển dòng lịch sử sang `ListItem`, việc của chặng 6d. Chọn ghi đúng 2 dòng ngoại lệ kèm lý do và trỏ ở checklist 6d, thay vì bỏ slot khỏi kịch bản (test sẽ không thấy vi phạm).
+
+## Refactor UI chặng 5: nạp giao dịch nền vẫn khóa khung (lựa chọn tạm, chủ dự án giao tôi quyết)
+
+Lượt nạp đầu giữ một việc bận có khóa từ đầu tới hết đoạn nạp giao dịch nền, nên lớp phủ che khung suốt đoạn đó. Mở khóa sau khi nạp lõi thì tra cứu dùng được sớm hơn, và màn xem đã có trạng thái "Đang nạp lịch sử làm việc…" cho phần giao dịch chưa về. Chưa làm vì nút Nạp lại và lượt nạp lõi tự động (`refreshFullCore`) có thể chạy `sidebarBoot` chồng lên vòng nạp gói đang chạy, và `sidebarBoot` dọn sạch `Store` giữa chừng. Muốn mở khóa thì phải dựng trước một cổng một lượt nạp duy nhất (lượt thứ hai chờ hoặc gộp vào lượt đang chạy) rồi mới đổi `block`. Tạm giữ khóa và đổi chữ báo thành "Đã nạp danh sách khách — đang nạp giao dịch, vui lòng chờ…" cho khỏi nói sai.

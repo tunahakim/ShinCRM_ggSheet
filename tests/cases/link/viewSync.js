@@ -96,24 +96,24 @@ async function chay(so) {
   failed.sheetLinkViewApplyResult('!Lead', { ok: false, sheetName: '!Lead', problems: blocks.slice(1) });
   const afterChange = titlesOf(failed);
   failed.sheetLinkViewApplyResult('!Lead', { ok: true, sheetName: '!Lead', rows: 2 });
-  check(so, 'lỗi vẽ: mỗi lỗi một khối trong hộp thông báo mở trên lớp nổi, dòng đáy báo sheet chưa vẽ được, nhấp dòng sheet lỗi vẫn chọn khách (màn không bị thay), lỗi đổi thì hộp theo danh sách mới, hết lỗi thì hết thông báo',
+  check(so, 'lỗi vẽ: mỗi lỗi một khối trong hộp thông báo mở trên lớp nổi, dải chữ báo sheet chưa vẽ được, nhấp dòng sheet lỗi vẫn chọn khách (màn không bị thay), lỗi đổi thì hộp theo danh sách mới, hết lỗi thì hết thông báo',
     [firstScreen, lineFailed, picked, afterChange, failed._banner.hidden],
     [[blocks.map((block) => block.title), 1], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', true], 1, [blocks[1].title], true]);
 
-  // Nhiều việc cùng lúc: dòng đáy báo việc ưu tiên nhất kèm số việc còn lại, màn thông báo xếp khối theo thứ tự ưu tiên.
+  // Nhiều việc cùng lúc: dải chữ báo việc ưu tiên nhất kèm số việc còn lại, màn thông báo xếp khối theo thứ tự ưu tiên.
   const many = dungHopView();
   many.SHEET_LINK_LAST_SHEET = '!Lead';
   many.noticeSet('extension', { line: 'Thiếu Extension', blocks: [{ title: 'Thiếu Extension', lines: [] }] });
   many.sheetLinkViewApplyResult('!Lead', { ok: false, sheetName: '!Lead', problems: blocks });
   many.sheetLinkViewApplyResult('!Other', { ok: false, sheetName: '!Other', problems: blocks });
-  check(so, 'lỗi sheet đang đứng xếp trước mất Extension, dòng đáy kèm +N; kết quả của sheet đã rời bị bỏ qua',
+  check(so, 'lỗi sheet đang đứng xếp trước mất Extension, dải chữ kèm +N; kết quả của sheet đã rời bị bỏ qua',
     [many._banner.textContent, titlesOf(many)], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ · +1', blocks.map((block) => block.title).concat(['Thiếu Extension'])]);
 
   const sidebarHtml = docTep('client/Sidebar.html');
   const actionsHtml = docTep('client/ui/actions.html');
   const sources = ['client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/sync/fbmSync.html', 'client/ui/actions.html'].map((rel) => docTep(rel)).join(' ');
-  check(so, 'đáy Sidebar chỉ còn một vùng do bottomBar vẽ; nút Làm mới áp kết quả vào thông báo; không còn đường dò ô điều khiển phía Sidebar',
-    [/id="sidebar-bottom"/.test(sidebarHtml) && /action: 'openNotices'/.test(docTep('client/ui/bottomBar.html')), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
+  check(so, 'đáy Sidebar chỉ còn một vùng do statusStrip vẽ; nút Làm mới áp kết quả vào thông báo; không còn đường dò ô điều khiển phía Sidebar',
+    [/id="sidebar-status"/.test(sidebarHtml) && /action: 'openNotices'/.test(docTep('client/ui/statusStrip.html')), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
       /renderActiveViewSheet[\s\S]*?sheetLinkViewApplyResult/.test(actionsHtml), /inspectViewState|controlsOnly|viewMeta/.test(sources)], [true, false, true, false]);
 
   // Công tắc tự động làm mới.
