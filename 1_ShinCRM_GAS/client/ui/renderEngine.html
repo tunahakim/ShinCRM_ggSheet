@@ -43,7 +43,7 @@ var RENDER_OVERFLOW_VALUES = ['scroll', 'collapse'];
 /** Năm khóa của tài liệu 04 Phần 5, không có khóa thứ sáu. Khai tên lạ thì ném lỗi, vì một khóa engine không biết là một dòng schema không làm gì mà cũng không báo gì. */
 var RENDER_SPATIAL_KEYS = ['width', 'autoExpand', 'maxHeight', 'overflow', 'collapsedLines'];
 
-/** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, để CSS nói một lần ở `components.html`, không lặp vào từng thẻ. `autoExpand: false` cần `maxHeight` mới có số để ghim chiều cao; thiếu thì ném lỗi chứ không lặng lẽ không làm gì. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
+/** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, để CSS nói một lần ở `components.html`, không lặp vào từng thẻ. `autoExpand: false` thiếu `maxHeight` thì ném lỗi. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
 function renderSpatialStyle(kg) {
   var c = kg || {};
   var out = [];
@@ -128,22 +128,26 @@ function renderActionAttrs(node) {
   return ra;
 }
 
-/** Thuộc tính của thẻ ngoài, theo vai. Ba chỗ lệch, mỗi chỗ một lý do: `card` nhường style không gian cho thẻ ruột để hàng tiêu đề không bị cuộn mất; `field` không nhận `data-action` vì `action` của trường là nút bút chì cạnh nhãn chứ không phải cả ô bấm được; hai vai nút cần `type="button"` để khỏi tự gửi form. */
-function renderNodeAttrs(node) {
+/** Thuộc tính của thẻ ngoài, theo vai: `card` nhường style không gian cho thẻ ruột để hàng tiêu đề không cuộn mất; `field` không nhận `data-action` vì việc của trường là bút chì cạnh nhãn; `standaloneControl` để `data-*`, `action`, `pick` cho chính ô bên trong; nút cần `type="button"` để khỏi tự gửi form. */
+function renderNodeAttrs(node, ctx) {
+  var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (node.role === 'standaloneControl' ? renderAttr('class', 'shin-standalone-control') : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
+  ra += (rieng ? renderAttr('class', 'shin-standalone-control') : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
-  if (node.role !== 'field') { ra += renderActionAttrs(node); }
-  if (node.role !== 'standaloneControl') { ra += renderDataAttrs(node.data); }
+  if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
+  if (!rieng) { ra += renderDataAttrs(node.data); }
   if (node.ariaValueNow !== null && node.ariaValueNow !== undefined) { ra += renderAttr('aria-valuenow', node.ariaValueNow); }
   if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
-  if ((node.role === 'button' || node.role === 'icon') && node.disabled) { ra += ' disabled'; }
+  if ((node.role === 'button' || node.role === 'icon') && (node.disabled || renderBusy(node, ctx))) { ra += ' disabled'; }
   if (node.hidden) { ra += ' hidden'; }
-  if (node.role !== 'check') { ra += renderAttr('data-pick', node.pick); }
+  if (node.role !== 'check' && !rieng) { ra += renderAttr('data-pick', node.pick); }
 
   return ra;
 }
+
+/** Nút có việc đang chạy: khóa `<action>:<pick>` nằm trong `ctx.busy` thì vẽ khóa, để nút không tự khóa trên DOM rồi bị lượt so khớp sau mở ra. */
+function renderBusy(node, ctx) { return !!(node.action && ctx && ctx.busy && ctx.busy[node.action + (node.pick ? ':' + node.pick : '')]); }
 
 /** Gọi một hàm slot theo tên rồi vẽ các Block nó dựng. Tài liệu 04 Phần 6: hàm slot trả về node, không bao giờ trả về chuỗi HTML. */
 function renderSlot(ten, ctx) {
@@ -350,9 +354,9 @@ function renderFieldInner(node, ctx) {
     + RENDER_CONTROLS[control](o);
 }
 
-/** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. `menu` là nút mở; `select` là combo. */
+/** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. Công tắc có `action` thì bấm gửi `data-value` là giá trị sau khi bấm. */
 function renderStandaloneControlInner(node, ctx) {
-  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (node.disabled ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
+  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (node.disabled || renderBusy(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
   if (!node.id) { throw new Error('Block vai "standaloneControl" cần `id` để thao tác và giữ node ổn định.'); }
   if (kind === 'input') {
     var inputType = String(node.inputType || 'text');
@@ -409,7 +413,7 @@ function renderStandaloneControlInner(node, ctx) {
     return '<input type="radio"' + renderAttr('class', 'shin-radio' + (className ? ' ' + className : '')) + common + renderAttr('name', node.group) + renderAttr('value', node.value) + (node.pressed ? ' checked' : '') + '>';
   }
   if (kind === 'toggle') {
-    return '<button type="button"' + renderAttr('class', 'shin-toggle-control' + (className ? ' ' + className : '')) + common + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + '>'
+    return '<button type="button"' + renderAttr('class', 'shin-toggle-control' + (className ? ' ' + className : '')) + common + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + renderAttr('data-action', node.action) + renderAttr('data-pick', node.pick) + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + '>'
       + '<span class="shin-toggle-label">' + (node.pressed ? 'ON' : 'OFF') + '</span><span class="shin-toggle-knob"></span></button>';
   }
   throw new Error('StandaloneControl có `kind` không hợp lệ: "' + kind + '".');
@@ -452,23 +456,13 @@ function renderNode(node, ctx) {
   if (node.id && node.role !== 'standaloneControl') { RENDER_INDEX.nodes[node.id] = node; }
 
   var the = RENDER_TAG_BY_ROLE[node.role];
-  return '<' + the + renderNodeAttrs(node) + '>' + RENDER_INNER_BY_ROLE[node.role](node, ctx) + '</' + the + '>';
+  return '<' + the + renderNodeAttrs(node, ctx) + '>' + RENDER_INNER_BY_ROLE[node.role](node, ctx) + '</' + the + '>';
 }
 
 function renderNodes(nodes, ctx) {
   var out = '';
   for (var i = 0; i < nodes.length; i += 1) { out += renderNode(nodes[i], ctx); }
   return out;
-}
-
-/** Gắn một cây Block vào vùng động; mọi module ngoài màn chính dùng cổng này thay vì tự dựng HTML/DOM. */
-function renderBlockInto(parent, node, ctx) {
-  if (!parent || !node) { throw new Error('renderBlockInto cần vùng đích và Block.'); }
-  var range = document.createRange();
-  var fragment = range.createContextualFragment(renderNode(node, ctx || {}));
-  var first = fragment.firstElementChild;
-  parent.appendChild(fragment);
-  return first;
 }
 
 /** Đặt giá trị điều khiển qua renderer, dùng cho dữ liệu tự điền mà không được dựng lại form. */
