@@ -12,25 +12,22 @@ module.exports = {
   'style-rai': {
     'screen/formScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
-    'sync/screens/settings.html': 1,
-    'ui/popupList.html': 1
+    'sync/screens/settings.html': 1
   },
   'px': {
     'css screen/formScreen.html': 7,
-    'css style/components.html': 65,
+    'css style/components.html': 72,
     'css style/frame.html': 9,
     'css style/slots.html': 10,
     'css style/status.html': 2,
     'css sync/fbmSyncShell.html': 15,
     'css sync/screens/settings.html': 1,
-    'css ui/popupList.html': 7,
     'js ui/renderEngine.html': 1
   },
   'margin': {
-    'style/components.html': 2,
+    'style/components.html': 3,
     'style/frame.html': 2,
-    'sync/fbmSyncShell.html': 2,
-    'ui/popupList.html': 1
+    'sync/fbmSyncShell.html': 2
   },
   'lop-ten-man': {
     'css screen/formScreen.html': 1,

@@ -1,22 +1,3 @@
-<style>
-/* Vỏ và dòng của mọi danh sách nổi; dòng dựng duy nhất bởi `PopupList.fill`. Vỏ trong thân cuộn cùng `#sidebar-body` (`is-body-popup`). */
-.shin-popup-list { position: fixed; z-index: 20; min-width: 0; max-width: calc(100vw - 2 * var(--shin-gap-2)); max-height: 60vh; overflow-y: auto; padding: var(--shin-gap-1); border: 1px solid var(--shin-border-strong); border-radius: var(--shin-radius-sm); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
-.shin-popup-list.is-body-popup { position: absolute; }
-.shin-popup-item { display: block; width: 100%; min-width: 0; margin: 0; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--shin-border-faint); border-radius: 0; background: transparent; color: var(--shin-text); font-family: inherit; font-size: var(--shin-text-md); font-weight: 400; line-height: var(--shin-line-height); text-align: left; cursor: pointer; }
-.shin-popup-item:last-child { border-bottom: 0; }
-.shin-popup-item:hover { background: var(--shin-bg-hover); }
-.shin-popup-item.is-active, .shin-popup-item.is-selected { background: var(--shin-primary-soft); color: var(--shin-primary-dark); }
-.shin-popup-item:focus-visible { outline: 2px solid var(--shin-primary); outline-offset: -2px; }
-.shin-popup-mark { display: inline-block; width: 1em; margin-right: var(--shin-gap-2); color: var(--shin-primary); font-size: var(--shin-text-sm); line-height: 1; text-align: center; }
-.shin-popup-label { display: inline; }
-/* Dòng có chữ phụ (khách: mã, điện thoại, tỉnh) là dòng hai tầng; chữ phụ là chỗ phân biệt hai khách trùng tên. */
-.shin-popup-item:has(.shin-popup-meta) .shin-popup-label { display: block; font-weight: 600; }
-.shin-popup-meta { display: block; color: var(--shin-text-soft); font-size: var(--shin-text-xs); }
-.shin-popup-item.is-deleted .shin-popup-label { text-decoration: line-through; color: var(--shin-text-soft); }
-/* Dòng chú thích không bấm được ("Không tìm thấy", "Gõ thêm để lọc hẹp"): nói ra thay vì để hộp trống. */
-.shin-popup-hint { padding: var(--shin-gap-1) var(--shin-gap-2); color: var(--shin-text-faint); font-size: var(--shin-text-xs); font-style: italic; cursor: default; }
-.shin-popup-hint-more { border-top: 1px solid var(--shin-border); }
-</style>
 <script>
 /* Công cụ vỏ của họ popup: một hàm dựng dòng, định vị, lật lên, đóng khi bấm ngoài. Nguồn dòng, lọc, bàn phím là ba công cụ khác; `Combo` và `Menu` điều phối. */
 var PopupList = (function () {

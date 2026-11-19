@@ -206,7 +206,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── style\                    Hình thức DÙNG CHUNG cho mọi màn. Chỉ có <style>, không khai tên JavaScript nào.
 │   │   ├── tokens.html           Khối biến CSS: màu, cỡ chữ, khoảng cách. Đổi diện mạo thì vào đây.
 │   │   ├── frame.html            Bố cục năm vùng: thanh trên, vạch tiến trình, khối thông tin, thân cuộn, chân trang.
-│   │   ├── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
+│   │   ├── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút, danh sách nổi của họ popup. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
 │   │   ├── slots.html            Hình thức riêng của ba vùng do SLOTS sinh ra: dòng lịch sử, hộp gợi ý tìm khách, khối thông tin chung. Tách khỏi components.html vì các lớp này chỉ một tệp sinh ra.
 │   │   └── status.html           Hình thức của các màn trạng thái; schema chỉ chọn lớp, tệp này chỉ giữ CSS.
 │   ├── vendor\                   Thư viện ngoài chép nguyên văn, bọc trong <script>; dòng đầu ghi tên, phiên bản, giấy phép, nguồn. Không sửa ruột.
