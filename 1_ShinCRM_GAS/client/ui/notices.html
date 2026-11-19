@@ -78,23 +78,8 @@ function noticeSet(key, notice) {
   return noticeDialogSync();
 }
 
-/** Dòng đáy: việc ưu tiên cao nhất kèm số việc còn lại; bấm vào mở hộp danh sách. */
-function noticePaint() {
-  var host = document.getElementById('shin-notice');
-  var text = document.getElementById('shin-notice-text');
-  var button = document.getElementById('shin-notice-btn');
-  if (!host || !text || !button) { return; }
-  var list = noticeList();
-  host.hidden = !list.length;
-  if (!list.length) { return; }
-  var top = list[0];
-  text.textContent = top.line + (list.length > 1 ? ' · +' + (list.length - 1) : '');
-  button.hidden = !top.button;
-  if (top.button) {
-    button.textContent = top.button.label;
-    button.setAttribute('data-action', top.button.action);
-  }
-}
+/** Dòng đáy do vùng đáy chung vẽ (`client/ui/bottomBar`); thông báo đổi thì gọi vẽ lại. */
+function noticePaint() { return bottomBarPaint(); }
 
 /**
  * Đổ danh sách thông báo GAS gửi kèm lời trả: thay trọn phần `server:` (thông báo đã hết ở GAS thì mất ở đây). `undefined` là lời trả không mang danh sách, giữ nguyên.

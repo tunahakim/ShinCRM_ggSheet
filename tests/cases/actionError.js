@@ -11,7 +11,7 @@ const nghi = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Sidebar với GAS giả: `calls` ghi lời gọi máy chủ; `ghiLog` là kết quả máy chủ trả cho lời ghi Log. */
 function taoCanh(ghiLog) {
   const dom = domGia();
-  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window, ACTIONS: {} }));
+  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/bottomBar.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window, ACTIONS: {} }));
   const calls = [], alerts = [];
   hop.callServer = (name, args) => { calls.push([name, args]); return name === 'logClientError' ? (ghiLog instanceof Error ? Promise.reject(ghiLog) : Promise.resolve(ghiLog)) : Promise.resolve({ notices: [] }); };
   hop.alert = (text) => alerts.push(text);

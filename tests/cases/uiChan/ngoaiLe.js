@@ -17,7 +17,7 @@ module.exports = {
   'px': {
     'css screen/formScreen.html': 7,
     'css style/components.html': 69,
-    'css style/frame.html': 9,
+    'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
     'css sync/fbmSyncShell.html': 15,

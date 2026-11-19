@@ -7,10 +7,6 @@
  * Đóng sidebar giữa lúc đếm thì lệnh xóa **không bao giờ được gửi**, và đó là hành vi đúng: không xóa an toàn hơn xóa nhầm. Nên tệp này cố ý không có tai nghe `beforeunload`.
  */
 
-/** Dải hoàn tác trong `Sidebar.html`, nằm ngoài bốn vùng engine vẽ: một lượt vẽ lại vùng không được phép xóa nó giữa lúc đang đếm. */
-var PENDING_DELETE_STRIP_ID = 'shin-undo';
-var PENDING_DELETE_TEXT_ID = 'shin-undo-text';
-
 /** Nhịp đếm. Nhỏ hơn một giây để lệnh xóa không đi muộn quá một nhịp. */
 var PENDING_DELETE_TICK_MS = 250;
 
@@ -38,20 +34,18 @@ function pendingDeleteFilter(list) {
   return (list || []).filter(function (ban) { return !pendingDeleteHas(ban.id); });
 }
 
-/** Chữ trên dải, và cả việc hiện hay ẩn nó. Số giây làm tròn lên, để giây cuối vẫn đọc là "1 giây" chứ không phải "0 giây". */
-function pendingDeletePaint() {
-  var strip = document.getElementById(PENDING_DELETE_STRIP_ID);
-  var text = document.getElementById(PENDING_DELETE_TEXT_ID);
-  if (!strip || !text) { return null; }
-
+/** Chữ của dải đếm ngược, hoặc `null` khi không có gì đang chờ. Số giây làm tròn lên, để giây cuối vẫn đọc là "1 giây" chứ không phải "0 giây". Vùng đáy đọc qua đây. */
+function pendingDeleteStatus() {
   var so = PENDING_DELETE.ids.length;
-  // Dòng báo ở đáy nhường chỗ cho dải này trong lúc đếm ngược.
-  if (!so) { strip.hidden = true; if (typeof noticePaint === 'function') { noticePaint(); } return null; }
-
+  if (!so) { return null; }
   var giay = Math.max(1, Math.ceil((PENDING_DELETE.deadline - Date.now()) / 1000));
-  text.textContent = 'Đã xóa ' + so + ' ' + (PENDING_DELETE_LABEL[PENDING_DELETE.entity] || 'bản ghi') + ' — ' + giay + ' giây';
-  if (strip.hidden) { strip.hidden = false; if (typeof noticePaint === 'function') { noticePaint(); } }
-  return giay;
+  return 'Đã xóa ' + so + ' ' + (PENDING_DELETE_LABEL[PENDING_DELETE.entity] || 'bản ghi') + ' — ' + giay + ' giây';
+}
+
+/** Kho đổi thì vẽ lại vùng đáy. Trả số giây còn lại để bên kiểm biết dải đang đếm. */
+function pendingDeletePaint() {
+  bottomBarPaint();
+  return PENDING_DELETE.ids.length ? Math.max(1, Math.ceil((PENDING_DELETE.deadline - Date.now()) / 1000)) : null;
 }
 
 /** Dừng nhịp đếm. Gọi ở cả ba đường ra — hoàn tác, gửi đi, và đổi thực thể — vì một nhịp còn chạy sau khi bộ chờ rỗng là một lượt gửi rỗng. */

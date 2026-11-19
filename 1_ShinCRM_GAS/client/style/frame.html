@@ -59,18 +59,7 @@ html, body {
   background: var(--shin-bg-sunken);
 }
 
-/* Thông báo bận nằm trong luồng bố cục: hiện ra dưới dải tiến trình và đẩy toàn bộ nội dung phía sau xuống. */
-.shin-busy-notice {
-  flex: 0 0 auto;
-  padding: var(--shin-gap-2);
-  border-bottom: 1px solid var(--shin-border);
-  background: var(--shin-bg);
-  color: var(--shin-text);
-  font-size: var(--shin-text-md);
-  font-weight: 500;
-}
-
-/* Lớp bận nằm ngoài `sidebar-root`; cạnh trên được JavaScript đặt ngay dưới thông báo bận. */
+/* Lớp bận nằm ngoài `sidebar-root`; cạnh trên được JavaScript đặt ngay dưới dải tiến trình. */
 .shin-busy-overlay {
   position: fixed;
   z-index: 100;
@@ -118,7 +107,7 @@ html, body {
 }
 
 /* Màn ở đỉnh giữ trọn khung (lớp do `renderShellPaint` đặt): giấu ba dải ngoài, mỗi dải vẫn giữ trạng thái của chủ nó. */
-.shin-shell-solo > #shin-search, .shin-shell-solo > #shin-undo, .shin-shell-solo > #shin-notice { display: none; }
+.shin-shell-solo > #shin-search { display: none; }
 
 /* Vùng 3 — Khối thông tin chung. Cao theo nội dung, **nền trắng như một card**: đây là khối chữ to nhất và quan trọng nhất của cả sidebar, nên nó đứng cùng hạng với card chứ không phải một dải phụ màu xám. Nội dung cao hơn khung (câu báo dài) thì khối tự co và cuộn bên trong; chỉ khối này co được vì thân đặt gốc co giãn bằng 0, nên thân dài không bao giờ bóp khối thông tin. */
 #sidebar-info {
@@ -163,53 +152,7 @@ html, body {
   background: var(--shin-bg);
 }
 
-/* Dải hoàn tác việc xóa — món đồ cố định thứ bảy, nằm dưới cùng và **đè lên** vùng chân trong lúc đếm ngược. Nền vàng cảnh báo chứ không đỏ: việc chưa xảy ra, người dùng còn đường lùi. */
-.shin-undo {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--shin-gap-2);
-  padding: var(--shin-gap-1) var(--shin-gap-2);
-  border-top: 1px solid var(--shin-warn);
-  background: var(--shin-warn-soft);
-  color: var(--shin-warn);
-  font-size: var(--shin-text-sm);
-}
-
-/* Chữ ăn hết phần dư để nút Hoàn tác luôn ghim mép phải, không nhảy ngang theo từng giây đếm. */
-.shin-undo-text { flex: 1 1 auto; }
-
-.shin-undo-btn {
-  flex: 0 0 auto;
-  padding: var(--shin-gap-1) var(--shin-gap-2);
-  border: 1px solid var(--shin-warn);
-  border-radius: var(--shin-radius-sm);
-  background: var(--shin-bg);
-  color: var(--shin-warn);
-  font-family: inherit;
-  font-size: var(--shin-text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.shin-undo-btn:hover { background: var(--shin-warn-soft); }
-
-/* Dòng báo ở đáy: một dòng, cắt bằng dấu ba chấm khi dài; nút (nếu có) ghim mép phải như dải hoàn tác. */
-.shin-notice-bar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--shin-gap-2);
-  padding: var(--shin-gap-1) var(--shin-gap-2);
-  border-top: 1px solid var(--shin-warn);
-  background: var(--shin-warn-soft);
-  color: var(--shin-warn);
-  font-size: clamp(var(--shin-text-2xs), 3.4vw, var(--shin-text-xs));
-  line-height: var(--shin-line-height);
-  cursor: pointer;
-}
-
-.shin-notice-bar[hidden] { display: none; }
-
-.shin-notice-bar-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Vùng đáy duy nhất: ghim đáy khung, một thẻ do `client/ui/bottomBar` vẽ. */
+.shin-bottom { flex: 0 0 auto; padding: var(--shin-gap-1) var(--shin-gap-2); border-top: 1px solid var(--shin-border); background: var(--shin-bg); }
+.shin-bottom[hidden] { display: none; }
 </style>

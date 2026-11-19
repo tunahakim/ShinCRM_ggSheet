@@ -6,6 +6,7 @@
 
 const { taoHopCat } = require('../load-gas');
 const { napTheoSidebar } = require('./nap-sidebar');
+const { daiDay, khoRanh } = require('./dai-day');
 
 /** Lời hứa chạy đồng bộ: `then` gọi ngay, để phép kiểm đọc kết quả mà không phải chờ vòng sự kiện. */
 function syncValue(value) {
@@ -40,15 +41,13 @@ function dungHopLienKet() {
   const windowListeners = {};
   const rootListeners = {};
   let nextTimer = 1;
-  // Dòng báo ở đáy: `_banner.textContent` đọc chữ của nó để các phép kiểm Extension giữ nguyên cách viết.
-  const noticeText = { textContent: '' };
-  const noticeButton = { hidden: true, textContent: '', setAttribute(name, value) { this[name] = value; } };
-  const banner = { hidden: true, get textContent() { return noticeText.textContent; } };
+  // Dòng báo ở đáy: vỏ đọc `bottomBarState` (xem `dai-day.js`).
+  const { banner, nut: noticeButton } = daiDay(() => hop);
   const root = { addEventListener: (name, fn) => { rootListeners[name] = fn; } };
   const document = {
     hidden: false,
     addEventListener: (name, fn) => { documentListeners[name] = fn; },
-    getElementById: (id) => ({ 'sidebar-root': root, 'shin-notice': banner, 'shin-notice-text': noticeText, 'shin-notice-btn': noticeButton, 'shin-notice-screen': hop && hop._noticeScreen ? {} : null })[id] || null,
+    getElementById: (id) => ({ 'sidebar-root': root, 'shin-notice-screen': hop && hop._noticeScreen ? {} : null })[id] || null,
     querySelector: () => null
   };
   const window = { addEventListener: (name, fn) => { windowListeners[name] = fn; } };
@@ -84,8 +83,9 @@ function dungHopLienKet() {
   // Ghi Log lỗi nền: ghi lại lời gọi; `callServerErrorLog` thật được kiểm ở `tests/cases/clientError.js`.
   hop._errorLogs = [];
   hop.callServerErrorLog = (err, action) => { hop._errorLogs.push([action, err && err.message]); return syncValue(err && err.inLog ? 'server' : 'logged'); };
-  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/actionError.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
+  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/bottomBar.html', 'client/ui/actionError.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
   // Hộp thông báo là phần của lớp nổi thật; ở đây chỉ ghi lại lần mở.
+  khoRanh(hop);
   hop._dialogOpens = [];
   hop.dialogOpen = (build, label) => { hop._dialogOpens.push(label); return Promise.resolve(null); };
   hop.dialogRepaint = () => null;

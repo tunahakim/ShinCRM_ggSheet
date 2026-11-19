@@ -41,9 +41,6 @@
       <div class="shin-loading-fill is-indeterminate" aria-hidden="true"></div>
     </div>
 
-    <!-- Thông báo thao tác bận nằm trong luồng bố cục để khi hiện sẽ đẩy các vùng bên dưới xuống. -->
-    <div id="shin-busy-notice" class="shin-busy-notice" role="status" aria-live="polite" hidden>Đang xử lý dữ liệu…</div>
-
     <!--
       Hộp tìm khách. Ẩn sẵn, nút kính lúp ở header mở ra. Nằm ngoài bốn vùng engine vẽ vì một ô `<input>` bị vẽ lại sau
       từng chữ thì con trỏ nhảy ra khỏi ô — cùng lý do dải tiến trình ở trên cũng nằm ngoài.
@@ -64,20 +61,8 @@
     <!-- Vùng 5 — Chân. Ghim đáy, ẩn khi màn không khai vùng này. -->
     <div id="sidebar-footer" hidden></div>
 
-    <!--
-      Dải hoàn tác việc xóa. Ẩn sẵn, hiện trong lúc đếm ngược. Cũng nằm ngoài bốn vùng engine vẽ, và ở đây lý do còn gắt
-      hơn hộp tìm: một lượt vẽ lại vùng giữa lúc đang đếm sẽ xóa mất chính cái nút Hoàn tác, và lệnh xóa vẫn cứ bay đi.
-    -->
-    <div id="shin-undo" class="shin-undo" hidden>
-      <span id="shin-undo-text" class="shin-undo-text"></span>
-      <button type="button" class="shin-undo-btn" data-action="undoDelete">Hoàn tác</button>
-    </div>
-
-    <!-- Dòng báo duy nhất ở đáy: việc ưu tiên cao nhất kèm số việc còn lại, bấm vào mở màn thông báo. `client/ui/notices` sở hữu chữ, nút và ẩn/hiện. -->
-    <div id="shin-notice" class="shin-notice-bar" role="button" tabindex="0" data-action="openNotices" hidden>
-      <span id="shin-notice-text" class="shin-notice-bar-text"></span>
-      <button type="button" id="shin-notice-btn" class="shin-undo-btn" hidden></button>
-    </div>
+    <!-- Vùng đáy duy nhất: `client/ui/bottomBar` chọn dải (bận có khóa, hoàn tác xóa, bận không khóa, thông báo) và vẽ vào đây. Nằm ngoài ba vùng engine vẽ theo màn để đổi màn không xóa dải đang đếm ngược. -->
+    <div id="sidebar-bottom" class="shin-bottom" hidden></div>
 
     <!-- Lớp hộp nổi: `client/ui/dialog` vẽ component Dialog vào đây. Nằm trong khung để nút trong hộp đi qua bộ phát click. -->
     <div id="shin-layer" class="shin-layer" role="dialog" aria-modal="true" aria-hidden="true" hidden></div>
@@ -144,6 +129,7 @@
   <?!= include('client/schema/status/loadSummary') ?>
   <?!= include('client/screen/statusScreen') ?>
   <?!= include('client/ui/notices') ?>
+  <?!= include('client/ui/bottomBar') ?>
   <?!= include('client/screen/viewScreen') ?>
   <?!= include('client/screen/formScreen') ?>
   <?!= include('client/ui/fieldInvalid') ?>

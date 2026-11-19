@@ -89,6 +89,7 @@ const NHOM_CA = [
   require('./cases/refresh'),
   require('./cases/domUi'),
   require('./cases/actionError'),
+  require('./cases/bottomBar'),
   require('./cases/liveModelReader'),
   require('./cases/bindWatcher'),
   require('./cases/fbmSync'),

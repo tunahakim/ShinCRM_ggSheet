@@ -727,6 +727,7 @@ async function testSaveFlowPopup(so) {
     [1, 0, 0, 'của tôi']);
 
   const xoa = taoBoTest();
+  xoa.hop.bottomBarPaint = () => null;
   napTheoSidebar(['client/save/pendingDelete.html'], xoa.hop);
   const ram = [];
   Object.assign(xoa.hop, {
@@ -764,6 +765,7 @@ async function testSaveFlowPopup(so) {
 
   const banXoa = (choice) => {
     const t = taoBoTest(), gui = [];
+    t.hop.bottomBarPaint = () => null;
     napTheoSidebar(['client/save/pendingDelete.html'], t.hop);
     Object.assign(t.hop, {
       Store: { removeRecord: () => {}, upsertRecord: () => {} },

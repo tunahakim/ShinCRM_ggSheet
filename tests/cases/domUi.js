@@ -5,6 +5,7 @@ const path = require('path');
 const { taoHopCat, GAS_DIR } = require('../lib/load-gas');
 const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
 const { domGia } = require('../lib/dom-gia');
+const { daiDay } = require('../lib/sidebar/dai-day');
 const { section, check, ghiLoiNap } = require('../lib/assert');
 
 function dungCanh() {
@@ -16,13 +17,10 @@ function dungCanh() {
   const overlay = dom.document.createElement('div');
   overlay.id = 'shin-busy-overlay';
   overlay.hidden = true;
-  const notice = dom.document.createElement('div');
-  notice.id = 'shin-busy-notice';
-  notice.hidden = true;
-  notice.rect = { left: 0, top: 53, bottom: 81, right: 300 };
-  dom.root.appendChild(notice);
   dom.document.body.appendChild(overlay);
-  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
+  const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/bottomBar.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
+  hop.noticeList = () => []; hop.pendingDeleteStatus = () => null;
+  const notice = daiDay(() => hop).banner;
   hop._alerts = [];
   hop.alert = (message) => { hop._alerts.push(String(message)); };
   hop.console = { error: () => {} };
@@ -65,9 +63,9 @@ async function chay(so) {
 
   const moToanBo = hop.sidebarBusyBegin('Đang lưu khách hàng…', { block: true });
   const moLong = hop.sidebarBusyBegin('Đang đồng bộ dữ liệu…', { block: true });
-  check(so, 'trạng thái bận lồng nhau khóa toàn gốc, đẩy lời báo vào luồng và phủ từ dưới lời báo',
+  check(so, 'trạng thái bận lồng nhau khóa toàn gốc, đưa lời báo mới nhất vào vùng đáy và phủ từ dưới dải tiến trình',
     [dom.root.getAttribute('inert'), dom.root.getAttribute('aria-busy'), overlay.hidden, notice.hidden, notice.textContent, overlay.style.top],
-    ['', 'true', false, false, 'Đang đồng bộ dữ liệu…', '81px']);
+    ['', 'true', false, false, 'Đang đồng bộ dữ liệu…', '53px']);
   moLong();
   check(so, 'xong việc lồng chỉ trở về lời báo trước, chưa mở sidebar sớm',
     [dom.root.hasAttribute('inert'), overlay.hidden, notice.textContent], [true, false, 'Đang lưu khách hàng…']);
@@ -80,7 +78,7 @@ async function chay(so) {
     [dom.root.hasAttribute('inert'), overlay.hidden, notice.hidden, notice.textContent], [false, true, false, 'Đang kiểm tra…']);
   noticeOnly();
   const blockOnly = hop.sidebarBusyBegin('', { block: true });
-  check(so, 'cùng component có thể chỉ khóa dưới thanh loading mà không dựng dòng thông báo',
+  check(so, 'chỉ khóa dưới thanh loading mà không dựng dải ở vùng đáy',
     [dom.root.hasAttribute('inert'), overlay.hidden, notice.hidden, overlay.style.top], [true, false, true, '53px']);
   blockOnly();
   let thieuKhaiBao = '';

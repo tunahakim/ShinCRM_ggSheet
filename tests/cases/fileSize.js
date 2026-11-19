@@ -26,7 +26,6 @@ const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/save/saveFlow.html', 262, 14231, 'UI', 'luồng lưu form'],
   ['1_ShinCRM_GAS/client/schema/schemaCheck.html', 225, 11390, 'giữ', 'kiểm schema'],
   ['1_ShinCRM_GAS/client/style/components.html', 603, 35493, 'UI', 'CSS 5 nhóm component; trần nâng đúng bằng CSS chuyển từ nơi khác về (chủ dự án duyệt, áp cả các chặng sau): chặng 4e +17 dòng, +2299 byte từ popupList.html'],
-  ['1_ShinCRM_GAS/client/style/frame.html', 225, 9802, 'giữ', 'CSS khung'],
   ['1_ShinCRM_GAS/client/sync/fbmSync.html', 1238, 93150, 'UI', 'nút Dừng báo lỗi khi GAS không dừng được lượt kẹt; ô commandPending giữ lệnh đang gửi để vẽ lại màn không mở lại nút Chạy; đèn trạng thái icon ⟳ thanh công cụ (ô tone, bộ tô, đồng hồ hỏi GAS khi màn đóng); ~12 trách nhiệm: áp trạng thái, cầu nối relay, giữ nháp, vẽ, lắp sự kiện, RPC Extension, xung đột, danh tính, lưu cấu hình, kết nối, lệnh vận hành; thêm nhịp hỏi GAS khi máy không chở lượt (phần máy nền đã tách sang fbmSyncMachine.html); B11: áp kết quả lưu kết nối; B11: chỗ chờ lượt tay vẽ status hỏi GAS khi Extension im (mất nút Hủy phiên cũ); C8.2: cửa gọi GAS duy nhất fbmSyncCommand, lời gọi mang payload có tên trường'],
   ['1_ShinCRM_GAS/client/sync/fbmSyncConfigEditor.html', 300, 16278, 'UI', 'trình soạn cấu hình + so username + báo chưa lưu + gom ô thành phần cài đặt gửi GAS'],
   ['1_ShinCRM_GAS/client/ui/actions.html', 232, 11491, 'giữ', 'bảng hành động; thêm hai nút của thông báo chờ chấp thuận đẩy'],

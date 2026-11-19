@@ -112,8 +112,8 @@ async function chay(so) {
   const sidebarHtml = docTep('client/Sidebar.html');
   const actionsHtml = docTep('client/ui/actions.html');
   const sources = ['client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/sync/fbmSync.html', 'client/ui/actions.html'].map((rel) => docTep(rel)).join(' ');
-  check(so, 'đáy Sidebar chỉ còn một dòng báo do tệp thông báo sở hữu; nút Làm mới áp kết quả vào thông báo; không còn đường dò ô điều khiển phía Sidebar',
-    [/id="shin-notice"[^>]*data-action="openNotices"/.test(sidebarHtml), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
+  check(so, 'đáy Sidebar chỉ còn một vùng do bottomBar vẽ; nút Làm mới áp kết quả vào thông báo; không còn đường dò ô điều khiển phía Sidebar',
+    [/id="sidebar-bottom"/.test(sidebarHtml) && /action: 'openNotices'/.test(docTep('client/ui/bottomBar.html')), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
       /renderActiveViewSheet[\s\S]*?sheetLinkViewApplyResult/.test(actionsHtml), /inspectViewState|controlsOnly|viewMeta/.test(sources)], [true, false, true, false]);
 
   // Công tắc tự động làm mới.

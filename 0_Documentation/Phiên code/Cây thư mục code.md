@@ -227,7 +227,9 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
 │   │   ├── fieldInvalid.html     Câu báo cho kết quả kiểm ô của GAS (gộp lý do mỗi ô một dòng); tô đỏ ô thuộc kho của khung, tệp này không tự kiểm gì.
 │   │   ├── recordDecision.html   Popup xung đột và popup bận khi lưu theo ảnh chụp người dùng đã xem bị cửa ghi từ chối. Form sửa và màn xung đột FBM cùng một luật nên cùng tệp này, chỉ khác bộ chữ.
-│   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết, dòng báo ở đáy và lúc thân Sidebar chuyển sang màn thông báo.
+│   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết (bảng NOTICE_TOPICS quyết thứ tự, cách tắt, cách hiện) và hộp danh sách thông báo; không đổi màn đang đứng.
+│   │   ├── bottomBar.html        Vùng đáy duy nhất #sidebar-bottom: chọn một dải theo ưu tiên (bận có khóa, đếm ngược hoàn tác, bận không khóa, thông báo) từ ba kho và vẽ bằng component danh mục. Không giữ trạng thái.
+│   │   ├── dialog.html           Hộp nổi duy nhất trên lớp #shin-layer: dialogOpen, dialogChoose, dialogConfirm, dialogResolve; Esc, bấm nền và nút X ra cancel.
 │   │   ├── unsavedChanges.html   Cổng dirty dùng chung: giữ action chờ, modal ba lựa chọn, highlight trường thay đổi và cảnh báo mặc định khi đóng tab.
 │   │   ├── menu.html             `Menu` của họ popup: danh sách mở bằng bấm nút. Menu nổi (mục mang data-action, chạy qua bộ phát click) và `Choice` (chọn là ghi giá trị vào nút rồi phát change); dòng, phím, nguồn gọi bốn công cụ popup.
 │   │   ├── collapse.html         Đo xem khối có tràn trần chiều cao hay không rồi mới quyết có nút Xem thêm — phép đo mà bản khai không nói được vì nó phụ thuộc nội dung thật.
@@ -351,6 +353,7 @@ tests\
 │   ├── sidebar\                  Mảnh nạp tệp client của Sidebar.
 │   │   ├── nap-sidebar.js        Nạp tệp client theo thứ tự include() của client/Sidebar.html; tệp ngoài Sidebar thì nổ.
 │   │   ├── hop-lien-ket.js       Hộp cho tầng liên kết client/link: đồng hồ, hẹn giờ, DOM giả, callServer trả ngay.
+│   │   ├── dai-day.js            Vỏ vùng đáy cho bộ kiểm không có DOM: đọc bottomBarState thành banner/nút như các phép kiểm dòng báo cũ.
 │   │   ├── fbm-cai-dat.js        Gói cài đặt FBM đúng dạng GAS trả cho Sidebar, dùng chung cho test màn đồng bộ.
 │   │   ├── cay-man.js            Cây Block mà builder sinh ra cho từng màn (danh sách màn đọc từ UI_SCHEMA và FBM_SYNC_UI_SCHEMA, cây slot nở trên kho mẫu), để luật cấu trúc UI kiểm trên cây.
 │   │   ├── kho-mau.js            Kho mẫu ba khách, ba giao dịch và ctx slot, dùng chung cho ca slot và kịch bản cây.
