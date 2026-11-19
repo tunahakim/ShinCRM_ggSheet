@@ -1,5 +1,5 @@
 /**
- * Kho trạng thái của khung form (thiết kế đích refactor UI mục 2): chữ gõ đi qua bộ nghe chung vào `draft` của khung, vẽ lại và lưu đều đọc kho, lỗi ô nằm trong kho. Chỗ hỏng âm thầm đáng kiểm nhất: chữ đang gõ mất khi form vẽ lại, chữ máy điền không vào kho nên không được lưu, và dòng tóm tắt khách đổi theo dòng đang chọn trên Sheet (lỗi 4).
+ * Kho trạng thái của khung form: chữ gõ đi qua bộ nghe chung vào `draft` của khung, vẽ lại và lưu đều đọc kho, lỗi ô nằm trong kho. Chỗ hỏng âm thầm đáng kiểm nhất: chữ đang gõ mất khi form vẽ lại, chữ máy điền không vào kho nên không được lưu, và dòng tóm tắt khách đổi theo dòng đang chọn trên Sheet (lỗi 4).
  */
 
 const { dungKhungForm, goO } = require('../lib/khung-form');

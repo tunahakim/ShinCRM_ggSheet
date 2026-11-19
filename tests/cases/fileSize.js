@@ -80,7 +80,7 @@ const NGOAI_LE = [
   ['tests/cases/loadService.js', 287, 18629, 'giữ', 'một module'],
   ['tests/cases/logGate.js', 235, 17638, 'giữ', 'kiểm cửa Log'],
   ['tests/cases/ramStore.js', 241, 14839, 'giữ', 'một module'],
-  ['tests/cases/renderEngine.js', 412, 29620, 'UI', 'renderEngine + combo/picker + quét innerHTML'],
+  ['tests/cases/renderEngine.js', 411, 29604, 'UI', 'renderEngine + combo/picker + quét innerHTML'],
   ['tests/cases/schemaCheck.js', 215, 13887, 'giữ', 'một module'],
   ['tests/cases/selectionService.js', 358, 22830, 'giữ', 'một module'],
   ['tests/cases/sheetReadCopy.js', 262, 15614, 'giữ', 'một module; nạp thêm tệp tách khỏi CategoryGate, PushCandidates, Preflight; decide đọc qua cửa trước khi ghi vì cửa bản ghi buộc nguồn máy đọc trong khóa'],
@@ -90,7 +90,7 @@ const NGOAI_LE = [
   ['tests/cases/uiSchema.js', 222, 12817, 'giữ', 'một module'],
   ['tests/cases/unsavedChanges.js', 819, 51644, 'UI', 'một chủ đề, nhiều module phụ (adapter FBM, saveFlow, hộp quyết định)'],
   ['tests/cases/view/viewSheetRenderer.js', 236, 17275, 'giữ', 'một module ViewSheetRenderer'],
-  ['tests/lib/dom-gia.js', 334, 17811, 'giữ', 'DOM giả đủ để thư viện so khớp của bộ vẽ chạy: cây nút, thuộc tính, giá trị sống, phân tích và in HTML là một khối; bộ chọn đã tách sang dom-gia-bo-chon.js'],
+  ['tests/lib/dom-gia.js', 334, 17725, 'giữ', 'DOM giả đủ để thư viện so khớp của bộ vẽ chạy: cây nút, thuộc tính, giá trị sống, phân tích và in HTML là một khối; bộ chọn đã tách sang dom-gia-bo-chon.js'],
   ['tests/lib/fake-sheet.js', 464, 22724, 'giữ', 'một việc: Sheet giả'],
   ['tests/preview.js', 258, 17700, 'giữ', 'công cụ xem Sidebar, một việc; chèn dữ liệu GAS như trang thật'],
 ];

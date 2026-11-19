@@ -315,8 +315,7 @@ function chay(so) {
     () => hop.renderTarget('khong-co-dau'), 'phải khai `id`');
 
   khungGia(hop);
-  hop.renderScreen(man, { records: {} });
-  hop.document.getElementById('the-lich-su').remove();
+  hop.renderScreen(man, { records: {} }); hop.document.getElementById('the-lich-su').remove();
   checkThrows(so, 'Block có trong sổ tra mà không có trên màn thì nói rõ sổ tra đã lệch',
     () => hop.renderTarget('the-lich-su'), 'sổ tra');
 

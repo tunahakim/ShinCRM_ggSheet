@@ -79,6 +79,19 @@ function testIconTheoTone(so) {
   check(so, 'thanh công cụ dựng lại icon ⟳ mới: tô lại từ ô tone đang giữ, không cần chờ status mới', [lop(moi, quay), moi.getAttribute('aria-label')], [true, 'Đồng bộ FBM — đang chạy']);
 }
 
+/** Nút ⋮ mang giá trị lần bấm sau trên DOM: menu đóng bằng bấm ra ngoài thì vùng đầu phải vẽ lại, không thì lần bấm kế gửi lại "đóng" và phải bấm hai lần. */
+function testMenuDongBangBamNgoai(so) {
+  const { hop, dom } = dung('run');
+  hop.fbmSyncPaint(statusGas({ phase: 'idle' }));
+  const giaTriNut = () => { let ra = null; (function duyet(node) { (node.children || []).forEach((con) => { if (!ra && con.id === 'fbm-sync-module-menu') { ra = con; } duyet(con); }); })(dom.root); return ra.getAttribute('data-value'); };
+  hop.fbmSyncSetValue('navOpen', giaTriNut());
+  const moLan1 = hop.fbmSyncUiValue('navOpen');
+  hop.PopupList.closeAll();
+  const sauDong = hop.fbmSyncUiValue('navOpen');
+  hop.fbmSyncSetValue('navOpen', giaTriNut());
+  check(so, 'menu màn con đóng bằng bấm ra ngoài: một lần bấm ⋮ kế tiếp mở lại menu', [moLan1, sauDong, hop.fbmSyncUiValue('navOpen')], [true, false, true]);
+}
+
 async function chay(so) {
   section('FBM sync — Sidebar vẽ đúng status GAS dựng');
   const { hop, dom } = dung('run');
@@ -93,6 +106,7 @@ async function chay(so) {
   ]);
 
   testIconTheoTone(so);
+  testMenuDongBangBamNgoai(so);
 
   const thanh = hop.fbmSyncProgressData(statusGas(stateDangChay({ progress: { total: 10, done: 7 } })));
   check(so, 'thanh tiến trình đọc thẳng progress GAS dựng',

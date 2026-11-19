@@ -123,6 +123,11 @@ function fbmSyncRenderShellWarning(status) {
   fbmSyncSetTargetState(schema.ids.info, { hidden: blocks.length === 0 });
   return true;
 }
+/** Menu màn con đóng bằng bấm ra ngoài: ghi kho rồi vẽ lại vùng đầu, để giá trị nút ⋮ mang (mở hay đóng ở lần bấm sau) theo kho chứ không đứng ở lúc menu còn mở. */
+function fbmSyncShellNavClosed() {
+  fbmSyncUiSet('navOpen', false);
+  fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
+}
 /** Khung đầu màn FBM (tiêu đề, công tắc tổng, menu màn con) dựng trọn từ status và `FBM_SYNC_CLIENT` rồi so khớp vào vùng đầu; mở hay đóng menu là việc của `PopupList`. */
 function fbmSyncRenderShell(status) {
   var schema = FBM_SYNC_UI_SCHEMA.shell, headerMount = document.getElementById(schema.ids.header), panel = document.getElementById(schema.ids.body);
@@ -134,7 +139,7 @@ function fbmSyncRenderShell(status) {
   // Menu mang lớp hộp thả xuống nên lượt so khớp vùng đầu bỏ qua nó (để không đóng hộp đang mở); ruột (mục đang chọn) vẽ riêng qua vùng của nó.
   fbmSyncRenderTarget(schema.ids.nav, fbmSyncShellNavBlock().elements);
   var nav = document.getElementById(schema.ids.nav), navTrigger = document.getElementById(schema.ids.menu);
-  if (fbmSyncUiValue('navOpen') === true) { PopupList.show(nav, navTrigger, { region: panel, onClose: function () { fbmSyncUiSet('navOpen', false); } }); } else { PopupList.hide(nav); }
+  if (fbmSyncUiValue('navOpen') === true) { PopupList.show(nav, navTrigger, { region: panel, onClose: fbmSyncShellNavClosed }); } else { PopupList.hide(nav); }
 }
 /** Công tắc tổng tắt thì khối màn con mang lớp mờ, vẽ cùng lượt với thân chứ không đổi lớp trên DOM. */
 function fbmSyncShellBodyLook(node, status) {
