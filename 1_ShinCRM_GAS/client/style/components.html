@@ -404,7 +404,7 @@
 .shin-button.shin-danger { color: var(--shin-error); }
 
 /*
- * Nút đang chờ máy chủ. `dispatch.html` tự đặt `disabled` cho nút mang `data-busy`, nên trạng thái này phải nhìn ra được là "đang chạy" chứ không phải "hỏng".
+ * Nút đang chờ máy chủ. `progress.html` khóa nút theo kho bận (`data-busy-lock`), nên trạng thái này phải nhìn ra được là "đang chạy" chứ không phải "hỏng".
  *
  * Khai sau `.shin-primary` nên nó thắng mà không cần `!important`: hai luật cùng độ mạnh, luật viết sau ăn. Nút Thử lại là nút primary, mà một nút xanh đậm đang tắt thì không ai tin là nó đã tắt.
  */

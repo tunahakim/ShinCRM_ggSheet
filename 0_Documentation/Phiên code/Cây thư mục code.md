@@ -177,6 +177,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── store.html            Kho runtime cùng mười đường tra duy nhất được chạm vào nó. Không đường nào nhận tham số chế độ xem.
 │   │   ├── ingest.html           Chỗ DUY NHẤT biết hình dạng đường truyền { fields, rows }. Bung thành object đúng một lần ở đây.
 │   │   ├── screenState.html      Kho trạng thái màn: màn nào đang hiện, khách nào đang xem, ngăn xếp khung (form và sync) với bản ghi, bản nháp, lỗi ô theo phạm vi và trạng thái giao diện. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
+│   │   ├── refresh.html          Làm mới đúng các mã do trạng thái bẩn trả về; không tự đọc sheet hay đổi Store ngoài hai cửa của Store.
 │   │   ├── prefs.html            Bản sao ba núm chọn trong RAM. Ngầm định ở đây phải khớp từng núm với bảng khai máy chủ; việc gửi lên máy chủ là của ACTIONS, tệp này không gọi google.script.run.
 │   │   └── bootstrap.html        Trình tự khởi động: nạp lõi, hiện màn hình, rồi nạp giao dịch theo gói ở phía sau.
 │   ├── schema\
@@ -212,7 +213,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── vendor\                   Thư viện ngoài chép nguyên văn, bọc trong <script>; dòng đầu ghi tên, phiên bản, giấy phép, nguồn. Không sửa ruột.
 │   │   └── idiomorph.html        idiomorph 0.8.0 (0BSD): so khớp cây mới vào DOM đang hiện, phần của bộ vẽ; giữ nguyên nút, chữ và con trỏ của ô đang gõ.
 │   ├── ui\                       Bộ máy giao diện màn nào cũng gọi được. spatialConfig giữ toàn quyền về khoảng cách.
-│   │   ├── progress.html         Vạch tiến trình cho mọi lượt gọi máy chủ. Đếm số lời gọi đang chờ, không giữ một cờ bật tắt.
+│   │   ├── progress.html         Vạch tiến trình cho mọi lượt gọi máy chủ (đếm số lời gọi đang chờ) và kho bận duy nhất SIDEBAR_BUSY: việc có chữ chờ và khóa hành động, nút tự khóa theo khóa của nó.
 │   │   ├── icons.html            Bộ glyph SVG nội tuyến, tra theo tên. Tên lạ thì ném lỗi chứ không vẽ nút trống.
 │   │   ├── uiClassMap.html       Catalog action/component → presentation class; screen schema không chứa class CSS.
 │   │   ├── uiCatalog.html        Bảng đăng ký danh mục UI_CATALOG: tên component, thẻ, tham số mở, bố cục cố định. Chỗ duy nhất ra lớp bố cục và validator cây; builder, bộ vẽ, test cùng đọc.
@@ -223,11 +224,11 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
 │   │   ├── actions.html          Mười lăm hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mười lăm thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
-│   │   ├── actionError.html      Cửa báo lỗi thao tác (cú bấm, lệnh xóa, thay đổi chưa lưu): dòng đáy có nút ✕ và ghi sheet Log đúng một lần theo nguồn lỗi; màn FBM đang giữ khung thì sang thẻ lỗi của màn đó. Không hộp thoại bật lên.
+│   │   ├── actionError.html      Cửa báo lỗi duy nhất `errorReport(err, { key, action, fallback })`: bảng ERROR_KINDS quyết tiêu đề, kênh Log (sheet hoặc fbm) và chống lặp; lỗi thành thông báo ở dòng đáy, ghi Log đúng một lần. Không hộp thoại bật lên.
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
 │   │   ├── fieldInvalid.html     Câu báo cho kết quả kiểm ô của GAS (gộp lý do mỗi ô một dòng); tô đỏ ô thuộc kho của khung, tệp này không tự kiểm gì.
 │   │   ├── recordDecision.html   Popup xung đột và popup bận khi lưu theo ảnh chụp người dùng đã xem bị cửa ghi từ chối. Form sửa và màn xung đột FBM cùng một luật nên cùng tệp này, chỉ khác bộ chữ.
-│   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết (bảng NOTICE_TOPICS quyết thứ tự, cách tắt, cách hiện) và hộp danh sách thông báo; không đổi màn đang đứng.
+│   │   ├── notices.html          Nơi duy nhất giữ các việc người dùng cần biết (bảng NOTICE_TOPICS quyết thứ tự, cách tắt, cách hiện; noticeZoneSet/noticeZoneClear cho kết quả thao tác theo vùng) và hộp danh sách thông báo; không đổi màn đang đứng.
 │   │   ├── bottomBar.html        Vùng đáy duy nhất #sidebar-bottom: chọn một dải theo ưu tiên (bận có khóa, đếm ngược hoàn tác, bận không khóa, thông báo) từ ba kho và vẽ bằng component danh mục. Không giữ trạng thái.
 │   │   ├── dialog.html           Hộp nổi duy nhất trên lớp #shin-layer: dialogOpen, dialogChoose, dialogConfirm, dialogResolve; Esc, bấm nền và nút X ra cancel.
 │   │   ├── unsavedChanges.html   Cổng dirty dùng chung: giữ action chờ, modal ba lựa chọn, highlight trường thay đổi và cảnh báo mặc định khi đóng tab.
@@ -613,7 +614,7 @@ tests\
     │   ├── lib\                   gas.js, sidebar.js, ext.js, quet.js: mỗi tệp kiểm một thư mục con cùng tên của tests/lib.
     │   ├── view.js                Điều phối ba tệp kiểm của server/view.
     │   └── view\                  viewSheetRenderer.js (vẽ theo giao dịch sống gần nhất, cột động, lọc, sắp), viewLedger.js (lượt vẽ hỏng không tự đánh thức, mỗi lỗi một dòng Log), viewTabTint.js (tab cam khi sheet cũ).
-    ├── actionError.js            Cửa báo lỗi thao tác: dòng đáy thay hộp thoại, ghi Log một lần theo nguồn lỗi, nút ✕ bỏ tại chỗ, màn FBM sang thẻ lỗi.
+    ├── actionError.js            Cửa báo lỗi errorReport: dòng đáy thay hộp thoại, ghi Log một lần theo kênh, chống lặp theo khóa, nút ✕ bỏ tại chỗ.
     ├── bottomBar.js              Vùng đáy: thứ tự ưu tiên chọn dải từ ba kho.
     ├── pendingDelete.js          Bộ chờ xóa: hai lô xóa liên tiếp giữ mặt nạ `dangGui` riêng từng lô.
     └── domUi.js                  DOM giả tối thiểu kiểm ba đường UI: phát click, menu nổi và thu gọn nội dung.
