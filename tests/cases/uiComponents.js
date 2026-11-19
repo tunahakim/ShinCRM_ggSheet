@@ -39,6 +39,7 @@ function chay(so) {
     }));
   });
   check(so, 'mọi lớp theo giá trị (`tone`, `variant`, `level`, `kind`) của bảng có luật trong components.html', thieuCss, []);
+  check(so, 'Steps: mọi tone của dòng Step trong bảng có dấu ở UI_STEP_MARKS', Object.keys(hop.UI_CATALOG.Step.allowedValues.tone).filter((t) => !hop.UI_STEP_MARKS[t]), []);
 
   const nut = () => hop.Button({ label: 'Lưu', action: 'saveProbe' });
   const mau = {

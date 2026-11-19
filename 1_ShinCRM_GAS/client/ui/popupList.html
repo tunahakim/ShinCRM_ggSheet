@@ -62,7 +62,7 @@ var PopupList = (function () {
   function clearGeometry(box) {
     if (!box || !box.style) { return; }
     ['position', 'top', 'left', 'width', 'minWidth', 'maxWidth', 'maxHeight'].forEach(function (key) { box.style[key] = ''; });
-    box.classList.remove('is-up', 'is-body-popup');
+    box.classList.remove('is-body-popup');
   }
 
   function rows(box) {
@@ -279,7 +279,6 @@ var PopupList = (function () {
     var up = opts.placement === 'up' || (opts.placement !== 'down' && below < minHeight && above > below);
     var heightLimit = Math.min(maxHeight, Math.max(MIN_USABLE_HEIGHT, up ? above : below));
     box.style.maxHeight = heightLimit + 'px';
-    box.classList.toggle('is-up', up);
 
     var measuredHeight = Number(box.offsetHeight) || Number(box.scrollHeight) || 0;
     if (!measuredHeight) {

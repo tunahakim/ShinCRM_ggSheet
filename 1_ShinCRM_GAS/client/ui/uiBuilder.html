@@ -144,11 +144,11 @@ function uiNode(name, spec) {
 
 /** Dựng component gốc của một vai; đường cũ của các hàm dựng chưa có tên riêng trong bảng. */
 function Block(spec, role) {
-  var vai = role || 'box';
-  if (BLOCK_ROLES.indexOf(vai) === -1) {
-    throw new Error('Vai Block "' + vai + '" không có. Các vai: ' + BLOCK_ROLES.join(', ') + '.');
+  var r = role || 'box';
+  if (BLOCK_ROLES.indexOf(r) === -1) {
+    throw new Error('Vai Block "' + r + '" không có. Các vai: ' + BLOCK_ROLES.join(', ') + '.');
   }
-  return uiBlock(BLOCK_ROLE_COMPONENTS[vai], spec);
+  return uiBlock(BLOCK_ROLE_COMPONENTS[r], spec);
 }
 
 /** Hộp chứa Block con; vai đã có trong hợp đồng renderer nhưng trước đây thiếu hàm dựng công khai. */

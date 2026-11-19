@@ -17,11 +17,14 @@ var POPUP_SOURCE_MENU_PREF = {
   setActivityView: 'activityView'
 };
 
-/** Bảng khai trường của một ô, tra từ `data-field`; `null` khi ô không gắn trường. */
+/** Bảng khai trường của một ô, tra từ `data-field`; `null` khi ô không gắn trường. Ô gắn trường mà không tra ra bảng khai là lỗi cấu hình, nổ chứ không thành danh sách rỗng. */
 function popupSourceFieldDecl(el) {
-  var path = String(el.getAttribute('data-field') || '').split('.');
-  if (path.length !== 2 || typeof Schema === 'undefined' || !Schema || !Schema[path[0]]) { return null; }
-  return Schema[path[0]][path[1]] || null;
+  var field = el.getAttribute('data-field');
+  if (!field) { return null; }
+  var path = String(field).split('.');
+  var decl = path.length === 2 && Schema[path[0]] ? Schema[path[0]][path[1]] : null;
+  if (!decl) { throw new Error('Ô gắn trường "' + field + '" nhưng Schema không khai trường này.'); }
+  return decl;
 }
 
 /**
@@ -57,7 +60,7 @@ function popupSourceCustomers(text, go) {
 }
 
 /**
- * Mục của một menu nổi (`RENDER_INDEX.menus[khóa]`), kèm dấu đọc từ `Prefs`: `toggle` thì tích theo bật/tắt, có `value` thì chấm tròn khi trùng nấc đang nhớ; không tra được núm thì mục thường, không dấu.
+ * Mục của một menu nổi (`RENDER_INDEX.menus[khóa]`), kèm dấu đọc từ `Prefs`: `toggle` thì tích theo bật/tắt, có `value` thì chấm tròn khi trùng nấc đang nhớ; mục bật/tắt không tra được núm là lỗi cấu hình và nổ; mục có `value` không tra được núm là mục thường, không dấu.
  */
 function popupSourceMenu(key) {
   var entries = RENDER_INDEX.menus[key];
@@ -68,7 +71,8 @@ function popupSourceMenu(key) {
     var pref = POPUP_SOURCE_MENU_PREF[m.action];
     var hasPref = !!pref && Object.prototype.hasOwnProperty.call(Prefs, pref);
     var item = { value: m.value, label: m.label || '', action: m.action || '', mark: null, on: false };
-    if (hasPref && m.toggle) { item.mark = 'check'; item.on = Prefs[pref] === true; }
+    if (m.toggle && !hasPref) { throw new Error('Mục menu bật/tắt "' + m.action + '" chưa có trong POPUP_SOURCE_MENU_PREF hoặc Prefs chưa có núm này.'); }
+    if (m.toggle) { item.mark = 'check'; item.on = Prefs[pref] === true; }
     else if (hasPref && m.value !== undefined) { item.mark = 'radio'; item.on = Prefs[pref] === m.value; }
     return item;
   });

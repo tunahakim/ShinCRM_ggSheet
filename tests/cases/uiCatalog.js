@@ -51,6 +51,7 @@ function chay(so) {
   check(so, 'độ rộng ô: bốn giá trị có tên ra lớp, giá trị cũ px/% không ra lớp (bộ vẽ cũ còn đặt style)',
     ['fill', 'fit', 'fixed', { ratio: 3 }, '65%', 120].map((w) => hop.uiCatalogCellClass(w)), ['', 'shin-w-fit', 'shin-w-fixed', 'shin-w-ratio-3', '', '']);
   checkThrows(so, 'tỉ lệ ngoài 1–6 bị chặn', () => hop.uiCatalogCellClass({ ratio: 9 }), 'n nguyên từ 1 tới 6');
+  checkThrows(so, 'độ rộng gõ sai thì nổ, không lặng lẽ thành fill', () => hop.uiCatalogCellClass('fitt'), 'không hợp lệ');
   const o = hop.renderNode(hop.Row([hop.Text({ text: 'a', spatialConfig: { width: 'fit' } })]), null);
   check(so, 'ô khai độ rộng có tên ra lớp, không ra style nội tuyến', [o.indexOf('shin-w-fit') > 0, o.indexOf('style=') === -1], [true, true]);
 

@@ -37,7 +37,7 @@ var UI_LEGACY_KEYS = ['className', 'spatialConfig', 'action', 'menu', 'pick', 'd
 
 /**
  * Bảng đăng ký. Mỗi dòng: `role` (vai: phần lá bộ vẽ dùng), `tag` (thẻ HTML), `className` (lớp vỏ hình thức; không khai khi vỏ không có luật CSS riêng), `params` (khóa riêng mở cho màn), `layout` (ghi đè ngầm định; `null` là phần tử lá không xếp con), `cellWidth` (độ rộng ô mặc định khi đứng trong Row), `legacyParams` (khóa cũ còn nhận), `roleDefault` (component gốc của vai, cái `Block(spec, role)` dựng), `rowsOnly` (con chỉ được là Row), `container` (khung chứa: con không được là Row trần), `input` (ô nhập: phải có `bind` và `id`), `allowedValues` (giá trị hợp lệ của `tone`, `variant`, `level`...: khóa đầu là ngầm định, mỗi giá trị ứng một lớp sửa đổi), `empty` (thẻ rỗng như `<input>`, không có phần ruột).
- * Dòng có `params` rỗng chỉ do một hàm ghép dùng (`Stack`, `TabBar`, `FieldInline`...): đó là biến thể bố cục mà hàm ghép chọn, nên bố cục vẫn chỉ khai ở đây.
+ * Dòng có `params` rỗng chỉ do một hàm ghép dùng (`Stack`, `TabBar`, `FieldInline`...): đó là biến thể bố cục mà hàm ghép chọn, nên bố cục vẫn chỉ khai ở đây. Dòng `LogCard` chỉ để kiểm khóa của màn; node ngoài là `Card`, nên hình thức và `tone` khai một chỗ.
  */
 var UI_CATALOG = {
   Box: { role: 'box', tag: 'div', className: 'shin-box', params: ['elements'], layout: {}, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
@@ -79,7 +79,7 @@ var UI_CATALOG = {
   TableRow: { role: 'row', tag: 'div', className: 'shin-table-row', params: [], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' }, allowedValues: { variant: { normal: '', head: 'is-head' } } },
   TableCell: { role: 'text', tag: 'div', className: 'shin-table-cell', params: [], layout: null, allowedValues: { variant: { normal: '', number: 'is-number' } } },
   Collapse: { role: 'box', tag: 'div', params: ['lines', 'elements'], layout: {} },
-  LogCard: { role: 'card', tag: 'section', className: 'shin-card', params: ['title', 'tone', 'lines', 'limit', 'page', 'pageAction'], layout: { gap: 'row', padding: 'block' }, container: true, allowedValues: { tone: { normal: '', muted: 'is-muted', info: 'is-info', ok: 'is-ok', warning: 'is-warning', error: 'is-error' } } }
+  LogCard: { role: 'card', tag: 'section', params: ['title', 'tone', 'lines', 'limit', 'page', 'pageAction'], layout: null }
 };
 
 /** Một dòng của bảng; tên lạ thì ném lỗi kèm danh sách tên có. */
@@ -131,17 +131,16 @@ function uiCatalogLayout(name) {
   return layout;
 }
 
-/** Lớp độ rộng ô; giá trị cũ dạng px hay `%` trả chuỗi rỗng vì đường style nội tuyến cũ của bộ vẽ còn xử lý nó tới chặng 6. */
+/** Lớp độ rộng ô; giá trị cũ dạng px hay `%` trả chuỗi rỗng vì đường style nội tuyến cũ của bộ vẽ còn xử lý nó tới chặng 6. Chữ gõ sai thì nổ, không lặng lẽ thành `fill`. */
 function uiCatalogCellClass(width) {
-  if (width === undefined || width === null || width === 'auto') { return ''; }
+  if (width === undefined || width === null || width === 'auto' || typeof width === 'number' || /^\d+(\.\d+)?(px|%)$/.test(String(width).trim())) { return ''; }
   if (typeof width === 'object') {
     var n = width.ratio;
-    if (Object.keys(width).length !== 1 || !(n >= 1 && n <= UI_CELL_RATIO_MAX && Math.floor(n) === n)) {
-      throw new Error('Độ rộng tỉ lệ viết `{ ratio: n }` với n nguyên từ 1 tới ' + UI_CELL_RATIO_MAX + '.');
-    }
+    if (Object.keys(width).length !== 1 || !(n >= 1 && n <= UI_CELL_RATIO_MAX && Math.floor(n) === n)) { throw new Error('Độ rộng tỉ lệ viết `{ ratio: n }` với n nguyên từ 1 tới ' + UI_CELL_RATIO_MAX + '.'); }
     return 'shin-w-ratio-' + n;
   }
-  return Object.prototype.hasOwnProperty.call(UI_CELL_WIDTHS, width) ? UI_CELL_WIDTHS[width] : '';
+  if (Object.prototype.hasOwnProperty.call(UI_CELL_WIDTHS, width)) { return UI_CELL_WIDTHS[width]; }
+  throw new Error('Độ rộng ô "' + width + '" không hợp lệ. Dùng ' + Object.keys(UI_CELL_WIDTHS).join(', ') + ', `{ ratio: n }`, hoặc số px / phần trăm cũ.');
 }
 
 /** Độ rộng có tên thì thuộc lớp, không thuộc style nội tuyến. */

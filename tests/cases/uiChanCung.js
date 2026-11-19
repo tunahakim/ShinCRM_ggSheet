@@ -40,8 +40,7 @@ const boLopMan = (n) => (Array.isArray(n) ? n.map(boLopMan) : Object.keys(n).red
 
 /** Lớp bộ vẽ sinh trên mọi node của mọi kịch bản mà không có luật CSS nào trong client (`thieu`: `{ lớp: [kịch bản] }`) và số lớp đã thấy (`thay`, để bộ quét hỏng không lặng lẽ báo sạch). Node mang tên slot bỏ qua vì cây slot đã là kịch bản riêng. */
 function lopVeThieuCss(c) {
-  const coLuat = new Set();
-  c.tep.forEach((t) => lopCoLuat(css(c.nguon[t])).forEach((l) => coLuat.add(l)));
+  const coLuat = lopCss(c);
   const hop = gieoKho(napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/prefs.html', 'client/util/valueText.html',
     'client/schema/fieldLogic.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html', 'client/ui/renderEngine.html']));
   const thieu = {}, thay = new Set();
@@ -52,6 +51,23 @@ function lopVeThieuCss(c) {
       if (thieu[l].indexOf(kb.khoa) < 0) { thieu[l].push(kb.khoa); }
     }));
   }));
+  return { thieu, thay: thay.size };
+}
+
+/** Mọi lớp có luật CSS trong client. */
+function lopCss(c) {
+  const coLuat = new Set();
+  c.tep.forEach((t) => lopCoLuat(css(c.nguon[t])).forEach((l) => coLuat.add(l)));
+  return coLuat;
+}
+
+/** Tệp lớp tạm (`TEP_LOP_TAM`) dựng lớp bằng DOM nên bộ vẽ không thấy: mọi chuỗi lớp `shin-…`/`is-…` trong tệp phải có luật CSS. */
+function lopTamThieuCss(c) {
+  const coLuat = lopCss(c), thieu = [], thay = new Set();
+  TEP_LOP_TAM.forEach((t) => (c.nguon[t].match(/['"](?:shin|is)-[\w-]+(?:\s+(?:shin|is)-[\w-]+)*['"]/g) || []).forEach((chuoi) => chuoi.slice(1, -1).split(/\s+/).forEach((l) => {
+    thay.add(l);
+    if (!coLuat.has(l) && thieu.indexOf(t + ' .' + l) < 0) { thieu.push(t + ' .' + l); }
+  })));
   return { thieu, thay: thay.size };
 }
 
@@ -106,6 +122,9 @@ async function chay(so) {
   const lopVe = lopVeThieuCss(c);
   check(so, 'lớp bộ vẽ: mọi lớp bộ vẽ tự sinh trên các kịch bản cây có luật CSS', lopVe.thieu, {});
   check(so, 'lớp bộ vẽ: bộ quét thấy lớp thật trên các kịch bản (quá 30 lớp khác nhau)', lopVe.thay > 30, true);
+  const lopTam = lopTamThieuCss(c);
+  check(so, 'lớp tạm: mọi lớp tệp lớp tạm tự dựng bằng DOM có luật CSS', lopTam.thieu, []);
+  check(so, 'lớp tạm: bộ quét thấy lớp thật trong tệp lớp tạm (quá 5 lớp)', lopTam.thay > 5, true);
   chayMauQuet(so);
 }
 

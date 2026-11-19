@@ -243,11 +243,11 @@ function renderInputGuard() {
  *
  * `goi` là chữ mờ lúc ô rỗng và là **thứ duy nhất nói cho người dùng biết ô này có danh sách**: `--Chọn--` (chỉ chọn trong danh sách) khác `--Chọn hoặc nhập--` (được gõ giá trị mới) vì hai luật khác nhau.
  */
-function renderCombo(o, goi, them) {
+function renderCombo(o, placeholder, extraAttrs) {
   return '<div class="shin-combo">'
     + '<input type="text" role="combobox" aria-expanded="false"'
-    + renderControlAttrs(o, 'shin-input') + renderAttr('value', o.value) + renderAttr('placeholder', goi)
-    + renderInputGuard() + them
+    + renderControlAttrs(o, 'shin-input') + renderAttr('value', o.value) + renderAttr('placeholder', placeholder)
+    + renderInputGuard() + extraAttrs
     + (o.readonly ? ' readonly' : '') + '>'
     + '<div class="shin-popup-list" hidden></div>'
     + '</div>';
@@ -464,7 +464,7 @@ function renderNodes(nodes, ctx) {
 function renderStandaloneOptions(control) {
   if (!control || !control.getAttribute) { return []; }
   var raw = control.getAttribute('data-standalone-options') || '[]';
-  try { return JSON.parse(String(raw).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')); } catch (ignore) { return []; }
+  return JSON.parse(String(raw).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
 }
 
 /* ─── Việc 4: gán chuỗi vào khung. Từ đây trở xuống mới có `document`. ─── */

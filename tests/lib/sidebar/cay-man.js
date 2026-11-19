@@ -1,7 +1,7 @@
 /**
  * Cây Block mà builder hiện tại thật sự sinh ra cho từng màn, để luật cấu trúc kiểm trên cây chứ không quét chữ.
  *
- * Danh sách màn đọc từ chính bảng đăng ký màn (`UI_SCHEMA` của màn lõi, `FBM_SYNC_UI_SCHEMA.screens` và tab của màn Kết quả), nên thêm màn là có kịch bản, không phải sửa ở đây. Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: `uiBlock` (cửa dựng chung của mọi component) được bọc để ghi mọi node vừa sinh. Màn lõi dựng qua `screenBuild` trả cây hoàn chỉnh; node mang tên slot (`elements` là chuỗi) và khối thông tin chung (`infoBar`) được nở bằng chính hàm `SLOTS` trên kho mẫu, mỗi trạng thái khách (đang dùng, đã xóa, chưa chọn) một kịch bản. Khóa kịch bản là khóa của danh sách ngoại lệ.
+ * Danh sách màn đọc từ chính bảng đăng ký màn (`UI_SCHEMA` của màn lõi, `FBM_SYNC_UI_SCHEMA.screens` và tab của màn Kết quả), nên thêm màn là có kịch bản, không phải sửa ở đây. Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: `uiNode` (cửa dựng chung của mọi node, cả node bên trong component ghép) được bọc để ghi mọi node vừa sinh. Màn lõi dựng qua `screenBuild` trả cây hoàn chỉnh; node mang tên slot (`elements` là chuỗi) và khối thông tin chung (`infoBar`) được nở bằng chính hàm `SLOTS` trên kho mẫu, mỗi trạng thái khách (đang dùng, đã xóa, chưa chọn) một kịch bản. Khóa kịch bản là khóa của danh sách ngoại lệ.
  */
 
 const { taoSidebarDongBo } = require('./bo-dong-bo');
@@ -51,8 +51,8 @@ function cayLoi() {
 function cayDongBo() {
   const { hop, content } = taoSidebarDongBo();
   let hienTai = null;
-  const goc = hop.uiBlock;
-  hop.uiBlock = function (ten, spec) { const n = goc(ten, spec); hienTai.nodes.push(n); return n; };
+  const goc = hop.uiNode;
+  hop.uiNode = function (ten, spec) { const n = goc(ten, spec); hienTai.nodes.push(n); return n; };
   const ve = (khoa, fn) => {
     hienTai = { khoa: 'fbm:' + khoa, nodes: [] };
     content.textContent = '';

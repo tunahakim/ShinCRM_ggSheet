@@ -159,7 +159,7 @@ function Collapse(spec) {
 function LogCard(spec) {
   var s = spec || {};
   var lines = uiComponentList('LogCard', 'lines', s.lines);
-  var limit = s.limit > 0 ? Math.floor(s.limit) : lines.length || 1;
+  var limit = s.limit >= 1 ? Math.floor(s.limit) : lines.length || 1;
   var pages = Math.max(1, Math.ceil(lines.length / limit));
   var page = Math.min(Math.max(0, Math.floor(s.page || 0)), pages - 1);
   var shown = lines.slice(page * limit, (page + 1) * limit).map(function (line) { return uiNode('Text', { text: line.text, tone: line.tone }); });
@@ -170,6 +170,6 @@ function LogCard(spec) {
       uiNode('Button', { label: 'Trang sau', action: s.pageAction, pick: String(page + 1), disabled: page === pages - 1 })
     ] }));
   }
-  return uiCompose('LogCard', s, 'LogCard', { title: s.title, tone: s.tone, elements: shown });
+  return uiCompose('LogCard', s, 'Card', { title: s.title, tone: s.tone, elements: shown });
 }
 </script>

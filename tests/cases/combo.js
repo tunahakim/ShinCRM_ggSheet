@@ -137,10 +137,10 @@ async function runCustomerSearch(so) {
   // Gần đáy khung thì lật lên.
   input.rect = { left: 10, top: 760, bottom: 790, right: 200 };
   type('cong');
-  check(so, 'ô gần đáy khung: danh sách lật lên trên ô', [popup.classList.contains('is-up'), parseFloat(popup.style.top) < 760], [true, true]);
+  check(so, 'ô gần đáy khung: danh sách lật lên trên ô', parseFloat(popup.style.top) < 760, true);
   input.rect = { left: 10, top: 20, bottom: 40, right: 200 };
   type('cong ty');
-  check(so, 'ô ở trên: danh sách mở xuống', popup.classList.contains('is-up'), false);
+  check(so, 'ô ở trên: danh sách mở xuống', parseFloat(popup.style.top) >= 40, true);
 
   dom.root.listeners.focusout({ target: input });
   await wait(260);
