@@ -1,0 +1,165 @@
+<script>
+/*
+ * Bảng đăng ký danh mục component: chủ duy nhất của tên component, tham số mở cho màn, bố cục cố định và lớp vỏ. Tài liệu 04 Phần 4.
+ *
+ * Builder đọc bảng để chuẩn hóa và từ chối khóa; bộ vẽ đọc bảng để sinh lớp bố cục; CSS chỉ hiện thực lớp bố cục một lần ở `client/style/components.html`; test đọc chính bảng này. Không nơi nào khác được ghép tên lớp bố cục: màn tự chọn căn lề hay khoảng cách là đường gây lệch giữa các màn, nên màn không có cửa nào để chọn.
+ *
+ * Tệp không vẽ và không chạm DOM, để bộ kiểm offline gọi được hàm thật.
+ */
+
+/**
+ * Ngầm định của Block, khai đúng một lần: xếp dọc, giãn hết chiều ngang, khoảng cách cấp "khối", không đệm, không xuống dòng, ô lấp đầy.
+ *
+ * `thamSo` là khóa mọi component đều nhận. Component chỉ ghi đè phần bố cục của mình trong `boCuc`; màn không ghi đè được vì không có khóa nào chở bố cục.
+ */
+var UI_BLOCK = {
+  thamSo: ['id', 'hidden'],
+  boCuc: { truc: 'doc', canNgang: 'gian', canDoc: 'dau', gap: 'block', dem: 'none', wrap: false },
+  o: 'fill'
+};
+
+/** Giá trị hợp lệ của từng tham số bố cục và lớp CSS ứng với nó. Căn ngang/dọc nói về **nội dung bên trong** Block; CSS đổi nghĩa theo trục nên một tên lớp dùng được cho cả hai trục. */
+var UI_LAYOUT_VALUES = {
+  truc: { doc: 'shin-l-v', ngang: 'shin-l-h' },
+  canNgang: { gian: '', trai: 'shin-l-x-start', giua: 'shin-l-x-center', phai: 'shin-l-x-end' },
+  canDoc: { dau: '', giua: 'shin-l-y-center', cuoi: 'shin-l-y-end' },
+  gap: { none: 'shin-l-gap-none', inner: 'shin-l-gap-inner', cluster: 'shin-l-gap-cluster', row: 'shin-l-gap-row', col: 'shin-l-gap-col', block: 'shin-l-gap-block' },
+  dem: { none: '', cluster: 'shin-l-pad-cluster', block: 'shin-l-pad-block' },
+  wrap: { 'false': '', 'true': 'shin-l-wrap' }
+};
+
+/** Độ rộng ô trong Row (thiết kế đích mục 3.4): bốn giá trị có tên, không px tự do, không `%`. `ratio` viết `{ ratio: n }` với n từ 1 tới 6. */
+var UI_CELL_WIDTHS = { fill: '', fit: 'shin-w-fit', fixed: 'shin-w-fixed' };
+var UI_CELL_RATIO_MAX = 6;
+
+/**
+ * Khóa chung của chín vai cũ, giữ tới khi chặng 6 chuyển màn. Component mới không nhận các khóa này trừ khi tự khai trong `thamSo`.
+ *
+ * `className` nằm ở đây là tham số cũ: phép đếm `builder-nhan-class` đọc danh sách component còn khai nó, chỉ được co.
+ */
+var UI_LEGACY_KEYS = ['className', 'spatialConfig', 'action', 'menu', 'pick', 'data', 'ariaValueNow'];
+
+/**
+ * Bảng đăng ký. Mỗi dòng: `vai` (phần lá bộ vẽ dùng), `the` (thẻ HTML), `lop` (lớp vỏ hình thức), `thamSo` (khóa riêng mở cho màn), `boCuc` (ghi đè ngầm định; `null` là phần tử lá không xếp con), `o` (độ rộng ô mặc định khi đứng trong Row), `cu` (khóa cũ còn nhận), `goc` (component gốc của vai, cái `Block(spec, vai)` dựng), `chiChuaRow` (con chỉ được là Row), `khung` (khung chứa: con không được là Row trần), `nhap` (ô nhập: phải có `bind` và `id`).
+ */
+var UI_CATALOG = {
+  Box: { vai: 'box', the: 'div', lop: 'shin-box', thamSo: ['elements'], boCuc: {}, cu: UI_LEGACY_KEYS, goc: true },
+  RowGroup: { vai: 'box', the: 'div', lop: 'shin-row-group', thamSo: ['elements'], boCuc: { gap: 'row' }, cu: UI_LEGACY_KEYS, chiChuaRow: true },
+  ActionStack: { vai: 'box', the: 'div', lop: 'shin-action-stack', thamSo: ['elements'], boCuc: { canNgang: 'giua', gap: 'row' }, cu: UI_LEGACY_KEYS },
+  Card: { vai: 'card', the: 'section', lop: 'shin-card', thamSo: ['elements', 'title', 'titleActions'], boCuc: { gap: 'row', dem: 'block' }, cu: UI_LEGACY_KEYS, goc: true, khung: true },
+  CardBody: { vai: 'box', the: 'div', lop: 'shin-card-body', thamSo: ['elements', 'spatialConfig'], boCuc: {} },
+  Row: { vai: 'row', the: 'div', lop: 'shin-row', thamSo: ['elements'], boCuc: { truc: 'ngang', canDoc: 'giua', gap: 'col' }, cu: UI_LEGACY_KEYS, goc: true },
+  Text: { vai: 'text', the: 'div', lop: 'shin-text', thamSo: ['text'], boCuc: null, cu: UI_LEGACY_KEYS, goc: true },
+  Field: { vai: 'field', the: 'div', lop: 'shin-field', thamSo: ['field', 'control', 'readonly', 'width', 'label'], boCuc: { gap: 'cluster' }, cu: UI_LEGACY_KEYS, goc: true, nhap: true },
+  Button: { vai: 'button', the: 'button', lop: 'shin-button', thamSo: ['label', 'disabled'], boCuc: null, cu: UI_LEGACY_KEYS, goc: true },
+  Icon: { vai: 'icon', the: 'button', lop: 'shin-icon', thamSo: ['icon', 'tooltip', 'label', 'toggle', 'disabled'], boCuc: null, cu: UI_LEGACY_KEYS, goc: true },
+  Check: { vai: 'check', the: 'label', lop: 'shin-check', thamSo: ['label'], boCuc: null, cu: UI_LEGACY_KEYS, goc: true, nhap: true },
+  StandaloneControl: { vai: 'standaloneControl', the: 'div', lop: 'shin-standalone-control', thamSo: ['kind', 'inputType', 'label', 'value', 'placeholder', 'options', 'disabled', 'pressed', 'readonly', 'group', 'ariaLabel'], boCuc: null, cu: UI_LEGACY_KEYS, goc: true, nhap: true }
+};
+
+/** Một dòng của bảng; tên lạ thì ném lỗi kèm danh sách tên có. */
+function uiCatalogEntry(ten) {
+  if (!Object.prototype.hasOwnProperty.call(UI_CATALOG, ten)) {
+    throw new Error('Danh mục không có component "' + ten + '". Các component: ' + Object.keys(UI_CATALOG).join(', ') + '.');
+  }
+  return UI_CATALOG[ten];
+}
+
+/** Component gốc của mỗi vai, suy từ cờ `goc`: đây là thứ `Block(spec, vai)` dựng và là tên mặc định của node khai thô `{ role }`. */
+function uiCatalogRoleComponents() {
+  var ra = {};
+  Object.keys(UI_CATALOG).forEach(function (ten) {
+    var muc = UI_CATALOG[ten];
+    if (!muc.goc) { return; }
+    if (ra[muc.vai]) { throw new Error('Vai "' + muc.vai + '" có hai component gốc: ' + ra[muc.vai] + ' và ' + ten + '.'); }
+    ra[muc.vai] = ten;
+  });
+  return ra;
+}
+
+/** Khóa một component nhận: khóa của Block, khóa riêng, khóa cũ còn giữ. */
+function uiCatalogKeys(ten) {
+  var muc = uiCatalogEntry(ten);
+  return UI_BLOCK.thamSo.concat(muc.thamSo, muc.cu || []);
+}
+
+/** Tên component của một node; node khai thô chỉ có `role` thì lấy component gốc của vai. */
+function uiCatalogNameOf(node) {
+  return node.component || uiCatalogRoleComponents()[node.role];
+}
+
+/** Bố cục đã gộp ngầm định của Block với phần ghi đè của component; `null` với phần tử lá. Giá trị lạ thì ném lỗi, để một lỗi gõ trong bảng không lặng lẽ thành bố cục mặc định. */
+function uiCatalogLayout(ten) {
+  var muc = uiCatalogEntry(ten);
+  if (!muc.boCuc) { return null; }
+  var b = {};
+  Object.keys(UI_BLOCK.boCuc).forEach(function (k) { b[k] = UI_BLOCK.boCuc[k]; });
+  Object.keys(muc.boCuc).forEach(function (k) {
+    if (!UI_LAYOUT_VALUES[k]) { throw new Error('Component "' + ten + '" khai bố cục "' + k + '" không có. Các tham số: ' + Object.keys(UI_LAYOUT_VALUES).join(', ') + '.'); }
+    b[k] = muc.boCuc[k];
+  });
+  Object.keys(b).forEach(function (k) {
+    if (!Object.prototype.hasOwnProperty.call(UI_LAYOUT_VALUES[k], String(b[k]))) {
+      throw new Error('Component "' + ten + '" khai ' + k + ' = "' + b[k] + '" không hợp lệ. Giá trị: ' + Object.keys(UI_LAYOUT_VALUES[k]).join(', ') + '.');
+    }
+  });
+  return b;
+}
+
+/** Lớp độ rộng ô; giá trị cũ dạng px hay `%` trả chuỗi rỗng vì đường style nội tuyến cũ của bộ vẽ còn xử lý nó tới chặng 6. */
+function uiCatalogCellClass(width) {
+  if (width === undefined || width === null || width === 'auto') { return ''; }
+  if (typeof width === 'object') {
+    var n = width.ratio;
+    if (Object.keys(width).length !== 1 || !(n >= 1 && n <= UI_CELL_RATIO_MAX && Math.floor(n) === n)) {
+      throw new Error('Độ rộng tỉ lệ viết `{ ratio: n }` với n nguyên từ 1 tới ' + UI_CELL_RATIO_MAX + '.');
+    }
+    return 'shin-w-ratio-' + n;
+  }
+  return Object.prototype.hasOwnProperty.call(UI_CELL_WIDTHS, width) ? UI_CELL_WIDTHS[width] : '';
+}
+
+/** Độ rộng có tên thì thuộc lớp, không thuộc style nội tuyến. */
+function uiCatalogIsNamedWidth(width) {
+  return (width !== null && typeof width === 'object') || Object.prototype.hasOwnProperty.call(UI_CELL_WIDTHS, width);
+}
+
+/** Chỗ duy nhất ra lớp bố cục của một component: lớp nền `shin-b`, lớp vỏ, lớp bố cục suy từ bảng, lớp độ rộng ô mặc định. */
+function uiCatalogLayoutClasses(ten) {
+  var muc = uiCatalogEntry(ten);
+  var b = uiCatalogLayout(ten);
+  var lop = ['shin-b', muc.lop];
+  if (b) { Object.keys(UI_LAYOUT_VALUES).forEach(function (k) { lop.push(UI_LAYOUT_VALUES[k][String(b[k])]); }); }
+  lop.push(uiCatalogCellClass(muc.o || UI_BLOCK.o));
+  return lop.filter(Boolean);
+}
+
+/** Mọi lớp bố cục bảng đăng ký có thể sinh; test đối chiếu với CSS để không lớp nào thiếu phần hiện thực. */
+function uiCatalogAllLayoutClasses() {
+  var ra = ['shin-b'];
+  Object.keys(UI_LAYOUT_VALUES).forEach(function (k) { Object.keys(UI_LAYOUT_VALUES[k]).forEach(function (v) { ra.push(UI_LAYOUT_VALUES[k][v]); }); });
+  Object.keys(UI_CELL_WIDTHS).forEach(function (k) { ra.push(UI_CELL_WIDTHS[k]); });
+  for (var n = 1; n <= UI_CELL_RATIO_MAX; n += 1) { ra.push('shin-w-ratio-' + n); }
+  return ra.filter(Boolean);
+}
+
+/**
+ * Validator cây (thiết kế đích mục 3.3): nhận danh sách node phẳng của một màn, trả `{ luật: [node vi phạm] }`. Nhận diện theo cờ của bảng đăng ký, không theo tên lớp.
+ *
+ * Builder chưa gọi hàm này để chặn lúc dựng vì các màn chưa chuyển còn vi phạm; test gọi nó và đếm vi phạm cũ ở danh sách ngoại lệ (chỉ được co). Chặng 6 chuyển xong thì builder gọi và ném lỗi.
+ */
+function uiTreeViolations(nodes) {
+  var muc = function (n) { return UI_CATALOG[uiCatalogNameOf(n)] || {}; };
+  var con = function (n) { return Array.isArray(n.elements) ? n.elements : []; };
+  var laRow = function (n) { return n.role === 'row'; };
+  var laNhap = function (n) { return !!muc(n).nhap && n.readonly !== true; };
+  var gom = function (loc, chon) { return nodes.filter(loc).reduce(function (ra, n) { return ra.concat(con(n).filter(chon)); }, []); };
+  return {
+    rowGroupConLaRow: gom(function (n) { return !!muc(n).chiChuaRow; }, function (c) { return !laRow(c); }),
+    rowTrongRow: gom(laRow, laRow),
+    rowTrongKhungChua: gom(function (n) { return !!muc(n).khung; }, laRow),
+    oNhapThieuBind: nodes.filter(function (n) { return laNhap(n) && !n.bind; }),
+    oNhapThieuId: nodes.filter(function (n) { return laNhap(n) && !n.id; })
+  };
+}
+</script>

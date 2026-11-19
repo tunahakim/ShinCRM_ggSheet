@@ -15,7 +15,7 @@ function chay(so) {
 
   let hop;
   try {
-    hop = napTheoSidebar(['client/ram/screenState.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html',
+    hop = napTheoSidebar(['client/ram/screenState.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html',
       'client/util/valueText.html', 'client/schema/schemaAccess.html', 'client/ui/renderEngine.html']);
     hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   } catch (err) {
@@ -23,6 +23,8 @@ function chay(so) {
   }
 
   const kg = hop.renderSpatialStyle;
+  // Lớp vỏ và bố cục lấy từ bảng đăng ký; giá trị của bảng kiểm ở uiBuilder.js, ở đây chỉ kiểm bộ vẽ dùng đúng bảng.
+  const L = (ten) => hop.uiCatalogLayoutClasses(ten).join(' ');
 
   check(so, 'năm ký tự phá HTML đều bị thoát',
     hop.renderEscape('Cty "A" & <b>\'x\'</b>'), 'Cty &quot;A&quot; &amp; &lt;b&gt;&#39;x&#39;&lt;/b&gt;');
@@ -73,13 +75,13 @@ function chay(so) {
   section('renderEngine — cây Block thành chuỗi HTML');
 
   check(so, 'chữ thuần: một thẻ, một lớp theo vai, không style rác',
-    hop.renderNode(hop.Text('Ghi chú "gấp"'), null), '<div class="shin-text">Ghi chú &quot;gấp&quot;</div>');
+    hop.renderNode(hop.Text('Ghi chú "gấp"'), null), '<div class="' + L('Text') + '">Ghi chú &quot;gấp&quot;</div>');
 
   checkThrows(so, 'nút chữ không nhận align để tự đẩy sibling',
     () => hop.Button({ label: 'LƯU', action: 'saveForm', className: 'shin-primary', align: 'right' }), 'không có khóa "align"');
   check(so, 'nút chữ mang type="button" và chỉ giữ lớp presentation của action',
     hop.renderNode(hop.Button({ label: 'LƯU', action: 'saveForm', className: 'shin-primary' }), null),
-    '<button type="button" class="shin-button shin-primary" data-action="saveForm"><span class="shin-btn-label">LƯU</span></button>');
+    '<button type="button" class="shin-b shin-button shin-primary" data-action="saveForm"><span class="shin-btn-label">LƯU</span></button>');
 
   const nutIcon = hop.renderNode(hop.Icon({ icon: 'close', tooltip: 'Hủy', action: 'cancelForm' }), null);
   check(so, 'nút glyph: tooltip vào cả title lẫn aria-label, glyph nội tuyến ngay trong nút',
@@ -97,13 +99,13 @@ function chay(so) {
   hop.Prefs.followSelection = false;
   const nutSetTat = hop.renderNode(hop.Icon({ icon: 'bolt', action: 'toggleFollowSelection', toggle: 'followSelection' }), null);
   check(so, 'nút công tắc mang lớp riêng và aria-pressed đọc từ Prefs',
-    [nutSetBat.indexOf('class="shin-icon shin-toggle"') > 0, nutSetBat.indexOf('aria-pressed="true"') > 0, nutSetTat.indexOf('aria-pressed="false"') > 0],
+    [nutSetBat.indexOf('class="shin-b shin-icon shin-toggle"') > 0, nutSetBat.indexOf('aria-pressed="true"') > 0, nutSetTat.indexOf('aria-pressed="false"') > 0],
     [true, true, true]);
 
   // Mục menu **không** được nhồi vào thuộc tính HTML: nó ở lại sổ tra, tệp menu tra theo khóa.
   const nutMenu = hop.renderNode(hop.Icon({ id: 'nut-khac', icon: 'more', tooltip: 'Khác', menu: [{ label: 'Bám theo ô đang chọn', action: 'toggleFollowSelection', toggle: true }] }), null);
   check(so, 'Block có menu: thêm lớp, thêm khóa tra, thêm mũi nhọn — và mục menu không lọt vào HTML',
-    [nutMenu.indexOf('class="shin-icon shin-has-menu"') > 0, nutMenu.indexOf('data-menu="nut-khac"') > 0,
+    [nutMenu.indexOf('class="shin-b shin-icon shin-has-menu"') > 0, nutMenu.indexOf('data-menu="nut-khac"') > 0,
       nutMenu.indexOf('shin-caret') > 0, nutMenu.indexOf('toggleFollowSelection') === -1,
       hop.RENDER_INDEX.menus['nut-khac'].length],
     [true, true, true, true, 1]);
@@ -117,10 +119,6 @@ function chay(so) {
 
   checkThrows(so, 'vai lạ bị chặn ngay ở engine, không chỉ ở tệp dựng cây',
     () => hop.renderNode({ role: 'bảng' }, null), 'Block phải có `role` thuộc');
-
-  check(so, 'hàng bày đủ con theo đúng thứ tự khai',
-    hop.renderNode(hop.Row([hop.Text('a'), hop.Text('b')]), null),
-    '<div class="shin-row"><div class="shin-text">a</div><div class="shin-text">b</div></div>');
 
   // Bảng SLOTS chưa nạp phải nói đúng là thiếu bảng, vì đó là lỗi thiếu một dòng `include` chứ không phải lỗi gõ sai tên.
   checkThrows(so, 'gọi slot khi chưa có bảng SLOTS thì nói rõ thiếu bảng',
@@ -139,23 +137,6 @@ function chay(so) {
   checkThrows(so, 'slot trả về chuỗi HTML thì bị chặn — slot trả node, không trả HTML',
     () => hop.renderNode(hop.Card({ elements: 'hong' }), null), 'phải trả về mảng Block');
 
-  const card = hop.renderNode(hop.Card({
-    title: 'LỊCH SỬ LÀM VIỆC',
-    titleActions: [{ icon: 'refresh', tooltip: 'Làm mới', action: 'refreshData' }],
-    elements: 'activityList',
-    spatialConfig: { maxHeight: '160px', overflow: 'collapse', collapsedLines: 3 }
-  }), { entity: 'activity' });
-
-  check(so, 'card: style không gian nằm ở thẻ ruột nên hàng tiêu đề không bị cuộn mất',
-    [card.indexOf('<section class="shin-card">') === 0,
-      card.indexOf('<div class="shin-box shin-row-group shin-card-body" style="overflow: hidden; max-height: 160px" data-collapse="3">') > 0,
-      card.indexOf('shin-card-title">LỊCH SỬ LÀM VIỆC') > 0,
-      card.indexOf('shin-card-actions') > 0],
-    [true, true, true, true]);
-
-  check(so, 'card titleActions đặt sibling spacing ở wrapper, không đẩy item lá bằng align cũ',
-    [card.indexOf('<div class="shin-row shin-card-actions">') > 0, card.indexOf('shin-align-right') === -1], [true, true]);
-
   check(so, 'card không tiêu đề và không hành động thì không sinh hàng tiêu đề rỗng',
     hop.renderNode(hop.Card({ elements: [hop.Text('x')] }), null).indexOf('shin-card-head') === -1, true);
 
@@ -173,7 +154,7 @@ function chay(so) {
   // Một phép so nguyên chuỗi, vì bốn luật cùng nằm trong nó: đường dẫn đầy đủ ở `data-field`, nhãn lấy từ bảng khai, `for` khớp `id`, dấu * cho trường bắt buộc, và tên công ty có dấu ngoặc kép không phá được thuộc tính.
   check(so, 'trường khai cụt lấy entity của màn, và `data-field` mang đủ đường dẫn',
     o({ field: 'companyName' }),
-    '<div class="shin-field"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
+    '<div class="' + L('Field') + '"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
     + '<input type="text" class="shin-input" id="shin-f-customer-companyName" data-field="customer.companyName" value="Cty &quot;Xanh&quot; &amp; Co" autocomplete="new-password" spellcheck="false"></div>');
 
   check(so, 'nhãn khai ở UI_SCHEMA thắng nhãn ở bảng khai trường',
@@ -275,7 +256,7 @@ function chay(so) {
 
   check(so, 'không có bản ghi thì ô rỗng — đó là ca form thêm mới, không phải lỗi',
     hop.renderNode(hop.Field({ field: 'companyName' }), { entity: 'customer', records: {} }),
-    '<div class="shin-field"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
+    '<div class="' + L('Field') + '"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
     + '<input type="text" class="shin-input" id="shin-f-customer-companyName" data-field="customer.companyName" autocomplete="new-password" spellcheck="false"></div>');
 
   section('renderEngine — gán vào khung, chống nháy, và vẽ lại một vùng');
@@ -295,7 +276,7 @@ function chay(so) {
     [els['sidebar-header'].innerHTML.indexOf('data-action="closeSidebar"') > 0,
       els['sidebar-info'].innerHTML, els['sidebar-body'].innerHTML.indexOf('id="the-lich-su"') > 0,
       els['sidebar-footer'].innerHTML.indexOf('LƯU') > 0, els['sidebar-info'].hidden, els['sidebar-footer'].hidden],
-    [true, '<div class="shin-text">KH-0007 · Công ty A</div>', true, true, false, false]);
+    [true, '<div class="' + L('Text') + '">KH-0007 · Công ty A</div>', true, true, false, false]);
 
   hop.renderScreen(hop.screenBuild({ entity: 'customer', body: [hop.Text('x')] }, 'trơ'), {});
   check(so, 'màn không khai infoBar và không có vùng chân thì hai vùng đó bị ẩn hẳn',

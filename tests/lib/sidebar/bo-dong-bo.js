@@ -42,7 +42,7 @@ function taoSidebarDongBo() {
   hop.screenTopRender = () => { hop.renderShellPaint(); const ve = hop.screenStateTop() ? hop.screenFormRender : hop.screenViewRender; return ve ? ve() : ''; };
   // Theo thứ tự Sidebar thật và có dữ liệu GAS chèn lúc dựng khung (tên mức quét, tiến trình nền).
   napTheoSidebar([
-    'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
+    'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
     'client/schema/sync/screens/run.html', 'client/schema/sync/screens/account.html', 'client/schema/sync/screens/results.html', 'client/schema/sync/screens/settings.html', 'client/schema/sync/screens/index.html',
     'client/schema/sync/results/status.html', 'client/schema/sync/results/issues.html', 'client/schema/sync/results/audit.html', 'client/schema/sync/results/conflict.html',
     'client/sync/fbmSyncUiSchema.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html',

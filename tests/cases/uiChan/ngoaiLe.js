@@ -40,7 +40,6 @@ module.exports = {
     'css sync/fbmSyncShell.html': 71,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
-    'js ui/uiBuilder.html': 1,
     'js ui/uiClassMap.html': 67
   },
   'dom-cham': {
@@ -113,14 +112,14 @@ module.exports = {
     'ui/unsavedChanges.html': 1
   },
   'row-group-con-la-row': {
-    'fbm:cai-dat': 33,
-    'fbm:ket-qua-conflict': 2,
-    'fbm:ket-qua-errors': 3,
-    'fbm:ket-qua-log': 3,
-    'fbm:ket-qua-summary': 7,
-    'fbm:run-dang-chay': 23,
-    'fbm:run-rai': 14,
-    'fbm:tai-khoan': 29,
+    'fbm:cai-dat': 11,
+    'fbm:ket-qua-conflict': 1,
+    'fbm:ket-qua-errors': 2,
+    'fbm:ket-qua-log': 2,
+    'fbm:ket-qua-summary': 3,
+    'fbm:run-dang-chay': 7,
+    'fbm:run-rai': 7,
+    'fbm:tai-khoan': 21,
     'fbm:xung-dot': 2
   },
   'row-trong-row': {
@@ -141,7 +140,7 @@ module.exports = {
     'fbm:run-dang-chay': 2,
     'fbm:run-rai': 2,
     'fbm:tai-khoan': 8,
-    'fbm:xung-dot': 5,
+    'fbm:xung-dot': 3,
     'loi:activityForm': 10,
     'loi:customerForm': 19,
     'loi:noteForm': 1

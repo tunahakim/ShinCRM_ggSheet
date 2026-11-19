@@ -1,5 +1,5 @@
 /**
- * Ca kiểm của `client/schema/uiSchema.html` — bản khai bố cục bốn màn. Tài liệu 03 Phần 8, Phần 9.
+ * Ca kiểm của `client/schema/uiSchema.html`, tài liệu 03 Phần 8–9.
  *
  * Tệp khai chỉ có dữ liệu nên không có hành vi để kiểm; điều đáng kiểm là **bản khai khớp hợp đồng**: mọi tên trường có thật trong `DATA_SCHEMA`, mọi tên hành động nằm trong bảng tên, mọi mục menu tuân hai luật của tài liệu 03 Phần 9, và cả bốn màn dịch được qua `screenBuild` mà không nổ. Sai một chuỗi ở đây thì lỗi hiện ra lúc vẽ, cách xa dòng khai gây ra nó.
  */
@@ -88,7 +88,7 @@ function chay(so) {
   let DATA;
   try {
     DATA = dungHop().hop.DATA_SCHEMA;
-    hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
+    hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
       'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
       'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html']);
   } catch (err) {

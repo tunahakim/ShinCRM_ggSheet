@@ -57,6 +57,18 @@
   --shin-gap-4: 16px;
   --shin-gap-5: 24px;
 
+  /* Thang khoảng cách theo vai (thiết kế đích mục 3.2): mỗi mức gắn một vai, màn không chọn mức. Bảng đăng ký `client/ui/uiCatalog.html` chọn mức cho từng component; `--shin-gap-*` cũ còn cho CSS chưa chuyển. */
+  --shin-space-inner: 2px;
+  --shin-space-cluster: 4px;
+  --shin-space-row: 6px;
+  --shin-space-col: 6px;
+  --shin-space-block: 8px;
+  --shin-indent: 12px;
+  /* Ô có độ rộng `fixed` trong Row (ô số phút cạnh công tắc, cột nhãn). */
+  --shin-fixed-cell: 64px;
+  /* Chiều cao chung của ô điều khiển (ô nhập, nút, ô chọn, công tắc) để căn giữa theo chiều dọc thì thẳng hàng. Hiện ô nhập cao khoảng 30px (chữ 14px x 1.4 + đệm 4px hai đầu + viền); 28px là mức thấp nhất vẫn bấm dễ bằng chuột. */
+  --shin-control-height: 28px;
+
   /*
    * Phông và cỡ chữ — **đúng bản cũ**: Roboto, cỡ nền 14px.
    *

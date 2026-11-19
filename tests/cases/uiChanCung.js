@@ -51,7 +51,7 @@ function chayMauQuet(so) {
   check(so, 'khóa thông báo: bắt khóa lạ trong nháy kép và nháy ngược', khoaThongBao(mau('noticeSet("la1", 1); noticeSet(`la2`, 2); noticeSet(\'dung\', 3);'), ['dung']), [TIEN_TO + 'y.html la1', TIEN_TO + 'y.html la2']);
   check(so, 'jsKhongChuoi xóa ruột chuỗi, giữ số dòng', jsKhongChuoi('<script>var a = "Box(";\nb;</script>').split('\n').length, 2);
   check(so, 'css() bỏ chú thích CSS', css('<style>/* margin: 4px */ a{}</style>').indexOf('margin'), -1);
-  const cayMau = { khoa: 'm', nodes: [{ role: 'box', className: 'shin-row-group', elements: [{ role: 'text' }] }, { role: 'field', readonly: false }, { role: 'box', id: 'a', className: 'x' }, { role: 'box', id: 'a', className: 'y' }] };
+  const cayMau = { khoa: 'm', nodes: [{ role: 'box', component: 'RowGroup', elements: [{ role: 'text' }] }, { role: 'field', readonly: false }, { role: 'box', id: 'a', className: 'x' }, { role: 'box', id: 'a', className: 'y' }] };
   check(so, 'luật cây: RowGroup con không phải Row, ô nhập thiếu bind và id, id trùng đều bị bắt', [LUAT_CAY.rowGroupConLaRow(cayMau).length, LUAT_CAY.oNhapThieuBind(cayMau).length, LUAT_CAY.oNhapThieuId(cayMau).length, LUAT_CAY.idTrung(cayMau).length], [1, 1, 1, 1]);
 }
 
@@ -60,7 +60,7 @@ async function chay(so) {
   const c = nguonClient();
   check(so, 'ten-la: không gọi tên PascalCase ngoài danh sách', Object.keys(LUAT.tenLa(c)), []);
   check(so, 'id-trung: không id trùng trong một màn', Object.keys(quetCay(thuCay(), 'idTrung')), []);
-  const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/notices.html']);
+  const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/notices.html']);
   check(so, 'khóa thông báo viết tay đều có trong NOTICE_PRIORITY', khoaThongBao(c, Object.keys(hop.NOTICE_PRIORITY)), []);
   check(so, 'taoStyle: không tạo <style>/<link> bằng mã, không nhúng link stylesheet', Object.keys(LUAT.taoStyle(c)), []);
   check(so, 'client/ chỉ có tệp .html (tệp .css/.js lạ sẽ không được quét)', moiTepClient().filter((t) => !t.endsWith('.html')), []);

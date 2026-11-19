@@ -11,7 +11,7 @@ function chay(so) {
   body.id = 'sidebar-body';
   body.rect = { top: 0, bottom: 700, left: 0, right: 300 };
   dom.root.appendChild(body);
-  const hop = napTheoSidebar(['client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupList.html', 'client/ui/choiceMenu.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupList.html', 'client/ui/choiceMenu.html'], taoHopCat({ document: dom.document, window: dom.window }));
   hop.RENDER_REGIONS = { body: 'sidebar-body' };
 
   const html = hop.renderNode(hop.StandaloneControl({

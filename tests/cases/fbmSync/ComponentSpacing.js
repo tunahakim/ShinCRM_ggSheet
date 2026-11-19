@@ -9,23 +9,7 @@ function chay(so) {
   const common = docTep('client/ui/uiBuilder.html');
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
-  const cardCss = styles.slice(styles.indexOf('.shin-card {'), styles.indexOf('/*\n * Hàng tiêu đề nằm ngoài thẻ ruột'));
-  const cardHeadCss = styles.slice(styles.indexOf('.shin-card-head {'), styles.indexOf('.shin-card-title {'));
-  const cardBodyCss = styles.slice(styles.indexOf('.shin-card-body {'), styles.indexOf('/* --- Trường và nhãn'));
   const sidebar = docTep('client/Sidebar.html');
-  check(so, 'Card và RowGroup dùng gap dọc, component con không cộng margin lần hai',
-    [cardCss.indexOf('padding: var(--shin-card-pad);') >= 0, cardHeadCss.indexOf('padding:') === -1,
-      cardBodyCss.indexOf('padding:') === -1, styles.indexOf('.shin-box.shin-row-group {') >= 0,
-      styles.indexOf('.shin-card-body > * { margin: 0; }') >= 0,
-      styles.indexOf('.shin-row-group > * + *') === -1,
-      styles.indexOf('.shin-form-field > * + *') === -1],
-    [true, true, true, true, true, true, true]);
-  check(so, 'Nhóm action dùng RowGroup lõi và vẫn giữ owner riêng',
-    [styles.indexOf('align-items: stretch;') >= 0, styles.indexOf('align-self: stretch;') >= 0, styles.indexOf('width: 100%;') >= 0,
-      styles.indexOf('.shin-box.shin-action-stack') >= 0,
-      styles.indexOf('gap: var(--shin-gap-2);') >= 0,
-      styles.indexOf('.shin-row-group > * { margin: 0; }') >= 0],
-    [true, true, true, true, true, true]);
   check(so, 'Nút action dài được xếp dọc trong Sidebar hẹp',
     [styles.indexOf('.shin-single-action-row { justify-content: center; flex-wrap: wrap; }') >= 0,
       styles.indexOf('width: min(220px, 100%); max-width: 100%; min-width: 0;') >= 0,
@@ -34,13 +18,6 @@ function chay(so) {
       styles.indexOf('.shin-single-action-row > .shin-button .shin-btn-label { min-width: 0; overflow-wrap: anywhere; white-space: normal; }') >= 0,
       styles.indexOf('.shin-single-action-row > * + *') === -1],
     [true, true, true, true, true, true]);
-  check(so, 'ActionStack căn giữa ở đúng độ ưu tiên của component lõi',
-    [styles.indexOf('.shin-box.shin-action-stack { align-items: center; }') >= 0,
-      !/(^|\n)\.shin-action-stack \{ align-items: center; \}/.test(styles)],
-    [true, true]);
-  check(so, 'Box rỗng giữ vùng callback nhưng không tạo khoảng cách giả trong Card',
-    styles.indexOf('.shin-box:empty { display: none; }') >= 0,
-    true);
   check(so, 'Section sở hữu khoảng giữa các Card bằng gap',
     [styles.indexOf('.shin-section { display: flex; flex-direction: column; gap: var(--shin-gap-2);') >= 0,
       styles.indexOf('.shin-section > * + *') === -1,
@@ -72,9 +49,6 @@ function chay(so) {
     [frame.indexOf('#sidebar-root {') >= 0 && frame.indexOf('background: var(--shin-bg-sunken);') > frame.indexOf('#sidebar-root {'),
       frame.indexOf('#sidebar-info {') >= 0 && frame.indexOf('margin-bottom: var(--shin-gap-2);') > frame.indexOf('#sidebar-info {'),
       styles.indexOf('.shin-loading-track.is-idle { visibility: hidden; background: transparent; }') >= 0],
-    [true, true, true]);
-  check(so, 'RowGroup dùng gap và reset margin con trực tiếp',
-    [styles.indexOf('.shin-box.shin-row-group {') >= 0, styles.indexOf('gap: var(--shin-gap-2);', styles.indexOf('.shin-box.shin-row-group {')) > styles.indexOf('.shin-box.shin-row-group {'), styles.indexOf('.shin-row-group > * { margin: 0; }') >= 0],
     [true, true, true]);
 }
 

@@ -15,7 +15,7 @@ const TEP_TOKEN = C + 'style/tokens.html';
 /** Bộ vẽ: nơi duy nhất được chạm `innerHTML`, `classList`, `.style` và ghi giá trị ô. */
 const BO_VE = [C + 'ui/renderEngine.html', C + 'vendor/'];
 /** Lõi UI: nơi duy nhất được tạo `className`, ánh xạ vai sang lớp, khai bố cục. Thư viện trong `client/vendor/` là một phần của bộ vẽ, chép nguyên văn nên không theo luật đặt tên của repo. */
-const LOI_UI = ['uiBuilder', 'uiClassMap', 'renderEngine', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
+const LOI_UI = ['uiCatalog', 'uiBuilder', 'uiClassMap', 'renderEngine', 'screenBuild'].map((t) => C + 'ui/' + t + '.html').concat([C + 'vendor/']);
 /** Tệp định nghĩa hạ tầng thông báo và dải chờ, được dùng hẹn giờ. */
 const LOI_THONG_BAO = [C + 'ui/notices.html', C + 'ui/progress.html'];
 /** Các từ tên màn không được nằm trong tên lớp CSS (tách theo dấu gạch ngang). */

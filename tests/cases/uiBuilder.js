@@ -1,5 +1,5 @@
 /**
- * Nhóm ca kiểm của `uiBuilder` và `screenBuild` — hai tệp dựng cây Block ở tài liệu 04 Phần 4 và tài liệu 03 Phần 8.
+ * Nhóm ca kiểm của `uiBuilder` và `screenBuild`, tài liệu 04 Phần 4.
  *
  * Hai tệp này cố ý không chạm DOM, nên chúng là phần **đầu tiên** của tầng giao diện kiểm được offline. Phần đáng giá không phải "dựng đúng thì ra đúng" mà là "dựng sai thì có chặn không": luật "không có khóa `style` tự do" chỉ có thật nếu một khóa lạ thật sự bị ném lỗi.
  */
@@ -12,25 +12,25 @@ function chay(so) {
 
   let hop = null;
   try {
-    hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html']);
+    hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html']);
   } catch (err) {
     return ghiLoiNap(so, 'nạp uiBuilder và screenBuild', err);
   }
 
   // Hình dạng node. Mọi node cùng một bộ khóa nên engine không phải hỏi khóa có tồn tại không.
   const hop1 = hop.Block({});
-  check(so, 'Block trần có vai box và đủ ba mươi khóa',
-    [hop1.role, Object.keys(hop1).length], ['box', 30]);
+  check(so, 'Block trần có vai box và đủ ba mươi mốt khóa',
+    [hop1.role, Object.keys(hop1).length], ['box', 31]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
     [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ field: 'a' }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check('ACT-000001').role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
     ['card', 'row', 'text', 'field', 'button', 'icon', 'check', 'standaloneControl']);
 
-  check(so, 'layout policy tập trung quyết định class và owner của primitive',
-    [hop.uiLayoutClass('row'), hop.UI_LAYOUT_POLICY.row.axis, hop.UI_LAYOUT_POLICY.row.cross, hop.UI_LAYOUT_POLICY.row.content, hop.UI_LAYOUT_POLICY.row.width, hop.UI_LAYOUT_POLICY.row.owner, hop.uiLayoutClass('rowGroup'), hop.UI_LAYOUT_POLICY.rowGroup.owner, hop.UI_LAYOUT_POLICY.actionStack.content, hop.uiLayoutClass('headerGroupEnd'), hop.UI_LAYOUT_POLICY.empty.content],
-    ['shin-row', 'horizontal', 'middle', 'start', 'equal', 'Row', 'shin-row-group', 'RowGroup', 'end', 'shin-header-group shin-header-group-end', 'center']);
-  check(so, 'layout policy dùng hướng logic, không hard-code left/right',
-    Object.keys(hop.UI_LAYOUT_POLICY).some((name) => /left|right/i.test(JSON.stringify(hop.UI_LAYOUT_POLICY[name]))), false);
+  check(so, 'bảng đăng ký quyết lớp bố cục: Row ngang căn giữa dọc khoảng cột, RowGroup dọc khoảng dòng, ActionStack căn giữa',
+    [hop.uiCatalogLayoutClasses('Row').join(' '), hop.uiCatalogLayoutClasses('RowGroup').join(' '), hop.uiCatalogLayoutClasses('ActionStack').join(' '), hop.uiCatalogLayoutClasses('Text').join(' ')],
+    ['shin-b shin-row shin-l-h shin-l-y-center shin-l-gap-col', 'shin-b shin-row-group shin-l-v shin-l-gap-row', 'shin-b shin-action-stack shin-l-v shin-l-x-center shin-l-gap-row', 'shin-b shin-text']);
+  check(so, 'node mang tên component của bảng đăng ký',
+    [hop.RowGroup([]).component, hop.ActionStack([]).component, hop.Row([]).component, hop.Block({}, 'card').component], ['RowGroup', 'ActionStack', 'Row', 'Card']);
   checkThrows(so, 'layout policy thiếu tên thì bị chặn sớm',
     () => hop.uiLayoutClass('middle'), 'Không có layout policy');
   check(so, 'RowGroup là implementation dọc canonical, không còn Stack song song',
@@ -60,16 +60,16 @@ function chay(so) {
     () => hop.Row({ elements: [hop.Text('a')], align: 'left' }), 'không có khóa "align"');
   const rowGroup = hop.RowGroup([hop.Row([hop.Text('a')]), hop.Row([hop.Text('b')])]);
   check(so, 'RowGroup là wrapper box duy nhất cho các Row nhiều ô',
-    [rowGroup.role, rowGroup.className, rowGroup.elements.length, rowGroup.elements.every((item) => item.role === 'row')],
-    ['box', 'shin-row-group', 2, true]);
+    [rowGroup.role, rowGroup.component, rowGroup.elements.length, rowGroup.elements.every((item) => item.role === 'row')],
+    ['box', 'RowGroup', 2, true]);
   const rowGroupSingleBlocks = hop.RowGroup([hop.Text('một ô'), hop.Box({})]);
   check(so, 'RowGroup nhận Block đơn như row item một ô mà không tạo wrapper layout thứ hai',
     [rowGroupSingleBlocks.role, rowGroupSingleBlocks.elements.map((item) => item.role), rowGroupSingleBlocks.elements[0].text, rowGroupSingleBlocks.elements[1].role],
     ['box', ['text', 'box'], 'một ô', 'box']);
   const actionStack = hop.ActionStack([hop.Row([hop.Text('lệnh')])]);
-  check(so, 'ActionStack dùng lại wrapper RowGroup và chỉ thêm preset semantic',
-    [actionStack.role, actionStack.className, actionStack.elements[0].role],
-    ['box', 'shin-row-group shin-action-stack', 'row']);
+  check(so, 'ActionStack là component riêng của bảng đăng ký, không mượn RowGroup',
+    [actionStack.role, actionStack.component, actionStack.className, actionStack.elements[0].role],
+    ['box', 'ActionStack', '', 'row']);
   const nestedRow = hop.Row([hop.Row([hop.Text('trái')]), hop.Text('phải')]);
   check(so, 'Row lồng Row chỉ xuất hiện như một cell layout độc lập',
     [nestedRow.role, nestedRow.elements[0].role, nestedRow.elements[1].role],
@@ -86,7 +86,7 @@ function chay(so) {
   checkThrows(so, 'khóa gõ sai hoa thường bị chặn chứ không im lặng bỏ qua',
     () => hop.Card({ spatialconfig: {} }), 'không có khóa "spatialconfig"');
   checkThrows(so, 'khóa đúng nhưng đặt ở vai không dùng nó thì bị chặn',
-    () => hop.Text({ text: 'x', field: 'a' }), 'vai "text" không có khóa "field"');
+    () => hop.Text({ text: 'x', field: 'a' }), 'Block "Text" (vai "text") không có khóa "field"');
   checkThrows(so, 'vai lạ bị chặn', () => hop.Block({}, 'bảng'), 'Vai Block "bảng" không có');
 
   // `width` là lối viết tắt của tài liệu 03 Phần 8; nó phải chảy vào spatialConfig để mỗi node chỉ có một nơi nói về không gian.

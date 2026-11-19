@@ -1,30 +1,30 @@
 <style>
 /*
- * Hình thức của các thành phần bên trong thân sidebar: hàng, card, trường, ô nhập, chip, nút.
- *
- * Đây là tệp thứ ba của bộ style, sau `tokens.html` (biến) và `frame.html` (năm vùng). Ranh giới: tệp này trang trí thứ **engine dựng ra**, nên mỗi lớp ở đây khớp một lớp mà `renderEngine` sinh; style của riêng một màn thì ở cùng tệp màn đó.
- *
- * Mọi con số lấy từ biến trong `tokens.html`. Hai mặc định của `spatialConfig` — độ rộng chia đều và chiều cao theo nội dung — nói ở đây một lần, không dán style nội tuyến vào từng thẻ.
+ * Lớp bố cục của bảng đăng ký và hình thức các thành phần bộ vẽ dựng ra; sau `tokens.html` (biến) và `frame.html` (khung). Mọi con số lấy từ biến trong `tokens.html`.
  */
+
+/* Lớp bố cục: hiện thực một lần đúng các lớp `uiCatalogLayoutClasses` (client/ui/uiCatalog.html) sinh. Căn là cách Block xếp nội dung của chính nó nên nghĩa CSS đổi theo trục. Đứng đầu tệp để luật cũ cùng độ ưu tiên (chặng 6–7 xóa) còn đè được; `:where` cho ô `fill` độ ưu tiên 0. */
+.shin-b { box-sizing: border-box; min-width: 0; margin: 0; }
+.shin-l-v { display: flex; flex-direction: column; align-items: stretch; }
+.shin-l-h { display: flex; flex-direction: row; align-items: flex-start; }
+.shin-l-v:empty, .shin-l-h:empty { display: none; }
+.shin-l-v.shin-l-x-start { align-items: flex-start; } .shin-l-v.shin-l-x-center { align-items: center; } .shin-l-v.shin-l-x-end { align-items: flex-end; }
+.shin-l-h.shin-l-x-center { justify-content: center; } .shin-l-h.shin-l-x-end { justify-content: flex-end; }
+.shin-l-v.shin-l-y-center { justify-content: center; } .shin-l-v.shin-l-y-end { justify-content: flex-end; }
+.shin-l-h.shin-l-y-center { align-items: center; } .shin-l-h.shin-l-y-end { align-items: flex-end; }
+.shin-l-gap-none { gap: 0; } .shin-l-gap-inner { gap: var(--shin-space-inner); } .shin-l-gap-cluster { gap: var(--shin-space-cluster); }
+.shin-l-gap-row { gap: var(--shin-space-row); } .shin-l-gap-col { gap: var(--shin-space-col); } .shin-l-gap-block { gap: var(--shin-space-block); }
+.shin-l-pad-cluster { padding: var(--shin-space-cluster); } .shin-l-pad-block { padding: var(--shin-space-block); } .shin-l-wrap { flex-wrap: wrap; }
+:where(.shin-l-h) > :where(.shin-b) { flex: 1 1 0; } .shin-l-h > .shin-w-fit { flex: 0 0 auto; } .shin-l-h > .shin-w-fixed { flex: 0 0 var(--shin-fixed-cell); }
+.shin-l-h > .shin-w-ratio-1 { flex: 1 1 0; } .shin-l-h > .shin-w-ratio-2 { flex: 2 1 0; } .shin-l-h > .shin-w-ratio-3 { flex: 3 1 0; }
+.shin-l-h > .shin-w-ratio-4 { flex: 4 1 0; } .shin-l-h > .shin-w-ratio-5 { flex: 5 1 0; } .shin-l-h > .shin-w-ratio-6 { flex: 6 1 0; }
 
 /* --- Hàng và hộp ------------------------------------------------- */
 
-.shin-row {
-  display: flex;
-  align-items: center;
-  gap: var(--shin-gap-2);
-}
-
-/* `width: "auto"` nghĩa là chia đều phần dư. `min-width: 0` là điều kiện để một ô nhập dài không nong hàng rộng ra quá khung. */
-.shin-row > * { flex: 1 1 0; min-width: 0; }
 .shin-single-action-row { justify-content: center; flex-wrap: wrap; }
 .shin-single-action-row > * { flex: 0 1 auto; width: min(220px, 100%); max-width: 100%; min-width: 0; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
 .shin-single-action-row > .shin-button { white-space: normal; text-align: center; overflow-wrap: anywhere; }
 .shin-single-action-row > .shin-button .shin-btn-label { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
-.shin-box.shin-row-group { display: flex; flex-direction: column; align-self: stretch; gap: var(--shin-gap-2); width: 100%; min-width: 0; }
-.shin-box.shin-row-group { align-items: stretch; }
-.shin-box.shin-action-stack { align-items: center; }
-.shin-row-group > * { margin: 0; }
 .shin-action-stack > * { width: min(100%, 220px); }
 .shin-inline-field-row { align-items: center; }
 .shin-inline-field-row > .shin-form-label { flex: 1 1 auto; min-width: 0; }
@@ -33,11 +33,6 @@
 .shin-form-field.is-invalid .shin-input { border-color: var(--shin-error); box-shadow: 0 0 0 1px var(--shin-error); }
 .shin-form-field.is-invalid .shin-form-label { color: var(--shin-error); }
 
-.shin-box { display: block; }
-
-/* Vùng đích có id có thể phải tồn tại trước callback, nhưng vùng rỗng không được ăn nhịp của Card. Khi renderer bơm Block vào,
-   pseudo-class này tự mất và vùng hiện lại mà không cần JS biết về layout. */
-.shin-box:empty { display: none; }
 
 /* RowGroup xếp dọc dùng cho các màn hình có nhiều Card hoặc nhiều Row; module chỉ chọn nội dung, không tự định nghĩa layout mới. */
 /* Section không tự bù scrollbar: vùng cuộn cha đã giữ gutter ổn định ở cả hai mép. */
@@ -134,25 +129,13 @@
 /* --- Card -------------------------------------------------------- */
 
 .shin-card {
-  display: block;
-  margin: 0;
-  padding: var(--shin-card-pad);
   border: 1px solid var(--shin-border);
   border-radius: var(--shin-radius);
   background: var(--shin-bg);
   box-shadow: var(--shin-shadow-card);
 }
 
-/*
- * Hàng tiêu đề nằm ngoài thẻ ruột nên nó không bị cuộn mất khi ruột card bị ghim trần.
- *
- * **Không nền, không viền liền, chỉ một gạch đứt mờ** — và cao đúng 24 pixel. Bản trước làm nó thành một dải màu lõm chạy
- * hết bề ngang card, viền liền, lề 8 trên 12 dưới: cao 34 pixel cho một chữ 12 pixel, và ba card xếp dọc thành ba cái mũ.
- * Chủ dự án nói "phần tiêu đề của các thẻ đang khá cao"; bản cũ chỉ có `padding-bottom: 4px` với một gạch đứt #eee, tức
- * tiêu đề là **nhãn của khối chữ bên dưới** chứ không phải một thanh riêng.
- *
- * Padding thuộc về `.shin-card`; header và body chỉ giữ hình thức/nội dung, không khai thêm padding.
- */
+/* Hàng tiêu đề nằm ngoài thẻ ruột nên không bị cuộn mất khi ruột bị ghim trần. Không nền, chỉ một gạch đứt mờ: tiêu đề là nhãn của khối chữ bên dưới, không phải một thanh riêng. */
 .shin-card-head {
   min-height: 28px;
   border-bottom: 1px dashed var(--shin-border-faint);
@@ -221,15 +204,9 @@
   line-height: 1.2;
 }
 
-.shin-card-body {
-}
-
-/* Card là nơi duy nhất quyết định nhịp giữa các Block con; component con không được cộng margin dọc lần nữa. */
-.shin-card-body > * { margin: 0; }
 
 /* --- Trường và nhãn ---------------------------------------------- */
 
-.shin-field { display: flex; flex-direction: column; gap: var(--shin-gap-1); }
 
 .shin-field-head {
   display: flex;

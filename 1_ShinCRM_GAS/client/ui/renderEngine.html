@@ -2,7 +2,7 @@
 /*
  * Dịch cây Block thành HTML rồi gán vào các vùng của sidebar. Tài liệu 04 Phần 5, 6, 9.
  *
- * Đúng bốn việc: thoát ký tự, dịch `spatialConfig` thành style nội tuyến, dựng chuỗi HTML đệ quy, và `renderTarget` vẽ lại một vùng theo `id`. Menu sổ xuống (Phần 4B) và phép đo của chế độ thu gọn (Phần 5) ở tệp anh em.
+ * Đúng bốn việc: thoát ký tự, dịch `spatialConfig` thành style nội tuyến, dựng chuỗi HTML đệ quy, và `renderTarget` vẽ lại một vùng theo `id`. Thẻ và lớp lấy từ bảng đăng ký `client/ui/uiCatalog.html`.
  *
  * Nửa dựng chuỗi **không chạm DOM**: chỉ ba hàm cuối tệp gọi `document`. Nhờ vậy bộ kiểm offline gọi được hàm thật thay vì phải mở sidebar trên Google.
  */
@@ -58,7 +58,7 @@ function renderSpatialStyle(kg) {
   if (c.overflow !== undefined && RENDER_OVERFLOW_VALUES.indexOf(c.overflow) === -1) {
     throw new Error('`overflow` chỉ nhận "scroll" hoặc "collapse", đang nhận "' + c.overflow + '".');
   }
-  if (c.width !== undefined && c.width !== 'auto') {
+  if (c.width !== undefined && c.width !== 'auto' && !uiCatalogIsNamedWidth(c.width)) {
     out.push('flex: 0 0 ' + renderLength(c.width), 'max-width: ' + renderLength(c.width));
   }
 
@@ -91,16 +91,15 @@ function renderSpatialAttrs(kg) {
 /** Sổ tra của lượt vẽ hiện tại: Block theo `id` để `renderTarget` tìm lại, `menu` theo khóa để tệp menu tra. Dựng lại mỗi lượt vẽ cả màn. */
 var RENDER_INDEX = { nodes: {}, menus: {}, ctx: null, dem: 0 };
 
-/** Thẻ HTML của từng vai. */
-var RENDER_TAG_BY_ROLE = { box: 'div', card: 'section', row: 'div', text: 'div', field: 'div', button: 'button', icon: 'button', check: 'label', standaloneControl: 'div' };
 
 /** Control suy từ `type` khi `UI_SCHEMA` không khai. Tài liệu 03 Phần 7. */
 var RENDER_CONTROL_BY_TYPE = { TEXT: 'text', NUMBER: 'number', DATE: 'date', SELECT: 'select' };
 
-/** Danh sách lớp CSS của một node: lớp theo vai, lớp trang trí của schema, và ba lớp engine tự thêm. */
+/** Danh sách lớp CSS của một node: lớp vỏ và lớp bố cục lấy từ bảng đăng ký, lớp độ rộng ô, lớp cũ của schema (tới chặng 6), và hai lớp trạng thái. */
 function renderClassList(node) {
-  var roleClass = node.role === 'row' ? uiLayoutClass('row') : 'shin-' + node.role;
-  var lop = [roleClass];
+  var lop = uiCatalogLayoutClasses(uiCatalogNameOf(node));
+  var o = uiCatalogCellClass(node.spatialConfig && node.spatialConfig.width);
+  if (o) { lop = lop.filter(function (ten) { return ten.indexOf('shin-w-') !== 0; }).concat(o); }
   if (node.className) { lop.push(node.className); }
   if (node.menu) { lop.push('shin-has-menu'); }
   if (node.role === 'icon' && node.toggle) { lop.push('shin-toggle'); }
@@ -132,7 +131,7 @@ function renderActionAttrs(node) {
 function renderNodeAttrs(node, ctx) {
   var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (rieng ? renderAttr('class', 'shin-standalone-control') : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
+  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : renderAttr('id', node.id) + renderAttr('class', renderClassList(node)));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
   if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
@@ -173,11 +172,11 @@ function renderChildren(node, ctx) {
 
 /** Mũi tên sổ xuống của Block có `menu`. Lớp nổi và việc mở đóng là của tệp menu. */
 function renderMenuCaret(node) {
-  // Icon đồng bộ có action trực tiếp; giữ menu cũ trong schema để tương thích dữ liệu nhưng không vẽ menu trung gian.
+  // Icon có action trực tiếp thì không vẽ mũi tên menu.
   return node.menu && !node.action ? '<span class="shin-caret" aria-hidden="true">▾</span>' : '';
 }
 
-/** Ruột một card: Header dùng Row, body dùng RowGroup; `titleActions` là mảng khai thô nên đi qua `screenBar` để thành Block. */
+/** Ruột một card: Header dùng Row, thân là khung chứa `CardBody`; `titleActions` là mảng khai thô nên đi qua `screenBar` để thành Block. */
 function renderCardInner(node, ctx) {
   var muc = screenBar(node.titleActions, 'titleActions của card');
   var dau = '';
@@ -188,7 +187,7 @@ function renderCardInner(node, ctx) {
     dau = renderNode(Row({ className: 'shin-card-head', elements: headElements }), ctx);
   }
 
-  return dau + renderNode(RowGroup({ className: 'shin-card-body', spatialConfig: node.spatialConfig, elements: node.elements }), ctx);
+  return dau + renderNode(uiBlock('CardBody', { spatialConfig: node.spatialConfig, elements: node.elements }), ctx);
 }
 
 /** Lớp tô ô đang lỗi (khai ở `client/style/components.html`). Bộ vẽ tô theo `errors` của kho trạng thái màn; GAS là nơi duy nhất quyết ô nào sai. */
@@ -455,7 +454,7 @@ function renderNode(node, ctx) {
   }
   if (node.id && node.role !== 'standaloneControl') { RENDER_INDEX.nodes[node.id] = node; }
 
-  var the = RENDER_TAG_BY_ROLE[node.role];
+  var the = uiCatalogEntry(uiCatalogNameOf(node)).the;
   return '<' + the + renderNodeAttrs(node, ctx) + '>' + RENDER_INNER_BY_ROLE[node.role](node, ctx) + '</' + the + '>';
 }
 

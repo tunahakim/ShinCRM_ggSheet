@@ -1,28 +1,29 @@
 /**
  * Luật cấu trúc kiểm trên cây Block (thiết kế đích mục 3.3 và mục 2): mỗi hàm nhận một kịch bản `{ khoa, nodes }` và trả danh sách vi phạm `{ line, text }`; `line` là 0 vì cây không có số dòng, `text` mô tả node.
  *
- * Nhận diện RowGroup và khung chứa theo cách builder hiện tại dựng chúng (lớp `shin-row-group`, vai `card`); khi chặng 4 đổi cách dựng thì đổi hai hàm nhận diện này, không đổi luật.
+ * Năm luật cấu trúc lấy từ validator lõi `uiTreeViolations` (`client/ui/uiCatalog.html`), nhận diện RowGroup, khung chứa, ô nhập theo bảng đăng ký; test không tự viết lại luật. Riêng `idTrung` là luật của bộ quét vì cần so nội dung giữa các node.
  */
 
-const laRowGroup = (n) => n.role === 'box' && String(n.className || '').split(/\s+/).indexOf('shin-row-group') >= 0;
-const laKhungChua = (n) => n.role === 'card';
-const moTa = (n) => ({ line: 0, text: n.role + (n.id ? '#' + n.id : '') + (n.className ? '.' + String(n.className).split(/\s+/)[0] : '') });
-const con = (n) => (Array.isArray(n.elements) ? n.elements : []);
+const { napTheoSidebar } = require('../sidebar/nap-sidebar');
 
-/** Ô nhập: ô trường không chỉ đọc, control độc lập (ô nhập, công tắc, chọn, radio), ô đánh dấu. */
-const laONhap = (n) => (n.role === 'field' && n.readonly !== true) || n.role === 'standaloneControl' || n.role === 'check';
+let loi = null;
+/** Validator lõi, nạp một lần. */
+const viPham = (nodes) => { loi = loi || napTheoSidebar(['client/ui/uiCatalog.html']); return loi.uiTreeViolations(nodes); };
+const moTa = (n) => ({ line: 0, text: (n.component || n.role) + (n.id ? '#' + n.id : '') + (n.className ? '.' + String(n.className).split(/\s+/)[0] : '') });
+const con = (n) => (Array.isArray(n.elements) ? n.elements : []);
+const tuLoi = (ten) => (kb) => viPham(kb.nodes)[ten].map(moTa);
 
 const LUAT_CAY = {
   /** Con của RowGroup phải là Row. */
-  rowGroupConLaRow: (kb) => kb.nodes.filter(laRowGroup).reduce((ra, g) => ra.concat(con(g).filter((c) => c.role !== 'row').map(moTa)), []),
+  rowGroupConLaRow: tuLoi('rowGroupConLaRow'),
   /** Row không chứa trực tiếp Row. */
-  rowTrongRow: (kb) => kb.nodes.filter((n) => n.role === 'row').reduce((ra, r) => ra.concat(con(r).filter((c) => c.role === 'row').map(moTa)), []),
+  rowTrongRow: tuLoi('rowTrongRow'),
   /** Row không nằm thẳng trong khung chứa (Card). */
-  rowTrongKhungChua: (kb) => kb.nodes.filter(laKhungChua).reduce((ra, k) => ra.concat(con(k).filter((c) => c.role === 'row').map(moTa)), []),
+  rowTrongKhungChua: tuLoi('rowTrongKhungChua'),
   /** Ô nhập phải khai `bind`. */
-  oNhapThieuBind: (kb) => kb.nodes.filter((n) => laONhap(n) && !n.bind).map(moTa),
+  oNhapThieuBind: tuLoi('oNhapThieuBind'),
   /** Ô nhập phải có `id`. */
-  oNhapThieuId: (kb) => kb.nodes.filter((n) => laONhap(n) && !n.id).map(moTa),
+  oNhapThieuId: tuLoi('oNhapThieuId'),
   /** `id` không trùng trong một màn. Hai node giống hệt nhau (cùng vai, lớp, chữ, con) là một khối dựng hai lần rồi bỏ một (màn FBM dựng khối bọc rồi chỉ lấy ruột), không tính là trùng; chỉ tính trùng khi nội dung khác nhau. */
   idTrung: (kb) => {
     const dau = (n) => JSON.stringify([n.role, n.className, n.text, n.label, con(n).map((c) => [c.role, c.id, c.text])]);
@@ -39,4 +40,4 @@ function quetCay(thuCay, ten) {
   return ra;
 }
 
-module.exports = { LUAT_CAY, quetCay, laRowGroup, laKhungChua, laONhap };
+module.exports = { LUAT_CAY, quetCay };

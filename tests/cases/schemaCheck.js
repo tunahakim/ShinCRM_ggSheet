@@ -1,7 +1,7 @@
 /**
  * Nhóm ca kiểm của `checkSchema`, bộ tự kiểm bảng khai ở tài liệu 03 Phần 5.
  *
- * Hai phần, và phần thứ hai mới là phần đáng giá. Phần một: bảng khai thật phải sạch. Phần hai: mỗi luật phải thật sự bắt được lỗi khi cố tình làm hỏng một chỗ — vì một hàm kiểm chưa từng báo lỗi lần nào là một hàm chưa ai biết nó có chạy hay không.
+ * Phần một: bảng khai thật phải sạch. Phần hai: mỗi luật phải thật sự bắt được lỗi khi cố tình làm hỏng một chỗ — vì một hàm kiểm chưa từng báo lỗi lần nào là một hàm chưa ai biết nó có chạy hay không.
  */
 
 const { napServer, taoHopCat } = require('../lib/load-gas');
@@ -116,7 +116,7 @@ function chay(so) {
 
   let hopUi = null;
   try {
-    hopUi = napTheoSidebar(['client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
+    hopUi = napTheoSidebar(['client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
       'client/util/valueText.html', 'client/ui/renderEngine.html', 'client/ui/slots.html',
       'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
       'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',

@@ -64,6 +64,7 @@ const NHOM_CA = [
   require('./cases/bootstrap'),
   require('./cases/uiBuilder'),
   require('./cases/blockKeys'),
+  require('./cases/uiCatalog'),
   require('./cases/cssClass'),
   require('./cases/layoutSpacing'),
   require('./cases/screenSchemaAudit'),

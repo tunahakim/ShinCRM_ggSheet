@@ -1,7 +1,7 @@
 /**
  * Cây Block mà builder hiện tại thật sự sinh ra cho từng màn, để luật cấu trúc kiểm trên cây chứ không quét chữ.
  *
- * Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: ở đây `Block` được bọc để ghi mọi node vừa sinh. Màn lõi (xem, ba form) dựng qua `screenBuild` trả cây hoàn chỉnh nên chỉ cần duyệt. Mỗi kịch bản là một màn ở một trạng thái; khóa kịch bản là khóa của danh sách ngoại lệ.
+ * Màn FBM dựng cây rồi đưa thẳng cho bộ vẽ, nên không có cây để đọc lại: ở đây `uiBlock` (cửa dựng chung của mọi component) được bọc để ghi mọi node vừa sinh. Màn lõi (xem, ba form) dựng qua `screenBuild` trả cây hoàn chỉnh nên chỉ cần duyệt. Mỗi kịch bản là một màn ở một trạng thái; khóa kịch bản là khóa của danh sách ngoại lệ.
  *
  * Chưa phủ: các dòng do bảng `SLOTS` (`ui/slots.html`) sinh lúc vẽ lịch sử khách; chặng 4 thêm khi có danh mục.
  */
@@ -24,7 +24,7 @@ function duyet(goc, ra) {
 }
 
 function cayLoi() {
-  const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
+  const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
     'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
     'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html']);
   return MAN_LOI.map((ten) => {
@@ -36,8 +36,8 @@ function cayLoi() {
 function cayDongBo() {
   const { hop, content } = taoSidebarDongBo();
   let hienTai = null;
-  const goc = hop.Block;
-  hop.Block = function (spec, role) { const n = goc(spec, role); hienTai.nodes.push(n); return n; };
+  const goc = hop.uiBlock;
+  hop.uiBlock = function (ten, spec) { const n = goc(ten, spec); hienTai.nodes.push(n); return n; };
   const ve = (khoa, fn) => {
     hienTai = { khoa: 'fbm:' + khoa, nodes: [] };
     content.textContent = '';

@@ -6,50 +6,23 @@
  */
 
 /**
- * Chín vai của một Block. Vai quyết định phần lá mà `renderEngine` vẽ.
+ * Vai, khóa chung và khóa riêng theo vai đều **suy từ bảng đăng ký** `UI_CATALOG` (`client/ui/uiCatalog.html`), không khai lại ở đây: hai danh sách cùng nói một chuyện thì sớm muộn lệch nhau.
  *
- * Đây **không** phải khóa `tag` mà tài liệu 04 Phần 4 cấm. `tag` là để người khai schema gõ thẳng tên thẻ HTML; còn `role` do chính các hàm dựng đặt, người khai schema không bao giờ gõ tới nó. Có vai thì phần lá là một lựa chọn duy nhất và tra được; nếu suy theo tổ hợp khóa nào đang có mặt thì một Block mang cả `field` lẫn `icon` là một ca không ai định nghĩa.
+ * Vai không phải khóa `tag` mà tài liệu 04 Phần 4 cấm: `role` do bảng đăng ký đặt, người khai schema không gõ tới nó. Luật của khóa riêng: một khóa chỉ có tên ở một vai khi phần lá của vai đó thật sự đọc tới nó; `tests/cases/blockKeys.js` canh luật này bằng cách đòi mỗi cặp (vai, khóa) làm chuỗi HTML đổi khác.
  */
-var BLOCK_ROLES = ['box', 'card', 'row', 'text', 'field', 'button', 'icon', 'check', 'standaloneControl'];
+var BLOCK_ROLE_COMPONENTS = uiCatalogRoleComponents();
+var BLOCK_ROLES = Object.keys(BLOCK_ROLE_COMPONENTS);
+var BLOCK_KEYS_COMMON = UI_BLOCK.thamSo.concat(UI_LEGACY_KEYS);
+var BLOCK_KEYS_BY_ROLE = {};
+BLOCK_ROLES.forEach(function (vai) { BLOCK_KEYS_BY_ROLE[vai] = UI_CATALOG[BLOCK_ROLE_COMPONENTS[vai]].thamSo.slice(); });
 
-/**
- * Khóa dùng được ở mọi vai: các khóa của bảng trong tài liệu 04 Phần 4 mà `renderEngine` xử lý theo cùng một đường cho các vai, cộng `pick` vì dòng nào do slot sinh ra cũng phải mang mã bản ghi của nó.
- *
- * `elements` và `label` từng nằm ở đây rồi bị dời xuống bảng dưới, vì "mọi vai nhận được" mà chỉ vài vai vẽ ra là một cái bẫy: `Card({ label: 'GHI CHÚ' })` đi qua mọi phép kiểm, dựng được, vẽ được, và chữ không bao giờ hiện — chỗ khai đúng tên phải là `title`. Đó đúng là loại lỗi "sửa schema mà hình thức không đổi" mà `blockCheckKeys` bên dưới ra đời để chặn, nên để nó ở lại là tự bịt mắt mình.
- */
-var BLOCK_KEYS_COMMON = ['id', 'className', 'spatialConfig', 'action', 'menu', 'pick', 'data', 'ariaValueNow', 'hidden'];
-
-/**
- * Khóa riêng của từng vai.
- *
- * Luật của bảng này: một khóa chỉ được có tên trong một vai khi phần lá của vai đó **thật sự đọc tới nó**. Ba vai chứa con nhận `elements`, năm vai lá thì không — con của một cái nút chữ chẳng bao giờ được vẽ. Bốn vai có chữ hiện ra nhận `label`, bốn vai còn lại thì không.
- *
- * `tests/cases/blockKeys.js` canh đúng luật này: mỗi cặp (vai, khóa) trong bảng phải làm chuỗi HTML đổi khác. Thêm một khóa vào đây mà quên dạy lá dùng nó thì bộ kiểm đỏ ngay, chứ không đợi tới lúc có người mở sidebar ra nhìn.
- */
-var BLOCK_KEYS_BY_ROLE = {
-  box: ['elements'],
-  card: ['elements', 'title', 'titleActions'],
-  row: ['elements'],
-  text: ['text'],
-  field: ['field', 'control', 'readonly', 'width', 'label'],
-  button: ['label', 'disabled'],
-  icon: ['icon', 'tooltip', 'label', 'toggle', 'disabled'],
-  check: ['label'],
-  standaloneControl: ['kind', 'inputType', 'label', 'value', 'placeholder', 'options', 'disabled', 'pressed', 'readonly', 'group', 'ariaLabel', 'hidden']
-};
-
-/* Chính sách layout của primitive. CSS chỉ hiện thực class đã chọn; màn hình không tự khai alignment. */
+/* Lớp của các khối chưa vào bảng đăng ký (chặng sau chuyển nốt). CSS chỉ hiện thực class đã chọn; màn hình không tự khai alignment. */
 var UI_LAYOUT_POLICY = {
-  row: { className: 'shin-row', axis: 'horizontal', cross: 'middle', content: 'start', width: 'equal', owner: 'Row' },
-  rowGroup: { className: 'shin-row-group', axis: 'vertical', cross: 'stretch', content: 'start', owner: 'RowGroup' },
-  actionStack: { className: 'shin-action-stack', axis: 'vertical', cross: 'center', content: 'end', owner: 'ActionStack' },
   headerGroupStart: { className: 'shin-header-group shin-header-group-start', axis: 'horizontal', content: 'start', owner: 'HeaderGroup' },
   headerGroupEnd: { className: 'shin-header-group shin-header-group-end', axis: 'horizontal', content: 'end', owner: 'HeaderGroup' },
   field: { className: 'shin-form-field', axis: 'vertical', content: 'start', owner: 'Field' },
-  loading: { className: 'shin-loading', content: 'center', owner: 'Loading' },
   empty: { className: 'shin-empty-state', content: 'center', owner: 'Empty' },
-  notice: { className: 'shin-notice', content: 'start', owner: 'Notice' },
-  table: { className: 'shin-status-table', content: 'start', owner: 'Table' }
+  notice: { className: 'shin-notice', content: 'start', owner: 'Notice' }
 };
 
 function uiLayoutClass(name) {
@@ -63,11 +36,11 @@ function uiLayoutClass(name) {
  *
  * Đây là chỗ hiện thực luật "không có khóa `style` tự do" của tài liệu 04 Phần 4. Gõ sai tên khóa — `spatialconfig` thay vì `spatialConfig` — mà không ai chặn thì lỗi hiện ra dưới dạng "sửa schema mà bố cục không đổi", loại lỗi tệ nhất cho người không đọc được code.
  */
-function blockCheckKeys(role, spec) {
-  var choPhep = BLOCK_KEYS_COMMON.concat(BLOCK_KEYS_BY_ROLE[role] || []);
+function blockCheckKeys(ten, spec) {
+  var choPhep = uiCatalogKeys(ten);
   Object.keys(spec).forEach(function (khoa) {
     if (choPhep.indexOf(khoa) === -1) {
-      throw new Error('Block vai "' + role + '" không có khóa "' + khoa + '". Các khóa dùng được: ' + choPhep.join(', ') + '.');
+      throw new Error('Block "' + ten + '" (vai "' + uiCatalogEntry(ten).vai + '") không có khóa "' + khoa + '". Các khóa dùng được: ' + choPhep.join(', ') + '.');
     }
   });
 }
@@ -118,20 +91,17 @@ function blockData(data) {
 /**
  * Dựng một node đã chuẩn hóa. Mọi hàm dựng khác đều đi qua đây, nên đây là chỗ duy nhất biết hình dạng một node.
  *
- * Node nào cũng mang đủ mười chín khóa, kể cả khóa không có nghĩa với vai của nó — `text` trên một Card chẳng hạn. Cố ý: engine đọc thẳng `node.field` mà không phải hỏi khóa có tồn tại không, và một hình dạng duy nhất thì không có ca nào để đoán.
+ * `component` là tên trong bảng đăng ký, `role` là vai bộ vẽ dùng; cả hai do bảng đặt. Node nào cũng mang đủ mọi khóa, kể cả khóa không có nghĩa với vai của nó — `text` trên một Card chẳng hạn. Cố ý: engine đọc thẳng `node.field` mà không phải hỏi khóa có tồn tại không, và một hình dạng duy nhất thì không có ca nào để đoán.
  *
  * `menu` đi qua đây **nguyên trạng**. Phép kiểm "một mục không được vừa mang `toggle` vừa mang `value`" thuộc bộ tự kiểm lúc khởi động ở `schemaCheck`, cùng đường với phép kiểm tên hàm, vì chỗ đó quét cả `UI_SCHEMA` và báo hết lỗi một lượt bằng tiếng người — còn chặn ở đây thì mỗi lần chỉ thấy đúng một lỗi, lúc vẽ.
  */
-function Block(spec, role) {
+function uiBlock(ten, spec) {
   var y = spec || {};
-  var vai = role || 'box';
-  if (BLOCK_ROLES.indexOf(vai) === -1) {
-    throw new Error('Vai Block "' + vai + '" không có. Các vai: ' + BLOCK_ROLES.join(', ') + '.');
-  }
-  blockCheckKeys(vai, y);
+  blockCheckKeys(ten, y);
 
   return {
-    role: vai,
+    role: uiCatalogEntry(ten).vai,
+    component: ten,
     id: y.id || null,
     className: y.className || '',
     spatialConfig: blockSpatial(y),
@@ -160,26 +130,27 @@ function Block(spec, role) {
     pressed: y.pressed === true,
     group: y.group || null,
     ariaLabel: y.ariaLabel || null,
-  hidden: y.hidden === true
+    hidden: y.hidden === true
   };
+}
+
+/** Dựng component gốc của một vai; đường cũ của các hàm dựng chưa có tên riêng trong bảng. */
+function Block(spec, role) {
+  var vai = role || 'box';
+  if (BLOCK_ROLES.indexOf(vai) === -1) {
+    throw new Error('Vai Block "' + vai + '" không có. Các vai: ' + BLOCK_ROLES.join(', ') + '.');
+  }
+  return uiBlock(BLOCK_ROLE_COMPONENTS[vai], spec);
 }
 
 /** Hộp chứa Block con; vai đã có trong hợp đồng renderer nhưng trước đây thiếu hàm dựng công khai. */
 function Box(spec) { return Block(spec, 'box'); }
 
 /** Nhóm các row item theo cột; `Row` là hàng nhiều ô, Block đơn là hàng một ô. Nhịp dọc do RowGroup sở hữu, màn chỉ chọn nội dung. */
-function RowGroup(spec) {
-  var o = Array.isArray(spec) ? { elements: spec } : (spec || {});
-  var className = (uiLayoutClass('rowGroup') + ' ' + String(o.className || '')).trim();
-  return Box(Object.assign({}, o, { className: className }));
-}
+function RowGroup(spec) { return uiBlock('RowGroup', Array.isArray(spec) ? { elements: spec } : spec); }
 
 /** Nhóm lệnh độc lập theo cột; core sở hữu nhịp dọc để màn không thể ghép hai Row sát nhau. */
-function ActionStack(spec) {
-  var o = Array.isArray(spec) ? { elements: spec } : (spec || {});
-  var className = (uiLayoutClass('actionStack') + ' ' + String(o.className || '')).trim();
-  return RowGroup(Object.assign({}, o, { className: className }));
-}
+function ActionStack(spec) { return uiBlock('ActionStack', Array.isArray(spec) ? { elements: spec } : spec); }
 
 /** Khối có khung và có tiêu đề, `titleActions` là hàng hành động trên tiêu đề — và nó là **mảng** kể cả khi có đúng một mục, tài liệu 04 Phần 4B. */
 function Card(spec) { return Block(spec, 'card'); }
