@@ -339,10 +339,10 @@ function fbmSyncDraw(status) {
   var panel = document.getElementById('sidebar-body'), screen = fbmSyncUiValue('subscreen');
   if (!screenStateIsSync() || !panel) { return; }
   status = status || FBM_SYNC_CLIENT.lastStatus || {};
-  fbmSyncReplaceBlocks(panel, [screen === 'account' ? fbmSyncScreenAccount(status) : screen === 'results' ? fbmSyncScreenResults(status) : screen === 'settings' ? fbmSyncScreenSettings(status) : fbmSyncScreenRun(status)], { errors: screenStateTop().errors });
+  var node = screen === 'account' ? fbmSyncScreenAccount(status) : screen === 'results' ? fbmSyncScreenResults(status) : screen === 'settings' ? fbmSyncScreenSettings(status) : fbmSyncScreenRun(status);
+  fbmSyncReplaceBlocks(panel, [fbmSyncShellBodyLook(node, status)], { errors: screenStateTop().errors, locked: fbmSyncShellBodyLocked(status) });
   panel.setAttribute('data-fbm-sync-screen', screen);
   fbmSyncRenderShell(status);
-  fbmSyncApplyMasterDisabled(status);
 }
 /** Ô `tone` của đèn trên icon ⟳ có một chủ là hàm này: mọi status (relay, hỏi GAS, kết quả lệnh) và `tone` lúc nạp lõi đều ghi qua đây. Bản có `updatedAt` cũ hơn bản đang giữ bị bỏ, để tin về muộn không đè tin mới. */
 function fbmSyncToneTake(tone, updatedAt) {
@@ -355,9 +355,8 @@ function fbmSyncToneTake(tone, updatedAt) {
 function fbmSyncToolbarPaint() {
   var look = FBM_SYNC_TONE_LOOK[FBM_SYNC_CLIENT.tone.tone] || null, item = fbmSyncToolbarItem();
   var label = String(item && item.tooltip || '') + (look ? look.aria : '');
-  // Bộ vẽ thêm lớp trước rồi mới gỡ: lớp đang thêm không được nằm trong danh sách gỡ.
-  var others = Object.keys(FBM_SYNC_TONE_LOOK).map(function (tone) { return FBM_SYNC_TONE_LOOK[tone].cls; }).filter(function (cls) { return !look || cls !== look.cls; });
-  fbmSyncSetTargetState(FBM_SYNC_TOOLBAR_ID, { removeClass: others.map(function (cls) { return uiSyncClass('shell', cls); }), addClass: look ? [uiSyncClass('shell', look.cls)] : [], ariaLabel: label, title: label });
+  var tones = Object.keys(FBM_SYNC_TONE_LOOK).map(function (tone) { return uiSyncClass('shell', FBM_SYNC_TONE_LOOK[tone].cls); });
+  renderNodeSet(FBM_SYNC_TOOLBAR_ID, function (node) { return { className: String(node.className || '').split(/\s+/).filter(function (cls) { return cls && tones.indexOf(cls) < 0; }).concat(look ? [uiSyncClass('shell', look.cls)] : []).join(' '), tooltip: label }; });
 }
 /** Mục icon ⟳ trong schema thanh công cụ màn xem: chữ nhắc gốc chỉ khai ở schema. */
 function fbmSyncToolbarItem() {
@@ -422,7 +421,6 @@ function syncScreenClose() {
   fbmSyncRunWaitPause();
   // Màn đóng mà lượt còn chạy thì đồng hồ hỏi GAS vẫn giữ, để đèn trên icon ⟳ không đứng ở "đang chạy" khi tin relay không còn tới.
   fbmSyncWatchArm(FBM_SYNC_CLIENT.lastStatus);
-  fbmSyncSetTargetState('sidebar-body', { removeClass: [uiSyncClass('shell', 'disabled')] });
   return screenTopRender();
 }
 /**

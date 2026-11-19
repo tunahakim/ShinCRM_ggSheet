@@ -42,32 +42,40 @@ function taoNut(dom, id) {
 function testIconTheoTone(so) {
   // Icon ⟳ (id `fbm-sync-menu`) theo `tone` GAS dựng: Sidebar không tự suy từ phase hay công tắc.
   const { hop, dom } = taoSidebarDongBo();
-  // Schema thanh công cụ màn xem: chữ nhắc gốc của icon chỉ khai ở đây.
+  // Schema thanh công cụ màn xem: chữ nhắc gốc của icon chỉ khai ở đây; icon ⟳ do bộ vẽ dựng thật trong vùng đầu.
   hop.UI_SCHEMA = { view: { header: { start: [], end: [{ id: 'fbm-sync-menu', icon: 'sync', tooltip: 'Đồng bộ FBM' }] } } };
-  const icon = taoNut(dom, 'fbm-sync-menu'), menu = taoNut(dom, 'fbm-sync-module-menu');
-  const lop = (nut, ten) => nut.className.split(/\s+/).indexOf(ten) >= 0;
+  const veManXem = () => hop.renderScreen({ header: hop.screenHeader(hop.UI_SCHEMA.view.header, 'header'), body: [], footer: [], infoBar: false });
+  const menu = taoNut(dom, 'fbm-sync-module-menu');
+  // Tìm trên cây DOM hiện tại: chỉ mục id của DOM giả không gỡ node đã thay.
+  const timIcon = () => { let ra = null; (function duyet(node) { (node.children || []).forEach((con) => { if (!ra && con.id === 'fbm-sync-menu') { ra = con; } duyet(con); }); })(dom.root); return ra; };
+  const lop = (nut, ten) => String(nut.getAttribute('class') || '').split(/\s+/).indexOf(ten) >= 0;
   const quay = hop.uiSyncClass('shell', 'statusRunning'), loi = hop.uiSyncClass('shell', 'statusError');
   const t = stateDangChay().updatedAt;
   hop.screenStateGoView();
+  veManXem();
+  let icon = timIcon();
   hop.fbmSyncPaint(statusGas(stateDangChay(), { enabled: false }));
+  icon = timIcon();
   check(so, 'công tắc tổng tắt thì tone off: icon không quay, nhãn không kèm trạng thái',
     [lop(icon, quay), icon.getAttribute('aria-label')],
     [false, 'Đồng bộ FBM']);
   hop.fbmSyncPaint(statusGas(stateDangChay({ updatedAt: t + 2 })));
+  icon = timIcon();
   check(so, 'màn đồng bộ đóng mà status lượt đang chạy về (lượt nền, giữ phiên): icon ⟳ quay, nhãn kèm đang chạy; nút ⋮ không mang trạng thái',
     [lop(icon, quay), icon.getAttribute('aria-label'), menu.className, menu.getAttribute('aria-label')],
     [true, 'Đồng bộ FBM — đang chạy', '', null]);
   hop.fbmSyncToneTake('idle', t + 1);
+  icon = timIcon();
   check(so, 'status cũ hơn status đang giữ (updatedAt nhỏ hơn) không đè đèn', lop(icon, quay), true);
   hop.fbmSyncPaint(statusGas({ phase: 'error', updatedAt: t + 3 }));
+  icon = timIcon();
   check(so, 'lượt lỗi thì tone error: icon thôi quay và mang màu lỗi, nhãn kèm có lỗi',
     [lop(icon, quay), lop(icon, loi), icon.getAttribute('aria-label')],
     [false, true, 'Đồng bộ FBM — có lỗi']);
   // Thanh công cụ dựng lại cả cụm: node mới không có lớp; renderScreen gọi lại bộ tô từ ô tone đang giữ.
   hop.fbmSyncToneTake('running', t + 4);
-  icon.remove();
-  const moi = taoNut(dom, 'fbm-sync-menu');
-  hop.fbmSyncToolbarPaint();
+  veManXem();
+  const moi = timIcon();
   check(so, 'thanh công cụ dựng lại icon ⟳ mới: tô lại từ ô tone đang giữ, không cần chờ status mới', [lop(moi, quay), moi.getAttribute('aria-label')], [true, 'Đồng bộ FBM — đang chạy']);
 }
 

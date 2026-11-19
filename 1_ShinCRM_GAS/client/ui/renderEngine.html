@@ -139,15 +139,15 @@ function renderNodeAttrs(node, ctx) {
   if (!rieng) { ra += renderDataAttrs(node.data); }
   if (node.ariaValueNow !== null && node.ariaValueNow !== undefined) { ra += renderAttr('aria-valuenow', node.ariaValueNow); }
   if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
-  if ((node.role === 'button' || node.role === 'icon') && (node.disabled || renderBusy(node, ctx))) { ra += ' disabled'; }
+  if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled'; }
   if (node.hidden) { ra += ' hidden'; }
   if (node.role !== 'check' && !rieng) { ra += renderAttr('data-pick', node.pick); }
 
   return ra;
 }
 
-/** Nút có việc đang chạy: khóa `<action>:<pick>` nằm trong `ctx.busy` thì vẽ khóa, để nút không tự khóa trên DOM rồi bị lượt so khớp sau mở ra. */
-function renderBusy(node, ctx) { return !!(node.action && ctx && ctx.busy && ctx.busy[node.action + (node.pick ? ':' + node.pick : '')]); }
+/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`: thân màn FBM lúc công tắc tổng tắt) hoặc khi có việc đang chạy (khóa `<action>:<pick>` nằm trong `ctx.busy`). Một chỗ quyết, để nút không tự khóa trên DOM rồi bị lượt so khớp sau mở ra. */
+function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || (node.action && ctx && ctx.busy && ctx.busy[node.action + (node.pick ? ':' + node.pick : '')])); }
 
 /** Gọi một hàm slot theo tên rồi vẽ các Block nó dựng. Tài liệu 04 Phần 6: hàm slot trả về node, không bao giờ trả về chuỗi HTML. */
 function renderSlot(ten, ctx) {
@@ -356,7 +356,7 @@ function renderFieldInner(node, ctx) {
 
 /** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. Công tắc có `action` thì bấm gửi `data-value` là giá trị sau khi bấm. */
 function renderStandaloneControlInner(node, ctx) {
-  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (node.disabled || renderBusy(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
+  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
   if (!node.id) { throw new Error('Block vai "standaloneControl" cần `id` để thao tác và giữ node ổn định.'); }
   if (kind === 'input') {
     var inputType = String(node.inputType || 'text');
@@ -376,7 +376,7 @@ function renderStandaloneControlInner(node, ctx) {
       + renderAttr('aria-label', node.ariaLabel || node.label)
       + renderAttr('aria-expanded', 'false') + renderAttr('data-standalone-select', '1')
       + renderAttr('data-value', selectedValue) + renderAttr('data-standalone-options', JSON.stringify(node.options))
-      + (node.disabled ? ' disabled' : '') + (node.hidden ? ' hidden' : '')
+      + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '')
       + renderAttr('value', selectedLabel) + renderAttr('placeholder', node.placeholder || '--Chọn--')
       + renderInputGuard() + ' readonly';
     return '<div class="shin-combo shin-combo-standalone">'
@@ -398,7 +398,7 @@ function renderStandaloneControlInner(node, ctx) {
       + renderAttr('aria-haspopup', 'listbox') + renderAttr('aria-expanded', 'false')
       + renderAttr('data-standalone-menu', '1') + renderAttr('data-value', selectedMenuValue)
       + renderAttr('data-standalone-options', JSON.stringify(node.options))
-      + (node.disabled ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
+      + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
     return '<div class="shin-choice shin-choice-standalone">'
       + '<button type="button"' + menuAttrs + '><span class="shin-choice-label">' + renderEscape(selectedMenuLabel) + '</span><span class="shin-choice-caret" aria-hidden="true">&#9662;</span></button>'
       + '<div class="shin-popup-list" hidden></div>'
@@ -463,31 +463,6 @@ function renderNodes(nodes, ctx) {
   var out = '';
   for (var i = 0; i < nodes.length; i += 1) { out += renderNode(nodes[i], ctx); }
   return out;
-}
-
-/** Đặt giá trị điều khiển qua renderer, dùng cho dữ liệu tự điền mà không được dựng lại form. */
-function renderControlValue(id, value) {
-  var control = document.getElementById(id);
-  if (!control || (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].indexOf(control.tagName) < 0)) { return false; }
-  if (control.getAttribute && control.getAttribute('data-standalone-menu') === '1') {
-    var menuOptions = renderStandaloneOptions(control);
-    var selectedMenu = menuOptions.filter(function (option) { return option && String(option.value) === String(value); })[0];
-    var menuValue = value === null || value === undefined ? '' : String(value);
-    control.setAttribute('data-value', menuValue);
-    control.value = menuValue;
-    var menuLabel = control.querySelector ? control.querySelector('.shin-choice-label') : null;
-    if (menuLabel) { menuLabel.textContent = selectedMenu ? String(selectedMenu.label) : menuValue; }
-    return true;
-  }
-  if (control.getAttribute && control.getAttribute('data-standalone-select') === '1') {
-    var options = renderStandaloneOptions(control);
-    var selected = options.filter(function (option) { return option && String(option.value) === String(value); })[0];
-    control.setAttribute('data-value', value === null || value === undefined ? '' : String(value));
-    control.value = selected ? String(selected.label) : (value === null || value === undefined ? '' : String(value));
-    return true;
-  }
-  control.value = value === undefined || value === null ? '' : String(value);
-  return true;
 }
 
 function renderStandaloneOptions(control) {
@@ -562,48 +537,26 @@ function renderTarget(id) {
   return renderMorph(el, RENDER_INNER_BY_ROLE[node.role](node, RENDER_INDEX.ctx));
 }
 
-/** Cập nhật trạng thái của một node đã được renderer dựng. Sync dùng cổng này cho
- * hidden/disabled/class/aria thay vì tự sửa DOM ở từng màn hình. */
+/** Đổi thuộc tính khai của Block `id` đã vẽ (`doi(node)` trả các thuộc tính mới) rồi vẽ lại vùng khung chứa nó qua bộ vẽ; dùng cho trạng thái đổi ngoài lượt vẽ màn, như đèn trên icon ⟳. Block không có trên màn thì không làm gì và trả `false`. */
+function renderNodeSet(id, doi) {
+  var node = RENDER_INDEX.nodes[id], man = RENDER_INDEX.ctx && RENDER_INDEX.ctx.screen, el = document.getElementById(id);
+  if (!node || !man || !el) { return false; }
+  var vung = ['header', 'body', 'footer'].filter(function (ten) { return renderRegionElement(ten).contains(el); })[0];
+  if (!vung) { throw new Error('Block "' + id + '" không nằm trong vùng đầu, thân hay chân của màn, không vẽ lại được.'); }
+  Object.assign(node, doi(node));
+  return renderMorph(renderRegionElement(vung), renderNodes(man[vung], RENDER_INDEX.ctx));
+}
+
+/** Bật tắt `hidden`, `disabled`, `aria-*` của một phần tử đã vẽ. Lớp, chữ và giá trị không đổi ở đây: chúng thuộc lượt vẽ. */
 function renderTargetState(id, state) {
   var el = document.getElementById(id);
   if (!el || !state) { return false; }
   if (state.hidden !== undefined) { el.hidden = !!state.hidden; }
   if (state.disabled !== undefined) { el.disabled = !!state.disabled; }
-  if (state.checked !== undefined) { el.checked = !!state.checked; }
-  if (state.readonly !== undefined) { el.readOnly = !!state.readonly; }
   if (state.ariaPressed !== undefined) { el.setAttribute('aria-pressed', state.ariaPressed ? 'true' : 'false'); }
   if (state.ariaValueNow !== undefined && state.ariaValueNow !== null) { el.setAttribute('aria-valuenow', String(state.ariaValueNow)); }
   if (state.removeAriaValueNow) { el.removeAttribute('aria-valuenow'); }
   if (state.ariaLabel !== undefined) { el.setAttribute('aria-label', String(state.ariaLabel || '')); }
-  if (state.title !== undefined) { el.title = String(state.title || ''); }
-  if (state.text !== undefined) { el.textContent = String(state.text === null || state.text === undefined ? '' : state.text); }
-  if (state.value !== undefined && (('value' in el) || (el.getAttribute && el.getAttribute('data-standalone-menu') === '1'))) {
-    if (el.getAttribute && (el.getAttribute('data-standalone-select') === '1' || el.getAttribute('data-standalone-menu') === '1')) { renderControlValue(id, state.value); }
-    else { el.value = state.value === null || state.value === undefined ? '' : String(state.value); }
-  }
-  if (state.placeholder !== undefined && el.getAttribute) { el.setAttribute('placeholder', String(state.placeholder || '')); }
-  if (state.childText && typeof state.childText === 'object') {
-    Object.keys(state.childText).forEach(function (selector) { var child = el.querySelector(selector); if (child) { child.textContent = String(state.childText[selector] === null || state.childText[selector] === undefined ? '' : state.childText[selector]); } });
-  }
-  if (state.className !== undefined) { el.className = String(state.className || ''); }
-  if (Array.isArray(state.addClass)) { state.addClass.forEach(function (name) { if (name) { el.classList.add(String(name)); } }); }
-  if (Array.isArray(state.removeClass)) { state.removeClass.forEach(function (name) { if (name) { el.classList.remove(String(name)); } }); }
-  if (state.style && typeof state.style === 'object') {
-    Object.keys(state.style).forEach(function (name) { el.style[name] = String(state.style[name]); });
-  }
-  if (state.disabledDescendants !== undefined) {
-    var blocked = !!state.disabledDescendants, except = Array.isArray(state.except) ? state.except : [];
-    el.querySelectorAll('button, select, input, textarea').forEach(function (control) {
-      if (except.indexOf(control.id) >= 0) { return; }
-      if (blocked) {
-        if (!control.hasAttribute('data-render-disabled-from')) { control.setAttribute('data-render-disabled-from', control.disabled ? 'true' : 'false'); }
-        control.disabled = true;
-      } else if (control.hasAttribute('data-render-disabled-from')) {
-        control.disabled = control.getAttribute('data-render-disabled-from') === 'true';
-        control.removeAttribute('data-render-disabled-from');
-      }
-    });
-  }
   return el;
 }
 

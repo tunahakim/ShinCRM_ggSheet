@@ -135,8 +135,14 @@ function fbmSyncRenderShell(status) {
   fbmSyncRenderTarget(schema.ids.nav, fbmSyncShellNavBlock().elements);
   var nav = document.getElementById(schema.ids.nav), navTrigger = document.getElementById(schema.ids.menu);
   if (fbmSyncUiValue('navOpen') === true) { PopupList.show(nav, navTrigger, { region: panel, onClose: function () { fbmSyncUiSet('navOpen', false); } }); } else { PopupList.hide(nav); }
-  fbmSyncSetTargetState(schema.ids.body, { addClass: fbmSyncShellEnabled(status) ? [] : [uiSyncClass('shell', 'disabled')], removeClass: fbmSyncShellEnabled(status) ? [uiSyncClass('shell', 'disabled')] : [] });
 }
+/** Công tắc tổng tắt thì khối màn con mang lớp mờ, vẽ cùng lượt với thân chứ không đổi lớp trên DOM. */
+function fbmSyncShellBodyLook(node, status) {
+  if (!fbmSyncShellEnabled(status)) { node.className = uiClassJoin(node.className, uiSyncClass('shell', 'disabled')); }
+  return node;
+}
+/** Mọi điều khiển trong thân vẽ khóa khi chưa có status GAS hoặc công tắc tổng tắt; công tắc nằm ở vùng đầu nên không bị khóa theo. */
+function fbmSyncShellBodyLocked(status) { return !fbmSyncStatusReady() || !!(status && status.enabled === false); }
 /** Dựng ngay màn mặc định bằng trạng thái trung tính trong lúc chờ gói mở màn của GAS; status GAS về sẽ vẽ đè qua `fbmSyncPaint`. */
 function fbmSyncRenderInitial() {
   fbmSyncDraw({ phase: 'initializing', mode: FBM_SYNC_CLIENT.mode || 'read', counts: {} });
@@ -156,10 +162,5 @@ function fbmSyncToggleMaster() {
   }).catch(function (error) {
     return fbmSyncReportError(error, 'Không đổi được công tắc đồng bộ.', 'master_switch');
   });
-}
-function fbmSyncApplyMasterDisabled(status) {
-  var ready = fbmSyncStatusReady(), disabled = !ready || !!(status && status.enabled === false);
-  var schema = FBM_SYNC_UI_SCHEMA.shell;
-  fbmSyncSetTargetState(schema.ids.body, { disabledDescendants: disabled, except: ready ? [schema.ids.master] : [] });
 }
 </script>
