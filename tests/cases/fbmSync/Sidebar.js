@@ -38,7 +38,7 @@ async function testVongDoiMoDong(so) {
 
   await hop.syncPanelToggle();
   check(so, 'Mở màn Đồng bộ FBM chỉ gọi GAS một lần và nạp đủ bốn phần của gói',
-    [openCalls, hop.FBM_SYNC_CLIENT.statusReady, hop.FBM_SYNC_CLIENT.identityDraft.userId, hop.FBM_SYNC_CLIENT.syncSettings.fbm_run.approvalThreshold, hop.FBM_SYNC_CLIENT.loginStatus.configured, hop.FBM_SYNC_CLIENT.loginPasswordMode],
+    [openCalls, hop.FBM_SYNC_CLIENT.statusReady, hop.fbmSyncIdentityBindingValues().userId, hop.FBM_SYNC_CLIENT.syncSettings.fbm_run.approvalThreshold, hop.FBM_SYNC_CLIENT.loginStatus.configured, hop.FBM_SYNC_CLIENT.loginPasswordMode],
     [['status'], true, 'u-1', 7, false, 'draft']);
   check(so, 'mo FBM dung chung header body va an info footer cua man truoc',
     [hop.screenStateIsSync(),

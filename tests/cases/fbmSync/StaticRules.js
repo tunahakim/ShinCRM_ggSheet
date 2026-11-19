@@ -143,10 +143,10 @@ const EXCEPTIONS = {
   stateReadWrite: {},
   silentError: {},
   typeofFunction: {
-    '1_ShinCRM_GAS/client/sync/fbmSync.html': 44,
-    '1_ShinCRM_GAS/client/sync/fbmSyncConfigEditor.html': 10,
+    '1_ShinCRM_GAS/client/sync/fbmSync.html': 38,
+    '1_ShinCRM_GAS/client/sync/fbmSyncConfigEditor.html': 9,
     '1_ShinCRM_GAS/client/sync/fbmSyncSettingsScreen.html': 1,
-    '1_ShinCRM_GAS/client/sync/fbmSyncShell.html': 2,
+    '1_ShinCRM_GAS/client/sync/fbmSyncShell.html': 1,
     '1_ShinCRM_GAS/client/sync/fbmSyncUiSchema.html': 1,
     '1_ShinCRM_GAS/fbm_sync/transport/EntryPoints.js': 1,
     '2_ShinCRM_Extension/background/service_worker.js': 11,

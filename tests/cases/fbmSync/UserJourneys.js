@@ -80,6 +80,7 @@ async function chay(so) {
   hop.FBM_SYNC_CLIENT.subscreen = 'account';
   hop.FBM_SYNC_CLIENT.lastStatus = statusNghi();
   hop.fbmSyncPaint(statusNghi());
+  bamNut(dom, dom.document.getElementById(hop.fbmSyncConfigActionId('connection', 'edit')));
   const accountPassword = dom.document.getElementById('fbm-login-password');
   accountPassword.value = 'mat-khau-khong-duoc-mat';
   const accountRoot = content.children[0];
@@ -87,6 +88,7 @@ async function chay(so) {
   check(so, 'snapshot GAS vá Tài khoản mà giữ nguyên form và mật khẩu bản nháp',
     [content.children[0] === accountRoot, dom.document.getElementById('fbm-login-password') === accountPassword, accountPassword.value],
     [true, true, 'mat-khau-khong-duoc-mat']);
+  hop.fbmSyncConfigCancelEdit('connection');
   bamNut(dom, dom.document.getElementById('fbm-sync-open-login-policy'));
   check(so, 'nút Cài đặt đăng nhập tự động mở đúng màn hình Cài đặt phiên',
     [hop.FBM_SYNC_CLIENT.subscreen, content.getAttribute('data-fbm-sync-screen'), !!dom.document.getElementById('fbm-sync-login-policy-card-region')],

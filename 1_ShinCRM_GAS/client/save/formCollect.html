@@ -17,21 +17,22 @@ function formCollectDateText(text, precision) {
   return precision === 'minute' ? t.slice(0, 16) : t.slice(0, 10);
 }
 
-/** Giá trị một ô, đọc theo khai của trường. */
+/** Giá trị một ô, đọc theo khai của trường. Menu chọn độc lập (thẻ FBM) giữ giá trị ở `data-value`, chữ trên nút chỉ là nhãn. */
 function formCollectValue(node, khai) {
-  var raw = node.value;
+  var raw = node.getAttribute('data-standalone-menu') === '1' ? node.getAttribute('data-value') : node.value;
   var text = raw === null || raw === undefined ? '' : String(raw);
 
   if (khai && khai.type === 'DATE') { return formCollectDateText(text, khai.precision); }
   return text;
 }
 
-/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. */
+/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. Ô thẻ FBM mang `fbm.<thẻ>.<trường>`, trường có thể nhiều đoạn. */
 function formCollectPath(node) {
   if (!node || typeof node.getAttribute !== 'function') { return null; }
   if (node.getAttribute('data-readonly') === '1') { return null; }
 
   var duong = String(node.getAttribute('data-field') || '').split('.');
+  if (duong[0] === 'fbm' && duong.length > 2) { return { entity: 'fbm', name: duong.slice(1).join('.') }; }
   if (duong.length !== 2 || !duong[0] || !duong[1]) { return null; }
 
   return { entity: duong[0], name: duong[1] };
@@ -40,6 +41,8 @@ function formCollectPath(node) {
 /**
  * Một sự kiện `input`/`change` thành một lần ghi kho. Ô vừa gõ đang có dấu lỗi thì vẽ lại form để dấu mất; còn lại không vẽ, vì màn hình đã đúng bằng kho. Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
  *
+ * Ô thẻ FBM không có trong bảng khai trường (`Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung `sync`, không vẽ lại — màn FBM tự vẽ từ kho ở lượt sau.
+ *
  * Lỗi (không có form nào mở, trường không có trong bảng khai) đi qua cửa báo lỗi thao tác: tai nghe sự kiện ném lỗi thì trình duyệt chỉ ghi console, người dùng tưởng đã gõ vào form.
  */
 function formCollectListen(e) {
@@ -47,6 +50,7 @@ function formCollectListen(e) {
   if (!duong) { return false; }
 
   try {
+    if (duong.entity === 'fbm') { screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null)); return true; }
     var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
     if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
     if (screenStateDraftSet(duong.entity + '.' + duong.name, formCollectValue(e.target, khai))) {

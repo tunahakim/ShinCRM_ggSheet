@@ -62,7 +62,6 @@ module.exports = {
   'gia-tri-o': {
     'schema/status/notices.html': 1,
     'sync/fbmSync.html': 6,
-    'sync/fbmSyncConfigEditor.html': 1,
     'ui/choiceMenu.html': 1,
     'ui/combo.html': 1,
     'ui/inputs.html': 1
@@ -73,7 +72,7 @@ module.exports = {
     'sync/fbmSync.html': 47,
     'sync/fbmSyncAuditScreen.html': 52,
     'sync/fbmSyncConfigEditor.html': 14,
-    'sync/fbmSyncSettingsScreen.html': 16,
+    'sync/fbmSyncSettingsScreen.html': 14,
     'sync/fbmSyncShell.html': 24,
     'sync/fbmSyncStatusScreen.html': 36,
     'sync/fbmSyncUiSchema.html': 106,

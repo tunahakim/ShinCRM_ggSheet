@@ -29,6 +29,28 @@ function taoBoTest() {
   return { hop, dom, calls, dialog, input, wrapper, wrapperB };
 }
 
+/** Khung đồng bộ trong kho cho các thẻ FBM: bản gốc và bản nháp nằm ở khung; các cổng của `fbmSync.html` (không nạp ở bộ này) thay bằng bản rỗng, mật khẩu đọc qua `matKhau` của bộ. */
+function khungFbm(bo, client) {
+  const hop = bo.hop;
+  bo.matKhau = '';
+  hop.screenStateReset(); hop.screenStateOpenSync();
+  hop.fbmSyncLoginPasswordTyped = () => (bo.matKhau === '********' ? '' : bo.matKhau);
+  hop.fbmSyncLoginPasswordReset = () => { bo.matKhau = ''; };
+  hop.fbmSyncSyncLoginPasswordState = () => true;
+  hop.fbmSyncIdentityBindingValues = () => Object.assign({ spreadsheetId: '', userId: '', username: '', accountName: '' }, hop.FBM_SYNC_CLIENT.identityStatus.binding);
+  hop.FBM_SYNC_CLIENT = Object.assign({ syncSettings: {}, loginStatus: {}, identityStatus: { binding: {} }, lastStatus: {} }, client);
+  hop.FBM_SYNC_SETTINGS_SCHEMA = { defaults: { approvalThreshold: 100, pollMinutes: 5, retryMinutes: 30 } };
+  hop.FBM_SYNC_UI_SCHEMA = { config: { actionIdPrefix: 'config-', actionCancel: 'cancel', actionSave: 'save', actionEdit: 'edit', tooltips: {} } };
+  hop.FBM_SYNC_CONFIG_UNSAVED_PROVIDER = null;
+  return hop;
+}
+
+/** Thẻ đang sửa có ô `path` gốc `goc` và người dùng đã gõ `nhap`. */
+function goVaoThe(hop, key, path, goc, nhap) {
+  hop.fbmSyncConfigPathSet(hop.fbmSyncConfigSnapshot(key), path, goc);
+  hop.fbmSyncConfigSetDraftValue(key, path, nhap);
+}
+
 async function testSoSanhVaLazy(so) {
   const { hop, calls } = taoBoTest();
   check(so, 'chuẩn hóa dirty coi text, số, boolean tương đương đúng nghĩa', [
@@ -173,6 +195,7 @@ async function testFormVaFbm(so) {
     read: () => ({ editing: coreEditing, dirty: coreDirty, fieldIds: [] }),
     canRun: (intent, state) => String(intent && intent.action || '') === 'saveForm' || (String(intent && intent.action || '') === 'cancelForm' && !state.dirty)
   });
+  const topThat = hop.screenStateTop;
   hop.screenStateTop = () => ({ entity: 'customer' });
   const coreActions = ['cancelForm', 'openActivityForm', 'changeCustomer', 'backView', 'reloadData', 'openSync'];
   check(so, 'form lõi chặn mọi action ngoài khi đang sửa và cho saveForm đi thẳng',
@@ -189,24 +212,23 @@ async function testFormVaFbm(so) {
   hop.unsavedChangesResolve('continue');
   coreEditing = false;
 
-  hop.FBM_SYNC_CLIENT = { configEdits: {}, syncSettings: {}, loginStatus: { public: { usernameHint: 'old-login' } }, identityStatus: { binding: {} }, identityDraft: {} };
-  hop.FBM_SYNC_UI_SCHEMA = { config: { actionIdPrefix: 'config-', actionCancel: 'cancel', actionSave: 'save', actionEdit: 'edit', tooltips: {} } };
+  // Thẻ FBM: bản gốc và bản nháp nằm trong khung đồng bộ của kho; mật khẩu nằm ngoài kho nên chỉ đọc qua cổng `fbmSyncLoginPasswordTyped`.
+  hop.screenStateTop = topThat;
+  khungFbm(bo, { loginStatus: { public: { usernameHint: 'old-login' } }, identityStatus: { binding: { spreadsheetId: 'sheet', userId: 'user', username: 'old', accountName: 'account' } } });
+  bo.matKhau = 'secret';
   hop.fbmSyncConfigBeginEdit('connection', { identity: { username: 'old' }, loginUsername: 'old-login' });
-  const state = hop.fbmSyncConfigState('connection');
-  const username = bo.dom.document.createElement('input'); username.id = 'fbm-identity-username'; username.value = 'new'; bo.dom.root.appendChild(username);
-  const password = bo.dom.document.createElement('input'); password.id = 'fbm-login-password'; password.value = 'secret'; bo.dom.root.appendChild(password);
+  hop.fbmSyncConfigSetDraftValue('connection', 'identity.username', 'new');
   const provider = hop.fbmSyncConfigUnsavedProvider(), passwordState = provider.read();
-  const passwordSnapshot = hop.fbmSyncConfigState('connection').snapshot;
   const loginDirtyState = provider.read();
   const card = bo.dom.document.createElement('div'); card.id = 'fbm-sync-connection-card-region'; bo.dom.root.appendChild(card);
   const cancel = bo.dom.document.createElement('button'); cancel.setAttribute('data-sync-config-action', 'cancel'); cancel.setAttribute('data-sync-config-key', 'connection'); card.appendChild(cancel);
   const save = bo.dom.document.createElement('button'); save.setAttribute('data-sync-config-action', 'save'); save.setAttribute('data-sync-config-key', 'connection'); card.appendChild(save);
-  check(so, 'FBM connection dirty theo từng path và không đưa password vào snapshot',
-    [passwordState.dirty, passwordState.keys, passwordSnapshot.password, passwordState.fields],
-    [true, ['connection'], undefined, ['connection.identity.username', 'connection.password']]);
-  username.value = 'old'; password.value = '********';
+  check(so, 'FBM connection dirty theo từng path trong kho, mật khẩu không vào bản gốc',
+    [passwordState.dirty, passwordState.keys, hop.fbmSyncConfigSnapshot('connection').password, passwordState.fields, Object.keys(hop.screenStateTop().draft)],
+    [true, ['connection'], undefined, ['connection.identity.username', 'connection.password'], ['fbm.connection.identity.username']]);
+  hop.fbmSyncConfigSetDraftValue('connection', 'identity.username', 'old'); bo.matKhau = '********';
   const markerCleanState = provider.read();
-  check(so, 'password marker da luu khong bi coi la thay doi unsaved',
+  check(so, 'gõ lại đúng giá trị gốc và dấu che mật khẩu đã lưu không bị coi là thay đổi unsaved',
     [markerCleanState.dirty, markerCleanState.fields],
     [false, []]);
   check(so, 'FBM chặn nút Hủy và action ngoài card nhưng cho nút Lưu cùng card',
@@ -214,25 +236,23 @@ async function testFormVaFbm(so) {
     [false, true, false]);
 
   hop.fbmSyncConfigFinishEdit('connection');
-  hop.FBM_SYNC_ACCOUNT_SCHEMA = { login: { password: { id: 'fbm-login-password' } } };
-  hop.FBM_SYNC_CLIENT.identityDraft = { spreadsheetId: 'sheet', userId: 'user', username: 'old', accountName: 'account' };
-  password.value = '';
+  check(so, 'thoát sửa: bản gốc, bản nháp của thẻ rời kho và ô mật khẩu về trắng',
+    [hop.fbmSyncConfigIsEditing('connection'), hop.screenStateTop().record, hop.screenStateTop().draft, bo.matKhau], [false, {}, {}, '']);
   const outside = bo.dom.document.createElement('button');
   const loginStarted = hop.fbmSyncConfigStartEdit('connection');
   const cleanOutsideBlocked = hop.unsavedChangesGuardFbmTarget(outside, () => {});
   check(so, 'Đang sửa dù chưa đổi giá trị vẫn chặn action ngoài card và mở modal',
-    [loginStarted, cleanOutsideBlocked, hop.UNSAVED_CHANGES.dialogOpen],
-    [true, true, true]);
+    [loginStarted, cleanOutsideBlocked, hop.UNSAVED_CHANGES.dialogOpen, hop.fbmSyncConfigSnapshot('connection').identity.userId],
+    [true, true, true, 'user']);
   hop.unsavedChangesResolve('continue');
   check(so, 'Không mở đồng thời khối thứ hai khi khối hiện tại còn đang sửa',
-    [hop.fbmSyncConfigStartEdit('accountSettings'), hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigState('connection').editing],
+    [hop.fbmSyncConfigStartEdit('accountSettings'), hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigIsEditing('connection')],
     [false, 'connection', true]);
   hop.fbmSyncConfigFinishEdit('connection');
-  username.value = 'old';
   check(so, 'Mở connection lại chỉ thành công sau khi khối cũ đã kết thúc',
-    [hop.fbmSyncConfigStartEdit('identity'), hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigState('connection').editing],
+    [hop.fbmSyncConfigStartEdit('identity'), hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigIsEditing('connection')],
     [true, 'connection', true]);
-  username.value = 'changed-again';
+  hop.fbmSyncConfigSetDraftValue('connection', 'identity.username', 'changed-again');
   let fbmPendingCalls = 0;
   const outsideDirtyPending = () => { fbmPendingCalls += 1; };
   const outsideDirtyBlocked = hop.unsavedChangesGuardFbmTarget(outside, outsideDirtyPending);
@@ -248,13 +268,14 @@ async function testFormVaFbm(so) {
   const dirtyCancelAgain = hop.unsavedChangesGuardFbmTarget(cancel, () => { fbmPendingCalls += 1; });
   hop.unsavedChangesResolve('discard');
   await new Promise((resolve) => setImmediate(resolve));
-  check(so, 'Bỏ thay đổi và tiếp tục FBM thoát edit rồi chạy action đang chờ',
-    [dirtyCancelAgain, fbmPendingCalls, hop.fbmSyncConfigState('connection').editing, hop.UNSAVED_CHANGES.provider],
-    [true, 1, false, null]);
+  check(so, 'Bỏ thay đổi và tiếp tục FBM thoát edit, bản nháp rời kho rồi chạy action đang chờ',
+    [dirtyCancelAgain, fbmPendingCalls, hop.fbmSyncConfigIsEditing('connection'), hop.screenStateTop().draft, hop.UNSAVED_CHANGES.provider],
+    [true, 1, false, {}, null]);
   const blockedStart = hop.fbmSyncConfigStartEdit('login');
   check(so, 'Alias login mở connection thành công sau khi surface cũ đã bỏ thay đổi',
-    [blockedStart, hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigState('connection').editing],
+    [blockedStart, hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigIsEditing('connection')],
     [true, 'connection', true]);
+  hop.screenStateReset();
 }
 
 function testCoreDraftProvider(so) {
@@ -372,18 +393,15 @@ function testCoordinatorFailureMatrix(so) {
 }
 
 function testFbmAdapterUseCaseMatrix(so) {
-  const bo = taoBoTest(), hop = bo.hop;
-  hop.FBM_SYNC_CLIENT = { configEdits: {}, syncSettings: goiCaiDat(), loginStatus: {}, identityStatus: { binding: {} }, lastStatus: {} };
-  hop.FBM_SYNC_SETTINGS_SCHEMA = { defaults: { approvalThreshold: 100, pollMinutes: 5, retryMinutes: 30 } };
-  hop.FBM_SYNC_UI_SCHEMA = { config: { actionIdPrefix: 'config-', actionCancel: 'cancel', actionSave: 'save', actionEdit: 'edit', tooltips: {} } };
+  const bo = taoBoTest(), hop = khungFbm(bo, { syncSettings: goiCaiDat() });
   const keys = ['connection', 'accountSettings', 'module', 'relay', 'extension', 'background', 'loginPolicy'];
   const started = keys.map((key) => { const result = hop.fbmSyncConfigStartEdit(key); hop.fbmSyncConfigFinishEdit(key); return result; });
   check(so, 'mọi edit surface FBM đều có thể mở qua cùng một editor', started, keys.map(() => true));
   const connection = hop.fbmSyncConfigStartEdit('identity');
   const secondAliasBlocked = hop.fbmSyncConfigStartEdit('login');
   check(so, 'identity và login cũ cùng trỏ về connection, không tạo hai surface song song',
-    [connection, secondAliasBlocked, hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigState('connection') === hop.fbmSyncConfigState('identity')],
-    [true, false, 'connection', true]);
+    [connection, secondAliasBlocked, hop.fbmSyncConfigEditingKey(), hop.fbmSyncConfigIsEditing('identity'), Object.keys(hop.screenStateTop().record)],
+    [true, false, 'connection', true, ['connection']]);
 
   const provider = hop.fbmSyncConfigUnsavedProvider(), state = { editing: true, editingKey: 'connection', dirty: false };
   const card = bo.dom.document.createElement('div'); card.id = 'fbm-sync-connection-card-region'; bo.dom.root.appendChild(card);
@@ -402,13 +420,7 @@ function testFbmAdapterUseCaseMatrix(so) {
 }
 
 async function testAllFbmSurfaceActionMatrix(so) {
-  const bo = taoBoTest(), hop = bo.hop;
-  hop.FBM_SYNC_CLIENT = {
-    configEdits: {}, syncSettings: goiCaiDat(), loginStatus: {}, identityStatus: { binding: {} }, lastStatus: {}
-  };
-  hop.FBM_SYNC_SETTINGS_SCHEMA = { defaults: { approvalThreshold: 100, pollMinutes: 5, retryMinutes: 30 } };
-  hop.FBM_SYNC_UI_SCHEMA = { config: { actionIdPrefix: 'config-', actionCancel: 'cancel', actionSave: 'save', actionEdit: 'edit', tooltips: {} } };
-  hop.FBM_SYNC_CONFIG_UNSAVED_PROVIDER = null;
+  const bo = taoBoTest(), hop = khungFbm(bo, { syncSettings: goiCaiDat() });
   const keys = ['connection', 'accountSettings', 'module', 'relay', 'extension', 'background', 'loginPolicy'];
   const provider = hop.fbmSyncConfigUnsavedProvider();
   const outside = bo.dom.document.createElement('button'); bo.dom.root.appendChild(outside);
@@ -458,13 +470,8 @@ async function testAllFbmSurfaceActionMatrix(so) {
     hop.fbmSyncConfigStartEdit(key);
     const map = hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {}, path = Object.keys(map)[0];
     if (path) {
-      const field = bo.dom.document.createElement('input'); field.id = map[path]; field.value = 'save-value'; bo.dom.root.appendChild(field);
-      const state = hop.fbmSyncConfigState(key); state.snapshot = {}; state.draft = {};
-      const parts = path.split('.'); let snapshot = state.snapshot, draft = state.draft;
-      parts.forEach((part, index) => {
-        if (index === parts.length - 1) { snapshot[part] = 'save-original'; draft[part] = 'save-value'; return; }
-        snapshot[part] = {}; draft[part] = {}; snapshot = snapshot[part]; draft = draft[part];
-      });
+      const field = bo.dom.document.createElement('input'); field.id = map[path]; bo.dom.root.appendChild(field);
+      goVaoThe(hop, key, path, 'save-original', 'save-value');
     }
     let pendingCalls = 0;
     const blocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: outside }, () => { pendingCalls += 1; });
@@ -486,14 +493,8 @@ async function testAllFbmSurfaceActionMatrix(so) {
     const fieldId = hop.FBM_SYNC_CONFIG_UNSAVED_FIELDS[key][path];
     // Id trên trang là duy nhất: ô thật của card (nếu đang vẽ) nhường chỗ cho ô thử.
     const cu = bo.dom.document.getElementById(fieldId); if (cu) { cu.remove(); }
-    const field = bo.dom.document.createElement('input'); field.id = fieldId; field.value = 'changed'; bo.dom.root.appendChild(field);
-    const state = hop.fbmSyncConfigState(key);
-    state.snapshot = {}; state.draft = {};
-    const parts = path.split('.'); let snapshot = state.snapshot, draft = state.draft;
-    parts.forEach((part, index) => {
-      if (index === parts.length - 1) { snapshot[part] = 'original'; draft[part] = 'changed'; return; }
-      snapshot[part] = {}; draft[part] = {}; snapshot = snapshot[part]; draft = draft[part];
-    });
+    const field = bo.dom.document.createElement('input'); field.id = fieldId; bo.dom.root.appendChild(field);
+    goVaoThe(hop, key, path, 'original', 'changed');
     const dirtyState = provider.read();
     const blocked = hop.unsavedChangesGuardTransition({ source: 'fbm', target: outside }, () => {});
     dirtyResults.push({ key, blocked, dirty: dirtyState.dirty, highlighted: field.getAttribute('data-unsaved-changed') === '1' && hop.UNSAVED_CHANGES.dialogOpen });
@@ -516,11 +517,10 @@ async function testAllFbmSurfaceActionMatrix(so) {
 }
 
 async function testProviderSaveResultMatrix(so) {
-  const bo = taoBoTest(), hop = bo.hop;
-  hop.FBM_SYNC_CLIENT = { configEdits: { connection: { editing: true, snapshot: { identity: {}, loginUsername: '' }, draft: { identity: {}, loginUsername: '' } } }, syncSettings: {}, loginStatus: {}, identityStatus: { binding: {} } };
-  hop.FBM_SYNC_CONFIG_UNSAVED_PROVIDER = null;
+  const bo = taoBoTest(), hop = khungFbm(bo, {});
+  hop.fbmSyncConfigBeginEdit('connection', { identity: {}, loginUsername: '' });
+  bo.matKhau = 'secret';
   hop.fbmSyncSaveConnection = () => Promise.resolve({ ok: false, message: 'CONNECTION_SAVE_FAIL' });
-  const password = bo.dom.document.createElement('input'); password.id = 'fbm-login-password'; password.value = 'secret'; bo.dom.root.appendChild(password);
   const outside = bo.dom.document.createElement('button');
   let pendingCalls = 0;
   const blocked = hop.unsavedChangesGuardFbmTarget(outside, () => { pendingCalls += 1; });
@@ -558,9 +558,8 @@ function testHopDongTichHop(so) {
   ], [true, true, true]);
   check(so, 'editor có mapping dirty cho đủ surface và giữ password ngoài snapshot', [
     ['connection:', 'accountSettings:', 'module:', 'relay:', 'extension:', 'background:', 'loginPolicy:'].every((key) => editor.indexOf(key) >= 0),
-    editor.indexOf("path === 'password'") >= 0,
-    editor.indexOf('state.snapshot = fbmSyncConfigClone(draft)') >= 0
-  ], [true, true, true]);
+    editor.indexOf("path === 'password'") >= 0
+  ], [true, true]);
   check(so, 'editor chỉ cho một khối ở chế độ sửa và nút sửa login đi qua cổng chung', [
     editor.indexOf('function fbmSyncConfigEditingKey()') >= 0,
     editor.indexOf('if (activeKey && activeKey !== key) { return false; }') >= 0,

@@ -68,37 +68,44 @@ function fbmSyncConfigClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
-function fbmSyncConfigState(key) {
-  key = fbmSyncConfigCanonicalKey(key);
-  FBM_SYNC_CLIENT.configEdits = FBM_SYNC_CLIENT.configEdits || {};
-  var state = FBM_SYNC_CLIENT.configEdits[key];
-  if (!state) {
-    state = { editing: false, snapshot: null, draft: null, needsRender: false };
-    FBM_SYNC_CLIENT.configEdits[key] = state;
-  }
-  return state;
-}
+/**
+ * Thẻ đang sửa sống trong khung `sync` của kho: bản gốc lúc bấm sửa ở `record[thẻ]`, ô người dùng đã chạm ở `draft['fbm.<thẻ>.<trường>']` (bộ nghe chung `formCollectListen` ghi theo `data-field` của ô). Màn FBM đóng là khung mất, nháp mất theo; không có bản nháp thứ hai trong `FBM_SYNC_CLIENT`.
+ */
+function fbmSyncConfigFrame() { return screenStateIsSync() ? screenStateTop() : null; }
+
+/** Đường `data-field` của một ô thẻ, cũng là khóa của nó trong bản nháp. */
+function fbmSyncConfigFieldPath(key, path) { return 'fbm.' + fbmSyncConfigCanonicalKey(key) + '.' + path; }
 
 function fbmSyncConfigIsEditing(key) {
-  key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key);
-  if (state.editing === true) { return true; }
-  return false;
+  var frame = fbmSyncConfigFrame();
+  return !!frame && Object.prototype.hasOwnProperty.call(frame.record, fbmSyncConfigCanonicalKey(key));
 }
 
 function fbmSyncConfigEditingKey() {
-  var active = null;
-  FBM_SYNC_CONFIG_KEYS.some(function (key) {
-    if (fbmSyncConfigState(key).editing === true) { active = key; return true; }
-    return false;
-  });
-  return active;
+  return FBM_SYNC_CONFIG_KEYS.filter(fbmSyncConfigIsEditing)[0] || null;
 }
 
+function fbmSyncConfigPathSet(target, path, value) {
+  var parts = String(path).split('.');
+  for (var i = 0; i < parts.length - 1; i += 1) {
+    if (!target[parts[i]] || typeof target[parts[i]] !== 'object') { target[parts[i]] = {}; }
+    target = target[parts[i]];
+  }
+  target[parts[parts.length - 1]] = value;
+}
+
+/** Bản gốc của thẻ đang sửa, `null` khi thẻ không sửa. */
+function fbmSyncConfigSnapshot(key) {
+  return fbmSyncConfigIsEditing(key) ? fbmSyncConfigFrame().record[fbmSyncConfigCanonicalKey(key)] : null;
+}
+
+/** Bản nháp của thẻ: bản gốc đè các ô đã chạm. Thẻ không sửa thì trả `fallback`. */
 function fbmSyncConfigDraft(key, fallback) {
   key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key);
-  return state.editing && state.draft !== null && state.draft !== undefined ? state.draft : fallback;
+  if (!fbmSyncConfigIsEditing(key)) { return fallback; }
+  var draft = fbmSyncConfigClone(fbmSyncConfigSnapshot(key)) || {}, touched = screenStateDraftScope(fbmSyncConfigFrame(), 'fbm.' + key);
+  Object.keys(touched).forEach(function (path) { fbmSyncConfigPathSet(draft, path, touched[path]); });
+  return draft;
 }
 
 function fbmSyncConfigSchema() { return FBM_SYNC_UI_SCHEMA.config; }
@@ -106,8 +113,8 @@ function fbmSyncConfigActionId(key, action) { return fbmSyncConfigSchema().actio
 
 function fbmSyncConfigTitleActions(key) {
   key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key), editing = fbmSyncConfigIsEditing(key), actions = [];
-  if (editing && state.editing) {
+  var editing = fbmSyncConfigIsEditing(key), actions = [];
+  if (editing) {
     var schema = fbmSyncConfigSchema();
     actions.push(Icon({ id: fbmSyncConfigActionId(key, schema.actionCancel), icon: 'close', className: uiResolveActionClass('cancel', 'icon'), tooltip: schema.tooltips.cancel, data: { 'sync-config-action': schema.actionCancel, 'sync-config-key': key } }));
     actions.push(Icon({ id: fbmSyncConfigActionId(key, schema.actionSave), icon: 'check', className: uiResolveActionClass('save', 'icon'), tooltip: schema.tooltips.save, data: { 'sync-config-action': schema.actionSave, 'sync-config-key': key } }));
@@ -136,48 +143,29 @@ function fbmSyncConfigButtonRow(key, labels, options) {
   return Row({ className: uiSyncClass('config', 'actionRow'), elements: [fbmSyncConfigButton(key, labels, options)] });
 }
 
-function fbmSyncConfigBeginEdit(key, draft) {
+/** Vào chế độ sửa: bản gốc vào kho. Mỗi lúc chỉ một thẻ sửa. */
+function fbmSyncConfigBeginEdit(key, snapshot) {
   key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key);
-  if (state.editing) { return false; }
-  var activeKey = fbmSyncConfigEditingKey();
-  if (activeKey && activeKey !== key) { return false; }
-  state.snapshot = fbmSyncConfigClone(draft);
-  state.draft = fbmSyncConfigClone(draft);
-  state.editing = true;
-  state.needsRender = true;
+  if (!fbmSyncConfigFrame() || fbmSyncConfigEditingKey()) { return false; }
+  screenStateRecordSet(key, fbmSyncConfigClone(snapshot));
   return true;
 }
 
+/** Thoát chế độ sửa: bản gốc, bản nháp và lỗi ô của thẻ rời kho cùng lúc. Thẻ kết nối còn ô mật khẩu ngoài kho nên xóa riêng. */
 function fbmSyncConfigFinishEdit(key) {
   key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key);
-  state.editing = false;
-  state.needsRender = false;
-  state.snapshot = null;
-  state.draft = null;
-  if (key === 'connection') {
-    FBM_SYNC_CLIENT.loginDraft = { username: '' };
-    FBM_SYNC_CLIENT.loginPasswordMode = 'saved';
-    FBM_SYNC_CLIENT.loginPasswordFocused = false;
-    var passwordId = typeof FBM_SYNC_ACCOUNT_SCHEMA !== 'undefined' && FBM_SYNC_ACCOUNT_SCHEMA.login && FBM_SYNC_ACCOUNT_SCHEMA.login.password ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.id : 'fbm-login-password';
-    var password = document.getElementById(passwordId);
-    if (password) { password.value = ''; }
-  }
+  if (fbmSyncConfigIsEditing(key)) { screenStateRecordDrop(key, 'fbm.' + key); }
+  if (key === 'connection') { fbmSyncLoginPasswordReset('saved'); }
   return true;
 }
 
 function fbmSyncConfigCancelEdit(key, skipRender) {
   key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key), snapshot = fbmSyncConfigClone(state.snapshot);
-  if (!state.editing) { return false; }
-  if (key === 'connection' && snapshot) {
-    FBM_SYNC_CLIENT.identityDraft = fbmSyncConfigClone(snapshot.identity || snapshot);
-    FBM_SYNC_CLIENT.loginDraft = { username: String(snapshot.loginUsername || '') };
+  if (!fbmSyncConfigIsEditing(key)) { return false; }
+  if (key === 'connection') {
     FBM_SYNC_CLIENT.identityInvalid = {};
     FBM_SYNC_CLIENT.identityAction = '';
-  } else if (key === 'accountSettings' && snapshot) {
-    FBM_SYNC_CLIENT.accountSettingsDraft = fbmSyncConfigClone(snapshot);
+  } else if (key === 'accountSettings') {
     FBM_SYNC_CLIENT.accountSettingsInvalid = {};
   }
   fbmSyncConfigFinishEdit(key);
@@ -186,11 +174,7 @@ function fbmSyncConfigCancelEdit(key, skipRender) {
 }
 
 function fbmSyncConfigDraftValue(key, path, fallback) {
-  key = fbmSyncConfigCanonicalKey(key);
-  var source = fbmSyncConfigDraft(key, null);
-  if (!source || typeof source !== 'object') { return fallback; }
-  var value = source;
-  String(path || '').split('.').forEach(function (part) { if (value !== null && value !== undefined) { value = value[part]; } });
+  var value = fbmSyncConfigPathGet(fbmSyncConfigDraft(key, null), path);
   return value === undefined || value === null ? fallback : value;
 }
 
@@ -237,17 +221,10 @@ function fbmSyncConnectionUsernamesDiffer(binding, login) {
   return fbmSyncUsernameComparable(left) && fbmSyncUsernameComparable(right) && left !== right;
 }
 
+/** Ghi một giá trị không đến từ ô gõ (công tắc, dữ liệu dò được) vào bản nháp của thẻ đang sửa; thẻ không sửa thì bỏ qua. */
 function fbmSyncConfigSetDraftValue(key, path, value) {
-  key = fbmSyncConfigCanonicalKey(key);
-  var state = fbmSyncConfigState(key);
-  if (!state.editing) { return false; }
-  var parts = String(path || '').split('.'), target = state.draft;
-  if (!target || typeof target !== 'object') { target = state.draft = {}; }
-  for (var i = 0; i < parts.length - 1; i += 1) {
-    if (!target[parts[i]] || typeof target[parts[i]] !== 'object') { target[parts[i]] = {}; }
-    target = target[parts[i]];
-  }
-  target[parts[parts.length - 1]] = value;
+  if (!fbmSyncConfigIsEditing(key)) { return false; }
+  screenStateDraftSet(fbmSyncConfigFieldPath(key, path), value);
   return true;
 }
 
@@ -259,16 +236,10 @@ function fbmSyncConfigStartEdit(key) {
   if (fbmSyncConfigSectionCorrupt(key)) { return false; }
   var draft;
   if (key === 'connection') {
-    var binding = FBM_SYNC_CLIENT.identityStatus && FBM_SYNC_CLIENT.identityStatus.binding || {};
-    draft = { identity: { spreadsheetId: String((FBM_SYNC_CLIENT.identityDraft || {}).spreadsheetId || binding.spreadsheetId || ''), userId: String((FBM_SYNC_CLIENT.identityDraft || {}).userId || binding.userId || ''), username: String((FBM_SYNC_CLIENT.identityDraft || {}).username || binding.username || ''), accountName: String((FBM_SYNC_CLIENT.identityDraft || {}).accountName || binding.accountName || '') }, loginUsername: fbmSyncSavedUsernameUnavailable() ? '' : String(fbmSyncLoginUsernameValue(login) || '') };
-    FBM_SYNC_CLIENT.identityDraft = fbmSyncConfigClone(draft.identity);
-    FBM_SYNC_CLIENT.loginDraft = { username: draft.loginUsername };
-    FBM_SYNC_CLIENT.loginPasswordMode = login.configured === true ? 'saved' : 'draft';
-    FBM_SYNC_CLIENT.loginPasswordFocused = false;
+    draft = { identity: fbmSyncIdentityBindingValues(), loginUsername: fbmSyncSavedUsernameUnavailable() ? '' : String(fbmSyncLoginUsernameValue(login) || '') };
   } else if (key === 'accountSettings') {
     var account = fbmSyncSettingsSection('fbm_account') || {};
     draft = { customerPrefix: String(account.customerPrefix || ''), customerCodeLength: String(account.customerCodeLength || '') };
-    FBM_SYNC_CLIENT.accountSettingsDraft = fbmSyncConfigClone(draft);
   } else if (key === 'module') {
     draft = fbmSyncModuleValues();
   } else if (key === 'relay') {
@@ -281,7 +252,10 @@ function fbmSyncConfigStartEdit(key) {
   } else if (key === 'loginPolicy') {
     draft = fbmSyncConfigClone(fbmSyncSettingsSection('fbm_login_policy') || {});
   } else { return false; }
-  return fbmSyncConfigBeginEdit(key, draft);
+  if (!fbmSyncConfigBeginEdit(key, draft)) { return false; }
+  // Ô mật khẩu ngoài kho: bộ vẽ không đặt giá trị cho nó, nên vào sửa thì xóa chữ hiển thị lúc xem rồi đặt dấu che theo username.
+  if (key === 'connection') { fbmSyncLoginPasswordReset(login.configured === true ? 'saved' : 'draft'); fbmSyncSyncLoginPasswordState(); }
+  return true;
 }
 
 function fbmSyncConfigSave(key, target) {
@@ -329,12 +303,12 @@ function fbmSyncConfigFieldIds(key) {
   return Object.keys(map).map(function (field) { return map[field]; });
 }
 
-/** Đọc các ô của một card thành `patches` gửi GAS: nguyên chuỗi người dùng gõ, boolean cho công tắc; ô không còn trên màn thì lấy bản nháp. */
+/** Bản nháp của một card thành `patches` gửi GAS: boolean cho công tắc, còn lại là chuỗi (ô chưa chạm cũng gửi dạng chuỗi như ô đã gõ). */
 function fbmSyncConfigPatches(key) {
-  var map = FBM_SYNC_CONFIG_UNSAVED_FIELDS[key], patches = {};
+  var map = FBM_SYNC_CONFIG_UNSAVED_FIELDS[key], patches = {}, draft = fbmSyncConfigDraft(key, {});
   Object.keys(map).forEach(function (field) {
-    var value = fbmSyncConfigUnsavedControlValue(map[field]);
-    if (value === undefined) { value = fbmSyncConfigDraftValue(key, field, ''); }
+    var value = fbmSyncConfigPathGet(draft, field);
+    if (typeof value !== 'boolean') { value = value === undefined || value === null ? '' : String(value); }
     var section = fbmSyncConfigFieldSection(key, field);
     patches[section] = patches[section] || {};
     patches[section][field] = value;
@@ -348,25 +322,13 @@ function fbmSyncConfigPathGet(value, path) {
   return result;
 }
 
-function fbmSyncConfigUnsavedControlValue(id) {
-  var control = document.getElementById(id);
-  if (!control) { return undefined; }
-  if (control.hasAttribute('aria-pressed')) { return control.getAttribute('aria-pressed') === 'true'; }
-  if (control.getAttribute('data-standalone-menu') === '1' || control.getAttribute('data-standalone-select') === '1') { return control.getAttribute('data-value') || control.value || ''; }
-  return control.value === undefined || control.value === null ? '' : String(control.value);
-}
-
 function fbmSyncConfigUnsavedRead() {
   var keys = [], fields = [], fieldIds = [], fieldsByKey = {}, editingKey = fbmSyncConfigEditingKey();
   FBM_SYNC_CONFIG_KEYS.forEach(function (key) {
-    var state = fbmSyncConfigState(key), map = FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {};
-    if (!state.editing || state.snapshot === null || state.snapshot === undefined) { return; }
+    var snapshot = fbmSyncConfigSnapshot(key), draft = fbmSyncConfigDraft(key, null), map = FBM_SYNC_CONFIG_UNSAVED_FIELDS[key] || {};
+    if (snapshot === null || snapshot === undefined) { return; }
     Object.keys(map).forEach(function (path) {
-      var current = fbmSyncConfigUnsavedControlValue(map[path]);
-      if (current === undefined) { current = fbmSyncConfigPathGet(state.draft, path); }
-      var baseline = fbmSyncConfigPathGet(state.snapshot, path);
-      var isPassword = key === 'connection' && path === 'password', passwordMarker = isPassword && typeof FBM_SYNC_ACCOUNT_SCHEMA !== 'undefined' && FBM_SYNC_ACCOUNT_SCHEMA.login && FBM_SYNC_ACCOUNT_SCHEMA.login.password ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue : '********';
-      var changed = isPassword ? (String(current || '') !== '' && String(current || '') !== passwordMarker) : (typeof unsavedChangesEqual === 'function' ? !unsavedChangesEqual(current, baseline) : String(current === undefined || current === null ? '' : current).trim() !== String(baseline === undefined || baseline === null ? '' : baseline).trim());
+      var changed = key === 'connection' && path === 'password' ? fbmSyncLoginPasswordTyped() !== '' : !unsavedChangesEqual(fbmSyncConfigPathGet(draft, path), fbmSyncConfigPathGet(snapshot, path));
       if (!changed) { return; }
       if (!fieldsByKey[key]) { fieldsByKey[key] = []; }
       fieldsByKey[key].push(path);

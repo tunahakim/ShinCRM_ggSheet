@@ -8,8 +8,12 @@ async function chay(so) {
   section('FBM sync — Sidebar: lưu kết nối tài khoản');
   const { hop, dom } = taoBoTest();
   const calls = [], logs = [], notices = [], errors = [];
-  hop.FBM_SYNC_CLIENT.identityDraft = { spreadsheetId: 'sheet-a', userId: 'user-a', username: 'USERA', accountName: 'Tai khoan A' };
-  hop.FBM_SYNC_CLIENT.identityStatus = { status: 'BOUND', binding: Object.assign({}, hop.FBM_SYNC_CLIENT.identityDraft) };
+  const lienKet = { spreadsheetId: 'sheet-a', userId: 'user-a', username: 'USERA', accountName: 'Tai khoan A' };
+  hop.FBM_SYNC_CLIENT.identityStatus = { status: 'BOUND', binding: Object.assign({}, lienKet) };
+  // Thẻ kết nối đang sửa: chữ gõ nằm trong khung sync của kho (bộ nghe chung ghi theo data-field), chỉ mật khẩu nằm ở ô.
+  hop.screenStateOpenSync();
+  hop.fbmSyncConfigBeginEdit('connection', { identity: Object.assign({}, lienKet), loginUsername: '' });
+  const nhap = (path, value) => hop.fbmSyncConfigSetDraftValue('connection', path, value);
   hop.FBM_SYNC_CLIENT.loginStatus = { enabled: true };
   hop.FBM_SYNC_CLIENT.subscreen = 'account';
   hop.fbmSyncSetAccountNotice = (area, level, message) => { notices.push({ area, level, message }); };
@@ -18,27 +22,24 @@ async function chay(so) {
   hop.fbmSyncPaint = () => {};
   hop.fbmSyncStatusOnce = () => Promise.resolve({ phase: 'idle' });
   hop.fbmSyncConfigFinishEdit = () => {};
-  hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name, payload) => { if (name === 'client_error') { logs.push({ name, payload }); return Promise.resolve({ ok: true }); } calls.push({ name, payload }); return Promise.resolve({ ok: true, binding: hop.FBM_SYNC_CLIENT.identityDraft, identityStatus: hop.FBM_SYNC_CLIENT.identityStatus, login: hop.FBM_SYNC_CLIENT.loginStatus }); };
+  hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name, payload) => { if (name === 'client_error') { logs.push({ name, payload }); return Promise.resolve({ ok: true }); } calls.push({ name, payload }); return Promise.resolve({ ok: true, binding: lienKet, identityStatus: hop.FBM_SYNC_CLIENT.identityStatus, login: hop.FBM_SYNC_CLIENT.loginStatus }); };
   const add = (id, value) => { const input = dom.document.createElement('input'); input.id = id; input.value = value; dom.root.appendChild(input); return input; };
-  const spreadsheet = add('fbm-identity-spreadsheet', 'sheet-a');
-  add('fbm-identity-user', 'user-a'); add('fbm-identity-username', 'USERA'); add('fbm-identity-account', 'Tai khoan A');
-  const username = add('fbm-login-username', '');
   const password = add('fbm-login-password', '');
   const button = dom.document.createElement('button');
 
-  spreadsheet.value = 'sheet-a'; dom.document.getElementById('fbm-identity-user').value = '';
+  nhap('identity.spreadsheetId', 'sheet-a'); nhap('identity.userId', '');
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client chặn identity thiếu trường trước khi gọi GAS, chỉ hiện ở card, không ghi Log',
     [calls.length, button.disabled, notices[0] && notices[0].area, logs.length, errors.length],
     [0, false, 'identity', 0, 0]);
 
-  dom.document.getElementById('fbm-identity-user').value = 'user-a'; username.value = 'USERA'; password.value = '';
+  nhap('identity.userId', 'user-a'); nhap('loginUsername', 'USERA'); password.value = '';
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client chặn username không đi cùng password',
     [calls.length, button.disabled, notices[1] && notices[1].area],
     [0, false, 'login']);
 
-  password.value = 'secret'; username.value = 'USERB';
+  password.value = 'secret'; nhap('loginUsername', 'USERB');
   hop.uiDecisionOpen = () => Promise.resolve(false);
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client hiện popup và cho hủy khi credential lệch username liên kết',
@@ -52,33 +53,32 @@ async function chay(so) {
     [calls.length, button.disabled, password.value, notices.some((item) => String(item.message).indexOf('ENCRYPT_FAIL') >= 0)],
     [0, false, 'secret', true]);
 
-  password.value = ''; username.value = '';
+  password.value = ''; nhap('loginUsername', '');
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client lưu identity không credential: chỉ gửi nội dung form, không gửi kiểu lưu (GAS quyết giữ hay xóa)',
     [calls.length, calls[0] && calls[0].name, calls[0] && JSON.stringify(calls[0].payload.credential), button.disabled],
     [1, 'save_credential', '{"username":""}', false]);
 
-  username.value = 'USERA'; password.value = 'secret';
+  nhap('loginUsername', 'USERA'); password.value = 'secret';
   hop.fbmSyncEncryptCredentials = () => Promise.resolve({ credentialRef: 'cred-client-123', envelope: { version: 1, alg: 'AES-GCM', iv: '123456789012', ciphertext: 'ciphertext-long-enough' }, public: { usernameHint: 'USERA' } });
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client gửi credential đã mã hóa đúng payload và xóa password sau save',
     [calls.length, calls[1] && 'mode' in calls[1].payload.credential, calls[1] && calls[1].payload.credential.credentialRef, calls[1] && calls[1].payload.credential.username, password.value],
     [2, false, 'cred-client-123', 'USERA', '']);
   hop.FBM_SYNC_CLIENT.loginStatus = { enabled: true, configured: true, credentialRef: 'cred-client-123', public: { usernameHint: 'USERB' } };
-  username.value = 'USERB'; password.value = '';
+  nhap('loginUsername', 'USERB'); password.value = '';
   await hop.fbmSyncSaveConnection(button);
   hop.FBM_SYNC_CLIENT.loginStatus = { enabled: true, configured: true, credentialRef: 'cred-marker-123', public: { usernameHint: 'USERA' } };
-  username.value = 'USERA'; password.value = '********';
-  hop.FBM_SYNC_CLIENT.configEdits = { connection: { editing: true, snapshot: {}, draft: {} } };
-  hop.FBM_SYNC_CLIENT.loginDraft.username = 'USERA';
+  nhap('loginUsername', 'USERA'); password.value = '********';
+  nhap('loginUsername', 'USERA');
   hop.fbmSyncLoginPasswordEnterDraft(password);
   const passwordAfterFocus = password.value;
   hop.fbmSyncBlurLoginPassword(password);
   const passwordAfterBlur = password.value;
-  hop.FBM_SYNC_CLIENT.loginDraft.username = 'OTHER';
+  nhap('loginUsername', 'OTHER');
   hop.fbmSyncSyncLoginPasswordState();
   const passwordAfterUsernameChange = password.value;
-  hop.FBM_SYNC_CLIENT.loginDraft.username = 'USERA';
+  nhap('loginUsername', 'USERA');
   hop.fbmSyncSyncLoginPasswordState();
   check(so, 'password marker focus blur va username realtime dung state machine',
     [passwordAfterFocus, passwordAfterBlur, passwordAfterUsernameChange, password.value],
@@ -90,7 +90,7 @@ async function chay(so) {
     [calls.length, calls[3] && JSON.stringify(calls[3].payload.credential), encryptedMarker],
     [4, '{"username":"USERA"}', false]);
   hop.FBM_SYNC_CLIENT.lastStatus = { usernameDisplay: { text: '', unavailable: true } };
-  username.value = ''; password.value = '';
+  nhap('loginUsername', ''); password.value = '';
   await hop.fbmSyncSaveConnection(button);
   check(so, 'GAS báo username đã lưu không đọc được (usernameDisplay.unavailable) thì chặn lưu/xóa âm thầm',
     [calls.length, notices[notices.length - 1] && notices[notices.length - 1].area, notices[notices.length - 1] && notices[notices.length - 1].level],

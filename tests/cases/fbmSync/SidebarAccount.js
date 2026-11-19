@@ -48,7 +48,6 @@ async function testLayNhanDien(so) {
   const chay = async (value) => {
     const { hop } = taoBo();
     hop.fbmSyncDrive = (command, payload) => Promise.resolve(value);
-    hop.FBM_SYNC_CLIENT.identityDraft = { spreadsheetId: '', userId: '', username: '', accountName: '' };
     hop.fbmSyncCommand = () => Promise.resolve({ ok: true });
     const ket = await hop.fbmSyncAutoFill();
     return { ket, hop };
@@ -69,13 +68,14 @@ async function testLayNhanDien(so) {
 
   // Bản nháp từ lượt lấy nhận diện: điền ô còn trống, chỉ một lần cho cùng bộ giá trị, không điền khi người dùng không vừa bấm lấy nhận diện.
   const { hop } = taoBo();
-  hop.FBM_SYNC_CLIENT.identityDraft = { spreadsheetId: '', userId: '', username: '', accountName: '' };
+  if (!hop.screenStateIsSync()) { hop.screenStateOpenSync(); }
+  hop.fbmSyncConfigBeginEdit('connection', { identity: { spreadsheetId: '', userId: '', username: '', accountName: '' }, loginUsername: '' });
   const status = statusGas({ phase: 'done', metadata: { identityProbe: probe } });
   const khongBam = hop.fbmSyncApplyIdentityProbeDraft(status);
   hop.FBM_SYNC_CLIENT.identityLastAction = 'probe';
   const lanDau = hop.fbmSyncApplyIdentityProbeDraft(status), lanHai = hop.fbmSyncApplyIdentityProbeDraft(status);
-  check(so, 'bản nháp nhận diện: không điền khi người dùng chưa bấm lấy nhận diện; điền đúng một lần cho cùng bộ giá trị',
-    [khongBam, lanDau, lanHai, hop.FBM_SYNC_CLIENT.identityDraft],
+  check(so, 'bản nháp nhận diện vào kho của thẻ kết nối đang sửa: không điền khi người dùng chưa bấm lấy nhận diện; điền đúng một lần cho cùng bộ giá trị',
+    [khongBam, lanDau, lanHai, hop.fbmSyncConfigDraft('connection', null).identity],
     [false, true, false, probe]);
 }
 

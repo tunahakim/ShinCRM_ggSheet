@@ -172,7 +172,6 @@ function fbmSyncRenderInitial() {
 }
 function fbmSyncSetScreen(screenId) {
   var ids = FBM_SYNC_UI_SCHEMA.screens.map(function (item) { return item.id; });
-  if (typeof fbmSyncCaptureAccountDraft === 'function') { fbmSyncCaptureAccountDraft(); }
   FBM_SYNC_CLIENT.subscreen = ids.indexOf(screenId) >= 0 ? screenId : 'run';
   if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncPaint(FBM_SYNC_CLIENT.lastStatus); }
 }

@@ -15,7 +15,6 @@ var SCREEN_VIEW = 'view';
 var SCREEN_SYNC = 'sync';
 
 /** `formStack` giữ **mọi** form đang mở, đỉnh là form đang hiện. Nhờ vậy bản ghi gốc của form đang gõ có chỗ ở, và lúc đóng form lồng thì bỏ đỉnh đi là đỉnh mới thành form cần vẽ lại. `screen` vẫn là một trường thật chứ không suy ra từ đỉnh ngăn xếp, vì tài liệu khai nó là một trong ba thứ của trạng thái — push và pop có nhiệm vụ giữ hai bên khớp nhau. */
-
 var ScreenState = {
   currentCustomerId: '',
   screen: SCREEN_VIEW,
@@ -54,17 +53,10 @@ function screenStateTop() {
 
 /** Đẩy một khung vào ngăn xếp. Hai cửa mở form dưới đây chỉ khác nhau ở hai thứ, nên phần kiểm tên và chuyển màn nằm chung ở đây. */
 function screenStatePushForm(man, entity, record, carried, themMoi) {
-  if (SCREEN_NAMES.indexOf(man) === -1) {
-    throw new Error('Không có màn "' + man + '". Các màn: ' + SCREEN_NAMES.join(', ') + '.');
-  }
-  if (man === SCREEN_VIEW) {
-    throw new Error('`view` không phải form nên không đẩy vào ngăn xếp được. Muốn về màn xem thì gọi `screenStateGoView`.');
-  }
+  if (SCREEN_NAMES.indexOf(man) === -1) { throw new Error('Không có màn "' + man + '". Các màn: ' + SCREEN_NAMES.join(', ') + '.'); }
+  if (man === SCREEN_VIEW) { throw new Error('`view` không phải form nên không đẩy vào ngăn xếp được. Muốn về màn xem thì gọi `screenStateGoView`.'); }
   if (man === SCREEN_SYNC && entity !== 'fbm') { throw new Error('Màn đồng bộ chỉ mở qua `screenStateOpenSync`.'); }
-  if (typeof entity !== 'string' || !entity) {
-    throw new Error('Mở màn "' + man + '" mà thiếu tên thực thể — thực thể quyết định form này ghi vào sheet nào.');
-  }
-
+  if (typeof entity !== 'string' || !entity) { throw new Error('Mở màn "' + man + '" mà thiếu tên thực thể — thực thể quyết định form này ghi vào sheet nào.'); }
   ScreenState.formStack.push({
     screen: man, entity: entity, record: record || {}, draft: {}, errors: {},
     carried: carried || [], themMoi: themMoi === true
@@ -138,6 +130,19 @@ function screenStateDraftDrop(names) {
   return top;
 }
 
+/** Đặt bản gốc của một phần trong khung đang hiện. Khung `sync` giữ ở đây bản gốc của thẻ FBM đang sửa: có bản gốc là đang sửa, không có cờ riêng để lệch. */
+function screenStateRecordSet(phan, giaTri) {
+  screenStateTopOrThrow('đặt bản gốc').record[phan] = giaTri;
+}
+
+/** Bỏ bản gốc của một phần cùng mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện. */
+function screenStateRecordDrop(phan, phamVi) {
+  var top = screenStateTopOrThrow('bỏ bản gốc'), dau = phamVi + '.';
+  delete top.record[phan];
+  [top.draft, top.errors].forEach(function (kho) { Object.keys(kho).forEach(function (duong) { if (duong.indexOf(dau) === 0) { delete kho[duong]; } }); });
+  return top;
+}
+
 /** Thay lỗi ô của khung đang hiện bằng `errors` (`{ đường: lý do }`). GAS là nơi duy nhất quyết ô nào sai; kho chỉ giữ để bộ vẽ tô `Field`. */
 function screenStateErrorsSet(errors) {
   var top = screenStateTopOrThrow('ghi lỗi ô');
@@ -189,8 +194,5 @@ function screenStateFormRecord() {
 }
 
 /** Danh sách ô kế tục của form đang hiện, `null` khi không có form nào mở. Engine đọc nó để đánh dấu, tài liệu 03 Phần 4. */
-function screenStateFormCarried() {
-  var top = screenStateTop();
-  return top ? top.carried : null;
-}
+function screenStateFormCarried() { var top = screenStateTop(); return top ? top.carried : null; }
 </script>

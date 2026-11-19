@@ -20,10 +20,10 @@ function fbmSyncLoginPolicyNavigationBlocks() {
   return [FBM_SYNC_ACCOUNT_UI.layout.singleAction(Button({ id: FBM_SYNC_ACCOUNT_SCHEMA.login.actionIds.policy, label: FBM_SYNC_ACCOUNT_SCHEMA.login.policy, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy() || fbmSyncConfigIsEditing('connection') }))];
 }
 function fbmSyncAccountSettingsBlocks() {
-  var settings = fbmSyncSettingsSection('fbm_account') || {}, draft = fbmSyncConfigDraft('accountSettings', FBM_SYNC_CLIENT.accountSettingsDraft || {}), invalid = FBM_SYNC_CLIENT.accountSettingsInvalid || {}, active = fbmSyncBusy(), editing = fbmSyncConfigIsEditing('accountSettings'), disabled = active || !editing;
+  var settings = fbmSyncSettingsSection('fbm_account') || {}, draft = fbmSyncConfigDraft('accountSettings', {}), invalid = FBM_SYNC_CLIENT.accountSettingsInvalid || {}, active = fbmSyncBusy(), editing = fbmSyncConfigIsEditing('accountSettings'), disabled = active || !editing;
   var value = function (name) { return draft[name] !== undefined ? draft[name] : settings[name] || ''; };
   var fields = FBM_SYNC_ACCOUNT_SCHEMA.account.fields.reduce(function (blocks, field) {
-    blocks = blocks.concat(FBM_SYNC_ACCOUNT_UI.layout.fieldHelp(StandaloneField(field.label, { id: field.id, kind: 'input', inputType: field.inputType, value: value(field.key), placeholder: field.placeholder, disabled: disabled, ariaLabel: field.label }, { className: invalid[field.key] ? FBM_SYNC_ACCOUNT_UI.classes.invalid : '' }), field.help));
+    blocks = blocks.concat(FBM_SYNC_ACCOUNT_UI.layout.fieldHelp(StandaloneField(field.label, { id: field.id, kind: 'input', inputType: field.inputType, value: value(field.key), data: { field: fbmSyncConfigFieldPath('accountSettings', field.key) }, placeholder: field.placeholder, disabled: disabled, ariaLabel: field.label }, { className: invalid[field.key] ? FBM_SYNC_ACCOUNT_UI.classes.invalid : '' }), field.help));
     return blocks;
   }, []);
   return FBM_SYNC_ACCOUNT_UI.layout.accountSettings({
@@ -39,11 +39,11 @@ function fbmSyncLoginCard() {
   var login = FBM_SYNC_CLIENT.loginStatus || {}, configured = login.configured === true, editing = fbmSyncConfigIsEditing('connection');
   var passwordMarker = configured && (!editing || fbmSyncLoginPasswordMarkerVisible(login)), passwordValue = passwordMarker ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue : (configured ? '' : (editing ? '' : FBM_SYNC_ACCOUNT_SCHEMA.login.password.unconfiguredValue));
   var passwordPlaceholder = passwordMarker ? '' : (configured && editing ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder : FBM_SYNC_ACCOUNT_SCHEMA.login.password.placeholder);
-  var usernameValue = editing ? FBM_SYNC_CLIENT.loginDraft.username : (configured ? fbmSyncLoginUsernameDisplayValue(login) : FBM_SYNC_ACCOUNT_SCHEMA.login.username.unconfiguredValue);
+  var usernameValue = editing ? fbmSyncConfigDraftValue('connection', 'loginUsername', '') : (configured ? fbmSyncLoginUsernameDisplayValue(login) : FBM_SYNC_ACCOUNT_SCHEMA.login.username.unconfiguredValue);
   return FBM_SYNC_ACCOUNT_UI.layout.loginCard({
     titleActions: fbmSyncConfigTitleActions('login'), configured: fbmSyncLoginConfiguredBlocks(),
-    username: StandaloneField(FBM_SYNC_ACCOUNT_SCHEMA.login.username.label, { id: FBM_SYNC_ACCOUNT_SCHEMA.login.username.id, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.login.username.inputType, value: usernameValue, placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.username.placeholder, ariaLabel: FBM_SYNC_ACCOUNT_SCHEMA.login.username.label, disabled: !editing }),
-    password: StandaloneField(FBM_SYNC_ACCOUNT_SCHEMA.login.password.label, { id: FBM_SYNC_ACCOUNT_SCHEMA.login.password.id, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.login.password.inputType, value: passwordValue, placeholder: passwordPlaceholder, ariaLabel: FBM_SYNC_ACCOUNT_SCHEMA.login.password.label, disabled: !editing }),
+    username: StandaloneField(FBM_SYNC_ACCOUNT_SCHEMA.login.username.label, { id: FBM_SYNC_ACCOUNT_SCHEMA.login.username.id, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.login.username.inputType, value: usernameValue, data: { field: fbmSyncConfigFieldPath('connection', 'loginUsername') }, placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.username.placeholder, ariaLabel: FBM_SYNC_ACCOUNT_SCHEMA.login.username.label, disabled: !editing }),
+    password: StandaloneField(FBM_SYNC_ACCOUNT_SCHEMA.login.password.label, { id: FBM_SYNC_ACCOUNT_SCHEMA.login.password.id, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.login.password.inputType, value: passwordValue, data: editing ? { 'outside-store': '1' } : null, placeholder: passwordPlaceholder, ariaLabel: FBM_SYNC_ACCOUNT_SCHEMA.login.password.label, disabled: !editing }),
     actions: fbmSyncLoginActionBlocks(), notice: fbmSyncAccountNoticeBlocks('login'), policy: fbmSyncLoginPolicyNavigationBlocks()
   });
 }
@@ -54,27 +54,11 @@ function fbmSyncRenderAccount(panel, status) {
   status = status || {};
   return fbmSyncAppendBox(panel, FBM_SYNC_ACCOUNT_UI.rootClass, FBM_SYNC_ACCOUNT_SCHEMA.rootId, FBM_SYNC_ACCOUNT_UI.layout.screen({ connection: fbmSyncConnectionCard(status), accountSettings: fbmSyncAccountSettingsCard() }).elements);
 }
+/** Vá màn Tài khoản tại chỗ: hai thẻ vẽ lại từ kho và status GAS; ô đang có con trỏ và ô mật khẩu đang sửa giữ chữ nhờ `renderMorph`. */
 function fbmSyncPatchAccount(panel, status) {
   if (!panel || !RENDER_INDEX.nodes[FBM_SYNC_ACCOUNT_SCHEMA.rootId]) { return false; }
-  var identityForm = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.regions.identityForm);
-  var connectionEditState = fbmSyncConfigState('connection'), connectionRegion = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.regions.connectionCard), connectionInteractive = fbmSyncInteractiveControlIsEditing(connectionRegion), loginPasswordBefore = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.login.password.id), preserveLoginDraft = !!(loginPasswordBefore && loginPasswordBefore.value && loginPasswordBefore.value !== FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue);
-  if (!connectionInteractive && !preserveLoginDraft && RENDER_INDEX.nodes[FBM_SYNC_ACCOUNT_SCHEMA.regions.connectionCard] && (!connectionEditState.editing || connectionEditState.needsRender)) { fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.connectionCard, [fbmSyncConnectionCard(status)]); connectionEditState.needsRender = false; }
-  else { fbmSyncPatchIdentityBlock(panel, fbmSyncBusy(), status); }
-  var accountSettingsRegion = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.regions.accountSettings);
-  var accountSettingsEditState = fbmSyncConfigState('accountSettings');
-  if (!fbmSyncInteractiveControlIsEditing(accountSettingsRegion) && (!accountSettingsEditState.editing || accountSettingsEditState.needsRender)) { fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.accountSettings, [fbmSyncAccountSettingsCard()]); accountSettingsEditState.needsRender = false; }
-  var login = FBM_SYNC_CLIENT.loginStatus || {}, configured = login.configured === true, editing = fbmSyncConfigIsEditing('connection');
-  var loginCard = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginSection);
-  var loginPassword = document.getElementById(FBM_SYNC_ACCOUNT_SCHEMA.login.password.id); preserveLoginDraft = preserveLoginDraft || !!(loginPassword && loginPassword.value && loginPassword.value !== FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue);
-  if (!fbmSyncInteractiveControlIsEditing(loginCard) && !preserveLoginDraft && !connectionEditState.editing) { fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginSection, [fbmSyncLoginCard()]); }
-  else {
-    fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginConfigured, fbmSyncLoginConfiguredBlocks());
-    fbmSyncSetTargetState(FBM_SYNC_ACCOUNT_SCHEMA.login.username.id, { value: editing ? FBM_SYNC_CLIENT.loginDraft.username : fbmSyncLoginUsernameDisplayValue(login), disabled: !editing });
-    if (!preserveLoginDraft) { fbmSyncSetTargetState(FBM_SYNC_ACCOUNT_SCHEMA.login.password.id, { value: configured && (!editing || fbmSyncLoginPasswordMarkerVisible(login)) ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue : (configured || editing ? '' : FBM_SYNC_ACCOUNT_SCHEMA.login.password.unconfiguredValue), placeholder: configured && editing && !fbmSyncLoginPasswordMarkerVisible(login) ? FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder : '', disabled: !editing }); }
-    fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginActions, fbmSyncLoginActionBlocks());
-    fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginNotice, fbmSyncAccountNoticeBlocks('login'));
-    fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.loginPolicy, fbmSyncLoginPolicyNavigationBlocks());
-  }
+  fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.connectionCard, [fbmSyncConnectionCard(status)]);
+  fbmSyncRenderTarget(FBM_SYNC_ACCOUNT_SCHEMA.regions.accountSettings, [fbmSyncAccountSettingsCard()]);
   return true;
 }
 </script>

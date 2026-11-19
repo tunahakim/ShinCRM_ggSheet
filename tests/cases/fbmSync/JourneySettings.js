@@ -1,7 +1,7 @@
 /** Hành trình người dùng trên màn Cài đặt phiên của Sidebar Đồng bộ FBM: chế độ xem/sửa, lưu cài đặt, ô sai, lịch dày, khóa hỏng, chính sách tự đăng nhập. */
 const { section, check } = require('../../lib/assert');
 const { goiCaiDat } = require('../../lib/sidebar/fbm-cai-dat');
-const { taoHanhTrinh, bamNut, doiChon, choVong, statusNghi } = require('../../lib/sidebar/hanh-trinh');
+const { taoHanhTrinh, bamNut, doiChon, goChu, choVong, statusNghi } = require('../../lib/sidebar/hanh-trinh');
 
 async function chay(so) {
   section('FBM sync — hành trình người dùng: Cài đặt phiên');
@@ -43,8 +43,7 @@ async function chay(so) {
     [startupViewValue, 0]);
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
   let pollMinutes = dom.document.getElementById('fbm-extension-poll-minutes');
-  pollMinutes.value = '17';
-  dom.document.listeners.input({ target: pollMinutes });
+  goChu(pollMinutes, '17');
   hop.fbmSyncPaint(Object.assign(statusNghi(), { message: 'Snapshot Cài đặt mới' }));
   check(so, 'snapshot GAS vá Cài đặt mà không ghi đè nhịp Extension người dùng đang sửa',
     [content.children[0] === settingsRoot, dom.document.getElementById('fbm-extension-poll-minutes') === pollMinutes, pollMinutes.value],
@@ -56,9 +55,7 @@ async function chay(so) {
     ['5', true, true]);
   bamNut(dom, dom.document.getElementById('fbm-sync-config-background-edit'));
   const activityMinutes = dom.document.getElementById('fbm-sync-process-activityFull-minutes');
-  activityMinutes.value = '45';
-  dom.document.listeners.input({ target: activityMinutes });
-  hop.fbmSyncConfigState('background').needsRender = true;
+  goChu(activityMinutes, '45');
   hop.fbmSyncPaint(Object.assign(statusNghi(), { message: 'Snapshot Lịch nền mới' }));
   check(so, 'Ô số phút Lịch nền đang sửa: thẻ vẽ lại bằng so khớp giữ nguyên ô và số vừa gõ',
     [dom.document.getElementById('fbm-sync-process-activityFull-minutes') === activityMinutes, dom.document.getElementById('fbm-sync-process-activityFull-minutes').value, hop.fbmSyncConfigDraftValue('background', 'activityFullMinutes', '')],
@@ -70,7 +67,7 @@ async function chay(so) {
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.patches, payload.confirmLow]); return Promise.resolve({ ok: false, code: 'SETTINGS_INVALID', problems: [{ section: 'fbm_extension', field: 'pollMinutes', label: 'Chu kỳ hỏi GAS', reason: 'Chu kỳ hỏi GAS phải từ 1 đến 60 phút.' }] }); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
   const badPoll = dom.document.getElementById('fbm-extension-poll-minutes');
-  badPoll.value = '0';
+  goChu(badPoll, '0');
   bamNut(dom, dom.document.getElementById('fbm-sync-save-extension'));
   await choVong(); await choVong();
   check(so, 'GAS báo ô sai: gửi nguyên chuỗi ô, tô đỏ đúng ô, gộp lý do vào thông báo của card và vẫn ở chế độ sửa',
@@ -113,8 +110,7 @@ async function chay(so) {
   hop.fbmSyncPaint(statusNghi());
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
   pollMinutes = dom.document.getElementById('fbm-extension-poll-minutes');
-  pollMinutes.value = '17';
-  dom.document.listeners.input({ target: pollMinutes });
+  goChu(pollMinutes, '17');
   check(so, 'Cài đặt phiên không còn vùng thông báo chung trên đầu màn',
     [dom.document.getElementById('fbm-sync-settings-message-region'), !!dom.document.getElementById('fbm-sync-settings-extension-notice-region'), !!dom.document.getElementById('fbm-sync-settings-background-notice-region'), !!dom.document.getElementById('fbm-sync-settings-login-notice-region')],
     [null, true, true, true]);

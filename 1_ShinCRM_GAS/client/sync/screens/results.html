@@ -37,7 +37,6 @@ function fbmSyncResultPageBlocks(status, kind) {
 }
 function fbmSyncPatchResults(panel, status) {
   if (!panel || !RENDER_INDEX.nodes['fbm-sync-results-root']) { return false; }
-  if (FBM_SYNC_CLIENT.resultsTab === 'conflict' && fbmSyncInteractiveControlIsEditing(panel)) { FBM_SYNC_CLIENT.deferredPaint = status; return true; }
   fbmSyncRenderTarget(FBM_SYNC_RESULTS_SCHEMA.regions.tabs, fbmSyncResultsTabBlocks());
   fbmSyncRenderTarget(FBM_SYNC_RESULTS_SCHEMA.regions.description, fbmSyncResultsTabDescriptionBlock().elements);
   fbmSyncRenderTarget(FBM_SYNC_RESULTS_SCHEMA.regions.body, fbmSyncResultsBodyBlocks(status));

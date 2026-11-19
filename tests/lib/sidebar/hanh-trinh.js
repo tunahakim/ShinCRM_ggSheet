@@ -15,11 +15,16 @@ function bamNut(dom, target) {
   listener({ target, preventDefault() {} });
 }
 
-/** Đổi ô qua listener `change` của tài liệu. */
+/** Đổi ô: sự kiện `change` nổi bọt từ ô qua bộ nghe chung ở gốc lên listener của tài liệu, như trình duyệt. */
 function doiChon(dom, target) {
-  const listener = dom.document.listeners.change;
-  if (!listener) throw new Error('Sidebar chưa đăng ký listener change.');
-  listener({ target });
+  if (!dom.document.listeners.change) throw new Error('Sidebar chưa đăng ký listener change.');
+  target.dispatchEvent({ type: 'change' });
+}
+
+/** Gõ chữ vào ô: đặt giá trị rồi cho sự kiện `input` nổi bọt như trình duyệt. */
+function goChu(target, value) {
+  target.value = value;
+  target.dispatchEvent({ type: 'input' });
 }
 
 /** Status GAS lúc rảnh, vá thêm phần đọc khác (`enabled`, `backgroundEnabled`...). */
@@ -44,4 +49,4 @@ function taoHanhTrinh() {
   return { hop, dom, content, calls };
 }
 
-module.exports = { taoHanhTrinh, bamNut, doiChon, choVong, statusNghi };
+module.exports = { taoHanhTrinh, bamNut, doiChon, goChu, choVong, statusNghi };

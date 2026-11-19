@@ -35,7 +35,7 @@ async function testDongBaoVaGo(so) {
   hop.NOTICES.fbmExtension = { line: 'Extension báo', blocks: [{ variant: 'error', title: 'Extension', lines: ['Extension báo'] }] };
   info.hidden = false; info.innerHTML = 'Tóm tắt khách';
   const o = dom.document.createElement('textarea'); o.setAttribute('data-field', 'content'); dom.root.appendChild(o);
-  dom.document.listeners.input({ target: o });
+  o.dispatchEvent({ type: 'input' });
   hop.fbmSyncNotice('error', 'Lỗi khi đã rời màn');
   check(so, 'màn FBM không giữ khung thì gõ ở form hay báo lỗi FBM đều không vẽ đè khối tóm tắt khách',
     [info.hidden, info.textContent], [false, 'Tóm tắt khách']);

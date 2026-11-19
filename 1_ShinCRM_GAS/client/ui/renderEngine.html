@@ -43,7 +43,7 @@ var RENDER_OVERFLOW_VALUES = ['scroll', 'collapse'];
 /** Năm khóa của tài liệu 04 Phần 5, không có khóa thứ sáu. Khai tên lạ thì ném lỗi, vì một khóa engine không biết là một dòng schema không làm gì mà cũng không báo gì. */
 var RENDER_SPATIAL_KEYS = ['width', 'autoExpand', 'maxHeight', 'overflow', 'collapsedLines'];
 
-/** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, mà mặc định thì để CSS nói một lần ở `components.html` chứ không lặp vào từng thẻ. `autoExpand: false` cần `maxHeight` mới có số để ghim chiều cao; thiếu thì ném lỗi chứ không lặng lẽ không làm gì. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
+/** `spatialConfig` thành phần ruột của `style`. Khai rỗng thì trả chuỗi rỗng: độ rộng chia đều và chiều cao theo nội dung là mặc định, để CSS nói một lần ở `components.html`, không lặp vào từng thẻ. `autoExpand: false` cần `maxHeight` mới có số để ghim chiều cao; thiếu thì ném lỗi chứ không lặng lẽ không làm gì. Khai cả `maxHeight` lẫn `overflow: "collapse"` thì trần lúc thu gọn là `maxHeight`, còn `collapsedLines` là đường dự phòng khi không khai trần. */
 function renderSpatialStyle(kg) {
   var c = kg || {};
   var out = [];
@@ -263,7 +263,7 @@ var RENDER_CONTROLS = {
    *
    * Luôn chỉ đọc, không phải theo cờ ở bản khai: nó vẽ ra `div` nên không có đường gõ, và để bộ thu thập lúc lưu chắc chắn bỏ qua thay vì đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
    *
-   * Đây là control **duy nhất** được mang `data-action` trên chính thẻ ô, vì nó là control duy nhất vẽ ra một thẻ không bấm được sẵn: cả khối chữ thành chỗ bấm thì mở form ghi chú dễ hơn nhắm một cái bút chì 20 pixel ở góc. Ô nhập thì tuyệt đối không — bấm vào ô để gõ mà nó nhảy sang màn khác là một cái bẫy.
+   * Đây là control **duy nhất** được mang `data-action` trên chính thẻ ô, vì nó là control duy nhất vẽ ra một thẻ không bấm được sẵn: cả khối chữ thành chỗ bấm thì mở form ghi chú dễ hơn nhắm một cái bút chì 20 pixel ở góc. Ô nhập thì không — bấm vào ô để gõ mà nhảy sang màn khác là bẫy.
    */
   readText: function (o) {
     o.readonly = true;
@@ -426,8 +426,6 @@ var RENDER_INNER_BY_ROLE = {
   button: function (node) { return '<span class="shin-btn-label">' + renderEscape(node.label) + '</span>' + renderMenuCaret(node); },
   /**
    * Glyph **và** chữ, cả hai khi cả hai được khai — chứ không phải chọn một.
-   *
-   * Trước đây lá này vẽ glyph rồi bỏ hẳn `label`, nên `{ icon: 'pencil', label: 'Sửa' }` ở `titleActions` ra một cái bút chì trơ trọi: đúng cái đã làm hàng tiêu đề card lệch khỏi bản cũ, nơi mục đó là một đường dẫn chữ xanh `✎ Sửa`. Chính docstring của `Icon` cũng đã hứa "có thể kèm chữ" từ đầu.
    *
    * Không khai gì thì chặn ngay: một nút không glyph không chữ vẫn nhận `data-action` và vẫn bấm được, nên nó là một chỗ bấm vô hình — loại lỗi chỉ lộ ra khi người dùng bấm trượt.
    */
@@ -635,11 +633,15 @@ function renderReplaceChildren(parent, nodes, ctx) {
   return renderMorph(parent, renderNodes(nodes, ctx || RENDER_INDEX.ctx || {}));
 }
 
-/** Cửa ghi DOM duy nhất của bộ vẽ: so khớp vào ruột `el`, nút không đổi giữ nguyên. Ô đang có con trỏ giữ chữ và vùng bôi đen (`ignoreActiveValue`) mà thuộc tính vẫn cập nhật; không dùng `ignoreActive` vì nó bỏ qua cả nút đang có con trỏ. */
+/** Cửa ghi DOM duy nhất của bộ vẽ: so khớp vào ruột `el`, nút không đổi giữ nguyên. `ignoreActiveValue` giữ chữ và vùng bôi đen của ô có con trỏ mà thuộc tính vẫn cập nhật (`ignoreActive` bỏ qua cả nút). Danh sách thả xuống đang mở thuộc bộ menu, không thuộc kho, nên lượt vẽ không đóng; ô `data-outside-store` (mật khẩu FBM) giữ chữ gõ vì chữ đó không vào kho. */
+var RENDER_MORPH_CALLBACKS = {
+  beforeNodeMorphed: function (cu) { return !(cu.classList && cu.classList.contains('shin-popup-list')); },
+  beforeAttributeUpdated: function (ten, cu) { return ten !== 'aria-expanded' && !(ten === 'value' && cu.hasAttribute('data-outside-store')); }
+};
 function renderMorph(el, html) {
   if (typeof Idiomorph === 'undefined') { throw new Error('Bộ vẽ thiếu thư viện so khớp idiomorph (client/vendor/idiomorph chưa nạp), không vẽ được màn.'); }
   var fragment = document.createRange().createContextualFragment(String(html));
-  Idiomorph.morph(el, fragment, { morphStyle: 'innerHTML', ignoreActiveValue: true });
+  Idiomorph.morph(el, fragment, { morphStyle: 'innerHTML', ignoreActiveValue: true, callbacks: RENDER_MORPH_CALLBACKS });
   return el;
 }
 </script>
