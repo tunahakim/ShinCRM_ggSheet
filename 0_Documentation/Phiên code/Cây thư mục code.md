@@ -159,7 +159,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── fbmSyncUiSchema.html   Compatibility bridge cho renderer Sync cũ; schema màn hình nằm ở client\schema\sync\.
 │   │   ├── fbmSyncConfigCards.html Bảng khai thẻ cấu hình FBM: vùng, phần cài đặt, ô, dòng báo, bản gốc, lệnh lưu, hành động được chạy khi đang sửa.
 │   │   ├── fbmSyncConfigEditor.html Bộ sửa thẻ cấu hình FBM đọc bảng khai: xem/sửa, bản nháp, ô đã đổi, cổng chưa lưu.
-│   │   ├── fbmSyncShell.html      Shell header, menu nội bộ, công tắc tổng và kiểu bố cục module.
+│   │   ├── fbmSyncShell.html      Shell header, menu nội bộ, công tắc tổng và kiểu bố cục module; công tắc tổng tắt thì thân mờ và khóa điều khiển qua lượt vẽ.
 │   │   ├── fbmSyncMachine.html    Máy chạy nền phía Sidebar: mã máy Extension, lệnh giao/gỡ máy, đánh thức Extension khi cài đặt đổi, lời báo máy nền.
 │   │   ├── fbmSyncActions.html    Hành động của màn Đồng bộ FBM trong bảng `ACTIONS` chung; lệnh dài chạy qua khóa bay `flights` để bộ vẽ tắt đúng nút đang bận.
 │   │   ├── screens\\account.html   Màn Tài khoản FBM, nhận diện, auto-login và relay.
@@ -176,7 +176,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── ram\                      Kho dữ liệu trong RAM của sidebar, và đường nhận dữ liệu từ máy chủ.
 │   │   ├── store.html            Kho runtime cùng mười đường tra duy nhất được chạm vào nó. Không đường nào nhận tham số chế độ xem.
 │   │   ├── ingest.html           Chỗ DUY NHẤT biết hình dạng đường truyền { fields, rows }. Bung thành object đúng một lần ở đây.
-│   │   ├── screenState.html      Màn nào đang hiện, khách nào đang xem, form đang sửa bản ghi nào. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
+│   │   ├── screenState.html      Kho trạng thái màn: màn nào đang hiện, khách nào đang xem, ngăn xếp khung (form và sync) với bản ghi, bản nháp, lỗi ô theo phạm vi và trạng thái giao diện. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
 │   │   ├── prefs.html            Bản sao ba núm chọn trong RAM. Ngầm định ở đây phải khớp từng núm với bảng khai máy chủ; việc gửi lên máy chủ là của ACTIONS, tệp này không gọi google.script.run.
 │   │   └── bootstrap.html        Trình tự khởi động: nạp lõi, hiện màn hình, rồi nạp giao dịch theo gói ở phía sau.
 │   ├── schema\
@@ -218,7 +218,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── uiBuilder.html        Hình dạng MỘT node Block, và bảy hàm dựng Card/Row/Text/Field/Button/Icon/Check. Khóa lạ bị ném lỗi — đó là cách luật "không có style tự do" thành thật.
 │   │   ├── screenBuild.html      Lối viết tắt của UI_SCHEMA thành cây Block: mảng lồng mảng, chuỗi trần thay cho object, cụm group/rows. Không chạm DOM nên kiểm được offline.
 │   │   ├── slots.html            Ba vùng nội dung mà UI_SCHEMA không khai trước được: danh sách giao dịch, hộp gợi ý tìm khách, khối thông tin chung. Trả về cây Block chứ không trả chuỗi HTML.
-│   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn.
+│   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── actions.html          Mười lăm hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mười lăm thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
 │   │   ├── actionError.html      Cửa báo lỗi thao tác (cú bấm, lệnh xóa, thay đổi chưa lưu): dòng đáy có nút ✕ và ghi sheet Log đúng một lần theo nguồn lỗi; màn FBM đang giữ khung thì sang thẻ lỗi của màn đó. Không hộp thoại bật lên.
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
