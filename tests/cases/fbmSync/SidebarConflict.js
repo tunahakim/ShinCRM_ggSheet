@@ -22,7 +22,7 @@ const banGhi = () => ({
 });
 
 function datBanGhi(hop, choices, draft) {
-  Object.assign(hop.FBM_SYNC_CLIENT, { conflict: banGhi(), conflictChoices: choices || {}, conflictDraft: draft || {}, conflictInvalid: {}, conflictSheetChanged: {} });
+  Object.assign(hop.FBM_SYNC_CLIENT, { conflict: banGhi(), conflictChoices: choices || {}, conflictDraft: draft || {} });
 }
 
 
@@ -55,12 +55,12 @@ async function testChonVaLuu(so) {
   const nut = { disabled: false };
   hop.fbmSyncSaveConflict(nut);
   check(so, 'Lưu khi còn trường chưa chọn: tô đỏ đúng trường thiếu, không gọi GAS, nút không bị khóa',
-    [Object.keys(hop.FBM_SYNC_CLIENT.conflictInvalid), goi, nut.disabled],
+    [Object.keys(hop.fbmSyncConflictMarks()), goi, nut.disabled],
     [['name'], [], false]);
   const mucTieu = { id: '', getAttribute: (attr) => ({ 'data-fbm-conflict-pick': 'name', 'data-fbm-conflict-side': 'shin' })[attr] };
   hop.fbmSyncConflictPick(mucTieu);
   check(so, 'chọn một phía của trường thì trường đó hết đỏ và lựa chọn được giữ trong RAM',
-    [hop.FBM_SYNC_CLIENT.conflictChoices.name, hop.FBM_SYNC_CLIENT.conflictInvalid.name],
+    [hop.FBM_SYNC_CLIENT.conflictChoices.name, hop.fbmSyncConflictMarks().name],
     ['shin', undefined]);
   const oSua = { value: '0777', getAttribute: (attr) => ({ 'data-fbm-conflict-value': 'phone', 'data-fbm-conflict-side': 'fbm' })[attr] };
   hop.fbmSyncConflictEdit(oSua);
@@ -130,8 +130,8 @@ async function testSheetDoi(so) {
     [f.conflict.fields[0].left, f.conflictChoices, f.conflict.snapshot.old.phone, sheet.goi], ['0555', { name: 'fbm', phone: 'shin' }, '0555', 1]);
   const g = quayLai.hop.FBM_SYNC_CLIENT;
   check(so, 'Sheet đổi và người dùng quay lại: tô đỏ đúng ô Sheet vừa đổi, không gọi GAS lần hai, mốc vẫn dời',
-    [g.conflictSheetChanged, quayLai.goi, g.conflict.snapshot.old.phone],
-    [{ phone: true }, 1, '0555']);
+    [quayLai.hop.fbmSyncConflictMarks(), quayLai.goi, g.conflict.snapshot.old.phone],
+    [{ phone: 'sheet' }, 1, '0555']);
   check(so, 'Sheet đổi mà người dùng giữ bản của mình: gửi lại cùng lựa chọn lần hai và bỏ bản ghi khỏi màn',
     [cuaToi.goi, cuaToi.hop.FBM_SYNC_CLIENT.conflict],
     [2, null]);

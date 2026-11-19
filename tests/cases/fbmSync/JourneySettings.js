@@ -172,7 +172,16 @@ async function chay(so) {
   check(so, 'cài đặt lịch nền chế độ xem không gửi GAS',
     [calls.slice(callsTruocNen).map((item) => item.name), background.getAttribute('aria-pressed'), background.className.indexOf('is-off') >= 0, background.disabled],
     [[], 'true', false, true]);
-
+  // Thẻ Cấu hình tài khoản: ô GAS báo sai nằm ở `errors` của khung, bộ vẽ tô; gõ lại ô đó thì kho bỏ lỗi và dấu đỏ mất.
+  hop.screenStateUiSet('subscreen', 'account');
+  hop.fbmSyncCommand = () => Promise.resolve({ ok: false, code: 'SETTINGS_INVALID', problems: [{ section: 'fbm_account', field: 'customerPrefix', reason: 'Tiền tố mã khách phải là chữ in hoa.' }] });
+  hop.fbmSyncConfigStartEdit('accountSettings'); hop.fbmSyncDraw();
+  bamNut(dom, dom.document.getElementById('fbm-sync-save-account-settings'));
+  await choVong(); await choVong();
+  const prefix = dom.document.getElementById('fbm-account-customer-prefix'), prefixLoi = prefix.classList.contains('shin-input-error');
+  goChu(prefix, 'ALT');
+  check(so, 'Cấu hình tài khoản: ô GAS báo sai tô đỏ qua kho của khung, vẫn ở chế độ sửa, gõ lại thì hết đỏ',
+    [prefixLoi, hop.fbmSyncConfigIsEditing('accountSettings'), dom.document.getElementById('fbm-account-customer-prefix').classList.contains('shin-input-error')], [true, true, false]);
 }
 
 module.exports = { chay };

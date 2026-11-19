@@ -58,7 +58,7 @@ function cayDongBo() {
   hop.screenStateUiSet('resultsTab', 'summary');
   ra.push(ve('cai-dat', () => hop.fbmSyncReplaceBlocks(content, [hop.fbmSyncScreenSettings(rai)])));
   ra.push(ve('khung', () => hop.fbmSyncRenderShell(rai)));
-  Object.assign(hop.FBM_SYNC_CLIENT, { conflict: { entity: 'customer', id: 'CUS-1', snapshot: { old: {} }, fields: [{ field: 'phone', localField: 'phone', left: '1', right: '2', editable: true }] }, conflictChoices: {}, conflictDraft: {}, conflictInvalid: {}, conflictSheetChanged: {} });
+  Object.assign(hop.FBM_SYNC_CLIENT, { conflict: { entity: 'customer', id: 'CUS-1', snapshot: { old: {} }, fields: [{ field: 'phone', localField: 'phone', left: '1', right: '2', editable: true }] }, conflictChoices: {}, conflictDraft: {} });
   ra.push(ve('xung-dot', () => hop.fbmSyncConflictContentBlocks(rai)));
   return ra;
 }
