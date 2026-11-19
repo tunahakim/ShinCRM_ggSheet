@@ -83,6 +83,9 @@ function chay(so) {
   check(so, 'Check radio: thẻ input rỗng, đúng nhóm, đang chọn', [radio.indexOf('<input') === 0, radio.indexOf('</input>') < 0, radio.indexOf('name="g"') > 0, radio.indexOf(' checked') > 0], [true, true, true, true]);
   checkThrows(so, 'Check radio thiếu group thì nổ', () => hop.Check({ id: 'r', bind: 'm.k', kind: 'radio' }), 'cần `group`');
   checkThrows(so, 'Input kiểu lạ thì nổ, không lặng lẽ thành ô chữ', () => hop.renderNode(hop.Input({ id: 'i', bind: 'a.b', inputType: 'date' }), {}), 'inputType');
+  checkThrows(so, 'ActionBar nhận con không phải nút hành động thì nổ', () => hop.ActionBar([hop.Badge({ text: 'x' })]), 'chỉ chứa nút hành động');
+  const dongNhan = hop.renderNode(hop.ListItem({ title: 'A', badges: [hop.Badge({ text: 'Đã xóa', tone: 'error' })], actions: [nut()] }), {});
+  check(so, 'ListItem: nhãn là ô riêng của dòng, ngoài ActionBar', [dongNhan.split('shin-l-x-end').length - 1, dongNhan.indexOf('shin-badge') < dongNhan.indexOf('data-action')], [1, true]);
   checkThrows(so, 'Badge tone lạ thì nổ lúc dựng', () => hop.Badge({ text: 'x', tone: 'red' }), 'tone = "red"');
   const tienTrinh = [hop.renderNode(hop.Progress({ value: 40 }), {}), hop.renderNode(hop.Progress(), {})];
   check(so, 'Progress: có số thì vạch theo phần trăm, không số thì chạy vô định',

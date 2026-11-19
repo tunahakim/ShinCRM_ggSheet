@@ -78,8 +78,15 @@ function HeaderRow(spec) {
 /** Dãy nút: ngang sát phải và xuống dòng khi hết chỗ, hoặc dọc căn giữa khi `vertical`. */
 function ActionBar(spec) {
   var s = Array.isArray(spec) ? { actions: spec } : (spec || {});
-  return uiCompose('ActionBar', s, s.vertical ? 'ActionStack' : 'ActionBar', { elements: uiComponentList('ActionBar', 'actions', s.actions) });
+  var actions = uiComponentList('ActionBar', 'actions', s.actions);
+  actions.forEach(function (a) {
+    if (!a || UI_ACTION_COMPONENTS.indexOf(a.component) < 0) { throw new Error('ActionBar chỉ chứa nút hành động (' + UI_ACTION_COMPONENTS.join(', ') + '), đang nhận "' + (a && a.component) + '". Nhãn dữ liệu đặt ở ô của dòng.'); }
+  });
+  return uiCompose('ActionBar', s, s.vertical ? 'ActionStack' : 'ActionBar', { elements: actions });
 }
+
+/** Component được đứng trong `ActionBar`: chỉ nút hành động. */
+var UI_ACTION_COMPONENTS = ['Button', 'IconButton'];
 
 /** Các cặp nhãn – giá trị, mỗi cặp một Row: nhãn mờ một phần, giá trị hai phần. */
 function KeyValue(spec) {
@@ -93,14 +100,12 @@ function KeyValue(spec) {
   return uiCompose('KeyValue', s, 'KeyValue', { elements: rows });
 }
 
-/** Một dòng danh sách: phần chính (chữ chính, chữ phụ mờ, các nhãn nhỏ) lấp đầy, hành động sát phải. */
+/** Một dòng danh sách: phần chính (chữ chính, chữ phụ mờ) lấp đầy, rồi các nhãn nhỏ (mỗi nhãn một ô `fit`), hành động sát phải. Nhãn là dữ liệu nên không vào `ActionBar`. */
 function ListItem(spec) {
   var s = spec || {};
   var main = [uiNode('Text', { text: s.title || '' })];
   if (s.subtitle) { main.push(uiNode('Text', { text: s.subtitle, tone: 'muted' })); }
-  var badges = uiComponentList('ListItem', 'badges', s.badges);
-  if (badges.length) { main.push(uiNode('ActionBar', { elements: badges })); }
-  var cells = [uiNode('Stack', { elements: main })];
+  var cells = [uiNode('Stack', { elements: main })].concat(uiComponentList('ListItem', 'badges', s.badges));
   var actions = uiComponentList('ListItem', 'actions', s.actions);
   if (actions.length) { cells.push(ActionBar({ actions: actions })); }
   return uiCompose('ListItem', s, 'ListItem', { elements: cells });
@@ -165,10 +170,10 @@ function LogCard(spec) {
   var shown = lines.slice(page * limit, (page + 1) * limit).map(function (line) { return uiNode('Text', { text: line.text, tone: line.tone }); });
   if (pages > 1) {
     if (!s.pageAction) { throw new Error('LogCard có ' + pages + ' trang mà thiếu `pageAction` để chuyển trang.'); }
-    shown.push(uiNode('ActionBar', { elements: [
+    shown.push(ActionBar([
       uiNode('Button', { label: 'Trang trước', action: s.pageAction, pick: String(page - 1), disabled: page === 0 }),
       uiNode('Button', { label: 'Trang sau', action: s.pageAction, pick: String(page + 1), disabled: page === pages - 1 })
-    ] }));
+    ]));
   }
   return uiCompose('LogCard', s, 'Card', { title: s.title, tone: s.tone, elements: shown });
 }
