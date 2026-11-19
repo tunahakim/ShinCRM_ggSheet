@@ -41,7 +41,7 @@ function fbmSyncGoScreen(screen, region) {
 /** Sửa chính sách tự đăng nhập khi chưa lưu thông tin đăng nhập là vô nghĩa, nên hỏi để đưa người dùng sang khối đăng nhập. */
 function fbmSyncCardEdit(key) {
   if (key === 'loginPolicy' && (FBM_SYNC_CLIENT.loginStatus || {}).configured !== true) {
-    return uiDecisionOpen({ title: 'Chưa có thông tin đăng nhập tự động', message: 'Hãy nhập username và mật khẩu ở khối Đăng nhập tự động trước khi sửa chính sách.', cancelLabel: 'Quay lại', confirmLabel: 'Đi tới Đăng nhập tự động' }).then(function (go) {
+    return dialogConfirm({ title: 'Chưa có thông tin đăng nhập tự động', message: 'Hãy nhập username và mật khẩu ở khối Đăng nhập tự động trước khi sửa chính sách.', cancelLabel: 'Quay lại', confirmLabel: 'Đi tới Đăng nhập tự động' }).then(function (go) {
       if (!go) { return; }
       fbmSyncGoScreen('account');
       var loginCard = document.getElementById('fbm-sync-login-section-region');

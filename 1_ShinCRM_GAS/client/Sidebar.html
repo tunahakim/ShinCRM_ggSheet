@@ -79,11 +79,12 @@
       <button type="button" id="shin-notice-btn" class="shin-undo-btn" hidden></button>
     </div>
 
+    <!-- Lớp hộp nổi: `client/ui/dialog` vẽ component Dialog vào đây. Nằm trong khung để nút trong hộp đi qua bộ phát click. -->
+    <div id="shin-layer" class="shin-layer" role="dialog" aria-modal="true" aria-hidden="true" hidden></div>
+
   </div>
 
   <div id="shin-busy-overlay" class="shin-busy-overlay" aria-hidden="true" hidden></div>
-
-  <div id="shin-unsaved-dialog" class="shin-unsaved-dialog" role="dialog" aria-modal="true" aria-labelledby="shin-unsaved-title" aria-describedby="shin-unsaved-message" aria-hidden="true" hidden></div>
 
   <?!= sidebarServerData() ?>
   <?!= include('client/util/textNormalize') ?>
@@ -151,6 +152,7 @@
   <?!= include('client/save/saveFlow') ?>
   <?!= include('client/save/pendingDelete') ?>
   <?!= include('client/ui/actions') ?>
+  <?!= include('client/ui/dialog') ?>
   <?!= include('client/sync/fbmSyncActions') ?>
   <?!= include('client/ui/menu') ?>
   <?!= include('client/ui/collapse') ?>
@@ -172,6 +174,7 @@
     // Chạy trình tự khởi động ngay khi trang nạp xong. Không chờ sự kiện nào khác: các thẻ script nằm cuối thân trang nên
     // tới đây năm vùng đã có mặt trong DOM.
     unsavedChangesInstall();
+    dialogInstall();
     fbmSyncInstall();
     sidebarBoot();
   </script>

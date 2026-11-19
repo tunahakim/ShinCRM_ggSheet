@@ -4,7 +4,6 @@
  * Module này chỉ điều phối cảnh báo và presentation; provider của form/FBM vẫn giữ snapshot, draft và cửa lưu riêng.
  */
 var UNSAVED_CHANGES = { dialogOpen: false, ownsDialog: false, highlighted: false, provider: null, pending: null, busy: false, returnFocus: null, surfaces: {} };
-var UI_DECISION_DIALOG = { open: false, busy: false, resolve: null };
 
 /**
  * Cổng điều phối duy nhất cho mọi vùng có thể chỉnh sửa. Adapter của màn hình
@@ -36,7 +35,7 @@ function unsavedChangesSurfaceCanRun(surface, intent, state) {
 }
 
 /**
- * Ba lựa chọn của cảnh báo bản nháp, hỏi qua popup chung `uiDecisionChoose`: host popup chỉ có một chủ vẽ nội dung, nên cảnh báo luôn hiện đúng nội dung của nó.
+ * Ba lựa chọn của cảnh báo bản nháp, hỏi qua hộp chung `dialogChoose`: host popup chỉ có một chủ vẽ nội dung, nên cảnh báo luôn hiện đúng nội dung của nó.
  */
 var UNSAVED_CHANGES_CHOICES = [
   { id: 'save', label: 'Lưu thay đổi', variant: 'primary' },
@@ -80,87 +79,18 @@ function unsavedChangesClearFields() {
   UNSAVED_CHANGES.highlighted = false;
 }
 
-function unsavedChangesDialog() { return document.getElementById('shin-unsaved-dialog'); }
-
-/** Lớp nút theo mức của lựa chọn: `primary` là việc chính, `danger` là việc khó lùi, `neutral` là quay lại. */
-var UI_DECISION_VARIANT_CLASS = { primary: 'shin-unsaved-save', danger: 'shin-unsaved-discard', neutral: 'shin-unsaved-continue' };
-
-/**
- * Popup của Sidebar, công cụ duy nhất hỏi người dùng chọn một trong nhiều lựa chọn. Khối nghiệp vụ chỉ truyền nội dung và `choices` (`{ id, label, variant }`); host, renderer và nút vẫn thuộc core. Trả `Promise` mang `id` của lựa chọn.
- * Khung cố định: tiêu đề kèm nút X, tóm tắt (`message`, `lines`: thứ cần để quyết), các nút lựa chọn, rồi chi tiết (`detail`: chỉ để tham khảo) gập sẵn sau nút "Xem chi tiết".
- * Nút X, nền và Esc luôn ra `cancel`, nghĩa là đóng popup và không chạy việc người dùng vừa bấm; bên gọi phải coi `cancel` là không làm gì.
- */
-function uiDecisionChoose(options) {
-  var opts = options || {}, dialog = unsavedChangesDialog();
-  var choices = Array.isArray(opts.choices) ? opts.choices : [];
-  var detail = Array.isArray(opts.detail) ? opts.detail : [];
-  if (!dialog || typeof renderReplaceChildren !== 'function') { return Promise.reject(new Error('Sidebar thiếu host dialog quyết định.')); }
-  if (UI_DECISION_DIALOG.open) { return Promise.resolve('cancel'); }
-  var body = [Row({ className: 'shin-decision-head', elements: [
-    Text({ id: 'shin-decision-title', className: 'shin-unsaved-title', text: String(opts.title || '') }),
-    Icon({ icon: 'close', tooltip: 'Đóng', className: 'shin-decision-close', data: { 'ui-decision-choice': 'cancel' } })
-  ] })];
-  if (opts.message) { body.push(Text({ id: 'shin-decision-message', className: 'shin-unsaved-message', text: String(opts.message) })); }
-  (opts.lines || []).forEach(function (line) { body.push(Text({ className: 'shin-unsaved-message', text: String(line) })); });
-  if (choices.length) {
-    body.push(RowGroup({ className: 'shin-unsaved-actions', elements: choices.map(function (choice) {
-      return Button({ className: UI_DECISION_VARIANT_CLASS[choice.variant] || UI_DECISION_VARIANT_CLASS.neutral, data: { 'ui-decision-choice': String(choice.id) }, label: String(choice.label || '') });
-    }) }));
-  }
-  if (detail.length) {
-    body.push(Button({ className: 'shin-decision-more', data: { 'ui-decision-detail': 'open' }, label: 'Xem chi tiết' }));
-    body.push(RowGroup({ className: 'shin-decision-detail', hidden: true, elements: detail.map(function (line) { return Text({ className: 'shin-unsaved-message', text: String(line) }); }) }));
-  }
-  renderReplaceChildren(dialog, [
-    Box({ className: 'shin-unsaved-backdrop', data: { 'ui-decision-choice': 'cancel' } }),
-    RowGroup({ className: 'shin-unsaved-panel', elements: body })
-  ], {});
-  dialog.hidden = false;
-  dialog.setAttribute('aria-hidden', 'false');
-  UI_DECISION_DIALOG.open = true;
-  UI_DECISION_DIALOG.busy = false;
-  return new Promise(function (resolve) { UI_DECISION_DIALOG.resolve = resolve; });
-}
-
-/** Mở vùng chi tiết của popup đang hiện; nút "Xem chi tiết" ẩn đi vì chi tiết không có trạng thái gập lại cần giữ. */
-function uiDecisionShowDetail() {
-  var dialog = unsavedChangesDialog();
-  if (!dialog || !UI_DECISION_DIALOG.open) { return; }
-  var box = dialog.querySelector('.shin-decision-detail'), more = dialog.querySelector('[data-ui-decision-detail]');
-  if (box) { box.removeAttribute('hidden'); }
-  if (more) { more.setAttribute('hidden', ''); }
-}
-
-/* Dạng hai nút (quay lại / xác nhận) cho các thao tác nguy hiểm; trả `true` khi xác nhận. */
-function uiDecisionOpen(options) {
-  var opts = options || {};
-  return uiDecisionChoose({
-    title: opts.title, message: opts.message,
-    choices: [{ id: 'cancel', label: opts.cancelLabel || 'Quay lại', variant: 'neutral' }, { id: 'confirm', label: opts.confirmLabel || 'Xác nhận', variant: 'danger' }]
-  }).then(function (choice) { return choice === 'confirm'; });
-}
-function uiDecisionResolve(choice) {
-  if (!UI_DECISION_DIALOG.open || UI_DECISION_DIALOG.busy) { return; }
-  var dialog = unsavedChangesDialog();
-  var resolve = UI_DECISION_DIALOG.resolve;
-  UI_DECISION_DIALOG.open = false;
-  UI_DECISION_DIALOG.resolve = null;
-  if (dialog) { dialog.hidden = true; dialog.setAttribute('aria-hidden', 'true'); }
-  if (resolve) { resolve(choice); }
-}
-
 /** Khóa chống chạy trùng trong lúc provider đang lưu hoặc bỏ; popup đã đóng trước khi provider chạy nên không còn nút nào để khóa. */
 function unsavedChangesSetBusy(busy) {
   UNSAVED_CHANGES.busy = busy === true;
 }
 
 /**
- * Hỏi qua popup chung. Nút X, nền và Esc của popup ra `cancel`, nghĩa như Tiếp tục sửa. Popup đang bận câu hỏi khác thì `uiDecisionChoose` trả `cancel` ngay: action bị giữ lại, không đè câu hỏi kia.
+ * Hỏi qua hộp chung. Nút X, nền và Esc của hộp ra `cancel`, nghĩa như Tiếp tục sửa. Hộp đang bận câu hỏi khác thì `dialogChoose` trả `cancel` ngay: action bị giữ lại, không đè câu hỏi kia.
  */
 function unsavedChangesOpen() {
   UNSAVED_CHANGES.dialogOpen = true;
-  UNSAVED_CHANGES.ownsDialog = !UI_DECISION_DIALOG.open;
-  uiDecisionChoose({ title: 'Có thay đổi chưa lưu', message: 'Phát hiện thay đổi chưa lưu. Bạn muốn làm gì trước khi tiếp tục?', choices: UNSAVED_CHANGES_CHOICES }).then(function (choice) {
+  UNSAVED_CHANGES.ownsDialog = !DIALOG.open;
+  dialogChoose({ title: 'Có thay đổi chưa lưu', message: 'Phát hiện thay đổi chưa lưu. Bạn muốn làm gì trước khi tiếp tục?', choices: UNSAVED_CHANGES_CHOICES }).then(function (choice) {
     unsavedChangesResolve(choice === 'cancel' ? 'continue' : choice);
   }, function (error) {
     UNSAVED_CHANGES.dialogOpen = false;
@@ -169,14 +99,14 @@ function unsavedChangesOpen() {
     UNSAVED_CHANGES.pending = null;
     unsavedChangesNotifyFailure(error);
   });
-  var dialog = unsavedChangesDialog(), stay = dialog && dialog.querySelector('[data-ui-decision-choice="continue"]');
+  var layer = dialogLayer(), stay = layer && layer.querySelector('[data-pick="continue"]');
   if (UNSAVED_CHANGES.ownsDialog && stay && stay.focus) { stay.focus(); }
 }
 
 /** Đóng popup của cảnh báo (nếu nó còn mở) khi lựa chọn đến từ nơi khác popup; lựa chọn trả về sau đó gặp `dialogOpen` đã tắt nên bị bỏ. */
 function unsavedChangesClose(preserveBusy) {
   UNSAVED_CHANGES.dialogOpen = false;
-  if (UNSAVED_CHANGES.ownsDialog && UI_DECISION_DIALOG.open) { uiDecisionResolve('closed'); }
+  if (UNSAVED_CHANGES.ownsDialog && DIALOG.open) { dialogResolve('closed'); }
   UNSAVED_CHANGES.ownsDialog = false;
   if (preserveBusy !== true) { unsavedChangesSetBusy(false); }
   var focus = UNSAVED_CHANGES.returnFocus;
@@ -252,26 +182,6 @@ function unsavedChangesResolve(choice) {
 function unsavedChangesInstall() {
   if (UNSAVED_CHANGES.installed) { return; }
   UNSAVED_CHANGES.installed = true;
-  document.addEventListener('click', function (event) {
-    var more = event.target && event.target.closest ? event.target.closest('[data-ui-decision-detail]') : null;
-    if (more && UI_DECISION_DIALOG.open) {
-      event.preventDefault();
-      uiDecisionShowDetail();
-      return;
-    }
-    var decision = event.target && event.target.closest ? event.target.closest('[data-ui-decision-choice]') : null;
-    if (decision && UI_DECISION_DIALOG.open) {
-      event.preventDefault();
-      uiDecisionResolve(decision.getAttribute('data-ui-decision-choice'));
-      return;
-    }
-  });
-  document.addEventListener('keydown', function (event) {
-    if (UI_DECISION_DIALOG.open && !UI_DECISION_DIALOG.busy && popupKeyIntent(event, { open: true }) === 'close') {
-      event.preventDefault();
-      uiDecisionResolve('cancel');
-    }
-  });
   if (typeof window !== 'undefined' && window.addEventListener) {
     window.addEventListener('beforeunload', function (event) {
       var dirty = false;
@@ -309,7 +219,11 @@ function unsavedChangesGuard(kind, pending) {
   return true;
 }
 
+/** Hành động của hộp nổi không bao giờ bị giữ lại: hộp là nơi người dùng trả lời câu hỏi của chính cổng này. */
+var UNSAVED_CHANGES_EXEMPT_ACTIONS = ['dialogChoose'];
+
 function unsavedChangesGuardTransition(intent, pending) {
+  if (UNSAVED_CHANGES_EXEMPT_ACTIONS.indexOf(String(intent && intent.action || '')) >= 0) { return false; }
   unsavedChangesEnsureDefaultSurfaces();
   var active = [];
   Object.keys(UNSAVED_CHANGES.surfaces).forEach(function (id) {

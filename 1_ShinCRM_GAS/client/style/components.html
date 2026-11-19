@@ -557,7 +557,7 @@
 
 .shin-form-field.shin-field-changed .shin-form-label { color: var(--shin-warn); }
 
-.shin-unsaved-dialog {
+.shin-layer {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -565,24 +565,13 @@
   align-items: center;
   justify-content: center;
   padding: var(--shin-gap-4);
+  background: rgba(32, 33, 36, 0.38);
 }
 
-.shin-unsaved-dialog[hidden] { display: none; }
-.shin-box.shin-unsaved-backdrop { display: block; position: absolute; z-index: 0; inset: 0; background: rgba(32, 33, 36, 0.38); }
-.shin-box.shin-unsaved-panel { position: relative; z-index: 1; width: min(100%, 420px); padding: calc(var(--shin-gap-4) + 2px); border: 1px solid var(--shin-border); border-radius: var(--shin-radius); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
-.shin-unsaved-title { margin: 0; color: var(--shin-text); font-size: var(--shin-text-lg); line-height: var(--shin-line-height); }
-.shin-unsaved-message { color: var(--shin-text-soft); font-size: var(--shin-text-md); line-height: var(--shin-line-height); }
-.shin-unsaved-actions .shin-button { width: 100%; min-height: 38px; justify-content: center; white-space: normal; text-align: center; }
-.shin-unsaved-save { background: var(--shin-primary); border-color: var(--shin-primary); color: var(--shin-bg); }
-.shin-unsaved-save:hover { background: var(--shin-primary-dark); border-color: var(--shin-primary-dark); }
-.shin-unsaved-continue { border-color: var(--shin-border-strong); background: var(--shin-bg); color: var(--shin-text); }
-.shin-unsaved-discard { border-color: var(--shin-error); background: var(--shin-bg); color: var(--shin-error); }
-.shin-decision-head { align-items: flex-start; }
-.shin-decision-head .shin-unsaved-title { flex: 1 1 auto; }
-.shin-decision-close { margin: -6px -6px 0 0; }
-.shin-decision-more { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--shin-primary); font-size: var(--shin-text-md); cursor: pointer; }
-.shin-decision-more[hidden], .shin-decision-detail[hidden] { display: none; }
-.shin-decision-detail { padding-top: var(--shin-gap-2); border-top: 1px solid var(--shin-border); }
+.shin-layer[hidden] { display: none; }
+.shin-dialog { width: min(100%, 420px); padding: calc(var(--shin-gap-4) + 2px); border: 1px solid var(--shin-border); border-radius: var(--shin-radius); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
+.shin-dialog .shin-action-stack > * { width: 100%; }
+.shin-dialog .shin-action-stack .shin-button { min-height: 38px; justify-content: center; white-space: normal; text-align: center; }
 /* Vỏ và dòng của mọi danh sách nổi; dòng dựng duy nhất bởi `PopupList.fill`. Vỏ trong thân cuộn cùng `#sidebar-body` (`is-body-popup`). */
 .shin-popup-list { position: fixed; z-index: 20; min-width: 0; max-width: calc(100vw - 2 * var(--shin-gap-2)); max-height: 60vh; overflow-y: auto; padding: var(--shin-gap-1); border: 1px solid var(--shin-border-strong); border-radius: var(--shin-radius-sm); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
 .shin-popup-list.is-body-popup { position: absolute; }

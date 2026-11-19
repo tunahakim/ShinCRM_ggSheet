@@ -78,7 +78,7 @@ function saveFlowResolveConflict(entity, conflicts) {
  */
 function saveFlowResolveGone(entity) {
   var ten = entity === 'customer' ? 'khách' : 'giao dịch';
-  return uiDecisionChoose({
+  return dialogChoose({
     title: (entity === 'customer' ? 'Khách' : 'Giao dịch') + ' này vừa bị xóa trên Sheet nên chưa lưu',
     message: 'Dòng của ' + ten + ' này không còn trên Sheet. Nội dung bạn đang nhập vẫn còn trên form.',
     choices: [
@@ -107,7 +107,7 @@ function saveFlowResolveBusy(entity, busy) {
 /** Popup trường nhập sai khi lưu: ô sai đã tô đỏ, popup liệt kê lỗi, đóng thì con trỏ về ô sai đầu tiên. */
 function saveFlowShowInvalid(entity, invalid) {
   var focusId = saveFlowPaintInvalid(entity, invalid);
-  return uiDecisionChoose({
+  return dialogChoose({
     title: 'Chưa lưu được',
     message: fieldInvalidCount((invalid || []).length),
     lines: fieldInvalidLines(invalid),

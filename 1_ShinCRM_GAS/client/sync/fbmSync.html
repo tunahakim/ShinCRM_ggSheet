@@ -299,7 +299,7 @@ function fbmSyncPostRelayConfigConfirmed(config) {
   return fbmSyncPostRelayConfig(config).catch(function (error) {
     if (!error || error.code !== 'RELAY_SPREADSHEET_SWITCH_REQUIRED' || !error.currentSpreadsheetId) { throw error; }
     var from = String(error.currentSpreadsheetId);
-    return window.uiDecisionOpen({
+    return window.dialogConfirm({
       title: 'Extension đang đồng bộ nền cho Sheet khác',
       message: 'Extension đang tự đồng bộ FBM cho Sheet có mã ' + from + '. Chuyển sang Sheet này thì Sheet kia ngừng đồng bộ nền, và Sheet này sẽ tự đẩy dữ liệu của nó lên FBM theo lịch. Chỉ chuyển khi đây đúng là Sheet bạn muốn dùng thật; mở nhầm Sheet thì bấm Giữ Sheet cũ.',
       cancelLabel: 'Giữ Sheet cũ',
@@ -903,7 +903,7 @@ function fbmSyncControlValue(id) {
 function fbmSyncSettingsSend(patches, confirmLow) {
   return fbmSyncCommand('save_settings', { patches: patches || {}, confirmLow: confirmLow === true }).then(function (result) {
     if (result && result.code === 'SCHEDULE_LOW_CONFIRM') {
-      return uiDecisionOpen({ title: 'Chu kỳ lịch nền thấp', message: result.message, cancelLabel: 'Quay lại sửa', confirmLabel: 'Vẫn lưu' }).then(function (go) {
+      return dialogConfirm({ title: 'Chu kỳ lịch nền thấp', message: result.message, cancelLabel: 'Quay lại sửa', confirmLabel: 'Vẫn lưu' }).then(function (go) {
         return go ? fbmSyncSettingsSend(patches, true) : { ok: false, declined: true, message: result.message };
       });
     }
@@ -980,13 +980,13 @@ function fbmSyncLoginCredentialsFromForm() {
 function fbmSyncEncryptCredentials(credentials) { return fbmSyncExtensionRpc('CRM_FBM_CREDENTIALS', { credentials: credentials }, 'mã hóa thông tin đăng nhập'); }
 function fbmSyncClearCredentialInExtension(credentialRef) { return fbmSyncExtensionRpc('CRM_FBM_CREDENTIAL_CLEAR', { credentialRef: String(credentialRef || '') }, 'xóa thông tin đăng nhập'); }
 function fbmSyncConfirmCredentialDelete() {
-  return uiDecisionOpen({ title: 'Xóa thông tin đăng nhập tự động?', message: 'Username và mật khẩu đã lưu sẽ bị xóa. Liên kết tài khoản FBM vẫn được giữ nguyên.', cancelLabel: 'Quay lại', confirmLabel: 'Xác nhận xóa' });
+  return dialogConfirm({ title: 'Xóa thông tin đăng nhập tự động?', message: 'Username và mật khẩu đã lưu sẽ bị xóa. Liên kết tài khoản FBM vẫn được giữ nguyên.', cancelLabel: 'Quay lại', confirmLabel: 'Xác nhận xóa' });
 }
 /** Hai ô username người dùng đang gõ (liên kết và đăng nhập) khác nhau thì hỏi trước khi lưu; đây là so bản nháp trên màn, chưa phải state. Trả Promise true khi được lưu. */
 function fbmSyncConfirmConnectionUsernameMismatch(binding, credentials) {
   if (!fbmSyncConnectionUsernamesDiffer(binding, { public: { usernameHint: credentials.username } })) { return Promise.resolve(true); }
   var schema = FBM_SYNC_ACCOUNT_SCHEMA.connection;
-  return uiDecisionOpen({ title: schema.usernameMismatchTitle, message: schema.usernameMismatchWarning, cancelLabel: 'Quay lại', confirmLabel: 'Vẫn lưu' }).then(function (confirmed) {
+  return dialogConfirm({ title: schema.usernameMismatchTitle, message: schema.usernameMismatchWarning, cancelLabel: 'Quay lại', confirmLabel: 'Vẫn lưu' }).then(function (confirmed) {
     if (!confirmed) { fbmSyncSetAccountNotice('login', 'warning', 'Đã hủy lưu vì hai username đang khác nhau.'); }
     return confirmed === true;
   });
@@ -1094,7 +1094,7 @@ function fbmSyncTestLogin() {
 }
 function fbmSyncRotateRelay() {
   var schema = FBM_SYNC_SETTINGS_SCHEMA.relayRotate;
-  return uiDecisionOpen({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
+  return dialogConfirm({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
     if (!confirmed) { return null; }
     return fbmSyncCommand('relay_rotate_key').then(function (config) {
       return fbmSyncPostRelayConfigConfirmed(config).then(function () {
@@ -1146,7 +1146,7 @@ function fbmSyncCancel() {
 /** Lối thoát khi màn đồng bộ kẹt (FBM-044): hỏi lại bằng dialog chung, còn việc có được đặt lại hay không do GAS quyết. */
 function fbmSyncResetState() {
   var schema = FBM_SYNC_RUN_SCHEMA.reset;
-  return uiDecisionOpen({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
+  return dialogConfirm({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
     if (!confirmed) { return null; }
     var ticket = fbmSyncStatusTicket();
     return fbmSyncCommand('reset_state').then(function (result) { return fbmSyncStatusFromResult(result, ticket); });
@@ -1157,7 +1157,7 @@ function fbmSyncResetState() {
 /** Hủy phiên FBM cũ chỉ sau khi người dùng xác nhận; GAS quyết có được làm không, tự đối chiếu đúng tài khoản đã liên kết và quyết có mở lại lượt đồng bộ bị chặn hay không (lượt mở lại nối tiếp trong cùng lần chờ qua `follows`). Sidebar không tự mở lượt sau khi đăng nhập. */
 function fbmSyncForceLogin() {
   var schema = FBM_SYNC_RUN_SCHEMA.forceLogin;
-  return uiDecisionOpen({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
+  return dialogConfirm({ title: schema.confirmTitle, message: schema.confirmMessage, cancelLabel: schema.cancelLabel, confirmLabel: schema.confirmLabel }).then(function (confirmed) {
     if (!confirmed) { return null; }
     return fbmSyncDrive('start', { kind: 'login_force' }, 'login').then(function (result) {
       if (result && result.code === 'SYNC_BACKGROUND_SKIPPED') { return result; }
@@ -1208,7 +1208,7 @@ function fbmSyncAskBackgroundRunning(status, task) {
   var word = FBM_SYNC_BACKGROUND_TASKS[task] || task, snapshot = status || {}, started = Number(snapshot.startedAt || 0);
   var lines = ['Bước đang chạy: ' + String(snapshot.label || snapshot.phase || 'không rõ') + (snapshot.entityLabel ? ' — ' + snapshot.entityLabel : '') + '.'];
   if (started) { lines.push('Bắt đầu lúc ' + fieldLogicNow(new Date(started)) + '.'); }
-  return uiDecisionChoose({
+  return dialogChoose({
     title: 'Đồng bộ nền đang chạy',
     message: 'Kênh đọc FBM đang bận với lượt đồng bộ nền nên chưa ' + word + ' được.',
     lines: lines,

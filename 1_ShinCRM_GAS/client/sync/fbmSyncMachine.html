@@ -58,7 +58,7 @@ function fbmSyncAssignBackgroundMachine() {
 }
 function fbmSyncReleaseBackgroundMachine() {
   var confirm = FBM_SYNC_SETTINGS_SCHEMA.machine.releaseConfirm;
-  return uiDecisionOpen(confirm).then(function (go) {
+  return dialogConfirm(confirm).then(function (go) {
     return go ? fbmSyncBackgroundMachineCommand('release_background_machine', {}, FBM_SYNC_SETTINGS_SCHEMA.machine.released) : null;
   });
 }

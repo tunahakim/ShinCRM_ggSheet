@@ -139,7 +139,7 @@ async function testCauHinhKetNoi(so) {
     if (lan === 1) { const error = new Error('đang bận'); error.code = 'RELAY_SPREADSHEET_SWITCH_REQUIRED'; error.currentSpreadsheetId = 'sheet-khac'; return Promise.reject(error); }
     return Promise.resolve(true);
   };
-  doi.hop.window.uiDecisionOpen = (opts) => { hoi.push([opts.title, opts.cancelLabel, opts.confirmLabel]); return Promise.resolve(true); };
+  doi.hop.window.dialogConfirm = (opts) => { hoi.push([opts.title, opts.cancelLabel, opts.confirmLabel]); return Promise.resolve(true); };
   await doi.hop.fbmSyncPrepareRelayForSidebarOpen();
   check(so, 'Extension đang đồng bộ nền cho Sheet khác: hỏi bằng popup chung; đồng ý thì ghi Log lựa chọn và gửi lại kèm switchFrom đúng Sheet đang giữ',
     [hoi, doi.goi.filter((n) => n.indexOf('relay_switch_log') === 0), doi.rpc], [[['Extension đang đồng bộ nền cho Sheet khác', 'Giữ Sheet cũ', 'Chuyển sang Sheet này']], ['relay_switch_log:switch,sheet-khac'], [['CRM_FBM_CONFIG', ''], ['CRM_FBM_CONFIG', 'sheet-khac']]]);
@@ -147,7 +147,7 @@ async function testCauHinhKetNoi(so) {
   const giu = dung();
   let lanGiu = 0;
   giu.hop.fbmSyncExtensionRpc = (action, fields) => { lanGiu += 1; giu.rpc.push([action, fields.config.switchFrom]); const error = new Error('bận'); error.code = 'RELAY_SPREADSHEET_SWITCH_REQUIRED'; error.currentSpreadsheetId = 'sheet-khac'; return Promise.reject(error); };
-  giu.hop.window.uiDecisionOpen = () => Promise.resolve(false);
+  giu.hop.window.dialogConfirm = () => Promise.resolve(false);
   await giu.hop.fbmSyncPrepareRelayForSidebarOpen();
   check(so, 'người dùng giữ Sheet cũ: chỉ một lần gửi, ghi Log lựa chọn keep, không phải lỗi nên không ghi Log lỗi và không báo ở dòng báo',
     [lanGiu, giu.goi.filter((n) => n.indexOf('relay_switch_log') === 0), giu.goi.some((n) => n.indexOf('client_error') === 0), dongBao(giu.hop), giu.hop.FBM_SYNC_CLIENT.relayConfigured],

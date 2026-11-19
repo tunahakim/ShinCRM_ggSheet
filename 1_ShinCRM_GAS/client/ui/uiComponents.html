@@ -156,6 +156,24 @@ function Collapse(spec) {
   return uiCompose('Collapse', s, 'Collapse', { spatialConfig: { overflow: 'collapse', collapsedLines: s.lines }, elements: uiComponentList('Collapse', 'elements', s.elements) });
 }
 
+/** Số dòng của `more` hiện sẵn trước nút "Xem thêm" của `Collapse`. */
+var UI_DIALOG_MORE_LINES = 3;
+
+/**
+ * Hộp nổi: tiêu đề kèm nút đóng, tóm tắt (`message`, `lines`: thứ cần để quyết), `elements` tùy ý, nút `actions` xếp dọc, rồi `more` (chỉ để tham khảo) thu gọn trong `Collapse`.
+ * Nút đóng và nút lựa chọn gửi `dialogChoose`; mở và đóng hộp do `client/ui/dialog.html` điều phối.
+ */
+function Dialog(spec) {
+  var s = spec || {}, more = uiComponentList('Dialog', 'more', s.more), actions = uiComponentList('Dialog', 'actions', s.actions);
+  var cells = [HeaderRow({ title: s.title || '', actions: [IconButton({ icon: 'close', tooltip: 'Đóng', action: 'dialogChoose', pick: 'cancel' })] })];
+  if (s.message) { cells.push(uiNode('Text', { text: String(s.message) })); }
+  uiComponentList('Dialog', 'lines', s.lines).forEach(function (line) { cells.push(uiNode('Text', { text: String(line) })); });
+  cells = cells.concat(uiComponentList('Dialog', 'elements', s.elements));
+  if (actions.length) { cells.push(ActionBar({ actions: actions, vertical: true })); }
+  if (more.length) { cells.push(Collapse({ lines: UI_DIALOG_MORE_LINES, elements: more.map(function (line) { return uiNode('Text', { text: String(line), tone: 'muted' }); }) })); }
+  return uiCompose('Dialog', s, 'Dialog', { elements: cells });
+}
+
 /**
  * Thẻ liệt kê dòng chữ chẩn đoán (trạng thái, kiểm tra, kết quả): tiêu đề, các dòng `{ text, tone }`, tối đa `limit` dòng mỗi trang, nút trang trước/sau gửi `pageAction` với `pick` là số trang.
  *

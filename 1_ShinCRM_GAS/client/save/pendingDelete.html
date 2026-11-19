@@ -152,7 +152,7 @@ function pendingDeleteDone(entity, ids, res) {
 function pendingDeleteShowSoft(res) {
   var ly = Object.keys((res && res.reasons) || {});
   if (!ly.length) { return null; }
-  return uiDecisionChoose({
+  return dialogChoose({
     title: ly.length === 1 ? 'Bản ghi chỉ xóa mềm được' : ly.length + ' bản ghi chỉ xóa mềm được',
     message: 'Dòng vẫn còn trên Sheet, được đánh dấu đã xóa:',
     lines: ly.map(function (id) { return id + ': ' + res.reasons[id]; }),
@@ -166,7 +166,7 @@ function pendingDeleteShowSoft(res) {
 function pendingDeleteShowBusy(entity, res) {
   var ma = Object.keys((res && res.busy) || {});
   if (!ma.length) { return null; }
-  return uiDecisionChoose({
+  return dialogChoose({
     title: ma.length === 1 ? 'Bản ghi đang bận nên chưa xóa' : ma.length + ' bản ghi đang bận nên chưa xóa',
     message: 'Dòng vẫn còn trên Sheet:',
     lines: ma.map(function (id) { return id + ': ' + res.busy[id]; }),

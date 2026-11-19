@@ -16,7 +16,7 @@ module.exports = {
   },
   'px': {
     'css screen/formScreen.html': 7,
-    'css style/components.html': 72,
+    'css style/components.html': 69,
     'css style/frame.html': 9,
     'css style/slots.html': 10,
     'css style/status.html': 2,
@@ -25,7 +25,7 @@ module.exports = {
     'js ui/renderEngine.html': 1
   },
   'margin': {
-    'style/components.html': 3,
+    'style/components.html': 2,
     'style/frame.html': 2,
     'sync/fbmSyncShell.html': 2
   },
@@ -71,8 +71,7 @@ module.exports = {
     'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
     'ui/menu.html': 1,
-    'ui/slots.html': 15,
-    'ui/unsavedChanges.html': 12
+    'ui/slots.html': 15
   },
   'layout-rieng': {
     'sync/fbmSyncSettingsScreen.html': 1,
@@ -97,8 +96,7 @@ module.exports = {
     'sync/fbmSyncUiSchema.html': 30,
     'sync/screens/account.html': 3,
     'sync/screens/run.html': 2,
-    'sync/screens/settings.html': 3,
-    'ui/unsavedChanges.html': 1
+    'sync/screens/settings.html': 3
   },
   'row-group-con-la-row': {
     'fbm:settings': 11,

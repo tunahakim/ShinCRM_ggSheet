@@ -88,9 +88,9 @@ async function testDatLaiVaHuyPhien(so) {
   const calls = [], ve = [];
   hop.fbmSyncPaint = (status) => { ve.push(status.phase); };
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name) => { calls.push(name); return Promise.resolve({ ok: true, status: statusGas({ phase: 'idle' }) }); };
-  hop.uiDecisionOpen = () => Promise.resolve(false);
+  hop.dialogConfirm = () => Promise.resolve(false);
   await hop.fbmSyncResetState();
-  hop.uiDecisionOpen = () => Promise.resolve(true);
+  hop.dialogConfirm = () => Promise.resolve(true);
   await hop.fbmSyncResetState();
   check(so, 'FBM-044: bấm Quay lại ở hộp xác nhận không gọi GAS; bấm Đặt lại mới gọi lệnh reset_state và vẽ status GAS trả về',
     [calls, ve],
@@ -99,9 +99,9 @@ async function testDatLaiVaHuyPhien(so) {
   calls.length = 0;
   hop.fbmSyncDrive = (command, payload) => { calls.push('drive:' + payload.kind); return Promise.resolve({ ok: true, code: 'LOGIN_OK', status: statusGas({ phase: 'done', message: 'Đã hủy phiên cũ' }) }); };
   hop.fbmSyncRun = (mode) => { calls.push('run:' + mode); return Promise.resolve(null); };
-  hop.uiDecisionOpen = () => Promise.resolve(false);
+  hop.dialogConfirm = () => Promise.resolve(false);
   await hop.fbmSyncForceLogin();
-  hop.uiDecisionOpen = () => Promise.resolve(true);
+  hop.dialogConfirm = () => Promise.resolve(true);
   await hop.fbmSyncForceLogin();
   check(so, 'FBM-057: bấm Quay lại không gọi GAS; xác nhận mới gửi login_force; xong thì Sidebar không tự mở lượt đồng bộ (GAS quyết có mở lại lượt bị chặn hay không)',
     calls,
@@ -110,7 +110,7 @@ async function testDatLaiVaHuyPhien(so) {
   const log = [];
   const that = taoBo().hop;
   that.callServer = CAM_GOI_THANG; that.fbmSyncCommand = (name, payload) => { log.push(name === 'client_error' ? 'log:' + payload.action : name); return Promise.resolve({ ok: false, code: 'LOGIN_FORCE_NOT_OFFERED', message: 'không mở' }); };
-  that.uiDecisionOpen = () => Promise.resolve(true);
+  that.dialogConfirm = () => Promise.resolve(true);
   await that.fbmSyncForceLogin();
   check(so, 'GAS từ chối hủy phiên cũ mà không kèm status: báo lỗi và ghi Log việc force_login',
     [log, dongBao(that)],
@@ -118,7 +118,7 @@ async function testDatLaiVaHuyPhien(so) {
 
   const gas = taoBo().hop, logGas = [];
   gas.callServer = CAM_GOI_THANG; gas.fbmSyncCommand = (name) => { logGas.push(name); return Promise.resolve({}); };
-  gas.uiDecisionOpen = () => Promise.resolve(true);
+  gas.dialogConfirm = () => Promise.resolve(true);
   gas.fbmSyncDrive = () => Promise.resolve({ ok: false, code: 'LOGIN_FAILED', error: 'FBM từ chối đăng nhập', status: statusGas({ phase: 'paused', lastError: 'FBM từ chối đăng nhập' }) });
   await gas.fbmSyncForceLogin();
   check(so, 'lượt hủy phiên cũ kết thúc lỗi do GAS: chỉ hiện chữ GAS, không ghi Log lại lỗi của chính GAS',

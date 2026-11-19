@@ -23,7 +23,7 @@ async function chayVoiNen(choice, dungChua) {
   const ghi = { popup: null, goi: [], start: 0, rpc: [], ve: [] };
   hop.fbmSyncPaint = (status) => { ghi.ve.push(status.phase); };
   hop.fbmSyncExtensionRpc = (action) => { ghi.rpc.push(action); return Promise.resolve(action === 'CRM_FBM_MACHINE_ID' ? { machineId: 'may-A' } : { accepted: true }); };
-  hop.uiDecisionChoose = (opts) => { ghi.popup = opts; return Promise.resolve(choice); };
+  hop.dialogChoose = (opts) => { ghi.popup = opts; return Promise.resolve(choice); };
   hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name) => {
     if (name === 'start') { ghi.start += 1; return Promise.resolve(ghi.start === 1 ? { ok: false, code: 'SYNC_BACKGROUND_RUNNING', status: nen } : { ok: false, code: 'TEST_STOP', status: statusGas({ phase: 'done' }) }); }
     ghi.goi.push(name);
@@ -58,7 +58,7 @@ async function testNutXMoiThaoTac(so) {
     const nen = nenDangChay(), ghi = { goi: [], ve: [] };
     hop.fbmSyncPaint = (status) => { ghi.ve.push(status); };
     hop.fbmSyncExtensionRpc = (action) => Promise.resolve(action === 'CRM_FBM_MACHINE_ID' ? { machineId: 'may-A' } : { accepted: true });
-    hop.uiDecisionChoose = () => Promise.resolve('cancel');
+    hop.dialogChoose = () => Promise.resolve('cancel');
     hop.callServer = CAM_GOI_THANG; hop.fbmSyncCommand = (name) => { ghi.goi.push(name); return Promise.resolve(name === 'start' || name === 'open_conflict' ? { ok: false, code: 'SYNC_BACKGROUND_RUNNING', status: nen } : null); };
     chuanBi(hop);
     await bam(hop);

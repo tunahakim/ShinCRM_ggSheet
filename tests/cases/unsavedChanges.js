@@ -20,15 +20,15 @@ function taoBoTest() {
     window: { addEventListener: (name, fn) => { calls.push({ name, fn }); } },
     actionErrorReport: (error) => { calls.push({ name: 'error', error }); }
   });
-  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupKeys.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
-  const dialog = dom.document.createElement('div'); dialog.id = 'shin-unsaved-dialog'; dialog.hidden = true;
-  dom.root.appendChild(dialog);
+  napTheoSidebar(['client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupKeys.html', 'client/ui/uiComponents.html', 'client/ui/collapse.html', 'client/ui/dispatch.html', 'client/ui/actions.html', 'client/ui/dialog.html', 'client/ui/unsavedChanges.html', 'client/ui/recordDecision.html', 'client/save/formCollect.html', 'client/save/saveFlow.html', 'client/schema/sync/screens/settings.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html'], hop);
+  const layer = dom.document.createElement('div'); layer.id = 'shin-layer'; layer.hidden = true;
+  dom.root.appendChild(layer);
   const wrapper = dom.document.createElement('div'); wrapper.className = 'shin-form-field';
   const input = dom.document.createElement('input'); input.id = 'field-a'; wrapper.appendChild(input); dom.root.appendChild(wrapper);
   const wrapperB = dom.document.createElement('div'); wrapperB.className = 'shin-form-field';
   const inputB = dom.document.createElement('input'); inputB.id = 'field-b'; wrapperB.appendChild(inputB); dom.root.appendChild(wrapperB);
-  hop.unsavedChangesInstall();
-  return { hop, dom, calls, dialog, input, wrapper, wrapperB };
+  hop.unsavedChangesInstall(); hop.dialogInstall(); hop.dispatchInstall();
+  return { hop, dom, calls, dialog: layer, input, wrapper, wrapperB };
 }
 
 /** Khung đồng bộ trong kho cho các thẻ FBM: bản gốc và bản nháp nằm ở khung; các cổng của `fbmSync.html` (không nạp ở bộ này) thay bằng bản rỗng, mật khẩu đọc qua `matKhau` của bộ. */
@@ -90,9 +90,9 @@ async function testModalVaActionCho(so) {
     [true, true, true, true]);
   check(so, 'cảnh báo hiện qua popup chung với đúng tiêu đề, ba nhãn hành động và lớp phủ', [
     bo.dialog.hidden,
-    bo.dialog.querySelector('#shin-decision-title').textContent,
-    ['save', 'discard', 'continue'].map((id) => bo.dialog.querySelector('[data-ui-decision-choice="' + id + '"]').textContent),
-    !!bo.dialog.querySelector('.shin-unsaved-backdrop')
+    bo.dialog.querySelector('.shin-title').textContent,
+    ['save', 'discard', 'continue'].map((id) => bo.dialog.querySelector('[data-pick="' + id + '"]').textContent),
+    !!bo.dialog.querySelector('.shin-dialog')
   ], [false, 'Có thay đổi chưa lưu', ['Lưu thay đổi', 'Hủy bỏ thay đổi', 'Tiếp tục sửa'], true]);
   hop.unsavedChangesResolve('continue');
   check(so, 'Tiếp tục sửa đóng modal nhưng giữ màu và không chạy action',
@@ -138,13 +138,13 @@ async function testModalVaActionCho(so) {
 async function testCanhBaoSauPopupKhac(so) {
   const bo = taoBoTest(), hop = bo.hop;
   let dirty = true, saveCalls = 0, pendingCalls = 0;
-  const huyPhien = hop.uiDecisionOpen({ title: 'Hủy phiên cũ và đăng nhập FBM?', cancelLabel: 'Quay lại', confirmLabel: 'Hủy phiên cũ' });
-  bo.dom.document.listeners.click({ target: bo.dialog.querySelector('[data-ui-decision-choice="cancel"]'), preventDefault() {} });
+  const huyPhien = hop.dialogConfirm({ title: 'Hủy phiên cũ và đăng nhập FBM?', cancelLabel: 'Quay lại', confirmLabel: 'Hủy phiên cũ' });
+  bo.dialog.querySelector('[data-pick="cancel"]').dispatchEvent({ type: 'click' });
   const daHuy = await huyPhien;
   hop.unsavedChangesReadProvider = () => ({ read: () => ({ dirty, fieldIds: ['field-a'] }), save: () => { saveCalls += 1; dirty = false; return { ok: true }; } });
   hop.unsavedChangesGuard('fbm', () => { pendingCalls += 1; });
-  const tieuDe = bo.dialog.querySelector('#shin-decision-title').textContent, nutLuu = bo.dialog.querySelector('[data-ui-decision-choice="save"]');
-  bo.dom.document.listeners.click({ target: nutLuu, preventDefault() {} });
+  const tieuDe = bo.dialog.querySelector('.shin-title').textContent, nutLuu = bo.dialog.querySelector('[data-pick="save"]');
+  nutLuu.dispatchEvent({ type: 'click' });
   await new Promise((resolve) => setImmediate(resolve));
   check(so, 'popup khác vừa đóng thì cảnh báo bản nháp vẫn hiện đúng nội dung của nó, bấm Lưu thay đổi chạy lưu rồi chạy action chờ',
     [daHuy, tieuDe, !!nutLuu, saveCalls, pendingCalls, bo.dialog.hidden, hop.UNSAVED_CHANGES.dialogOpen],
@@ -152,7 +152,7 @@ async function testCanhBaoSauPopupKhac(so) {
 
   dirty = true;
   hop.unsavedChangesGuard('fbm', () => { pendingCalls += 1; });
-  bo.dom.document.listeners.click({ target: bo.dialog.querySelector('.shin-decision-close'), preventDefault() {} });
+  bo.dialog.querySelector('[data-pick="cancel"]').dispatchEvent({ type: 'click' });
   await new Promise((resolve) => setImmediate(resolve));
   check(so, 'nút X của cảnh báo đóng popup như Tiếp tục sửa, không chạy action',
     [bo.dialog.hidden, hop.UNSAVED_CHANGES.dialogOpen, pendingCalls, saveCalls],
@@ -345,13 +345,12 @@ async function testCoordinatorUseCaseMatrix(so) {
   check(so, 'surface đang sửa nhưng sạch vẫn chặn action ngoài và mở modal',
     [cleanBlocked, hop.UNSAVED_CHANGES.dialogOpen, hop.UNSAVED_CHANGES.highlighted, pendingCalls],
     [true, true, false, 0]);
-  const backdrop = bo.dialog.querySelector('.shin-unsaved-backdrop');
   let prevented = false;
-  bo.dom.document.listeners.click({ target: backdrop, preventDefault: () => { prevented = true; } });
+  bo.dialog.dispatchEvent({ type: 'click' });
   await new Promise((resolve) => setImmediate(resolve));
-  check(so, 'bấm backdrop là Tiếp tục sửa, giữ focus và bỏ action đang chờ',
-    [prevented, hop.UNSAVED_CHANGES.dialogOpen, bo.dom.document.activeElement === target, hop.UNSAVED_CHANGES.pending, pendingCalls],
-    [true, false, true, null, 0]);
+  check(so, 'bấm nền hộp là Tiếp tục sửa, giữ focus và bỏ action đang chờ',
+    [hop.UNSAVED_CHANGES.dialogOpen, bo.dom.document.activeElement === target, hop.UNSAVED_CHANGES.pending, pendingCalls],
+    [false, true, null, 0]);
 
   dirty = true;
   const dirtyBlocked = hop.unsavedChangesGuardTransition({ source: 'matrix', target }, () => { pendingCalls += 1; });
@@ -541,11 +540,11 @@ function testHopDongTichHop(so) {
   const editor = docClient('sync/fbmSyncConfigEditor.html');
   const styles = docClient('style/components.html');
   check(so, 'Sidebar giữ host tĩnh, nạp module dirty guard và cài listener lúc boot', [
-    sidebar.indexOf('id="shin-unsaved-dialog"') >= 0,
+    sidebar.indexOf('id="shin-layer"') >= 0,
     sidebar.indexOf("include('client/ui/unsavedChanges')") >= 0,
     sidebar.indexOf('unsavedChangesInstall();') >= 0,
-    sidebar.indexOf('data-unsaved-choice') < 0,
-    sidebar.indexOf('shin-unsaved-panel') < 0
+    sidebar.indexOf('dialogInstall();') >= 0,
+    sidebar.indexOf('shin-unsaved') < 0
   ], [true, true, true, true, true]);
   check(so, 'dispatcher form lõi luôn đi qua ActionCoordinator và provider giữ cửa saveForm', [
     dispatch.indexOf('function dispatchRunNow(') >= 0,
@@ -577,48 +576,40 @@ function testHopDongTichHop(so) {
     styles.indexOf('shin-choice-trigger') >= 0,
     styles.indexOf('shin-toggle-control') >= 0
   ], [true, true, true]);
-  check(so, 'lớp phủ modal không bị luật Box rỗng ẩn và nằm dưới panel', [
-    styles.indexOf('.shin-box.shin-unsaved-backdrop') >= 0,
-    styles.indexOf('.shin-box.shin-unsaved-backdrop') < styles.indexOf('.shin-box.shin-unsaved-panel'),
-    styles.indexOf('z-index: 0') > styles.indexOf('.shin-box.shin-unsaved-backdrop'),
-    styles.indexOf('z-index: 1;') > styles.indexOf('.shin-box.shin-unsaved-panel')
-  ], [true, true, true, true]);
-  check(so, 'action modal dùng RowGroup dọc, không thừa hưởng Row margin ngang', [
-    docClient('ui/unsavedChanges.html').indexOf("RowGroup({ className: 'shin-unsaved-actions'") >= 0,
-    docClient('ui/unsavedChanges.html').indexOf("RowGroup({ className: 'shin-unsaved-panel'") >= 0,
-    styles.indexOf('.shin-unsaved-actions { display: grid') < 0,
-    styles.indexOf('.shin-unsaved-actions > * + *') < 0,
-    styles.indexOf('.shin-box.shin-unsaved-panel { position: relative; z-index: 1; display: flex;') < 0
+  check(so, 'lớp hộp nổi phủ kín khung, ẩn khi hidden, và hộp là component Dialog của danh mục', [
+    styles.indexOf('.shin-layer {') >= 0,
+    styles.indexOf('.shin-layer[hidden]') >= 0,
+    styles.indexOf('.shin-dialog {') >= 0,
+    docClient('ui/dialog.html').indexOf('Dialog({') >= 0,
+    guard.indexOf('uiDecision') < 0
   ], [true, true, true, true, true]);
 }
 
 async function testUiDecisionChoose(so) {
   const bo = taoBoTest(), hop = bo.hop;
-  const dong = hop.uiDecisionChoose({ title: 'x', choices: [{ id: 'ok', label: 'OK' }], detail: ['tham khảo'] });
-  const x = bo.dialog.querySelector('.shin-decision-close');
-  const chiTiet = bo.dialog.querySelector('.shin-decision-detail');
-  const anTruoc = chiTiet.hasAttribute('hidden');
-  hop.uiDecisionShowDetail();
-  check(so, 'popup Sidebar luôn có nút X ở tiêu đề ra cancel; chi tiết gập sẵn, bấm Xem chi tiết mới mở',
-    [!!x, anTruoc, chiTiet.hasAttribute('hidden'), bo.dialog.querySelector('[data-ui-decision-detail]').hasAttribute('hidden')],
-    [true, true, false, true]);
-  hop.uiDecisionResolve('cancel');
+  const dong = hop.dialogChoose({ title: 'x', choices: [{ id: 'ok', label: 'OK' }], detail: ['tham khảo'] });
+  const x = bo.dialog.querySelector('[data-pick="cancel"]');
+  const chiTiet = bo.dialog.querySelector('[data-collapse]');
+  check(so, 'hộp luôn có nút X ở tiêu đề ra cancel; chi tiết nằm trong Collapse thu gọn',
+    [!!x, !!chiTiet, !!bo.dialog.querySelector('[data-ui-decision-detail]')],
+    [true, true, false]);
+  hop.dialogResolve('cancel');
   check(so, 'nút X đóng popup và trả cancel dù danh sách lựa chọn không có cancel',
     [await dong, bo.dialog.hidden],
     ['cancel', true]);
 
-  const hua = hop.uiDecisionChoose({ title: 'T', message: 'M', lines: ['dòng 1', 'dòng 2'], choices: [{ id: 'a', label: 'Việc A', variant: 'primary' }, { id: 'cancel', label: 'Quay lại' }] });
-  const nut = Array.from(bo.dialog.querySelectorAll('[data-ui-decision-choice]')).map((el) => el.getAttribute('data-ui-decision-choice'));
-  const lan2 = await hop.uiDecisionChoose({ title: 'khác', choices: [{ id: 'cancel', label: 'x' }] });
-  hop.uiDecisionResolve('a');
+  const hua = hop.dialogChoose({ title: 'T', message: 'M', lines: ['dòng 1', 'dòng 2'], choices: [{ id: 'a', label: 'Việc A', variant: 'primary' }, { id: 'cancel', label: 'Quay lại' }] });
+  const nut = Array.from(bo.dialog.querySelectorAll('[data-pick]')).map((el) => el.getAttribute('data-pick'));
+  const lan2 = await hop.dialogChoose({ title: 'khác', choices: [{ id: 'cancel', label: 'x' }] });
+  hop.dialogResolve('a');
   check(so, 'popup Sidebar hiện đủ nút theo danh sách, trả đúng id được bấm; popup thứ hai lúc đang mở trả cancel',
     [bo.dialog.hidden, nut, lan2, await hua],
-    [true, ['cancel', 'cancel', 'a', 'cancel'], 'cancel', 'a']);
+    [true, ['cancel', 'a', 'cancel'], 'cancel', 'a']);
 
-  const hai = hop.uiDecisionOpen({ title: 'Xóa?' });
-  hop.uiDecisionResolve('confirm');
-  const huy = hop.uiDecisionOpen({ title: 'Xóa?' });
-  hop.uiDecisionResolve('cancel');
+  const hai = hop.dialogConfirm({ title: 'Xóa?' });
+  hop.dialogResolve('confirm');
+  const huy = hop.dialogConfirm({ title: 'Xóa?' });
+  hop.dialogResolve('cancel');
   check(so, 'dạng hai nút vẫn trả true/false cho bên gọi cũ', [await hai, await huy], [true, false]);
 }
 
@@ -650,9 +641,14 @@ function taoLuongLuu(firstRes) {
 
 /** Chờ popup Sidebar mở (luồng Lưu mở nó sau vài nhịp Promise) rồi bấm lựa chọn `id`. */
 async function bamPopup(hop, id) {
-  for (let i = 0; i < 20 && !hop.UI_DECISION_DIALOG.open; i += 1) { await Promise.resolve(); }
-  const mo = hop.UI_DECISION_DIALOG.open;
-  hop.uiDecisionResolve(id);
+  for (let i = 0; i < 20 && !hop.DIALOG.open; i += 1) { await Promise.resolve(); }
+  const mo = hop.DIALOG.open, layer = hop.dialogLayer();
+  /* Hộp bị dọn khi đóng, nên chụp chữ và nhãn nút trước khi trả lựa chọn. */
+  hop._popupSnap = {
+    texts: Array.from(layer.querySelectorAll('.shin-text')).map((el) => el.textContent),
+    buttons: Array.from((layer.querySelector('.shin-action-stack') || { querySelectorAll: () => [] }).querySelectorAll('button')).map((el) => el.textContent)
+  };
+  hop.dialogResolve(id);
   return mo;
 }
 
@@ -662,8 +658,8 @@ async function testSaveFlowPopup(so) {
   const a = taoLuongLuu(xungDot);
   const huaA = a.hop.saveFlowSubmit();
   const moA = await bamPopup(a.hop, 'mine');
-  const chuA = Array.from(a.bo.dialog.querySelectorAll('.shin-unsaved-message')).map((el) => el.textContent);
-  const nutA = Array.from(a.bo.dialog.querySelector('.shin-unsaved-actions').querySelectorAll('button')).map((el) => el.textContent);
+  const chuA = a.hop._popupSnap.texts;
+  const nutA = a.hop._popupSnap.buttons;
   await huaA;
   check(so, 'xung đột khi lưu mở popup Sidebar ba lựa chọn, ghi rõ giá trị Sheet, giá trị đang nhập và giá trị lần trước bạn thấy; không còn alert', [
     moA, a.bo.calls.filter((c) => c.name === 'error').length, chuA[1], nutA
@@ -693,8 +689,8 @@ async function testSaveFlowPopup(so) {
   const d = taoLuongLuu({ ok: false, invalid: [{ field: 'ten', reason: 'Tên không được trống' }] });
   const huaD = d.hop.saveFlowSubmit();
   const moD = await bamPopup(d.hop, 'cancel');
-  const chuD = Array.from(d.bo.dialog.querySelectorAll('.shin-unsaved-message')).map((el) => el.textContent);
-  const nutD = Array.from(d.bo.dialog.querySelector('.shin-unsaved-actions').querySelectorAll('button')).map((el) => el.textContent);
+  const chuD = d.hop._popupSnap.texts;
+  const nutD = d.hop._popupSnap.buttons;
   const kqD = await huaD;
   check(so, 'trường nhập sai khi lưu mở popup Sidebar một nút quay lại sửa, ô sai tô đỏ, không còn alert', [
     moD, chuD, nutD, kqD.focusId, d.bo.calls.filter((x) => x.name === 'error').length, d.ghi.dong
@@ -713,7 +709,7 @@ async function testSaveFlowPopup(so) {
     });
     const hua = x.hop.saveFlowSubmit();
     return bamPopup(x.hop, choice).then((mo) => {
-      const chu = Array.from(x.bo.dialog.querySelector('.shin-unsaved-actions').querySelectorAll('button')).map((el) => el.textContent);
+      const chu = x.hop._popupSnap.buttons;
       return hua.then((kq) => ({ x, mo, chu, kq }));
     });
   };
@@ -744,7 +740,7 @@ async function testSaveFlowPopup(so) {
   xoa.hop.PENDING_DELETE.ids = ['GD1', 'GD2', 'GD9'];
   const huaXoa = xoa.hop.pendingDeleteFire();
   const moXoa = await bamPopup(xoa.hop, 'cancel');
-  const chuXoa = Array.from(xoa.bo ? [] : xoa.dialog.querySelectorAll('.shin-unsaved-message')).map((el) => el.textContent);
+  const chuXoa = xoa.hop._popupSnap.texts;
   check(so, 'xóa: bỏ khỏi RAM cả mã xóa hẳn lẫn mã đã không còn trên Sheet, ghi đè dòng xóa mềm, báo xóa mềm bằng popup Sidebar không dùng alert', [
     ram, moXoa, await huaXoa, xoa.calls.filter((c) => c.name === 'error').length, chuXoa.indexOf('• GD2: Bản ghi đã có ID FBM') >= 0 || chuXoa.join('|').indexOf('GD2: Bản ghi đã có ID FBM') >= 0
   ], [['bỏ GD1', 'bỏ GD9', 'ghi GD2'], true, 'vẽ', 0, true]);
@@ -752,8 +748,8 @@ async function testSaveFlowPopup(so) {
   const f1 = taoLuongLuu(banLuu);
   const huaF1 = f1.hop.saveFlowSubmit();
   const moF1 = await bamPopup(f1.hop, 'retry');
-  const nutF1 = Array.from(f1.bo.dialog.querySelector('.shin-unsaved-actions').querySelectorAll('button')).map((el) => el.textContent);
-  const chuF1 = Array.from(f1.bo.dialog.querySelectorAll('.shin-unsaved-message')).map((el) => el.textContent).join('|');
+  const nutF1 = f1.hop._popupSnap.buttons;
+  const chuF1 = f1.hop._popupSnap.texts.join('|');
   await huaF1;
   check(so, 'lưu gặp bản ghi bận: popup hai lựa chọn nêu lý do; chọn thử lại thì gửi lại đúng nội dung rồi đóng form', [
     moF1, nutF1, chuF1.indexOf('Đồng bộ đang đẩy bản ghi này lên FBM.') >= 0, f1.ghi.gui.length, f1.ghi.gui[1].ghiChu, f1.ghi.dong
@@ -779,7 +775,7 @@ async function testSaveFlowPopup(so) {
     t.hop.PENDING_DELETE.ids = ['GD1', 'GD2'];
     const hua = t.hop.pendingDeleteFire();
     return bamPopup(t.hop, choice).then((mo) => {
-      const nut = Array.from(t.dialog.querySelector('.shin-unsaved-actions').querySelectorAll('button')).map((el) => el.textContent);
+      const nut = t.hop._popupSnap.buttons;
       return hua.then(() => ({ mo, nut, gui, conCho: t.hop.PENDING_DELETE.ids.slice() }));
     });
   };

@@ -74,7 +74,7 @@ async function chay(so) {
 
   const e = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: true, status }));
   const hoi = [];
-  e.hop.uiDecisionOpen = (options) => { hoi.push(options.title); return Promise.resolve(hoi.length > 1); };
+  e.hop.dialogConfirm = (options) => { hoi.push(options.title); return Promise.resolve(hoi.length > 1); };
   await e.hop.fbmSyncReleaseBackgroundMachine();
   await e.hop.fbmSyncReleaseBackgroundMachine();
   check(so, 'Nút gỡ máy hỏi xác nhận trước; quay lại thì không gọi GAS, đồng ý thì gọi lệnh gỡ',

@@ -187,7 +187,7 @@ function chay(so) {
   check(so, 'mọi đường dẫn trong phạm vi quét đều tồn tại', missing, []);
   check(so, 'phạm vi quét có tệp để quét', files.length > 0, true);
   const clientAll = listFiles('1_ShinCRM_GAS/client', ['.html']).map((file) => ({ file: file, kind: 'client' }));
-  check(so, 'cả thư mục client (không riêng màn đồng bộ) không có popup trình duyệt alert/confirm: hỏi qua uiDecisionOpen, báo qua noticeSet', scanRule(ruleById('popup'), clientAll, readSource), {});
+  check(so, 'cả thư mục client (không riêng màn đồng bộ) không có popup trình duyệt alert/confirm: hỏi qua dialogConfirm, báo qua noticeSet', scanRule(ruleById('popup'), clientAll, readSource), {});
 
   [PHASE_OWNER].concat(PROPERTY_GATE_FILES, SESSION_SECRET_FILES, STATE_ORCHESTRATORS, COMMAND_STATE_READERS, LOG_WRITERS, BASELINE_WRITERS).forEach((file) => {
     check(so, 'tệp được phép ' + file + ' có trong phạm vi quét', files.some((item) => item.file === file), true);

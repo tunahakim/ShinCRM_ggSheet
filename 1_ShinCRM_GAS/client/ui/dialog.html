@@ -1,0 +1,79 @@
+<script>
+/*
+ * Hộp nổi duy nhất của Sidebar: hỏi người dùng chọn một trong nhiều lựa chọn (và ở chặng sau, liệt kê thông báo). Dựng bằng component `Dialog` của danh mục, vẽ vào lớp `#shin-layer` nằm trong khung nên nút trong hộp đi qua bộ phát click như mọi nút.
+ *
+ * Hộp chỉ vẽ và trả lựa chọn; việc người dùng chọn xong làm gì là của bên gọi. Nút X, bấm nền và Esc luôn ra `cancel`: đóng hộp và không chạy việc người dùng vừa bấm, bên gọi phải coi `cancel` là không làm gì. Hộp thứ hai gọi khi hộp đầu còn mở ra `cancel` ngay, không đè câu hỏi kia.
+ */
+var DIALOG = { open: false, resolve: null, returnFocus: null };
+
+function dialogLayer() { return document.getElementById('shin-layer'); }
+
+/** Biến thể nút theo mức của lựa chọn: `primary` là việc chính, `danger` là việc khó lùi, `neutral` là quay lại. */
+var DIALOG_VARIANTS = { primary: 'primary', danger: 'danger', neutral: 'normal' };
+
+/**
+ * Hỏi chọn một trong `choices` (`{ id, label, variant }`); trả `Promise` mang `id` đã chọn. `message`, `lines` là thứ cần để quyết, `detail` chỉ để tham khảo và thu gọn sẵn.
+ */
+function dialogChoose(options) {
+  var opts = options || {}, layer = dialogLayer();
+  if (!layer || typeof renderReplaceChildren !== 'function') { return Promise.reject(new Error('Sidebar thiếu lớp hộp nổi #shin-layer.')); }
+  if (DIALOG.open) { return Promise.resolve('cancel'); }
+  var choices = Array.isArray(opts.choices) ? opts.choices : [];
+  var node = Dialog({
+    title: String(opts.title || ''), message: opts.message, lines: opts.lines, more: opts.detail,
+    actions: choices.map(function (choice) {
+      return uiNode('Button', { label: String(choice.label || ''), action: 'dialogChoose', pick: String(choice.id), variant: DIALOG_VARIANTS[choice.variant] || 'normal' });
+    })
+  });
+  renderReplaceChildren(layer, [node], {});
+  layer.hidden = false;
+  layer.setAttribute('aria-hidden', 'false');
+  layer.setAttribute('aria-label', String(opts.title || ''));
+  DIALOG.open = true;
+  DIALOG.returnFocus = document.activeElement || null;
+  if (typeof collapseScan === 'function') { collapseScan(); }
+  return new Promise(function (resolve) { DIALOG.resolve = resolve; });
+}
+
+/** Dạng hai nút (quay lại / xác nhận) cho các thao tác nguy hiểm; trả `true` khi xác nhận. */
+function dialogConfirm(options) {
+  var opts = options || {};
+  return dialogChoose({
+    title: opts.title, message: opts.message,
+    choices: [{ id: 'cancel', label: opts.cancelLabel || 'Quay lại', variant: 'neutral' }, { id: 'confirm', label: opts.confirmLabel || 'Xác nhận', variant: 'danger' }]
+  }).then(function (choice) { return choice === 'confirm'; });
+}
+
+/** Đóng hộp đang mở và trả `choice` cho bên hỏi; không có hộp thì không làm gì. */
+function dialogResolve(choice) {
+  if (!DIALOG.open) { return; }
+  var layer = dialogLayer(), resolve = DIALOG.resolve, focus = DIALOG.returnFocus;
+  DIALOG.open = false;
+  DIALOG.resolve = null;
+  DIALOG.returnFocus = null;
+  if (layer) {
+    renderReplaceChildren(layer, [], {});
+    layer.hidden = true;
+    layer.setAttribute('aria-hidden', 'true');
+  }
+  if (focus && focus.focus && focus.isConnected !== false) { focus.focus(); }
+  if (resolve) { resolve(choice); }
+}
+
+/** Bấm một nút (hoặc nút đóng) của hộp nổi: `pick` là mã lựa chọn. Hộp chạy ngoài cổng chưa lưu vì nó chính là câu hỏi của cổng. */
+ACTIONS.dialogChoose = function (payload) { return dialogResolve(actionsPick(payload, 'Chọn trong hộp nổi')); };
+
+/** Gắn hai đường đóng mà bộ phát click không lo được: bấm đúng vào nền và phím Esc. */
+function dialogInstall() {
+  if (DIALOG.installed) { return; }
+  DIALOG.installed = true;
+  var layer = dialogLayer();
+  if (layer) { layer.addEventListener('click', function (event) { if (event.target === layer) { dialogResolve('cancel'); } }); }
+  document.addEventListener('keydown', function (event) {
+    if (DIALOG.open && popupKeyIntent(event, { open: true }) === 'close') {
+      event.preventDefault();
+      dialogResolve('cancel');
+    }
+  });
+}
+</script>

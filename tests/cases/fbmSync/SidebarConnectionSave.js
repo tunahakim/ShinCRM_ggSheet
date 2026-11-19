@@ -41,13 +41,13 @@ async function chay(so) {
     [0, false, 'login']);
 
   password.value = 'secret'; nhap('loginUsername', 'USERB');
-  hop.uiDecisionOpen = () => Promise.resolve(false);
+  hop.dialogConfirm = () => Promise.resolve(false);
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client hiện popup và cho hủy khi credential lệch username liên kết',
     [calls.length, button.disabled, notices[2] && notices[2].area, notices[2] && notices[2].level],
     [0, false, 'login', 'warning']);
 
-  hop.uiDecisionOpen = () => Promise.resolve(true);
+  hop.dialogConfirm = () => Promise.resolve(true);
   hop.fbmSyncEncryptCredentials = () => Promise.reject(new Error('ENCRYPT_FAIL'));
   await hop.fbmSyncSaveConnection(button);
   check(so, 'client vẫn cho lưu sau khi xác nhận lệch, nhưng giữ bản nháp khi mã hóa lỗi',

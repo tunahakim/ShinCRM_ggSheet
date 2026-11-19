@@ -35,7 +35,7 @@ const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/vendor/idiomorph.html', 1465, 53665, 'UI', 'thư viện so khớp idiomorph 0.8.0 chép nguyên văn từ npm, không sửa ruột nên không tách'],
   ['1_ShinCRM_GAS/client/ui/screenBuild.html', 207, 9920, 'giữ', 'dựng màn'],
   ['1_ShinCRM_GAS/client/ui/uiBuilder.html', 222, 12598, 'giữ', 'bộ dựng Block'],
-  ['1_ShinCRM_GAS/client/ui/unsavedChanges.html', 358, 17803, 'UI', 'cảnh báo chưa lưu + hộp quyết định dùng chung; hàm duy nhất so bản nháp với bản gốc nằm cạnh phép so bằng'],
+  ['1_ShinCRM_GAS/client/ui/unsavedChanges.html', 272, 12840, 'UI', 'cảnh báo chưa lưu + hộp quyết định dùng chung; hàm duy nhất so bản nháp với bản gốc nằm cạnh phép so bằng'],
   ['1_ShinCRM_GAS/fbm_sync/control/ControlPort.js', 239, 18191, 'B4', 'một việc: cổng lệnh'],
   ['1_ShinCRM_GAS/fbm_sync/diagnostic/Trace.js', 301, 21922, 'B4', 'vết kỹ thuật + bước nghiệp vụ; cổng gửi dòng Log thường (`callLogAdd`); nhãn lượt theo `cycleId` và lượt của lời gọi (một nhãn, ghi đè khi kích hoạt); bước có dòng hoàn thành ghi Log thường; C8.2: nhãn nguồn lệnh (kênh, máy) trên mọi dòng Log của lời gọi'],
   ['1_ShinCRM_GAS/fbm_sync/read/ActivityLayers.js', 291, 23207, 'B8', 'các lớp quét giao dịch'],

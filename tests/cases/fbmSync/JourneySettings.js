@@ -62,7 +62,7 @@ async function chay(so) {
     [true, '45', '45']);
   hop.fbmSyncConfigCancelEdit('background', true);
   // Lưu cài đặt FBM: GAS báo ô sai thì tô đúng ô, hỏi xác nhận lịch dày, phần khóa hỏng chỉ còn nút đặt về mặc định.
-  const keepCall = hop.fbmSyncCommand, keepNotice = hop.fbmSyncSetSettingsNotice, keepDecision = hop.uiDecisionOpen, keepSettings = hop.FBM_SYNC_CLIENT.syncSettings, sent = [], notices = [];
+  const keepCall = hop.fbmSyncCommand, keepNotice = hop.fbmSyncSetSettingsNotice, keepDecision = hop.dialogConfirm, keepSettings = hop.FBM_SYNC_CLIENT.syncSettings, sent = [], notices = [];
   hop.fbmSyncSetSettingsNotice = (card, kind, text) => { notices.push([card, kind, text]); };
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.patches, payload.confirmLow]); return Promise.resolve({ ok: false, code: 'SETTINGS_INVALID', problems: [{ section: 'fbm_extension', field: 'pollMinutes', label: 'Chu kỳ hỏi GAS', reason: 'Chu kỳ hỏi GAS phải từ 1 đến 60 phút.' }] }); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
@@ -76,7 +76,7 @@ async function chay(so) {
   hop.fbmSyncConfigCancelEdit('extension', true);
   let lowAsked = 0;
   sent.length = 0; notices.length = 0;
-  hop.uiDecisionOpen = () => { lowAsked += 1; return Promise.resolve(true); };
+  hop.dialogConfirm = () => { lowAsked += 1; return Promise.resolve(true); };
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.confirmLow]); return Promise.resolve(sent.length === 1 ? { ok: false, code: 'SCHEDULE_LOW_CONFIRM', message: 'Chu kỳ dưới 5 phút sẽ chạy dày. Vẫn lưu?' } : { ok: true, settings: goiCaiDat(), status: statusNghi() }); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-background-edit'));
   bamNut(dom, dom.document.getElementById('fbm-sync-save-background'));
@@ -84,7 +84,7 @@ async function chay(so) {
   check(so, 'Lịch nền dày: GAS hỏi xác nhận, đồng ý thì gửi lại cùng gói kèm confirmLow rồi thoát chế độ sửa',
     [lowAsked, sent, hop.fbmSyncConfigIsEditing('background'), notices.map((item) => item[1])], [1, [['save_settings', false], ['save_settings', true]], false, ['success']]);
   sent.length = 0; notices.length = 0; lowAsked = 0;
-  hop.uiDecisionOpen = () => { lowAsked += 1; return Promise.resolve(false); };
+  hop.dialogConfirm = () => { lowAsked += 1; return Promise.resolve(false); };
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.confirmLow]); return Promise.resolve({ ok: false, code: 'SCHEDULE_LOW_CONFIRM', message: 'Chu kỳ dưới 5 phút sẽ chạy dày. Vẫn lưu?' }); };
   bamNut(dom, dom.document.getElementById('fbm-sync-config-background-edit'));
   bamNut(dom, dom.document.getElementById('fbm-sync-save-background'));
@@ -112,7 +112,7 @@ async function chay(so) {
   check(so, 'Bấm Đặt về mặc định gọi GAS đúng phần, nạp lại cài đặt GAS trả và bỏ lời báo lỗi',
     [sent, hop.FBM_SYNC_CLIENT.syncSettings.fbm_extension.pollMinutes, !!content.querySelector('#fbm-sync-reset-fbm_extension'), dom.document.getElementById('fbm-extension-poll-minutes').value],
     [[['reset_settings', 'fbm_extension']], 5, false, '5']);
-  hop.fbmSyncCommand = keepCall; hop.uiDecisionOpen = keepDecision; hop.FBM_SYNC_CLIENT.syncSettings = keepSettings;
+  hop.fbmSyncCommand = keepCall; hop.dialogConfirm = keepDecision; hop.FBM_SYNC_CLIENT.syncSettings = keepSettings;
   hop.fbmSyncPaint(statusNghi());
   bamNut(dom, dom.document.getElementById('fbm-sync-config-extension-edit'));
   pollMinutes = dom.document.getElementById('fbm-extension-poll-minutes');
