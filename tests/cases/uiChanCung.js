@@ -109,7 +109,7 @@ async function chay(so) {
   check(so, 'ten-la: không gọi tên PascalCase ngoài danh sách', Object.keys(LUAT.tenLa(c)), []);
   check(so, 'id-trung: không id trùng trong một màn', Object.keys(quetCay(thuCay(), 'idTrung')), []);
   const hop = napTheoSidebar(['client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/notices.html']);
-  check(so, 'khóa thông báo viết tay đều có trong NOTICE_PRIORITY', khoaThongBao(c, Object.keys(hop.NOTICE_PRIORITY)), []);
+  check(so, 'khóa thông báo viết tay đều có trong NOTICE_TOPICS', khoaThongBao(c, Object.keys(hop.NOTICE_TOPICS)), []);
   check(so, 'taoStyle: không tạo <style>/<link> bằng mã, không nhúng link stylesheet', Object.keys(LUAT.taoStyle(c)), []);
   check(so, 'client/ chỉ có tệp .html (tệp .css/.js lạ sẽ không được quét)', moiTepClient().filter((t) => !t.endsWith('.html')), []);
   const vai = Object.keys(hop.BLOCK_KEYS_BY_ROLE);

@@ -58,6 +58,7 @@ function noticeShape(input) {
     scope: String(input.scope === null || input.scope === undefined ? '' : input.scope),
     level: rule ? rule.level : 'error',
     clear: rule ? rule.clear : 'dismiss',
+    show: rule ? rule.show : 'line',
     source: String(input.source || ''),
     title: title,
     lines: lines,

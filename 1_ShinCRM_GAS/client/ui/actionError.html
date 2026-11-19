@@ -16,7 +16,7 @@ var ACTION_ERROR_SEQ = 0;
 function actionErrorNotice(message, logState) {
   return {
     line: 'Lỗi: ' + message,
-    blocks: [{ variant: 'error', title: 'Thao tác vừa rồi bị lỗi', lines: [message], hint: ACTION_ERROR_LOG_TEXT[logState], button: { label: 'Đóng ✕', action: 'noticeDismiss', value: 'actionError' } }]
+    blocks: [{ variant: 'error', title: 'Thao tác vừa rồi bị lỗi', lines: [message], hint: ACTION_ERROR_LOG_TEXT[logState] }]
   };
 }
 

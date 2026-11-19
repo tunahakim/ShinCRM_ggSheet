@@ -24,6 +24,8 @@ async function chay(so) {
   const console_ = [];
   hop.alert = (chu) => hopThoai.push(chu);
   hop.console = { info: (chu) => console_.push(chu), error: () => {} };
+  const thongBao = [];
+  hop.noticeSet = (khoa, tb) => thongBao.push([khoa, tb]);
 
   check(so, 'lượt nạp sạch thì không hộp thoại nào chắn đường',
     [hop.bootTellProblems({}), hopThoai.length, console_.length], [null, 0, 0]);
@@ -35,8 +37,8 @@ async function chay(so) {
 
   const chu = hop.bootTellProblems({ warnings: ['sheet Category có 2 hàng trắng'] });
   check(so, 'cảnh báo về dữ liệu thì chắn đường bằng hộp thoại, và đếm đúng số dòng',
-    [hopThoai.length, chu.indexOf('có 1 điều cần biết') !== -1, chu.indexOf('hàng trắng') !== -1],
-    [0, true, true]);
+    [hopThoai.length, chu.indexOf('có 1 điều cần biết') !== -1, chu.indexOf('hàng trắng') !== -1, thongBao.length, thongBao[0] && thongBao[0][0]],
+    [0, true, true, 1, 'bootWarning']);
 
   hopThoai.length = 0;
   console_.length = 0;

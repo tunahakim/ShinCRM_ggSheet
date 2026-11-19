@@ -11,7 +11,7 @@ const nghi = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Sidebar với GAS giả: `calls` ghi lời gọi máy chủ; `ghiLog` là kết quả máy chủ trả cho lời ghi Log. */
 function taoCanh(ghiLog) {
   const dom = domGia();
-  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/notices.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window, ACTIONS: {} }));
   const calls = [], alerts = [];
   hop.callServer = (name, args) => { calls.push([name, args]); return name === 'logClientError' ? (ghiLog instanceof Error ? Promise.reject(ghiLog) : Promise.resolve(ghiLog)) : Promise.resolve({ notices: [] }); };
   hop.alert = (text) => alerts.push(text);
@@ -27,9 +27,9 @@ async function chay(so) {
   const cho = a.hop.actionErrorReport(new Error('Hành động hỏng'));
   const dangGhi = goiY(a.hop);
   await cho;
-  check(so, 'Lỗi sinh ở trình duyệt: dòng đáy hiện lỗi kèm nút ✕, ghi Log qua logClientError đúng một lần, gợi ý đổi từ "đang ghi" sang "đã ghi", không bật hộp thoại', [
-    a.hop.NOTICES.actionError.line, a.hop.NOTICES.actionError.blocks[0].button, a.calls.map((c) => [c[0], c[1][0], c[1][1]]), dangGhi, goiY(a.hop), a.alerts
-  ], ['Lỗi: Hành động hỏng', { label: 'Đóng ✕', action: 'noticeDismiss', value: 'actionError' }, [['logClientError', 'sidebar_action', 'Hành động hỏng']], a.hop.ACTION_ERROR_LOG_TEXT.pending, a.hop.ACTION_ERROR_LOG_TEXT.logged, []]);
+  check(so, 'Lỗi sinh ở trình duyệt: dòng đáy hiện lỗi, tắt bằng ✕ do hộp thông báo thêm, ghi Log qua logClientError đúng một lần, gợi ý đổi từ "đang ghi" sang "đã ghi", không bật hộp thoại', [
+    a.hop.NOTICES.actionError.line, a.hop.noticeRule('actionError').dismiss, a.calls.map((c) => [c[0], c[1][0], c[1][1]]), dangGhi, goiY(a.hop), a.alerts
+  ], ['Lỗi: Hành động hỏng', 'dismiss', [['logClientError', 'sidebar_action', 'Hành động hỏng']], a.hop.ACTION_ERROR_LOG_TEXT.pending, a.hop.ACTION_ERROR_LOG_TEXT.logged, []]);
 
   const b = taoCanh({ ok: true });
   await b.hop.actionErrorReport(Object.assign(new Error('Máy chủ ném'), { inLog: true }));

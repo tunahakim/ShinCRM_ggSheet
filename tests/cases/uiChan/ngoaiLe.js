@@ -83,12 +83,7 @@ module.exports = {
     'sync/screens/run.html': 10,
     'sync/screens/settings.html': 33
   },
-  'han-gio-thong-bao': {
-    // 1 → 2 ở chặng 4d (duyệt): luật nay bắt cả `setTimeout` gọi hàm tắt của chính thông báo này; chặng 5 (nhóm 13, Dialog và kênh thông báo chung) xóa thông báo hẹn giờ viết tay.
-    'ram/bootstrap.html': 2,
-    // 1 → 2 ở chặng 4d (duyệt), cùng lý do; chặng 5 (nhóm 13) xóa.
-    'ui/actions.html': 2
-  },
+  'han-gio-thong-bao': {},
   'ten-bo': {
     'schema/status/common.html': 5,
     'sync/fbmSyncSettingsScreen.html': 1,

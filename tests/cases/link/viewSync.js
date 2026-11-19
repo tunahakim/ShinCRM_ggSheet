@@ -86,18 +86,19 @@ async function chay(so) {
   const failed = dungHopView({ probeSelectionAndReload: Object.assign({}, probeRender, { view: { sheetName: '!Lead', stale: true, action: 'notify', problems: blocks } }) });
   failed.SHEET_LINK_LAST_SHEET = '!Lead';
   await failed.sheetLinkProbeSelectionAndReload('wake');
-  const firstScreen = failed._screens.slice();
+  const titlesOf = (h) => h.noticeList().reduce((all, n) => all.concat((n.blocks || []).map((b) => b.title)), []);
+  const firstScreen = [titlesOf(failed), failed._dialogOpens.length];
   const lineFailed = [failed._banner.textContent, failed._noticeButton.hidden];
   let picked = 0;
   failed.ACTIONS.setCurrentCustomer = () => { picked += 1; };
   failed.Store = { hasCustomer: () => true };
   failed.sheetLinkApplyCustomerContext({ sheetName: '!Lead', customerId: 'KH1' });
   failed.sheetLinkViewApplyResult('!Lead', { ok: false, sheetName: '!Lead', problems: blocks.slice(1) });
+  const afterChange = titlesOf(failed);
   failed.sheetLinkViewApplyResult('!Lead', { ok: true, sheetName: '!Lead', rows: 2 });
-  check(so, 'lỗi vẽ: thân thành màn thông báo mỗi lỗi một khối, dòng đáy báo sheet chưa vẽ được, nhấp dòng sheet lỗi không thay màn, lỗi đổi thì vẽ lại, hết lỗi trả màn xem khách',
-    [firstScreen, lineFailed, picked, failed._screens.slice(1), failed._banner.hidden],
-    [[{ infoText: 'Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', titles: blocks.map((block) => block.title) }], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', true], 0,
-      [{ infoText: 'Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', titles: [blocks[1].title] }, 'view'], true]);
+  check(so, 'lỗi vẽ: mỗi lỗi một khối trong hộp thông báo mở trên lớp nổi, dòng đáy báo sheet chưa vẽ được, nhấp dòng sheet lỗi vẫn chọn khách (màn không bị thay), lỗi đổi thì hộp theo danh sách mới, hết lỗi thì hết thông báo',
+    [firstScreen, lineFailed, picked, afterChange, failed._banner.hidden],
+    [[blocks.map((block) => block.title), 1], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', true], 1, [blocks[1].title], true]);
 
   // Nhiều việc cùng lúc: dòng đáy báo việc ưu tiên nhất kèm số việc còn lại, màn thông báo xếp khối theo thứ tự ưu tiên.
   const many = dungHopView();
@@ -106,13 +107,13 @@ async function chay(so) {
   many.sheetLinkViewApplyResult('!Lead', { ok: false, sheetName: '!Lead', problems: blocks });
   many.sheetLinkViewApplyResult('!Other', { ok: false, sheetName: '!Other', problems: blocks });
   check(so, 'lỗi sheet đang đứng xếp trước mất Extension, dòng đáy kèm +N; kết quả của sheet đã rời bị bỏ qua',
-    [many._banner.textContent, many._screens], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ · +1', [{ infoText: 'Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ', titles: blocks.map((block) => block.title).concat(['Thiếu Extension']) }]]);
+    [many._banner.textContent, titlesOf(many)], ['Sheet !Lead chưa vẽ được — đang giữ dữ liệu cũ · +1', blocks.map((block) => block.title).concat(['Thiếu Extension'])]);
 
   const sidebarHtml = docTep('client/Sidebar.html');
   const actionsHtml = docTep('client/ui/actions.html');
   const sources = ['client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/sync/fbmSync.html', 'client/ui/actions.html'].map((rel) => docTep(rel)).join(' ');
   check(so, 'đáy Sidebar chỉ còn một dòng báo do tệp thông báo sở hữu; nút Làm mới áp kết quả vào thông báo; không còn đường dò ô điều khiển phía Sidebar',
-    [/id="shin-notice"[^>]*data-action="toggleNotices"/.test(sidebarHtml), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
+    [/id="shin-notice"[^>]*data-action="openNotices"/.test(sidebarHtml), /shin-extension-warning|shin-view-stale/.test(sidebarHtml + sources),
       /renderActiveViewSheet[\s\S]*?sheetLinkViewApplyResult/.test(actionsHtml), /inspectViewState|controlsOnly|viewMeta/.test(sources)], [true, false, true, false]);
 
   // Công tắc tự động làm mới.

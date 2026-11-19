@@ -286,7 +286,6 @@ function sheetLinkViewNotices(sheetName, problems, stale) {
   } : null);
   noticeSet('viewProblems', list.length ? {
     line: 'Sheet ' + sheetName + ' chưa vẽ được — đang giữ dữ liệu cũ',
-    takeover: true,
     blocks: list.map(function (problem) { return { variant: 'error', title: problem.title, lines: problem.lines || [], hint: problem.hint || '' }; })
   } : null);
 }
@@ -627,8 +626,6 @@ function sheetLinkApplyCustomerContext(ctx) {
   // Sync overlays the normal `view` screen; changing the selected customer must
   // never repaint the underlying screen while that module owns the shell.
   if (!Prefs.followSelection || ScreenState.screen !== SCREEN_VIEW) { return false; }
-  // Đứng ở sheet `!` đang lỗi thì thân Sidebar là màn lỗi; nhấp dòng trên sheet đó (dữ liệu cũ) không thay màn. Tìm khách bằng icon vẫn mở khách như thường.
-  if (typeof NOTICES !== 'undefined' && NOTICES.viewProblems && noticeScreenShowing()) { return false; }
 
   var ma = sheetLinkCustomerIdFromContext(ctx);
   if (ma) {

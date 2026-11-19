@@ -4,35 +4,56 @@
  *
  * Hộp chỉ vẽ và trả lựa chọn; việc người dùng chọn xong làm gì là của bên gọi. Nút X, bấm nền và Esc luôn ra `cancel`: đóng hộp và không chạy việc người dùng vừa bấm, bên gọi phải coi `cancel` là không làm gì. Hộp thứ hai gọi khi hộp đầu còn mở ra `cancel` ngay, không đè câu hỏi kia.
  */
-var DIALOG = { open: false, resolve: null, returnFocus: null };
+var DIALOG = { open: false, resolve: null, returnFocus: null, build: null, replaceable: false };
 
 function dialogLayer() { return document.getElementById('shin-layer'); }
 
 /** Biến thể nút theo mức của lựa chọn: `primary` là việc chính, `danger` là việc khó lùi, `neutral` là quay lại. */
 var DIALOG_VARIANTS = { primary: 'primary', danger: 'danger', neutral: 'normal' };
 
+/** Vẽ lại hộp đang mở từ hàm dựng của nó: danh sách thông báo đổi khi hộp đang mở thì hộp theo đó. */
+function dialogRepaint() {
+  var layer = dialogLayer();
+  if (!DIALOG.open || !layer) { return; }
+  renderReplaceChildren(layer, [DIALOG.build()], {});
+  if (typeof collapseScan === 'function') { collapseScan(); }
+}
+
+/**
+ * Cổng mở hộp duy nhất: `build` trả node `Dialog` và được gọi lại mỗi lần vẽ lại; `label` là tên đọc của hộp cho trình đọc màn hình. Trả `Promise` mang lựa chọn.
+ * `replaceable` là hộp mà hộp khác được thay chỗ (danh sách thông báo: hỏi quyết định đến thì danh sách nhường); hộp hỏi quyết định không bị thay, nên hộp thứ hai ra `cancel`.
+ */
+function dialogOpen(build, label, replaceable) {
+  var layer = dialogLayer();
+  if (!layer || typeof renderReplaceChildren !== 'function') { return Promise.reject(new Error('Sidebar thiếu lớp hộp nổi #shin-layer.')); }
+  if (DIALOG.open && DIALOG.replaceable) { dialogResolve('closed'); }
+  if (DIALOG.open) { return Promise.resolve('cancel'); }
+  DIALOG.open = true;
+  DIALOG.build = build;
+  DIALOG.replaceable = replaceable === true;
+  DIALOG.returnFocus = document.activeElement || null;
+  renderReplaceChildren(layer, [build()], {});
+  layer.hidden = false;
+  layer.setAttribute('aria-hidden', 'false');
+  layer.setAttribute('aria-label', String(label || ''));
+  if (typeof collapseScan === 'function') { collapseScan(); }
+  return new Promise(function (resolve) { DIALOG.resolve = resolve; });
+}
+
 /**
  * Hỏi chọn một trong `choices` (`{ id, label, variant }`); trả `Promise` mang `id` đã chọn. `message`, `lines` là thứ cần để quyết, `detail` chỉ để tham khảo và thu gọn sẵn.
  */
 function dialogChoose(options) {
-  var opts = options || {}, layer = dialogLayer();
-  if (!layer || typeof renderReplaceChildren !== 'function') { return Promise.reject(new Error('Sidebar thiếu lớp hộp nổi #shin-layer.')); }
-  if (DIALOG.open) { return Promise.resolve('cancel'); }
+  var opts = options || {};
   var choices = Array.isArray(opts.choices) ? opts.choices : [];
-  var node = Dialog({
-    title: String(opts.title || ''), message: opts.message, lines: opts.lines, more: opts.detail,
-    actions: choices.map(function (choice) {
-      return uiNode('Button', { label: String(choice.label || ''), action: 'dialogChoose', pick: String(choice.id), variant: DIALOG_VARIANTS[choice.variant] || 'normal' });
-    })
-  });
-  renderReplaceChildren(layer, [node], {});
-  layer.hidden = false;
-  layer.setAttribute('aria-hidden', 'false');
-  layer.setAttribute('aria-label', String(opts.title || ''));
-  DIALOG.open = true;
-  DIALOG.returnFocus = document.activeElement || null;
-  if (typeof collapseScan === 'function') { collapseScan(); }
-  return new Promise(function (resolve) { DIALOG.resolve = resolve; });
+  return dialogOpen(function () {
+    return Dialog({
+      title: String(opts.title || ''), message: opts.message, lines: opts.lines, more: opts.detail,
+      actions: choices.map(function (choice) {
+        return uiNode('Button', { label: String(choice.label || ''), action: 'dialogChoose', pick: String(choice.id), variant: DIALOG_VARIANTS[choice.variant] || 'normal' });
+      })
+    });
+  }, opts.title, false);
 }
 
 /** Dạng hai nút (quay lại / xác nhận) cho các thao tác nguy hiểm; trả `true` khi xác nhận. */
@@ -49,6 +70,8 @@ function dialogResolve(choice) {
   if (!DIALOG.open) { return; }
   var layer = dialogLayer(), resolve = DIALOG.resolve, focus = DIALOG.returnFocus;
   DIALOG.open = false;
+  DIALOG.build = null;
+  DIALOG.replaceable = false;
   DIALOG.resolve = null;
   DIALOG.returnFocus = null;
   if (layer) {

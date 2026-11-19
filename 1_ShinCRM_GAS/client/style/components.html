@@ -569,7 +569,7 @@
 }
 
 .shin-layer[hidden] { display: none; }
-.shin-dialog { width: min(100%, 420px); padding: calc(var(--shin-gap-4) + 2px); border: 1px solid var(--shin-border); border-radius: var(--shin-radius); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
+.shin-dialog { width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: calc(var(--shin-gap-4) + 2px); border: 1px solid var(--shin-border); border-radius: var(--shin-radius); background: var(--shin-bg); box-shadow: var(--shin-shadow); }
 .shin-dialog .shin-action-stack > * { width: 100%; }
 .shin-dialog .shin-action-stack .shin-button { min-height: 38px; justify-content: center; white-space: normal; text-align: center; }
 /* Vỏ và dòng của mọi danh sách nổi; dòng dựng duy nhất bởi `PopupList.fill`. Vỏ trong thân cuộn cùng `#sidebar-body` (`is-body-popup`). */

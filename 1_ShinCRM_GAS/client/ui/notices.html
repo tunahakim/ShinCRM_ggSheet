@@ -1,64 +1,91 @@
 <script>
 /*
- * Thông báo của Sidebar: nơi duy nhất giữ các việc người dùng cần biết đang còn (nạp lại bị hoãn vì form đang mở, lỗi sheet quản trị đang đứng, Extension không chạy, sheet quản trị chưa cập nhật), dòng báo ở đáy và màn thông báo dùng chung.
- * Nguồn nào cũng chỉ gọi `noticeSet(key, notice)`; thứ tự, chữ ở dòng đáy và lúc thân Sidebar chuyển sang màn thông báo đều quyết ở đây. Dòng đáy nhường chỗ cho dải hoàn tác trong lúc đếm ngược và ẩn khi màn đồng bộ FBM giữ khung.
- * Thông báo của GAS (cổng thông báo, Tài liệu 10 Phần 8) đổ vào đây qua `noticeServerApply` dưới khóa `server:<key>`: Sidebar là một adapter đọc danh sách đó, màu theo `level`, mỗi `actions` thành một nút gọi `ACTIONS[action]` kèm `value`, nút ✕ gọi `shinNoticeDismiss`.
- * `notice`: `{ line, blocks, button, takeover }` — `line` là chữ ở dòng đáy; `blocks` là các khối của màn thông báo (xem `client/schema/status/notices.html`); `button` (`{ label, action }`) là nút ở dòng đáy; `takeover` là việc thay hẳn thân Sidebar ngay khi xuất hiện.
+ * Thông báo của Sidebar: nơi duy nhất giữ các việc người dùng cần biết đang còn (nạp lại bị hoãn vì form đang mở, lỗi sheet quản trị đang đứng, Extension không chạy, sheet quản trị chưa cập nhật, lỗi thao tác...), dòng báo ở đáy và hộp danh sách thông báo.
+ * Nguồn nào cũng chỉ gọi `noticeSet(key, notice)`; thứ tự, cách tắt và cách hiện do bảng `NOTICE_TOPICS` quyết, bên gọi không chọn. Thông báo của GAS (Tài liệu 10 Phần 8) đổ vào đây qua `noticeServerApply` dưới khóa `server:<key>`, cùng hình dạng bảng khai (`level`, `clear`, `show` do `NOTICE_TOPICS` của GAS quyết).
+ * `notice`: `{ line, blocks, button }` — `line` là chữ ở dòng đáy; `blocks` là các khối của hộp danh sách (`title`, `lines`, `hint`, `variant`, `buttons`); `button` (`{ label, action }`) là nút ở dòng đáy.
+ * Hộp danh sách là `Dialog` trên lớp nổi nên mở ra không đổi màn đang đứng: đóng hộp thì thấy đúng màn cũ, chữ đang gõ còn nguyên.
  */
 
-var NOTICE_HOST_ID = 'shin-notice';
-var NOTICE_TEXT_ID = 'shin-notice-text';
-var NOTICE_BUTTON_ID = 'shin-notice-btn';
-var NOTICE_UNDO_ID = 'shin-undo';
-var NOTICE_SCREEN_ROOT_ID = 'shin-notice-screen';
+/** Số giây thông báo `auto` tự tắt. */
+var NOTICE_AUTO_SECONDS = 5;
 
-/** Số nhỏ đứng trước ở dòng đáy và trên màn thông báo. Khóa ngoài bảng này là lỗi lập trình. Hoãn nạp đứng đầu vì nó chỉ có khi form đang mở và nói về chính chữ người dùng đang gõ. */
-var NOTICE_PRIORITY = { recordDeferred: 1, viewProblems: 2, actionError: 2.2, selectionProbe: 2.3, selectionPoll: 2.4, extension: 3, fbmExtension: 3.2, fbmClient: 3.25, fbmBackgroundMachine: 3.3, viewStale: 4 };
+/**
+ * Bảng khai thông báo riêng của trình duyệt này, cùng hình dạng với `NOTICE_TOPICS` của GAS.
+ *   - `priority`: số nhỏ đứng trước ở dòng đáy và trong hộp. Hoãn nạp đứng đầu vì nó chỉ có khi form đang mở và nói về chính chữ người dùng đang gõ.
+ *   - `dismiss`: cách tắt. `auto` tự tắt sau `NOTICE_AUTO_SECONDS`; `on_success` hết khi việc đó chạy lại thành công hoặc tình trạng hết (nguồn gọi `noticeSet(key, null)`); `dismiss` hết khi bấm ✕.
+ *   - `show`: cách hiện. `line` chỉ ở dòng đáy; `dialog` mở hộp danh sách ngay khi thông báo xuất hiện hoặc đổi nội dung (con trỏ đang ở ô nhập thì chờ rời ô), đồng thời vẫn ở dòng đáy tới khi hết.
+ */
+var NOTICE_TOPICS = {
+  recordDeferred: { priority: 1, dismiss: 'on_success', show: 'line' },
+  viewProblems: { priority: 2, dismiss: 'on_success', show: 'dialog' },
+  actionError: { priority: 2.2, dismiss: 'dismiss', show: 'line' },
+  selectionProbe: { priority: 2.3, dismiss: 'on_success', show: 'line' },
+  selectionPoll: { priority: 2.4, dismiss: 'on_success', show: 'line' },
+  extension: { priority: 3, dismiss: 'on_success', show: 'line' },
+  fbmExtension: { priority: 3.2, dismiss: 'on_success', show: 'line' },
+  fbmClient: { priority: 3.25, dismiss: 'dismiss', show: 'line' },
+  fbmBackgroundMachine: { priority: 3.3, dismiss: 'on_success', show: 'line' },
+  comingSoon: { priority: 3.4, dismiss: 'auto', show: 'line' },
+  bootWarning: { priority: 3.6, dismiss: 'dismiss', show: 'line' },
+  viewStale: { priority: 4, dismiss: 'on_success', show: 'line' }
+};
 
 /** Thứ tự của thông báo GAS theo `level`, xen giữa các việc của Sidebar. */
 var NOTICE_SERVER_PRIORITY = { error: 2.5, warning: 3.5, info: 4.5 };
 var NOTICE_SERVER_PREFIX = 'server:';
 
-var NOTICES = {};
+/** Hình dạng thẻ theo mức của khối thông báo. */
+var NOTICE_CARD_TONES = { error: 'error', warning: 'warning', normal: 'normal' };
 
-function noticePriority(key) {
-  if (key.indexOf(NOTICE_SERVER_PREFIX) === 0) { return NOTICE_SERVER_PRIORITY[NOTICES[key].level] || NOTICE_SERVER_PRIORITY.error; }
-  return NOTICE_PRIORITY[key];
+var NOTICES = {};
+var NOTICE_AUTO_TIMERS = {};
+var NOTICE_DIALOG_WAITING = false;
+
+/** Luật của một khóa: khóa của Sidebar lấy ở bảng, khóa GAS lấy ở chính thông báo (GAS đã quyết lúc phát). Khóa lạ là lỗi lập trình. */
+function noticeRule(key) {
+  if (key.indexOf(NOTICE_SERVER_PREFIX) === 0) {
+    var item = NOTICES[key] || {};
+    return { priority: NOTICE_SERVER_PRIORITY[item.level] || NOTICE_SERVER_PRIORITY.error, dismiss: item.clear || 'dismiss', show: item.show || 'line' };
+  }
+  if (!Object.prototype.hasOwnProperty.call(NOTICE_TOPICS, key)) { throw new Error('Loại thông báo "' + key + '" không có trong NOTICE_TOPICS.'); }
+  return NOTICE_TOPICS[key];
+}
+
+function noticeKeys() {
+  return Object.keys(NOTICES).sort(function (a, b) { return noticeRule(a).priority - noticeRule(b).priority; });
 }
 
 function noticeList() {
-  return Object.keys(NOTICES).sort(function (a, b) { return noticePriority(a) - noticePriority(b); }).map(function (key) { return NOTICES[key]; });
+  return noticeKeys().map(function (key) { return NOTICES[key]; });
 }
 
-/** Đặt hoặc bỏ (`null`) một việc. Màn thông báo đang hiện thì vẽ lại theo danh sách mới; việc thay thân vừa hết thì trả lại màn xem khách. */
+/** Một thông báo `auto` tự tắt sau số giây khai; đặt lại hoặc bỏ thông báo thì hẹn cũ hủy. */
+function noticeAutoSync(key, notice) {
+  if (NOTICE_AUTO_TIMERS[key]) { clearTimeout(NOTICE_AUTO_TIMERS[key]); delete NOTICE_AUTO_TIMERS[key]; }
+  if (!notice || noticeRule(key).dismiss !== 'auto') { return; }
+  NOTICE_AUTO_TIMERS[key] = setTimeout(function () { delete NOTICE_AUTO_TIMERS[key]; noticeSet(key, null); }, NOTICE_AUTO_SECONDS * 1000);
+}
+
+/** Đặt hoặc bỏ (`null`) một việc. Hộp danh sách đang mở thì vẽ lại theo danh sách mới, hết thông báo thì hộp đóng; thông báo `dialog` mới hoặc đổi nội dung thì mở hộp. */
 function noticeSet(key, notice) {
-  if (!NOTICE_PRIORITY[key] && key.indexOf(NOTICE_SERVER_PREFIX) !== 0) { throw new Error('Loại thông báo "' + key + '" không có trong NOTICE_PRIORITY.'); }
+  noticeRule(key);
   var previous = NOTICES[key] || null;
   if (!previous && !notice) { return null; }
   if (notice) { NOTICES[key] = notice; } else { delete NOTICES[key]; }
+  noticeAutoSync(key, notice);
   noticePaint();
-
-  if (notice && notice.takeover) { return noticeScreenOpen(); }
-  if (!noticeScreenShowing()) { return null; }
-  if (!noticeList().length || (previous && previous.takeover && !notice)) { return noticeScreenClose(); }
-  return noticeScreenOpen();
+  if (notice && noticeRule(key).show === 'dialog' && JSON.stringify(previous) !== JSON.stringify(notice)) { return noticeDialogAuto(); }
+  return noticeDialogSync();
 }
 
-/** Dải hoàn tác đang đếm ngược thì dòng báo đáy nhường chỗ. Màn đồng bộ giữ khung thì CSS của gốc khung giấu dòng báo (`renderShellPaint`), tệp này không phải hỏi. */
-function noticeShellBusy() {
-  var undo = typeof document !== 'undefined' && document.getElementById ? document.getElementById(NOTICE_UNDO_ID) : null;
-  return !!undo && undo.hidden === false;
-}
-
-/** Dòng đáy: việc ưu tiên cao nhất kèm số việc còn lại; bấm vào mở hoặc đóng màn thông báo. */
+/** Dòng đáy: việc ưu tiên cao nhất kèm số việc còn lại; bấm vào mở hộp danh sách. */
 function noticePaint() {
-  if (typeof document === 'undefined' || !document.getElementById) { return; }
-  var host = document.getElementById(NOTICE_HOST_ID);
-  var text = document.getElementById(NOTICE_TEXT_ID);
-  var button = document.getElementById(NOTICE_BUTTON_ID);
+  var host = document.getElementById('shin-notice');
+  var text = document.getElementById('shin-notice-text');
+  var button = document.getElementById('shin-notice-btn');
   if (!host || !text || !button) { return; }
   var list = noticeList();
-  host.hidden = !list.length || noticeShellBusy();
+  host.hidden = !list.length;
   if (!list.length) { return; }
   var top = list[0];
   text.textContent = top.line + (list.length > 1 ? ' · +' + (list.length - 1) : '');
@@ -71,7 +98,7 @@ function noticePaint() {
 
 /**
  * Đổ danh sách thông báo GAS gửi kèm lời trả: thay trọn phần `server:` (thông báo đã hết ở GAS thì mất ở đây). `undefined` là lời trả không mang danh sách, giữ nguyên.
- * `info` vẽ bằng khung thường vì khung trạng thái chỉ có ba vai.
+ * `info` vẽ bằng thẻ thường; nút ✕ do hộp thêm theo `clear`, không do bên phát.
  */
 function noticeServerApply(list) {
   if (!Array.isArray(list)) { return null; }
@@ -79,9 +106,9 @@ function noticeServerApply(list) {
   list.forEach(function (item) {
     var key = NOTICE_SERVER_PREFIX + item.key;
     keep[key] = true;
-    var buttons = (item.actions || []).map(function (act) { return { label: act.label, action: act.action, value: act.value || '' }; }).concat([{ label: 'Đóng ✕', action: 'noticeDismiss', value: item.key }]);
+    var buttons = (item.actions || []).map(function (act) { return { label: act.label, action: act.action, value: act.value || '' }; });
     var block = { variant: item.level === 'info' ? 'normal' : item.level, title: item.title, lines: item.lines || [], hint: item.hint || '', buttons: buttons };
-    var next = { level: item.level, line: item.title, blocks: [block] };
+    var next = { level: item.level, clear: item.clear, show: item.show, line: item.title, blocks: [block], serverKey: item.key };
     var previous = NOTICES[key];
     if (previous && JSON.stringify(previous) === JSON.stringify(next)) { return; }
     noticeSet(key, next);
@@ -92,26 +119,71 @@ function noticeServerApply(list) {
   return null;
 }
 
-/** Người dùng bỏ một thông báo: khóa trong `NOTICE_PRIORITY` là việc trình duyệt này giữ (lỗi thao tác), bỏ tại chỗ; còn lại là thông báo GAS, GAS bỏ khỏi kho chung rồi trả danh sách mới để vẽ lại ngay. */
+/** Người dùng bỏ một thông báo: khóa của Sidebar bỏ tại chỗ; thông báo GAS thì GAS bỏ khỏi kho chung rồi trả danh sách mới để vẽ lại ngay. */
 function noticeDismissKey(key) {
-  if (NOTICE_PRIORITY[key]) { return noticeSet(key, null); }
+  if (Object.prototype.hasOwnProperty.call(NOTICE_TOPICS, key)) { return noticeSet(key, null); }
   return callServer('shinNoticeDismiss', [key]).then(function (result) { return noticeServerApply(result && result.notices); });
 }
 
-function noticeScreenShowing() {
-  return typeof document !== 'undefined' && !!document.getElementById && !!document.getElementById(NOTICE_SCREEN_ROOT_ID);
+/** Các thẻ của hộp danh sách: mỗi khối một `Card` theo mức, chữ, gợi ý, nút của bên phát, rồi nút ✕ nếu cách tắt là `dismiss`. */
+function noticeDialogCards() {
+  var cards = [];
+  noticeKeys().forEach(function (key) {
+    var notice = NOTICES[key], rule = noticeRule(key);
+    var dismissValue = notice.serverKey || key;
+    (notice.blocks || []).forEach(function (block, index) {
+      var elements = (block.lines || []).map(function (line) { return uiNode('Text', { text: String(line) }); });
+      if (block.hint) { elements.push(uiNode('Text', { text: String(block.hint), tone: 'muted' })); }
+      var buttons = (block.buttons || (block.button ? [block.button] : [])).map(function (button) {
+        return uiNode('Button', { label: button.label, action: button.action, data: button.value ? { value: button.value } : undefined });
+      });
+      if (rule.dismiss === 'dismiss' && index === notice.blocks.length - 1) { buttons.push(uiNode('Button', { label: 'Đóng ✕', action: 'noticeDismiss', data: { value: dismissValue } })); }
+      if (buttons.length) { elements.push(ActionBar({ actions: buttons })); }
+      cards.push(uiNode('Card', { title: block.title, tone: NOTICE_CARD_TONES[block.variant] || 'error', elements: elements }));
+    });
+  });
+  return cards;
 }
 
-/** Chỉ thay thân khi đang ở màn xem khách: thay lúc đang mở form là mất chữ người dùng đang gõ. */
-function noticeScreenOpen() {
-  var list = noticeList();
-  if (!list.length || noticeShellBusy()) { return null; }
-  if (typeof ScreenState !== 'undefined' && ScreenState.screen !== SCREEN_VIEW) { return null; }
-  var blocks = list.reduce(function (all, notice) { return all.concat(notice.blocks || []); }, []);
-  return statusNotices(list[0].line, blocks, screenBuild(UI_SCHEMA.view, 'view').header);
+function noticeDialogBuild() {
+  return Dialog({ title: 'Thông báo', elements: noticeDialogCards() });
 }
 
-function noticeScreenClose() {
-  return typeof ScreenState !== 'undefined' && ScreenState.screen === SCREEN_VIEW ? screenViewRender() : null;
+function noticeDialogShowing() {
+  return DIALOG.open && DIALOG.build === noticeDialogBuild;
+}
+
+/** Mở hộp danh sách thông báo; không có thông báo nào thì không mở. Hộp hỏi quyết định đang mở thì không đè. */
+function noticeDialogOpen() {
+  if (!noticeList().length || noticeDialogShowing() || DIALOG.open) { return null; }
+  dialogOpen(noticeDialogBuild, 'Thông báo', true);
+  return null;
+}
+
+/** Hộp danh sách đang mở thì theo danh sách mới: hết thông báo thì đóng, còn thì vẽ lại. */
+function noticeDialogSync() {
+  if (!noticeDialogShowing()) { return null; }
+  if (!noticeList().length) { dialogResolve('closed'); return null; }
+  dialogRepaint();
+  return null;
+}
+
+/** Con trỏ đang ở ô nhập thì phím đang gõ không được lọt vào hộp: chờ tới khi con trỏ rời ô; trong lúc chờ dòng đáy đã hiện thông báo. */
+function noticeDialogAuto() {
+  var active = document.activeElement;
+  var typing = !!active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || '');
+  if (!typing) { return noticeDialogOpen(); }
+  if (NOTICE_DIALOG_WAITING) { return null; }
+  NOTICE_DIALOG_WAITING = true;
+  document.addEventListener('focusout', function wait() {
+    document.removeEventListener('focusout', wait);
+    setTimeout(function () {
+      NOTICE_DIALOG_WAITING = false;
+      var now = document.activeElement;
+      if (now && /^(INPUT|TEXTAREA|SELECT)$/.test(now.tagName || '')) { return noticeDialogAuto(); }
+      return noticeDialogOpen();
+    }, 0);
+  });
+  return null;
 }
 </script>

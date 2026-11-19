@@ -89,7 +89,7 @@ function unsavedChangesSetBusy(busy) {
  */
 function unsavedChangesOpen() {
   UNSAVED_CHANGES.dialogOpen = true;
-  UNSAVED_CHANGES.ownsDialog = !DIALOG.open;
+  UNSAVED_CHANGES.ownsDialog = !DIALOG.open || DIALOG.replaceable;
   dialogChoose({ title: 'Có thay đổi chưa lưu', message: 'Phát hiện thay đổi chưa lưu. Bạn muốn làm gì trước khi tiếp tục?', choices: UNSAVED_CHANGES_CHOICES }).then(function (choice) {
     unsavedChangesResolve(choice === 'cancel' ? 'continue' : choice);
   }, function (error) {

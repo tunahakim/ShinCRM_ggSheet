@@ -128,8 +128,6 @@ async function sidebarBoot(options) {
 var BOOT_LAST_SUMMARY = null;
 /** Số thứ tự lượt nạp, để lượt cũ đang chờ ghi Log không vẽ đè màn hình của lượt mới. */
 var BOOT_RUN_SEQ = 0;
-var BOOT_WARNING_TIMER = null;
-var BOOT_WARNING_FINISH = null;
 
 /** Vẽ lại màn tóm tắt của lượt nạp gần nhất. Không phải một trong mười lăm hành động, nên nó không có nút nào — đường vào là console lúc nghiệm thu, và nút Nạp lại đưa màn hình về lại màn xem. */
 function bootShowSummary() {
@@ -138,23 +136,11 @@ function bootShowSummary() {
 }
 
 /** Xóa cảnh báo cũ trước khi bắt đầu một lượt bootstrap mới. */
-function bootClearStartupWarning() {
-  if (BOOT_WARNING_TIMER !== null && typeof clearTimeout === 'function') { clearTimeout(BOOT_WARNING_TIMER); }
-  BOOT_WARNING_TIMER = null;
-  if (BOOT_WARNING_FINISH) { BOOT_WARNING_FINISH(); BOOT_WARNING_FINISH = null; }
-}
+function bootClearStartupWarning() { noticeSet('bootWarning', null); }
 
-/** Đưa cảnh báo vào component thông báo chung, không khóa nội dung và tự dọn sau 8 giây. */
+/** Đưa cảnh báo của lượt nạp vào kênh thông báo chung; còn tới khi người dùng bấm ✕ hoặc lượt nạp sau bắt đầu. */
 function bootShowStartupWarning(text) {
-  bootClearStartupWarning();
-  if (typeof sidebarBusyBegin === 'function') {
-    BOOT_WARNING_FINISH = sidebarBusyBegin(String(text || ''), { block: false });
-    if (typeof window !== 'undefined' && typeof window.setTimeout === 'function') {
-      BOOT_WARNING_TIMER = window.setTimeout(bootClearStartupWarning, 8000);
-    }
-    return;
-  }
-  if (typeof console !== 'undefined' && console.warn) { console.warn(text); }
+  noticeSet('bootWarning', { line: 'Lượt nạp xong nhưng có điều cần biết', blocks: [{ variant: 'warning', title: 'Lượt nạp xong nhưng có điều cần biết', lines: String(text || '').split('\n').filter(function (line) { return line.trim(); }) }] });
 }
 
 /**

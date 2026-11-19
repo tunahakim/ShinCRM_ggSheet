@@ -102,9 +102,7 @@ ACTIONS.toggleSyncPanel = function () {
 
 /** Thông báo rõ ràng cho núm tự động đồng bộ chưa được nối vào lịch chạy. */
 ACTIONS.showFbmAutoSyncComingSoon = function () {
-  var finish = typeof sidebarBusyBegin === 'function' ? sidebarBusyBegin('Tự động đồng bộ FBM đang được phát triển.', { block: false }) : null;
-  if (finish && typeof window !== 'undefined' && window.setTimeout) { window.setTimeout(finish, 5000); }
-  return null;
+  return noticeSet('comingSoon', { line: 'Tự động đồng bộ FBM đang được phát triển.', blocks: [{ variant: 'normal', title: 'Tự động đồng bộ FBM đang được phát triển.', lines: [] }] });
 };
 
 /** Đổi nấc xem card lịch sử. Vẽ lại **riêng card đó** chứ không cả màn: khối thông tin chung và card ghi chú không đổi theo nấc. */
@@ -126,12 +124,8 @@ ACTIONS.renderActiveViewSheet = function () {
   }, { block: true });
 };
 
-/** Bấm dòng báo ở đáy: đang xem màn thông báo thì trả màn xem khách, ngược lại mở màn thông báo. */
-ACTIONS.toggleNotices = function () {
-  if (noticeScreenShowing()) { return noticeScreenClose(); }
-  screenStateGoView();
-  return noticeScreenOpen();
-};
+/** Bấm dòng báo ở đáy: mở hộp danh sách thông báo trên lớp nổi, màn đang đứng không đổi. */
+ACTIONS.openNotices = function () { return noticeDialogOpen(); };
 
 /** Nút Chấp thuận của thông báo chờ đẩy (GAS `fbm_push_approval`). `value` là dấu tập đang hiện; đi qua khóa bay nên bấm đúp không duyệt hai lần. */
 ACTIONS.fbmPushApprove = function (payload) { return fbmSyncFlight('fbmPushApprove', function () { return fbmSyncApprovePush(actionsValue(payload, 'Chấp thuận đẩy FBM')); }, 'Không duyệt được lượt đẩy FBM.'); };

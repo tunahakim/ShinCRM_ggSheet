@@ -111,7 +111,7 @@ async function chay(so) {
   const man = [];
   Object.assign(boot, {
     callTimingReset() {}, dispatchInstall() {}, formCollectInstall() {}, selectionPollInstall() {}, sheetLinkInstall() {}, changeSignalInstall() {},
-    selectionPollSetReady() {}, statusInfoLine() {},
+    selectionPollSetReady() {}, noticeSet() {}, statusInfoLine() {},
     statusLoadError: (message, logState) => man.push(logState)
   });
 
