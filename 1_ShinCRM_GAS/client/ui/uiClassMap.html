@@ -60,7 +60,7 @@ var UI_SYNC_CLASSES = {
   shell: {
     header: 'shin-header-title shin-sync-module-title', nav: 'shin-popup-list', navItem: 'shin-popup-item',
     active: 'shin-sync-active', disabled: 'shin-content-disabled', activeItem: 'is-active',
-    toggleOn: 'is-on', toggleOff: 'is-off', toggleLabelSelector: '.shin-toggle-label',
+    toggleOn: 'is-on', toggleOff: 'is-off',
     statusRunning: 'shin-sync-status-running', statusPaused: 'shin-sync-status-paused', statusError: 'shin-sync-status-error'
   },
   config: { actionRow: 'shin-single-action-row' },
@@ -126,9 +126,5 @@ function uiSyncClasses(screen) {
 
 function uiSyncToggleClass(screen, enabled) {
   return uiSyncClass(screen || 'settings', enabled ? 'toggleOn' : 'toggleOff');
-}
-
-function uiSyncToggleLabelSelector(screen) {
-  return uiSyncClass(screen || 'shell', 'toggleLabelSelector');
 }
 </script>

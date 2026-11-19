@@ -742,7 +742,7 @@ function fbmSyncShowConflict(conflict) {
   FBM_SYNC_CLIENT.conflictSheetChanged = {};
   FBM_SYNC_CLIENT.subscreen = 'results'; FBM_SYNC_CLIENT.resultsTab = conflict ? 'conflict' : 'summary';
 }
-/** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong RAM; màn vẽ và bước cập nhật DOM dùng chung. */
+/** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong RAM. */
 function fbmSyncConflictSide(field, side) {
   var original = String((side === 'fbm' ? field.right : field.left) || ''), draft = ((FBM_SYNC_CLIENT.conflictDraft || {})[field.field] || {})[side];
   var choice = (FBM_SYNC_CLIENT.conflictChoices || {})[field.field], value = draft !== undefined ? String(draft) : original, selected = choice === side;
@@ -764,26 +764,9 @@ function fbmSyncConflictDecision(item) {
   var kindList = Object.keys(kinds), whole = kindList.length === 1 && kindList[0] !== 'manual' ? kindList[0] : '';
   return { missing: missing, choice: whole || 'manual', merged: whole ? null : merged, pushes: kindList.some(function (kind) { return kind !== 'fbm'; }) };
 }
-/** Trường bị tô đỏ: chưa chọn khi bấm Lưu (`conflictInvalid`, được đếm ở dòng nhắc) hoặc bị sửa trên Sheet mà người dùng chọn "Quay lại" ở popup (`conflictSheetChanged`, như ô đỏ của form). Màn vẽ và bước cập nhật DOM dùng chung. */
+/** Trường bị tô đỏ: chưa chọn khi bấm Lưu (`conflictInvalid`, được đếm ở dòng nhắc) hoặc bị sửa trên Sheet mà người dùng chọn "Quay lại" ở popup (`conflictSheetChanged`, như ô đỏ của form). */
 function fbmSyncConflictMarked(field) {
   return !!((FBM_SYNC_CLIENT.conflictInvalid || {})[field.field] || (FBM_SYNC_CLIENT.conflictSheetChanged || {})[field.field]);
-}
-/** Cập nhật trạng thái các ô sau mỗi thao tác mà không vẽ lại màn, để không mất con trỏ đang gõ. */
-function fbmSyncConflictRefresh() {
-  var item = FBM_SYNC_CLIENT.conflict, schema = FBM_SYNC_CONFLICT_SCHEMA, classes = FBM_SYNC_CONFLICT_UI.classes, invalid = FBM_SYNC_CLIENT.conflictInvalid || {};
-  if (!item) { return; }
-  (item.fields || []).forEach(function (field, index) {
-    fbmSyncSetTargetState(schema.ids.fieldPrefix + index, fbmSyncConflictMarked(field) ? { addClass: [classes.invalid] } : { removeClass: [classes.invalid] });
-    schema.sides.forEach(function (side) {
-      var view = fbmSyncConflictSide(field, side), key = index + '-' + side;
-      fbmSyncSetTargetState(schema.ids.radioPrefix + key, { checked: view.selected });
-      fbmSyncSetTargetState(schema.ids.valuePrefix + key, { readonly: !view.editable, addClass: [view.selected ? classes.selected : '', view.dimmed ? classes.dimmed : ''], removeClass: [view.selected ? '' : classes.selected, view.dimmed ? '' : classes.dimmed] });
-      fbmSyncSetTargetState(schema.ids.editedPrefix + key, { hidden: !view.edited });
-    });
-  });
-  var missingCount = Object.keys(invalid).length;
-  fbmSyncSetTargetState(schema.ids.missing, { hidden: !missingCount, text: schema.labels.missing.replace('{count}', missingCount) });
-  fbmSyncSetTargetState(schema.ids.pushNote, { hidden: !fbmSyncConflictDecision(item).pushes });
 }
 /** Nút tròn một trường hoặc menu chọn tất cả; chọn rồi thì trường đó hết bị tô đỏ. */
 function fbmSyncConflictPick(target) {
@@ -796,13 +779,12 @@ function fbmSyncConflictPick(target) {
     (item.fields || []).forEach(function (field) {
       if (side) { FBM_SYNC_CLIENT.conflictChoices[field.field] = side; fbmSyncConflictUnmark(field.field); } else { delete FBM_SYNC_CLIENT.conflictChoices[field.field]; }
     });
-    // Menu là lệnh một lần, không phải trạng thái: trả về nhãn "Lựa chọn" để bấm lại cùng mục vẫn có tác dụng.
-    fbmSyncSetTargetState(target.id, { value: schema.bulk.none });
+    // Menu là lệnh một lần, không phải trạng thái: màn luôn vẽ nó ở nhãn "Lựa chọn" nên bấm lại cùng mục vẫn có tác dụng.
   } else {
     FBM_SYNC_CLIENT.conflictChoices[target.getAttribute('data-fbm-conflict-pick')] = target.getAttribute('data-fbm-conflict-side');
     fbmSyncConflictUnmark(target.getAttribute('data-fbm-conflict-pick'));
   }
-  fbmSyncConflictRefresh();
+  fbmSyncDraw();
 }
 /** Gõ vào ô đang chọn: giữ bản sửa theo từng phía, đổi lựa chọn qua lại không mất phần đã sửa. */
 function fbmSyncConflictEdit(target) {
@@ -811,7 +793,7 @@ function fbmSyncConflictEdit(target) {
   FBM_SYNC_CLIENT.conflictDraft[field] = FBM_SYNC_CLIENT.conflictDraft[field] || {};
   FBM_SYNC_CLIENT.conflictDraft[field][side] = String(target.value || '');
   fbmSyncConflictUnmark(field);
-  fbmSyncConflictRefresh();
+  fbmSyncDraw();
 }
 /** Người dùng chọn hoặc sửa một trường thì trường đó hết đỏ, dù đỏ vì chưa chọn hay vì Sheet đổi. */
 function fbmSyncConflictUnmark(field) {
@@ -826,7 +808,7 @@ function fbmSyncSaveConflict(button) {
   FBM_SYNC_CLIENT.conflictInvalid = {};
   FBM_SYNC_CLIENT.conflictSheetChanged = {};
   decision.missing.forEach(function (field) { FBM_SYNC_CLIENT.conflictInvalid[field] = true; });
-  fbmSyncConflictRefresh();
+  fbmSyncDraw();
   if (decision.missing.length) { return; }
   button.disabled = true;
   fbmSyncResolveConflict(item.entity, item.id, decision.choice, decision.merged).then(function () { button.disabled = false; }, function (error) {
@@ -876,7 +858,7 @@ function fbmSyncConflictSheetChanged(item, conflicts, choice, merged) {
     if (pick !== 'sheet') {
       FBM_SYNC_CLIENT.conflictSheetChanged = FBM_SYNC_CLIENT.conflictSheetChanged || {};
       (item.fields || []).forEach(function (field) { if (conflicts.some(function (c) { return c.field === field.localField; })) { FBM_SYNC_CLIENT.conflictSheetChanged[field.field] = true; } });
-      fbmSyncConflictRefresh();
+      fbmSyncDraw();
       return null;
     }
     FBM_SYNC_CLIENT.conflictChoices = FBM_SYNC_CLIENT.conflictChoices || {};

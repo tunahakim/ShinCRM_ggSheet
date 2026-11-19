@@ -86,7 +86,7 @@ function fbmSyncShellHeaderBlocks(status) {
       Text({ id: schema.ids.title, className: uiSyncClass('shell', 'header'), text: fbmSyncShellTitle() })
     ]),
     screenHeaderGroup('end', [
-      StandaloneControl({ id: schema.ids.master, kind: 'toggle', pressed: enabled, className: enabled ? uiSyncClass('shell', 'toggleOn') : uiSyncClass('shell', 'toggleOff'), ariaLabel: schema.masterAria }),
+      StandaloneControl({ id: schema.ids.master, kind: 'toggle', pressed: enabled, className: enabled ? uiSyncClass('shell', 'toggleOn') : uiSyncClass('shell', 'toggleOff'), ariaLabel: schema.masterAria, disabled: !!FBM_SYNC_CLIENT.masterToggleFlight }),
       Icon({ id: schema.ids.menu, icon: 'more', tooltip: schema.tooltips.menu, disabled: !fbmSyncStatusReady() })
     ])
   ];
@@ -119,43 +119,22 @@ function fbmSyncRenderShellWarning(status) {
   if (!screenStateIsSync()) { return false; }
   var schema = FBM_SYNC_UI_SCHEMA.shell, info = document.getElementById(schema.ids.info), blocks = fbmSyncShellWarningBlocks(status);
   if (!info) { return false; }
-  if (!RENDER_INDEX.nodes[schema.ids.warning]) {
-    fbmSyncReplaceBlocks(info, [Box({ id: schema.ids.warning, elements: blocks })]);
-  } else {
-    fbmSyncRenderTarget(schema.ids.warning, blocks);
-  }
+  fbmSyncReplaceBlocks(info, [Box({ id: schema.ids.warning, elements: blocks })]);
   fbmSyncSetTargetState(schema.ids.info, { hidden: blocks.length === 0 });
   return true;
 }
+/** Khung đầu màn FBM (tiêu đề, công tắc tổng, menu màn con) dựng trọn từ status và `FBM_SYNC_CLIENT` rồi so khớp vào vùng đầu; mở hay đóng menu là việc của `PopupList`. */
 function fbmSyncRenderShell(status) {
-  var shell = FBM_SYNC_UI_SCHEMA.shell, headerMount = document.getElementById(shell.ids.header), panel = document.getElementById(shell.ids.body);
-  if (!headerMount || !panel || typeof RENDER_INDEX === 'undefined') { return; }
+  var schema = FBM_SYNC_UI_SCHEMA.shell, headerMount = document.getElementById(schema.ids.header), panel = document.getElementById(schema.ids.body);
+  if (!headerMount || !panel) { return; }
   renderShellPaint();
   fbmSyncRenderShellWarning(status);
-  fbmSyncSetTargetState(shell.ids.footer, { hidden: true });
-  var schema = shell;
-  if (!document.getElementById(schema.ids.title)) { fbmSyncReplaceBlocks(headerMount, fbmSyncShellHeaderBlocks(status)); }
-  else {
-    fbmSyncSetTargetState(schema.ids.title, { text: fbmSyncShellTitle() });
-    var enabled = fbmSyncShellEnabled(status);
-    fbmSyncSetTargetState(schema.ids.master, { ariaPressed: enabled, disabled: false, addClass: [enabled ? uiSyncClass('shell', 'toggleOn') : uiSyncClass('shell', 'toggleOff')], removeClass: [enabled ? uiSyncClass('shell', 'toggleOff') : uiSyncClass('shell', 'toggleOn')], childText: { [uiSyncClass('shell', 'toggleLabelSelector')]: enabled ? schema.onLabel : schema.offLabel }, title: enabled ? schema.onTitle : schema.offTitle });
-  }
-  if (!RENDER_INDEX.nodes[schema.ids.nav] || !document.getElementById(schema.ids.nav)) {
-    fbmSyncAppendBlock(headerMount, fbmSyncShellNavBlock());
-  }
-  else { fbmSyncRenderTarget(schema.ids.nav, fbmSyncShellNavBlock().elements); }
+  fbmSyncSetTargetState(schema.ids.footer, { hidden: true });
+  fbmSyncReplaceBlocks(headerMount, fbmSyncShellHeaderBlocks(status).concat([fbmSyncShellNavBlock()]));
+  // Menu mang lớp hộp thả xuống nên lượt so khớp vùng đầu bỏ qua nó (để không đóng hộp đang mở); ruột (mục đang chọn) vẽ riêng qua vùng của nó.
+  fbmSyncRenderTarget(schema.ids.nav, fbmSyncShellNavBlock().elements);
   var nav = document.getElementById(schema.ids.nav), navTrigger = document.getElementById(schema.ids.menu);
-  if (nav && navTrigger && FBM_SYNC_CLIENT.navOpen === true && typeof PopupList !== 'undefined') {
-    PopupList.show(nav, navTrigger, {
-      region: panel,
-      onClose: function () { FBM_SYNC_CLIENT.navOpen = false; }
-    });
-  } else if (nav && typeof PopupList !== 'undefined') {
-    PopupList.hide(nav);
-  } else {
-    fbmSyncSetTargetState(schema.ids.nav, { hidden: FBM_SYNC_CLIENT.navOpen !== true });
-  }
-  fbmSyncSetTargetState(schema.ids.menu, { disabled: !fbmSyncStatusReady() });
+  if (FBM_SYNC_CLIENT.navOpen === true) { PopupList.show(nav, navTrigger, { region: panel, onClose: function () { FBM_SYNC_CLIENT.navOpen = false; } }); } else { PopupList.hide(nav); }
   fbmSyncSetTargetState(schema.ids.body, { addClass: fbmSyncShellEnabled(status) ? [] : [uiSyncClass('shell', 'disabled')], removeClass: fbmSyncShellEnabled(status) ? [uiSyncClass('shell', 'disabled')] : [] });
 }
 /** Dựng ngay màn mặc định bằng trạng thái trung tính trong lúc chờ gói mở màn của GAS; status GAS về sẽ vẽ đè qua `fbmSyncPaint`. */
@@ -167,24 +146,23 @@ function fbmSyncSetScreen(screenId) {
   FBM_SYNC_CLIENT.subscreen = ids.indexOf(screenId) >= 0 ? screenId : 'run';
   if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncDraw(); }
 }
-/** Đổi công tắc tổng: không vẽ trước kết quả; công tắc khóa trên DOM tới khi GAS trả status mới, lỗi thì công tắc giữ như status GAS lần trước. */
+/** Đổi công tắc tổng: không vẽ trước kết quả; công tắc khóa (đọc `masterToggleFlight` lúc vẽ) tới khi GAS trả status mới, lỗi thì công tắc giữ như status GAS lần trước. */
 function fbmSyncToggleMaster() {
   if (FBM_SYNC_CLIENT.masterToggleFlight) { return FBM_SYNC_CLIENT.masterToggleFlight; }
   var enabled = fbmSyncShellEnabled(FBM_SYNC_CLIENT.lastStatus || {}), ticket = fbmSyncStatusTicket();
-  fbmSyncSetTargetState(FBM_SYNC_UI_SCHEMA.shell.ids.master, { disabled: true });
-  return FBM_SYNC_CLIENT.masterToggleFlight = fbmSyncCommand('set_master', { enabled: !enabled }).then(function (result) {
+  FBM_SYNC_CLIENT.masterToggleFlight = fbmSyncCommand('set_master', { enabled: !enabled }).then(function (result) {
     if (!result || result.ok === false) { throw new Error(result && (result.message || result.code) || 'Không đổi được công tắc đồng bộ.'); }
     fbmSyncExtensionWakeConfig();
     return fbmSyncStatusFromResult(result, ticket);
   }).catch(function (error) {
     return fbmSyncReportError(error, 'Không đổi được công tắc đồng bộ.', 'master_switch');
-  }).finally(function () { FBM_SYNC_CLIENT.masterToggleFlight = null; fbmSyncSetTargetState(FBM_SYNC_UI_SCHEMA.shell.ids.master, { disabled: false }); });
+  }).finally(function () { FBM_SYNC_CLIENT.masterToggleFlight = null; fbmSyncDraw(); });
+  fbmSyncDraw();
+  return FBM_SYNC_CLIENT.masterToggleFlight;
 }
 function fbmSyncApplyMasterDisabled(status) {
   var ready = fbmSyncStatusReady(), disabled = !ready || !!(status && status.enabled === false);
   var schema = FBM_SYNC_UI_SCHEMA.shell;
-  fbmSyncSetTargetState(schema.ids.master, { disabled: false });
-  fbmSyncSetTargetState(schema.ids.menu, { disabled: !ready });
   fbmSyncSetTargetState(schema.ids.body, { disabledDescendants: disabled, except: ready ? [schema.ids.master] : [] });
 }
 </script>

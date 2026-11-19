@@ -263,7 +263,7 @@ var RENDER_CONTROLS = {
    *
    * Luôn chỉ đọc, không phải theo cờ ở bản khai: nó vẽ ra `div` nên không có đường gõ, và để bộ thu thập lúc lưu chắc chắn bỏ qua thay vì đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
    *
-   * Đây là control **duy nhất** được mang `data-action` trên chính thẻ ô, vì nó là control duy nhất vẽ ra một thẻ không bấm được sẵn: cả khối chữ thành chỗ bấm thì mở form ghi chú dễ hơn nhắm một cái bút chì 20 pixel ở góc. Ô nhập thì không — bấm vào ô để gõ mà nhảy sang màn khác là bẫy.
+   * Đây là control **duy nhất** được mang `data-action` trên chính thẻ ô, vì nó là control duy nhất vẽ ra một thẻ không bấm được sẵn: bấm cả khối chữ dễ hơn nhắm cây bút chì 20 pixel. Ô nhập thì không — bấm vào ô để gõ mà nhảy sang màn khác là bẫy.
    */
   readText: function (o) {
     o.readonly = true;
