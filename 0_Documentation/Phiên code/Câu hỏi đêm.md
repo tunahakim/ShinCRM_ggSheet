@@ -24,6 +24,10 @@ Phép kiểm mới `tests/cases/blockKeys.js` bắt được bốn cặp vai–k
 
 Tự quyết khi làm B6, chủ dự án xem lại: (1) tắt công tắc tổng hoặc lịch nền thì mọi máy tắt chuông, bật lại thì Sidebar đánh thức máy đang mở; (2) chưa giao máy nào thì không máy nào tự nhận, kể cả khi bật "Tự nhận máy nền"; (3) người dùng dừng lượt nền thì kết quả tiến trình ghi là bỏ (`dropped`), không tính lỗi để dời giờ thử lại; (4) Giữ phiên tốn hai request mỗi lần (dò phiên rồi đếm khách); (6) Sidebar mở gửi cấu hình relay không đổi thì Extension chỉ đặt lại chuông, không hỏi GAS (cấu hình mới mới hỏi); (7) Sidebar ở máy không chở lượt hỏi GAS mỗi 60 giây (dùng lại `FBM_SYNC_RUN_SILENCE_MS`); (8) máy chưa cài Extension chỉ báo trong card máy nền, không ghi Log vì không phải lỗi.
 
+### Refactor UI chặng 4: `className` và validator cây chưa chặn cứng ở builder
+
+Bỏ hẳn `className` khỏi builder hay bắt builder ném lỗi khi cây sai luật thì toàn bộ màn FBM và màn trạng thái ném lỗi lúc dựng, test của chúng đỏ, tức phải chuyển các màn đó ngay trong chặng 4 (việc của chặng 6). Tự quyết tạm: component mới của bảng đăng ký từ chối `className` và luôn dựng cây đúng luật; các vai cũ còn nhận `className` được khai trong bảng đăng ký là tham số cũ và đếm theo bảng ở ngoại lệ `builder-nhan-class` (chỉ được co); validator cây là hàm lõi mà test gọi, vi phạm cũ vẫn ở danh sách ngoại lệ. Chặng 6 chuyển màn nào thì bỏ tham số cũ và dòng ngoại lệ của màn đó.
+
 ## Refactor UI: bỏ chạy song song hệ cũ từ chặng 4 (chat điều phối quyết 2026-11-19, chủ dự án giao)
 
 Chọn cách ở giữa: không giữ màn chưa chuyển chạy được (được hỏng trên DEV, kể cả màn đồng bộ FBM cho tới chặng 6b), nhưng vẫn chuyển từng màn theo thứ tự và đọc code cũ làm bản yêu cầu trước khi viết lại. Lý do: bỏ được phần cầu nối và phân loại ngoại lệ (ước tiết kiệm 20–30% chặng 4–6) mà không dồn lỗi về cuối và không mất các bản vá ẩn trong code cũ. Ghi ở checklist mục "Cách điều phối". Hệ quả cần biết: trong lúc làm, muốn thử đồng bộ FBM trên DEV thì dùng bản `main`.
