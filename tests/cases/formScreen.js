@@ -27,7 +27,7 @@ function ngCanh(hop, entity, records, them) {
 
 const SYNC = {
   labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' },
-  values: { fbmId: 'F-77', fbmCustomerCode: 'ALT001', fbmHash: 'abc', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
+  types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F-77', fbmCustomerCode: 'ALT001', fbmHash: 'abc', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
 };
 
 async function chay(so) {
@@ -95,6 +95,13 @@ async function chay(so) {
     [mocCay({ header: [], body: [cayLoi.body[2]], footer: [] }).filter((n) => n.bind).map((n) => n.bind), mocCay({ header: [], body: [cayLoi.body[1]], footer: [] }).filter((n) => n.bind).length],
     [['customer.fbmSyncPermission'], 0]);
 
+  const nutNhom = (cay) => mocCay(cay).filter((n) => n.action === 'toggleFormGroup');
+  check(so, 'nhóm bị ép mở vì có ô lỗi thì nút tiêu đề tắt và có chú thích, không đổi núm; nhóm không lỗi thì nút bấm được',
+    [nutNhom(cayLoi).map((n) => [n.disabled, !!n.tooltip]), nutNhom(cayLoi).length],
+    [[[false, false], [true, true]], 2]);
+  const ngayDongBo = mocCay(hop.screenFormTree(hop.UI_SCHEMA.customerForm, ngCanh(hop, 'customer', { customer: khach }, { prefs: { formSystemOpen: true, formSyncOpen: true }, sync: SYNC }), 'Sửa Khách Hàng')).filter((n) => n.role === 'text').map((n) => n.text);
+  check(so, 'ô đồng bộ đi qua cùng hàm chữ với ô hiển thị: Đồng bộ lúc theo nếp người Việt, tình trạng bản ghi theo `optionLabels` của trường',
+    [ngayDongBo.indexOf(hop.valueTextDate(SYNC.values.syncedAt)) >= 0 && hop.valueTextDate(SYNC.values.syncedAt) !== SYNC.values.syncedAt, ngayDongBo.indexOf('Đang dùng') >= 0], [true, true]);
   const nhapTone = (record, carried) => hop.screenFormTree(hop.UI_SCHEMA.activityForm, ngCanh(hop, 'activity', { activity: record, customer: khach }, { carried: carried }), 'Thêm Giao Dịch');
   const toneCua = (cay, bind) => mocCay(cay).filter((n) => n.bind === bind).map((n) => n.tone)[0];
   const cayKeTuc = nhapTone({ id: 'ACT-1', customerId: 'CUS-000001' }, ['priority']);
@@ -127,7 +134,7 @@ async function chay(so) {
 
   const els = hop.document._els;
   const lenh = [];
-  hop.fbmSyncCommand = (ten, payload) => { lenh.push([ten, payload.entity, payload.id]); return Promise.resolve({ ok: true, found: true, labels: SYNC.labels, values: SYNC.values }); };
+  hop.fbmSyncCommand = (ten, payload) => { lenh.push([ten, payload.entity, payload.id]); return Promise.resolve({ ok: true, found: true, labels: SYNC.labels, types: SYNC.types, values: SYNC.values }); };
   const raSua = hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
 
   check(so, 'form sửa khách: tiêu đề "Sửa", ô tên khách đổ sẵn giá trị, chân màn có nút lưu, khối thông tin chung ẩn vì form đã hiện khách',
@@ -188,7 +195,7 @@ async function chay(so) {
   hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
   const khungSua = hop.screenStateTop();
   hop.screenFormOpen('noteForm', hop.Store.getCustomer('CUS-000001'));
-  giaiPhong({ ok: true, found: true, labels: SYNC.labels, values: SYNC.values });
+  giaiPhong({ ok: true, found: true, labels: SYNC.labels, types: SYNC.types, values: SYNC.values });
   await Promise.resolve(); await Promise.resolve();
   check(so, 'câu trả lời về khi form khác đã phủ lên thì chỉ ghi vào khung của nó, không vẽ đè màn đang hiện',
     [khungSua.ui.syncInfo.values.fbmId, hop.screenStateTop().screen, hop.document._els['sidebar-header'].innerHTML.indexOf('Ghi Chú Khách Hàng') > 0], ['F-77', 'noteForm', true]);
@@ -205,7 +212,7 @@ async function chay(so) {
   section('formScreen — form giao dịch: bản ghi khách đi kèm và dấu ô kế tục');
 
   hop.screenStateGoView();
-  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
+  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
   const raMoi = hop.screenFormOpenNew('activityForm', { customerId: 'CUS-000001' });
   const top = hop.screenStateTop();
 

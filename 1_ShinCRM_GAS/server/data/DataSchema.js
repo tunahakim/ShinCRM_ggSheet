@@ -52,7 +52,7 @@ var DATA_SCHEMA = {
     searchAliases: { code: '@CUS_TIM_KIEM', type: 'TEXT', label: 'Từ khóa tìm kiếm', searchable: true },
     createdAt: { code: '@CUS_NGAY_NHAP_LIEU', type: 'DATE', label: 'Ngày nhập liệu', precision: 'day', readonly: true, default: 'today' },
     fbmSyncPermission: { code: '@CUS_CHO_PHEP_DONG_BO_FBM', type: 'SELECT', label: 'Cho phép đồng bộ FBM', options: fbmSyncPermissionValues(), required: true },
-    recordStatus: { code: '@CUS_TT_BAN_GHI', type: 'SELECT', label: 'Tình trạng bản ghi', readonly: true, options: ['active', 'deleted'] }
+    recordStatus: { code: '@CUS_TT_BAN_GHI', type: 'SELECT', label: 'Tình trạng bản ghi', readonly: true, options: ['active', 'deleted'], optionLabels: { active: 'Đang dùng', deleted: 'Đã xóa' } }
   },
 
   activity: {
@@ -68,7 +68,7 @@ var DATA_SCHEMA = {
     dueAt: { code: '@ACT_HAN_XU_LY', type: 'DATE', label: 'Hạn xử lý', precision: 'minute', default: 'carryForwardDueAt' },
     createdAt: { code: '@ACT_NGAY_NHAP_LIEU', type: 'DATE', label: 'Ngày nhập liệu', precision: 'minute', readonly: true, default: 'now' },
     fbmSyncPermission: { code: '@ACT_CHO_PHEP_DONG_BO_FBM', type: 'SELECT', label: 'Cho phép đồng bộ FBM', options: fbmSyncPermissionValues(), required: true },
-    recordStatus: { code: '@ACT_TT_BAN_GHI', type: 'SELECT', label: 'Tình trạng bản ghi', readonly: true, options: ['active', 'deleted'] }
+    recordStatus: { code: '@ACT_TT_BAN_GHI', type: 'SELECT', label: 'Tình trạng bản ghi', readonly: true, options: ['active', 'deleted'], optionLabels: { active: 'Đang dùng', deleted: 'Đã xóa' } }
   }
 
 };

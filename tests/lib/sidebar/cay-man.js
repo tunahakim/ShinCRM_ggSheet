@@ -32,7 +32,7 @@ function noSlot(hop, schema, nodes, ctx) {
 /** Ngữ cảnh dựng form cho kịch bản cây: cả hai nhóm thu gọn mở và thông tin đồng bộ đủ trường, để mọi ô của bản khai đều sinh node. */
 const SYNC_MAU = {
   labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' },
-  values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
+  types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
 };
 const laForm = (decl) => Array.isArray(decl.body) && decl.body.length > 0 && decl.body.every((cum) => Array.isArray(cum.rows));
 

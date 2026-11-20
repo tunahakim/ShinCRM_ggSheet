@@ -78,6 +78,17 @@ function checkSchema(input) {
         problems.push(at + ' không phải SELECT nhưng có `source` hoặc `options`.');
       }
 
+      if (field.optionLabels !== undefined) {
+        var labelKeys = field.optionLabels && typeof field.optionLabels === 'object' ? Object.keys(field.optionLabels) : null;
+        if (!labelKeys || !Array.isArray(field.options)) {
+          problems.push(at + ' có `optionLabels` nhưng không phải SELECT khai `options`.');
+        } else {
+          labelKeys.forEach(function (khoa) {
+            if (field.options.indexOf(khoa) === -1) { problems.push(at + ' có `optionLabels` cho "' + khoa + '" không nằm trong `options`.'); }
+          });
+        }
+      }
+
       if (field.type === 'DATE') {
         if (SCHEMA_CHECK_PRECISIONS.indexOf(field.precision) === -1) {
           problems.push(at + ' là DATE nhưng `precision` là "' + field.precision + '", phải là day hoặc minute.');
@@ -214,6 +225,9 @@ function schemaCheckForm(decl, man, moi) {
   (decl.header || []).forEach(function (nut) { schemaCheckNode({ role: 'icon', icon: nut.icon, tooltip: nut.tooltip, action: nut.action }, moi); });
   (decl.footer || []).forEach(function (nut) { schemaCheckNode({ role: 'button', label: nut.button, action: nut.action }, moi); });
   decl.body.forEach(function (cum, c) {
+    if (cum.fold !== undefined && PREFS_FORM_GROUPS.indexOf(cum.fold) === -1) {
+      throw new Error('Màn ' + man + ' cụm ' + (c + 1) + ' khai `fold` "' + cum.fold + '" không phải núm nhóm của form. Các núm: ' + PREFS_FORM_GROUPS.join(', ') + '.');
+    }
     cum.rows.forEach(function (hang, h) {
       hang.forEach(function (phanTu, i) {
         var item = screenFormItem(phanTu, 'cụm ' + (c + 1) + ' hàng ' + (h + 1) + ' ô ' + (i + 1));

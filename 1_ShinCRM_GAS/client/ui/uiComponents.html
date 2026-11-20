@@ -160,7 +160,7 @@ function Collapse(spec) {
   var s = spec || {};
   if (s.title) {
     if (PREFS_FORM_GROUPS.indexOf(s.prefKey) === -1) { throw new Error('Collapse có `title` cần `prefKey` là núm nhóm đã khai ở `Prefs` (' + PREFS_FORM_GROUPS.join(', ') + '), nhận "' + s.prefKey + '".'); }
-    var head = IconButton({ icon: s.open ? 'expand' : 'chevron', label: s.title, action: 'toggleFormGroup', pick: s.prefKey });
+    var head = IconButton({ icon: s.open ? 'expand' : 'chevron', label: s.title, action: 'toggleFormGroup', pick: s.prefKey, disabled: s.locked === true, tooltip: s.locked === true ? 'Đang mở vì có ô lỗi trong nhóm' : null });
     var body = s.open ? uiComponentList('Collapse', 'elements', s.elements) : [];
     return uiCompose('Collapse', s, 'Disclosure', { elements: [uiNode('Row', { elements: [head] })].concat(body) });
   }

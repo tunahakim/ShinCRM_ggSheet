@@ -10,8 +10,8 @@
 /** Khóa được khai ở một ô của hàng. Khóa lạ là lỗi chính tả hoặc khai hình thức, không bỏ qua. */
 var SCREEN_FORM_ITEM_KEYS = ['field', 'control', 'readonly', 'action', 'ratio', 'size', 'sync', 'tail'];
 
-/** Chữ hiện cho giá trị `recordStatus` (giá trị lưu là `active`/`deleted`). */
-var SCREEN_FORM_STATUS_TEXT = { active: 'Đang dùng', deleted: 'Đã xóa' };
+/** Tên cột đồng bộ ô `sync` được phép gọi: đúng tập tên của `SYNC_SCHEMA` phía GAS (test đối chiếu hai bảng). Tên lạ bị chặn lúc nạp bản khai, không đợi tới lúc GAS trả về. */
+var SCREEN_FORM_SYNC_FIELDS = ['fbmId', 'fbmCustomerCode', 'fbmHash', 'syncStatus', 'syncedAt'];
 
 /** Chữ của ô hiển thị khi chưa có giá trị. */
 var SCREEN_FORM_EMPTY_TEXT = '(chưa có)';
@@ -66,6 +66,7 @@ function screenFormItem(phanTu, viTri) {
     if (SCREEN_FORM_ITEM_KEYS.indexOf(khoa) === -1) { throw new Error('Ô ở ' + viTri + ' không có khóa `' + khoa + '`. Các khóa: ' + SCREEN_FORM_ITEM_KEYS.join(', ') + '.'); }
   });
   if (typeof item.field !== 'string' && typeof item.sync !== 'string') { throw new Error('Ô ở ' + viTri + ' phải có `field` hoặc `sync`.'); }
+  if (typeof item.sync === 'string' && SCREEN_FORM_SYNC_FIELDS.indexOf(item.sync) === -1) { throw new Error('Ô ở ' + viTri + ' khai `sync` "' + item.sync + '" không phải cột đồng bộ. Các cột: ' + SCREEN_FORM_SYNC_FIELDS.join(', ') + '.'); }
   return item;
 }
 
@@ -114,12 +115,12 @@ function screenFormFirstCellId(decl) {
   return ten ? renderFieldId({ entity: decl.entity, name: ten }) : null;
 }
 
-/** Chữ hiện của ô hiển thị: số có phân nghìn, ngày theo nếp người Việt, tình trạng bản ghi bằng chữ. */
+/** Chữ hiện của ô hiển thị: số có phân nghìn, ngày theo nếp người Việt, giá trị chọn bằng chữ của `optionLabels` do trường khai. */
 function screenFormDisplayText(khai, giaTri) {
   if (giaTri === null || giaTri === undefined || giaTri === '') { return SCREEN_FORM_EMPTY_TEXT; }
   if (khai.type === 'NUMBER') { return valueTextNumber(giaTri); }
   if (khai.type === 'DATE') { return valueTextDate(giaTri); }
-  return SCREEN_FORM_STATUS_TEXT[giaTri] || String(giaTri);
+  return khai.optionLabels && khai.optionLabels[giaTri] !== undefined ? khai.optionLabels[giaTri] : String(giaTri);
 }
 
 /** Giá trị của một trường trong bản ghi của ngữ cảnh; thiếu thì chuỗi rỗng (ca form thêm mới, không phải lỗi). */
@@ -170,8 +171,7 @@ function screenFormShown(cell, ctx) {
   if (!ctx.sync) { return null; }
   var ten = cell.item.sync;
   if (ctx.sync.labels[ten] === undefined) { throw new Error('Thông tin đồng bộ không có trường "' + ten + '". Các trường: ' + Object.keys(ctx.sync.labels).join(', ') + '.'); }
-  var chu = ctx.sync.values[ten];
-  return { label: ctx.sync.labels[ten], text: chu === '' ? SCREEN_FORM_EMPTY_TEXT : chu };
+  return { label: ctx.sync.labels[ten], text: screenFormDisplayText({ type: ctx.sync.types[ten] }, ctx.sync.values[ten]) };
 }
 
 /**
@@ -216,8 +216,8 @@ function screenFormBody(decl, ctx) {
     var blocks = screenFormGroupBlocks(hangs, ctx, 'cụm ' + (c + 1));
     if (!cum.fold) { return Card({ title: cum.group ? cum.group : null, elements: blocks }); }
     if (PREFS_FORM_GROUPS.indexOf(cum.fold) === -1) { throw new Error('Cụm ' + (c + 1) + ' khai `fold` "' + cum.fold + '" không phải núm nhóm của form. Các núm: ' + PREFS_FORM_GROUPS.join(', ') + '.'); }
-    var mo = ctx.prefs[cum.fold] === true || screenFormGroupHasError(hangs, ctx);
-    return Card({ elements: [Collapse({ title: cum.group, prefKey: cum.fold, open: mo, elements: blocks })] });
+    var loi = screenFormGroupHasError(hangs, ctx);
+    return Card({ elements: [Collapse({ title: cum.group, prefKey: cum.fold, open: ctx.prefs[cum.fold] === true || loi, locked: loi, elements: blocks })] });
   });
 }
 
@@ -283,9 +283,10 @@ function screenFormSyncLoad(top, decl) {
   if (top.themMoi || !screenFormHasSync(decl)) { return null; }
   return fbmSyncCommand('record_sync_info', { entity: top.entity, id: top.record.id }).then(function (res) {
     if (!res || res.found !== true) { throw new Error('Không đọc được thông tin đồng bộ: bản ghi ' + top.record.id + ' không còn trên Sheet.'); }
-    top.ui.syncInfo = { labels: res.labels, values: res.values };
+    var info = { labels: res.labels, types: res.types, values: res.values };
+    if (!screenStateFrameUiSet(top, 'syncInfo', info)) { return null; }
     if (screenStateTop() === top) { screenFormRender(); }
-    return top.ui.syncInfo;
+    return info;
   }).catch(function (err) { return errorReport(err, { key: 'formSyncInfo', action: 'form_sync_info' }); });
 }
 

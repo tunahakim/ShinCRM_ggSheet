@@ -116,7 +116,7 @@ function chay(so) {
 
   let hopUi = null;
   try {
-    hopUi = napTheoSidebar(['client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/screen/formScreen.html',
+    hopUi = napTheoSidebar(['client/ram/prefs.html', 'client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/screen/formScreen.html',
       'client/util/valueText.html', 'client/ui/renderEngine.html', 'client/ui/slots.html',
       'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
       'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
@@ -129,6 +129,16 @@ function chay(so) {
   function soiUi(uiSchema) {
     return hopUi.checkSchema({ dataSchema: hop.DATA_SCHEMA, uiSchema: uiSchema, actions: hopUi.ACTIONS, slots: hopUi.SLOTS });
   }
+
+  const tenDongBo = [];
+  Object.keys(hop.SYNC_SCHEMA).forEach((entity) => Object.keys(hop.SYNC_SCHEMA[entity]).forEach((ten) => { if (tenDongBo.indexOf(ten) < 0) { tenDongBo.push(ten); } }));
+  check(so, 'danh sách tên cột đồng bộ mà form được gọi khớp đúng tên trong SYNC_SCHEMA', hopUi.SCREEN_FORM_SYNC_FIELDS.slice().sort(), tenDongBo.sort());
+  const formSai = (cum) => soiUi({ customerForm: { entity: 'customer', header: hopUi.UI_FORM_HEADER, body: [cum] } }).problems.join(' | ');
+  check(so, 'bản khai form: `fold` lạ và `sync` lạ đều được báo thành vấn đề rõ tên, không bỏ qua',
+    [/fold.*xx/.test(formSai({ group: 'g', fold: 'xx', rows: [['companyName']] })), /sync.*yy/.test(formSai({ rows: [[{ sync: 'yy' }]] }))], [true, true]);
+  const dataSai = JSON.parse(JSON.stringify(hop.DATA_SCHEMA));
+  dataSai.customer.recordStatus.optionLabels = { active: 'A', khac: 'K' };
+  check(so, '`optionLabels` có khóa ngoài `options` thì bị báo', hopUi.checkSchema({ dataSchema: dataSai }).problems.some((v) => /optionLabels/.test(v) && /khac/.test(v)), true);
 
   const uiThat = soiUi(hopUi.UI_SCHEMA);
   check(so, 'UI_SCHEMA thật không có vấn đề nào: mọi tên hành động, tên slot và đường dẫn trường đều tra được',

@@ -17,9 +17,11 @@ FbmSync.recordSyncInfoRead = function (input) {
   var record = FbmSync.readLocalById(entity, id);
   var labels = {};
   var values = {};
+  var types = {};
   Object.keys(SYNC_SCHEMA[entity]).forEach(function (name) {
     labels[name] = SYNC_SCHEMA[entity][name].label;
+    types[name] = SYNC_SCHEMA[entity][name].type;
     values[name] = record && record[name] !== undefined && record[name] !== null ? String(record[name]) : '';
   });
-  return { ok: true, found: !!record, labels: labels, values: values };
+  return { ok: true, found: !!record, labels: labels, types: types, values: values };
 };

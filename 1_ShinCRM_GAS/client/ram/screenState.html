@@ -137,6 +137,13 @@ function screenStateRecordSet(phan, giaTri) { screenStateTopOrThrow('đặt bả
 /** Trạng thái thuần giao diện của khung đang hiện (dòng báo của thẻ FBM...): đổi thì vẽ lại, không phải chữ gõ nên không tính vào "có thay đổi chưa lưu"; khung đóng là mất theo. */
 function screenStateUiSet(khoa, giaTri) { screenStateTopOrThrow('đặt trạng thái giao diện').ui[khoa] = giaTri; }
 
+/** Ghi trạng thái giao diện vào đúng khung `frame` dù nó không còn ở đỉnh (câu trả lời GAS về muộn khi form khác đã phủ lên). Khung đã đóng thì không ghi và trả `false`: câu trả lời muộn của form đã đóng là việc bình thường, không phải lỗi. */
+function screenStateFrameUiSet(frame, khoa, giaTri) {
+  if (ScreenState.formStack.indexOf(frame) === -1) { return false; }
+  frame.ui[khoa] = giaTri;
+  return true;
+}
+
 /** Bỏ bản gốc của một phần cùng mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện. */
 function screenStateRecordDrop(phan, phamVi) {
   var top = screenStateTopOrThrow('bỏ bản gốc'), dau = phamVi + '.';
