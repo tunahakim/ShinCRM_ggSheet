@@ -23,7 +23,7 @@ function chay(so) {
     [hop1.role, Object.keys(hop1).length], ['box', 37]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
-    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ field: 'a' }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
+    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ label: 'a', input: hop.Input({ bind: 'x' }) }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
     ['card', 'row', 'text', 'field', 'button', 'icon', 'check', 'standaloneControl']);
 
   check(so, 'bảng đăng ký quyết lớp bố cục: Row ngang căn giữa dọc khoảng cột, RowGroup dọc khoảng dòng, ActionStack căn giữa',
@@ -80,9 +80,9 @@ function chay(so) {
 
   // `width` là lối viết tắt của tài liệu 03 Phần 8; nó phải chảy vào spatialConfig để mỗi node chỉ có một nơi nói về không gian.
   check(so, 'width viết tắt chảy vào spatialConfig',
-    hop.Field({ field: 'a', width: '70%' }).spatialConfig, { width: '70%' });
+    hop.Field({ label: 'a', width: '70%', input: hop.Input({ bind: 'x' }) }).spatialConfig, { width: '70%' });
   checkThrows(so, 'khai độ rộng hai nơi là mâu thuẫn nên bị chặn',
-    () => hop.Field({ field: 'a', width: '70%', spatialConfig: { width: '30%' } }), 'hai nơi');
+    () => hop.Block({ label: 'a', width: '70%', spatialConfig: { width: '30%' } }, 'field'), 'hai nơi');
 
   // Chuỗi trần trong mảng con: một trường gõ sai tên không được lặng lẽ thành một slot không có.
   check(so, 'elements là chuỗi thì giữ nguyên làm tên slot',

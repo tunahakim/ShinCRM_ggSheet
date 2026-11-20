@@ -152,44 +152,6 @@ function chay(so) {
   check(so, 'card không tiêu đề và không hành động thì không sinh hàng tiêu đề rỗng',
     hop.renderNode(hop.Card({ elements: [hop.Text('x')] }), null).indexOf('shin-card-head') === -1, true);
 
-  section('renderEngine — trường kiểu cũ (chỉ còn control readText của màn xem)');
-
-  const ctx = {
-    entity: 'customer',
-    records: { customer: { id: 'KH-0007', companyName: 'Cty "Xanh" & Co', note: 'dòng 1\ndòng 2', recordStatus: 'active' } }
-  };
-  const o = (spec) => hop.renderNode(hop.Field(spec), ctx);
-
-  // Một phép so nguyên chuỗi, vì ba luật cùng nằm trong nó: đường dẫn đầy đủ ở `data-field`, nhãn lấy từ bảng khai, `for` khớp `id`, và tên công ty có dấu ngoặc kép không phá được thuộc tính.
-  check(so, 'trường khai cụt lấy entity của màn, `data-field` mang đủ đường dẫn, nhãn thoát ký tự',
-    o({ field: 'companyName' }),
-    '<div class="' + L('Field') + '"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
-    + '<div class="shin-readtext" id="shin-f-customer-companyName" data-field="customer.companyName" data-readonly="1">Cty &quot;Xanh&quot; &amp; Co</div></div>');
-
-  check(so, 'nhãn khai ở UI_SCHEMA thắng nhãn ở bảng khai trường',
-    o({ field: 'companyName', label: 'Tên KH' }).indexOf('>Tên KH<span') > 0, true);
-
-  checkThrows(so, 'đường dẫn ba đoạn bị chặn', () => o({ field: 'a.b.c' }), 'phải là `tên trường` hoặc');
-  checkThrows(so, 'khai cụt mà ngữ cảnh không có entity thì bị chặn',
-    () => hop.renderNode(hop.Field({ field: 'companyName' }), { records: {} }), 'không có `entity`');
-  checkThrows(so, 'tên trường gõ sai thì chính Schema nổ kèm gợi ý', () => o({ field: 'taxNo' }), 'taxNumber');
-
-  // Card GHI CHÚ của màn xem thu gọn theo chiều cao thật của chữ, nên control này phải ra một khối cao theo nội dung chứ không ra ô nhập cao cố định.
-  const doc = o({ field: 'note' });
-  check(so, 'readText ra div chữ, tự mang dấu chỉ-đọc dù bản khai không đặt cờ',
-    [doc.indexOf('<div class="shin-readtext"') > 0, doc.indexOf('data-readonly="1"') > 0,
-      doc.indexOf('>dòng 1\ndòng 2</div>') > 0, doc.indexOf('<input') === -1],
-    [true, true, true, true]);
-
-  // Cả khối ghi chú là chỗ bấm, thay cho một cái bút chì 20 pixel ở góc.
-  const ghiChu = o({ field: 'note', action: 'openNoteForm' });
-  check(so, 'readText khai action thì cả khối chữ mang data-action, hàng nhãn không có nút riêng',
-    [ghiChu.indexOf('data-action="openNoteForm"') > 0, ghiChu.indexOf('title="Sửa"') > 0, ghiChu.indexOf('<button') === -1, doc.indexOf('data-action') === -1],
-    [true, true, true, true]);
-
-  check(so, 'không có bản ghi thì khối chữ rỗng — không phải lỗi',
-    hop.renderNode(hop.Field({ field: 'companyName' }), { entity: 'customer', records: {} }).indexOf('data-readonly="1"></div>') > 0, true);
-
   section('renderEngine — gán vào khung, chống nháy, và vẽ lại một vùng');
 
   const man = hop.screenBuild({

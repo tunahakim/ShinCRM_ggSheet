@@ -177,13 +177,8 @@ function Text(spec) { return Block(typeof spec === 'string' ? { text: spec } : s
 
 /** Một trường. Hai dạng: `field` là trường của bản ghi, ghi đủ đường dẫn khi không thuộc `entity` của màn (`customer.note` trên form giao dịch); `input` là một ô dựng sẵn (`Input`, `Toggle`...) mang `bind` của nó, dạng của ô cài đặt. */
 function Field(spec) {
-  if (spec && spec.input) { return uiFieldControl(spec); }
-  var o = Object.assign({}, spec || {});
-  if (!o.className && typeof uiResolveFieldClass === 'function') {
-    o.className = uiResolveFieldClass(o.field, o.surface, o.action);
-  }
-  delete o.surface;
-  return Block(o, 'field');
+  if (!spec || !spec.input) { throw new Error('Field cần `input` (ô nhập do danh mục dựng); chữ chỉ đọc dùng Text.'); }
+  return uiFieldControl(spec);
 }
 
 /** Nút có chữ. Nhận thẳng chuỗi nhãn cho gọn. */

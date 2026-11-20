@@ -6,8 +6,7 @@
  */
 var UI_PRESENTATION_CLASSES = {
   component: {
-    shellSolo: 'shin-shell-solo',
-    noteViewField: 'shin-note'
+    shellSolo: 'shin-shell-solo'
   },
   status: {
     text: {
@@ -49,13 +48,6 @@ function uiClassJoin() {
 
 function uiResolveComponentClass(name) {
   return UI_PRESENTATION_CLASSES.component[name] || '';
-}
-
-function uiResolveFieldClass(field, surface, action) {
-  if (action === 'openNoteForm') {
-    return uiResolveComponentClass('noteViewField');
-  }
-  return '';
 }
 
 function uiResolveStatusTextClass(variant) {

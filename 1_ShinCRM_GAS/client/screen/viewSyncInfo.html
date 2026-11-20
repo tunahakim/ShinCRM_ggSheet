@@ -55,7 +55,7 @@ function screenViewSyncEnsure() {
 function screenViewSyncStale(ids) {
   var held = SCREEN_VIEW_SYNC;
   if (!held.customerId || !Array.isArray(ids)) { return null; }
-  var mine = [held.customerId].concat(Object.keys(held.data ? held.data.activities : {}));
+  var mine = [held.customerId].concat(Store.getActivities(held.customerId).map(function (a) { return a.id; }));
   if (!ids.some(function (id) { return mine.indexOf(id) >= 0; })) { return null; }
   held.stale = true;
   held.failed = '';
