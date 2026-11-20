@@ -74,8 +74,8 @@ function settingsScreenDefaults(section, field, top) {
     blocks.push(RowGroup({ elements: [HeaderRow({ title: SETTINGS_SCREEN_ENTITY_TITLES[entity], level: 2 })] }));
     var rows = field.allowed[entity].map(function (name) {
       var path = settingsScreenPath(section, field.name, [entity, name]);
-      var khai = Object.assign({}, Schema[entity][name], { required: false });
-      return Row([screenFormInputField({ path: { entity: entity, name: name }, khai: khai, item: {}, bind: path, id: settingsScreenId(path), value: settingsScreenCurrent(top, path) }, { entity: SCREEN_SETTINGS, records: {}, carried: null })]);
+      var spec = Object.assign({}, Schema[entity][name], { required: false });
+      return Row([screenFormInputField({ path: { entity: entity, name: name }, khai: spec, item: {}, bind: path, id: settingsScreenId(path), value: settingsScreenCurrent(top, path) }, { entity: SCREEN_SETTINGS, records: {}, carried: null })]);
     });
     blocks.push(RowGroup({ elements: rows }));
   });

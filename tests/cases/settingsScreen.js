@@ -36,6 +36,7 @@ function checkSpec(so, hop) {
     if (invited !== (reason === '')) { mismatched.push(entity + '.' + name); }
   }));
   check(so, 'trường được mời đúng bằng trường bộ kiểm không chặn', mismatched, []);
+  check(so, 'trường duy nhất (mã số thuế) không được mời: ngầm định cho mọi bản ghi mới là tạo trùng', [allowed.customer.indexOf('taxNumber'), hop.DATA_SCHEMA.customer.taxNumber.unique === true], [-1, true]);
   check(so, 'trường máy điền, ngày và có ngầm định tính toán không được mời; trường chọn tự do được mời',
     [allowed.customer.indexOf('id'), allowed.customer.indexOf('bidClosingDate'), allowed.customer.indexOf('recordStatus'), allowed.customer.indexOf('verifyStatus') >= 0, allowed.customer.indexOf('fbmSyncPermission') >= 0, allowed.activity.indexOf('fbmSyncPermission') >= 0],
     [-1, -1, -1, true, true, true]);

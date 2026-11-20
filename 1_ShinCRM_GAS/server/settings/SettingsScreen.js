@@ -44,14 +44,12 @@ function settingsScreenSpec() {
   };
 }
 
-/** Giá trị một phần ở dạng ô nhập của màn: kiểu có `toText` thành chữ nhiều dòng, bảng ngầm định giữ nguyên, còn lại thành chuỗi. */
+/** Giá trị một phần ở dạng ô nhập của màn: mỗi kiểu tự khai `toText` (chữ nhiều dòng, chuỗi hoặc bảng ngầm định giữ nguyên). */
 function settingsScreenValues(section, values) {
   var result = {};
   Object.keys(section.fields).forEach(function (name) {
     var field = section.fields[name], kind = SETTINGS_KINDS[field.kind], value = values[name];
-    if (typeof kind.toText === 'function') { result[name] = kind.toText(value); }
-    else if (field.kind === 'fieldDefaults') { result[name] = value; }
-    else { result[name] = value === null || value === undefined ? '' : String(value); }
+    result[name] = kind.toText(value);
   });
   return result;
 }

@@ -7,13 +7,14 @@
 /**
  * Vì sao một trường không được đặt ngầm định gõ tay (rỗng khi được): luật duy nhất cho cả bộ kiểm lẫn danh sách trường màn Cài đặt mời, nên màn không bao giờ mời trường mà bộ kiểm sẽ từ chối. `allowed` là danh sách tên trường được phép của thực thể theo kênh (`field.entities[entity]`), `null` khi kênh không giới hạn.
  *
- * Ba loại trường bị chặn bằng luật chứ không bằng phép kiểm giá trị: trường chỉ đọc (máy điền), trường đã có ngầm định tính toán trong `DATA_SCHEMA` (luật một nguồn ngầm định, tài liệu 03 Phần 2) và trường ngày (ngày cố định gõ tay hết đúng sau một ngày; ngày nên tính bằng hàm như `today`).
+ * Bốn loại trường bị chặn bằng luật chứ không bằng phép kiểm giá trị: trường chỉ đọc (máy điền), trường duy nhất (`unique`: ngầm định cho mọi bản ghi mới là tạo trùng), trường đã có ngầm định tính toán trong `DATA_SCHEMA` (luật một nguồn ngầm định, tài liệu 03 Phần 2) và trường ngày (ngày cố định gõ tay hết đúng sau một ngày; ngày nên tính bằng hàm như `today`).
  */
 function settingsDefaultsBlockReason(spec, name, allowed) {
   if (!spec) { return 'Không có trường "' + name + '".'; }
   if (allowed && allowed.indexOf(name) < 0) { return 'Kênh này không đặt ngầm định cho trường "' + spec.label + '".'; }
   if (spec.readonly) { return 'Trường "' + spec.label + '" do máy điền, không đặt ngầm định.'; }
   if (spec.default) { return 'Trường "' + spec.label + '" đã có ngầm định tính toán, mỗi trường chỉ một nguồn ngầm định.'; }
+  if (spec.unique) { return 'Trường "' + spec.label + '" phải khác nhau ở mỗi bản ghi, không đặt ngầm định.'; }
   if (spec.type === 'DATE') { return 'Trường ngày "' + spec.label + '" không đặt ngầm định gõ tay.'; }
   return '';
 }

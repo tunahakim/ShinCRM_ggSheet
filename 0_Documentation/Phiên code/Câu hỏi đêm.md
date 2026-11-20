@@ -55,3 +55,7 @@ Chat điều phối duyệt cả ba, kèm điều kiện đã làm. (1) `Combo` 
 Sáu điểm rà soát lớp 2 (chat điều phối quyết, chủ dự án giao toàn quyền): sửa năm điểm (nhóm bị ép mở thì nút tắt; ô đồng bộ qua cùng hàm chữ với ô hiển thị; `syncInfo` ghi qua cổng theo khung `screenStateFrameUiSet`; `schemaCheckForm` kiểm `fold` và `sync`; chữ trạng thái là `optionLabels` khai ở trường); dời làm mới thông tin đồng bộ khi đồng bộ FBM ghi vào bản ghi đang mở sang 6b.
 
 Bốn lỗi hiển thị form (chat điều phối giao): mũi tên ▾ nay hiện ở mọi `Combo`, kể cả ô tìm khách ở đầu Sidebar, vì Combo và Choice cùng một khung theo lệnh chủ dự án; mũi tên ăn 24 pixel bên phải ô tìm, chấp nhận. Nếu ô tìm khách thấy chật thì tách riêng ở chặng 7, chưa làm.
+
+## Refactor UI 6c: màn Cài đặt là một màn cuộn, mỗi phần một thẻ (lựa chọn tạm của phiên con)
+
+Chọn một màn cuộn có một Card cho mỗi phần (Vận hành, Dữ liệu, ngầm định Sidebar, ngầm định FBM) thay vì mỗi phần một màn con, vì mọi phần dùng chung một khung, một bộ lưu cả gói và một cổng chưa lưu; thêm phần mới chỉ là thêm một dòng khai phía GAS. Nếu chủ dự án muốn chia tab thì đổi ở `settingsScreenBody`, không đụng GAS.

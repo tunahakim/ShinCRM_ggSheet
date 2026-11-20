@@ -3,7 +3,7 @@
  *
  * Chỉ có những kiểu đang được một phần cài đặt dùng thật (tài liệu 01 nguyên tắc 5). Thêm cài đặt bot hay Extension mà dùng được kiểu sẵn có thì chỉ thêm bảng khai; cần kiểu mới thì thêm vào đây, không viết bộ kiểm riêng ở module.
  *
- * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }` (kiểu `fieldDefaults` thêm `cells`: từng ô hỏng). Kiểu có ô nhập là chữ khai thêm `toText(value)` để màn hiện giá trị đang lưu. Không tự đọc Sheet hay kho.
+ * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }` (kiểu `fieldDefaults` thêm `cells`: từng ô hỏng). Kiểu có ô nhập là chữ khai thêm `toText(value)` để màn hiện giá trị đang lưu; kiểu nào cũng phải khai (màn không đoán theo tên kiểu). Không tự đọc Sheet hay kho.
  */
 
 /** Mã cột đúng dạng, cùng luật với `SCHEMA_CHECK_CODE_PATTERN` phía client (tài liệu 02 Phần 2.3). */
@@ -23,9 +23,15 @@ function settingsKindLines(text) {
   return String(text).split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line !== ''; });
 }
 
+/** Giá trị đang lưu thành chuỗi cho ô nhập một dòng; chưa đặt thì rỗng. Kiểu nào hiện ô chữ thường dùng chung hàm này làm `toText`. */
+function settingsKindToString(value) {
+  return value === null || value === undefined ? '' : String(value);
+}
+
 /** Bảng kiểu. `needsCategory` báo người điều phối phải đọc Category trước khi kiểm. */
 var SETTINGS_KINDS = {
   select: {
+    toText: settingsKindToString,
     empty: function (field) { return field.empty; },
     check: function (value, field) {
       var text = settingsKindText(value);
@@ -34,6 +40,7 @@ var SETTINGS_KINDS = {
   },
   /** Số nguyên trong khoảng `min`..`max` (`max` tùy chọn). Ô trống là chưa đặt (`''`), giá trị hiệu lực lấy `default` của trường nếu có. */
   number: {
+    toText: settingsKindToString,
     empty: function () { return ''; },
     // Nhận cả khuôn người Việt gõ (`500.000`): bỏ dấu chấm, phẩy, khoảng trắng trước khi đọc, vì `parseInt('500.000')` là 500. Số đã là kiểu number (kho cũ, hàm chuyển) thì không bóc dấu, để 0.5 không thành 5.
     check: function (value, field) {
@@ -48,6 +55,7 @@ var SETTINGS_KINDS = {
   },
   /** Bật/tắt. Nhận `true`/`false` hoặc chữ `'true'`/`'false'` (ô gửi nguyên chuỗi); trống là chưa đặt, giá trị hiệu lực lấy `default` của trường. */
   boolean: {
+    toText: settingsKindToString,
     empty: function () { return ''; },
     check: function (value) {
       if (value === true || value === false) { return { value: value }; }
@@ -59,6 +67,7 @@ var SETTINGS_KINDS = {
   },
   /** Danh sách mã: nhận mảng hoặc chuỗi ngăn bởi dấu phẩy, chấm phẩy, khoảng trắng, xuống dòng; bỏ trùng, giữ thứ tự người dùng nhập. Mỗi mã khớp `pattern`, tối đa `maxItems` mã; `patternHint` nói bằng lời mã đúng trông thế nào. */
   codeList: {
+    toText: settingsKindToString,
     empty: function () { return []; },
     check: function (value, field) {
       var list = Array.isArray(value) ? value : settingsKindText(value).split(/[\s,;]+/), seen = {}, codes = [];
@@ -70,6 +79,7 @@ var SETTINGS_KINDS = {
     }
   },
   text: {
+    toText: settingsKindToString,
     empty: function () { return ''; },
     check: function (value, field) {
       var text = settingsKindText(value);
@@ -127,6 +137,7 @@ var SETTINGS_KINDS = {
     }
   },
   fieldDefaults: {
+    toText: function (value) { return value; },
     needsCategory: true,
     empty: function () { return {}; },
     check: function (value, field, context) {

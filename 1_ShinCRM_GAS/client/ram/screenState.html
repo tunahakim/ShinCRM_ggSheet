@@ -164,9 +164,9 @@ function screenStateFrameUiSet(frame, khoa, giaTri) {
 }
 
 /** Ghi bản gốc của một phần vào đúng khung `frame` dù nó không còn ở đỉnh, như `screenStateFrameUiSet`: khung đã đóng thì không ghi và trả `false`. */
-function screenStateFrameRecordSet(frame, phan, giaTri) {
+function screenStateFrameRecordSet(frame, section, value) {
   if (ScreenState.formStack.indexOf(frame) === -1) { return false; }
-  frame.record[phan] = giaTri;
+  frame.record[section] = value;
   return true;
 }
 
@@ -177,10 +177,10 @@ function screenStateRecordDrop(phan, phamVi) {
   return top;
 }
 
-/** Bỏ mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện, ô về lại bản gốc; bản gốc giữ nguyên. */
-function screenStateScopeDrop(phamVi) {
-  var top = screenStateTopOrThrow('bỏ bản nháp của một phạm vi'), dau = phamVi + '.';
-  [top.draft, top.errors].forEach(function (kho) { Object.keys(kho).forEach(function (duong) { if (duong.indexOf(dau) === 0) { delete kho[duong]; } }); });
+/** Bỏ mọi bản nháp và lỗi ô dưới phạm vi `scope` của khung đang hiện, ô về lại bản gốc. */
+function screenStateScopeDrop(scope) {
+  var top = screenStateTopOrThrow('bỏ bản nháp của một phạm vi'), prefix = scope + '.';
+  [top.draft, top.errors].forEach(function (store) { Object.keys(store).forEach(function (path) { if (path.indexOf(prefix) === 0) { delete store[path]; } }); });
   return top;
 }
 
