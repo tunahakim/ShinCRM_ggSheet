@@ -12,14 +12,12 @@ var UI_SCHEMA_ACTIVITY_FORM = {
       ['contractValue', 'dueAt'],
       [{ field: 'customer.note', readonly: true, action: 'openNoteForm' }]
     ] },
-    { group: 'Trường hệ thống', fold: 'formSystemOpen', rows: [['id'], ['customerId'], ['createdAt'], ['recordStatus']] },
+    { group: 'Trường hệ thống', fold: 'formSystemOpen', rows: [['id', 'customerId'], ['createdAt', 'recordStatus']] },
     { group: 'Đồng bộ FBM', fold: 'formSyncOpen', rows: [
       ['fbmSyncPermission'],
-      ['enteredBy'],
-      [{ sync: 'syncStatus' }],
-      [{ sync: 'syncedAt' }],
-      [{ sync: 'fbmId', tail: true }],
-      [{ sync: 'fbmHash', tail: true }]
+      ['enteredBy', { sync: 'syncStatus' }],
+      [{ sync: 'syncedAt' }, { sync: 'fbmId' }],
+      [{ sync: 'fbmHash' }]
     ] }
   ],
   footer: [{ button: 'LƯU GIAO DỊCH', action: 'saveForm' }]

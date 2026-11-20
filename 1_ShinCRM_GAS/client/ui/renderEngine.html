@@ -330,7 +330,7 @@ function renderStandaloneControlInner(node, ctx) {
       + renderAttr('data-standalone-options', JSON.stringify(node.options))
       + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
     return '<div class="shin-choice">'
-      + '<button type="button"' + menuAttrs + '><span class="shin-choice-label">' + renderEscape(selectedMenuLabel) + '</span><span class="shin-choice-caret" aria-hidden="true">&#9662;</span></button>'
+      + '<button type="button"' + menuAttrs + '><span class="shin-choice-label">' + renderEscape(selectedMenuLabel) + '</span></button>'
       + '<div class="shin-popup-list" hidden></div>'
       + '</div>';
   }

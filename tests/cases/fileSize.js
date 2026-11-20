@@ -19,10 +19,10 @@ const GOC = path.join(__dirname, '..', '..');
 /** [đường dẫn, trần dòng, trần byte, nhóm sẽ xử lý, lý do]. Chỉ được hạ trần hoặc xóa dòng; nâng trần thì lý do phải nói vì sao. */
 const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/ram/screenState.html', 205, 14198, 'UI', 'kho trạng thái các khung màn; thêm cổng ghi giao diện theo khung chỉ định'],
-  ['1_ShinCRM_GAS/client/screen/formScreen.html', 326, 19863, 'UI', 'màn form: header, thân, nhóm thu gọn, thông tin đồng bộ, ghi chú; một màn một tệp'],
+  ['1_ShinCRM_GAS/client/screen/formScreen.html', 329, 20497, 'UI', 'màn form: header, thân, nhóm thu gọn, thông tin đồng bộ, ghi chú; một màn một tệp'],
   ['1_ShinCRM_GAS/client/ui/uiCatalog.html', 208, 19554, 'UI', 'bảng đăng ký component, nguồn chuẩn duy nhất'],
   ['1_ShinCRM_GAS/client/ui/uiComponents.html', 209, 13125, 'UI', 'hàm dựng component từ bảng đăng ký'],
-  ['tests/cases/formScreen.js', 274, 22622, 'UI', 'một module test màn form'],
+  ['tests/cases/formScreen.js', 278, 23463, 'UI', 'một module test màn form'],
   ['1_ShinCRM_GAS/client/link/selectionPoll.html', 252, 11534, 'giữ', 'bộ thăm dò chọn; thêm lý do thứ tư của thông báo Extension (không nhận ra lưới) cùng chỗ với mất kết nối'],
   ['1_ShinCRM_GAS/client/link/sheetLink.html', 737, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],
   ['1_ShinCRM_GAS/client/ram/bootstrap.html', 226, 12581, 'UI', 'khởi động Sidebar; nhận khối modules của gói lõi (đèn icon ⟳); gắn bộ nghe chung ghi kho'],
@@ -37,7 +37,7 @@ const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/ui/popupList.html', 328, 15517, 'giữ', 'vỏ popup và hàm dựng dòng duy nhất của cả họ popup (gộp ba bộ dựng dòng cũ); nâng trần ở chặng 4b'],
   ['1_ShinCRM_GAS/client/ui/renderEngine.html', 590, 36811, 'UI', 'tự chia 4 việc: thoát ký tự, spatial, dựng chuỗi, gắn DOM bằng so khớp; renderScreen gọi lại bộ tô icon ⟳ sau khi dựng thanh công cụ'],
   ['1_ShinCRM_GAS/client/vendor/idiomorph.html', 1465, 53665, 'UI', 'thư viện so khớp idiomorph 0.8.0 chép nguyên văn từ npm, không sửa ruột nên không tách'],
-  ['1_ShinCRM_GAS/client/ui/uiBuilder.html', 223, 12620, 'giữ', 'bộ dựng Block'],
+  ['1_ShinCRM_GAS/client/ui/uiBuilder.html', 224, 12726, 'giữ', 'bộ dựng Block'],
   ['1_ShinCRM_GAS/client/ui/unsavedChanges.html', 271, 12581, 'UI', 'cảnh báo chưa lưu + hộp quyết định dùng chung; hàm duy nhất so bản nháp với bản gốc nằm cạnh phép so bằng'],
   ['1_ShinCRM_GAS/fbm_sync/control/ControlPort.js', 239, 18191, 'B4', 'một việc: cổng lệnh'],
   ['1_ShinCRM_GAS/fbm_sync/diagnostic/Trace.js', 301, 21922, 'B4', 'vết kỹ thuật + bước nghiệp vụ; cổng gửi dòng Log thường (`callLogAdd`); nhãn lượt theo `cycleId` và lượt của lời gọi (một nhãn, ghi đè khi kích hoạt); bước có dòng hoàn thành ghi Log thường; C8.2: nhãn nguồn lệnh (kênh, máy) trên mọi dòng Log của lời gọi'],

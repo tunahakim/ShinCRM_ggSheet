@@ -121,7 +121,7 @@ function chay(so) {
     [2, 'row', 'shin-header-group shin-header-group-start', [['close', 'Hủy', 'cancelForm']], 'row', 'shin-header-group shin-header-group-end', [['check', 'Lưu', 'saveForm']]]);
 
   check(so, 'footer khai bằng khóa `button` thì thành nút chữ, không thành nút glyph',
-    [form.footer[0].role, form.footer[0].label], ['button', 'LƯU DỮ LIỆU']);
+    [form.footer.length, form.footer[0].className, form.footer[0].elements[0].role, form.footer[0].elements[0].label], [1, 'shin-footer-bar', 'button', 'LƯU DỮ LIỆU']);
 
   checkThrows(so, 'thân khai cụm `{ rows }` là nhầm bộ dựng: màn form đi qua screenFormTree, không qua screenBuild',
     () => hop.screenBuild({ entity: 'customer', body: [{ rows: [['companyName']] }] }, 'customerForm'), 'screenFormTree');

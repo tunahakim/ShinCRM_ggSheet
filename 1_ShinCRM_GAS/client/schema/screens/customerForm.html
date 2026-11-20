@@ -19,14 +19,12 @@ var UI_SCHEMA_CUSTOMER_FORM = {
       ['bidClosingDate', 'verifyStatus'],
       ['leadSource']
     ] },
-    { group: 'Trường hệ thống', fold: 'formSystemOpen', rows: [['id'], ['createdAt'], ['recordStatus']] },
+    { group: 'Trường hệ thống', fold: 'formSystemOpen', rows: [['id', 'createdAt'], ['recordStatus']] },
     { group: 'Đồng bộ FBM', fold: 'formSyncOpen', rows: [
       ['fbmSyncPermission'],
-      [{ sync: 'fbmCustomerCode' }],
-      [{ sync: 'syncStatus' }],
-      [{ sync: 'syncedAt' }],
-      [{ sync: 'fbmId', tail: true }],
-      [{ sync: 'fbmHash', tail: true }]
+      [{ sync: 'fbmCustomerCode' }, { sync: 'syncStatus' }],
+      [{ sync: 'syncedAt' }, { sync: 'fbmId' }],
+      [{ sync: 'fbmHash' }]
     ] }
   ],
   footer: [{ button: 'LƯU DỮ LIỆU', action: 'saveForm' }]

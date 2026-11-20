@@ -8,7 +8,7 @@
  */
 
 /** Khóa được khai ở một ô của hàng. Khóa lạ là lỗi chính tả hoặc khai hình thức, không bỏ qua. */
-var SCREEN_FORM_ITEM_KEYS = ['field', 'control', 'readonly', 'action', 'ratio', 'size', 'sync', 'tail'];
+var SCREEN_FORM_ITEM_KEYS = ['field', 'control', 'readonly', 'action', 'ratio', 'size', 'sync'];
 
 /** Tên cột đồng bộ ô `sync` được phép gọi: đúng tập tên của `SYNC_SCHEMA` phía GAS (test đối chiếu hai bảng). Tên lạ bị chặn lúc nạp bản khai, không đợi tới lúc GAS trả về. */
 var SCREEN_FORM_SYNC_FIELDS = ['fbmId', 'fbmCustomerCode', 'fbmHash', 'syncStatus', 'syncedAt'];
@@ -42,19 +42,20 @@ function screenFormTitle(title, themMoi) {
   return themMoi ? title.add : title.edit;
 }
 
-/** Hàng header: tiêu đề lấp đầy, nút ở `header` sát phải. Nút có id theo hành động (`header-<hành động>`) để bộ so khớp ghép đúng nút khi form Sửa và form Thêm thay nhau, không ghép theo vị trí. */
+/** Hàng header: tiêu đề ở nhóm đầu, nút ở `header` ở nhóm cuối; sát phải là mặc định của nhóm cuối (`screenHeaderGroup`), form không khai căn lề. Nút có id theo hành động (`header-<hành động>`) để bộ so khớp ghép đúng nút khi form Sửa và form Thêm thay nhau, không ghép theo vị trí. */
 function screenFormHeader(header, tieuDe) {
   if (!Array.isArray(header)) { throw new Error('`header` của màn form phải là mảng nút.'); }
-  return [HeaderRow({ title: tieuDe, actions: header.map(function (nut) {
+  var nutHeader = header.map(function (nut) {
     return IconButton({ icon: nut.icon, tooltip: nut.tooltip, action: nut.action, id: 'header-' + nut.action, variant: nut.primary === true ? 'primary' : 'normal' });
-  }) })];
+  });
+  return [screenHeaderGroup('start', [Title({ text: tieuDe })]), screenHeaderGroup('end', nutHeader)].filter(function (nhom) { return nhom !== null; });
 }
 
-/** Vùng footer: mỗi nút một hàng. */
+/** Vùng footer: các nút vào thanh đáy chung (`screenFooterBar`), căn giữa do thanh đó quyết. */
 function screenFormFooter(footer) {
   if (footer === undefined || footer === null) { return []; }
   if (!Array.isArray(footer)) { throw new Error('`footer` của màn form phải là mảng.'); }
-  return footer.map(function (nut) { return Row([Button({ label: nut.button, action: nut.action, variant: 'primary' })]); });
+  return screenFooterBar(footer.map(function (nut) { return Button({ label: nut.button, action: nut.action, variant: 'primary' }); }));
 }
 
 /** Một ô của hàng khai, đã chuẩn hóa về object và kiểm khóa. */
@@ -165,40 +166,42 @@ function screenFormNote(cell, ctx) {
   ];
 }
 
-/** Nhãn và chữ của một ô hiển thị hoặc ô đồng bộ; `null` khi ô đồng bộ chưa có thông tin (form thêm, hoặc chưa đọc xong): bỏ hẳn, không vẽ ô rỗng như thể bản ghi chưa đồng bộ. */
+/** Nhãn, chữ và id của một ô hiển thị hoặc ô đồng bộ; `null` khi ô đồng bộ chưa có thông tin (form thêm, hoặc chưa đọc xong): bỏ hẳn, không vẽ ô rỗng như thể bản ghi chưa đồng bộ. */
 function screenFormShown(cell, ctx) {
-  if (cell.kind === 'display') { return { label: cell.khai.label, text: screenFormDisplayText(cell.khai, screenFormValue(ctx, cell.path)) }; }
+  if (cell.kind === 'display') { return { label: cell.khai.label, text: screenFormDisplayText(cell.khai, screenFormValue(ctx, cell.path)), id: renderFieldId(cell.path) }; }
   if (!ctx.sync) { return null; }
   var ten = cell.item.sync;
   if (ctx.sync.labels[ten] === undefined) { throw new Error('Thông tin đồng bộ không có trường "' + ten + '". Các trường: ' + Object.keys(ctx.sync.labels).join(', ') + '.'); }
-  return { label: ctx.sync.labels[ten], text: screenFormDisplayText({ type: ctx.sync.types[ten] }, ctx.sync.values[ten]) };
+  return { label: ctx.sync.labels[ten], text: screenFormDisplayText({ type: ctx.sync.types[ten] }, ctx.sync.values[ten]), id: renderFieldId({ entity: 'sync', name: ten }) };
+}
+
+/** Một ô chỉ xem của hàng: cùng khung nhãn và ô với ô nhập, ô khóa (`readonly`, nền xám). Không `bind` và không `data-field`, nên lượt lưu không thu nó và gõ vào nó không đi vào kho. */
+function screenFormViewField(cell, ctx) {
+  var shown = screenFormShown(cell, ctx);
+  if (!shown) { return null; }
+  var spec = { label: shown.label, input: Input({ id: shown.id, value: shown.text, inputType: 'text', readonly: true }) };
+  if (cell.item.ratio !== undefined) { spec.width = { ratio: cell.item.ratio }; }
+  return Field(spec);
 }
 
 /**
- * Các khối của một cụm, theo thứ tự khai: hàng ô nhập gom vào một `RowGroup`, ô hiển thị liền nhau gom vào một `KeyValue`, ô `sync` có `tail` là dòng chữ mờ, khối ghi chú đứng riêng. Hàng trộn ô nhập với ô khác thì ném lỗi, vì hàng ngang chỉ xếp ô nhập.
+ * Các khối của một cụm, theo thứ tự khai: mỗi hàng là một `Row` ô (ô nhập hoặc ô chỉ xem cùng một khung), các hàng liền nhau gom vào một `RowGroup`, khối ghi chú đứng riêng. Hàng trộn ô ghi chú với ô khác thì ném lỗi, vì khối ghi chú không phải một ô của hàng.
  */
 function screenFormGroupBlocks(hangs, ctx, viTri) {
-  var blocks = [], hangNhap = [], cap = [];
+  var blocks = [], hangNhap = [];
   var xaHang = function () { if (hangNhap.length) { blocks.push(RowGroup({ elements: hangNhap })); hangNhap = []; } };
-  var xaCap = function () { if (cap.length) { blocks.push(KeyValue({ items: cap })); cap = []; } };
   hangs.forEach(function (cells, h) {
-    var nhap = cells.filter(function (cell) { return cell.kind === 'input'; });
-    if (nhap.length) {
-      if (nhap.length !== cells.length) { throw new Error(viTri + ' hàng ' + (h + 1) + ' trộn ô nhập với ô chỉ-đọc. Mỗi ô chỉ-đọc đứng một hàng riêng.'); }
-      xaCap();
-      hangNhap.push(Row(nhap.map(function (cell) { return screenFormInputField(cell, ctx); })));
+    var ghiChu = cells.filter(function (cell) { return cell.kind === 'note'; });
+    if (ghiChu.length) {
+      if (ghiChu.length !== cells.length) { throw new Error(viTri + ' hàng ' + (h + 1) + ' trộn ô ghi chú với ô khác. Ô ghi chú đứng một hàng riêng.'); }
+      xaHang();
+      ghiChu.forEach(function (cell) { blocks = blocks.concat(screenFormNote(cell, ctx)); });
       return;
     }
-    cells.forEach(function (cell) {
-      if (cell.kind === 'note') { xaHang(); xaCap(); blocks = blocks.concat(screenFormNote(cell, ctx)); return; }
-      var shown = screenFormShown(cell, ctx);
-      if (!shown) { return; }
-      xaHang();
-      if (cell.item.tail === true) { xaCap(); blocks.push(Text({ text: shown.label + ': ' + shown.text, tone: 'muted' })); return; }
-      cap.push({ label: shown.label, value: shown.text });
-    });
+    var fields = cells.map(function (cell) { return cell.kind === 'input' ? screenFormInputField(cell, ctx) : screenFormViewField(cell, ctx); }).filter(function (f) { return f !== null; });
+    if (fields.length) { hangNhap.push(Row(fields)); }
   });
-  xaHang(); xaCap();
+  xaHang();
   return blocks;
 }
 

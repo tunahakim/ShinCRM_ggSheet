@@ -235,7 +235,8 @@
 
 /* --- Ô nhập ------------------------------------------------------ */
 
-.shin-input {
+.shin-input,
+.shin-choice-trigger {
   display: block;
   width: 100%;
   padding: var(--shin-gap-1) var(--shin-gap-2);
@@ -250,7 +251,8 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.shin-input:focus {
+.shin-input:focus,
+.shin-choice-trigger:focus {
   outline: none;
   border-color: var(--shin-primary);
   box-shadow: 0 0 0 2px var(--shin-primary-soft);
@@ -260,7 +262,8 @@
 .shin-input::placeholder { color: var(--shin-text-faint); font-style: italic; opacity: 1; }
 
 /* Ô chỉ đọc vẫn là ô nhập chứ không thành chữ trơn: người dùng còn chọn và sao chép được nội dung. */
-.shin-input[readonly] {
+.shin-input[readonly],
+.shin-choice-trigger:disabled {
   background: var(--shin-bg-sunken);
   color: var(--shin-text-soft);
   border-color: var(--shin-border);
@@ -312,46 +315,24 @@
 /* Số căn phải để mắt so hàng nghìn theo cột, đúng nếp bảng tính. */
 .shin-number { text-align: right; font-variant-numeric: tabular-nums; }
 
-/* --- Hai control gõ-để-lọc --------------------------------------- */
+/* --- Ô chọn: Combo (gõ để lọc) và Choice (chỉ bấm) -------------- */
 
 /*
- * **Không có mũi tên sổ xuống.** Sidebar rộng khoảng 300 pixel, một mũi tên cộng khoảng chừa cho nó ăn 24 pixel bề ngang — bằng ba bốn chữ, mà ba bốn chữ cuối của tên công ty mới là thứ phân biệt hai khách trùng đầu tên. Bản cũ không vẽ mũi tên và bù lại bằng việc **chọn vào ô là tự bung danh sách**, nên người dùng không mất đường mở nào.
- *
- * PopupList tự tính vị trí nổi; lớp này chỉ giữ mốc bố cục của trigger.
+ * Một khung duy nhất cho mọi ô chọn: viền, nền, cao và mũi tên ▾ đều lấy từ khung ô nhập (`.shin-input` / `.shin-choice-trigger` ở trên) và một mũi tên vẽ bằng `::after` của vỏ. Combo và Choice chỉ khác cách hoạt động, không khác hình; vì vậy không có mũi tên riêng cho từng loại. PopupList tự tính vị trí nổi; lớp này chỉ giữ mốc bố cục của vỏ.
  */
-.shin-combo { position: relative; }
-.shin-combo-standalone { cursor: pointer; }
-.shin-combo-standalone::after { content: '▾'; position: absolute; top: 50%; right: var(--shin-gap-2); transform: translateY(-50%); color: var(--shin-text-soft); font-size: var(--shin-text-xs); pointer-events: none; }
-.shin-combo-standalone .shin-input { padding-right: 24px; cursor: pointer; }
-
-/* Lựa chọn ít mục dùng hình thức menu: trigger là nút hiển thị, không phải input nên không bôi đen nhãn khi mở popup. */
+.shin-combo,
 .shin-choice { position: relative; width: 100%; }
-.shin-choice-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-width: 0;
-  padding: var(--shin-gap-1) var(--shin-gap-2);
-  border: 1px solid var(--shin-border);
-  border-radius: var(--shin-radius-sm);
-  background: var(--shin-bg);
-  color: var(--shin-text);
-  font: inherit;
-  line-height: var(--shin-line-height);
-  text-align: left;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.shin-choice-trigger:focus {
-  outline: none;
-  border-color: var(--shin-primary);
-  box-shadow: 0 0 0 2px var(--shin-primary-soft);
-}
-.shin-choice-trigger:disabled { background: var(--shin-bg-sunken); color: var(--shin-text-soft); cursor: not-allowed; opacity: .7; }
-.shin-choice-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.shin-choice-caret { flex: 0 0 auto; margin-left: var(--shin-gap-2); color: var(--shin-text-soft); font-size: var(--shin-text-xs); }
+.shin-combo::after,
+.shin-choice::after { content: '▾'; position: absolute; top: 50%; right: var(--shin-gap-2); transform: translateY(-50%); color: var(--shin-text-soft); font-size: var(--shin-text-xs); pointer-events: none; }
+.shin-combo .shin-input,
+.shin-choice-trigger { padding-right: 24px; }
+.shin-combo-standalone,
+.shin-combo-standalone .shin-input { cursor: pointer; }
+
+/* Choice là nút chứ không phải ô nhập: xếp nhãn trái, cắt chữ dài bằng dấu ba chấm để không đẩy ngang sidebar. */
+.shin-choice-trigger { min-width: 0; text-align: left; cursor: pointer; }
+.shin-choice-trigger:disabled { color: var(--shin-text-soft); cursor: not-allowed; opacity: .7; }
+.shin-choice-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Vệt vàng của ô vừa được điền tự động, giữ đúng thói quen của bản cũ. */
 .shin-input.is-filled { background: var(--shin-warn-soft); }

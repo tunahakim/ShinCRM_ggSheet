@@ -14,7 +14,7 @@ module.exports = {
     'sync/screens/settings.html': 1
   },
   'px': {
-    'css style/components.html': 67,
+    'css style/components.html': 65,
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
@@ -23,7 +23,7 @@ module.exports = {
     'js ui/renderEngine.html': 1
   },
   'margin': {
-    'style/components.html': 2,
+    'style/components.html': 1,
     'style/frame.html': 2,
     'sync/fbmSyncShell.html': 2
   },

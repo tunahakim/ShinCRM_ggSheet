@@ -152,6 +152,10 @@ html, body {
   background: var(--shin-bg);
 }
 
+/* Thanh nút đáy (`footerBar`): căn giữa là mặc định của thanh, nút giữ bề ngang theo chữ thay vì dàn đầy hàng. */
+.shin-footer-bar { flex: 1 1 auto; justify-content: center; gap: var(--shin-gap-2); }
+.shin-footer-bar > .shin-button { flex: 0 0 auto; }
+
 /* Dải chữ tiến trình: ngay dưới thanh tiến trình, một thẻ do `client/ui/statusStrip` vẽ. */
 .shin-strip { flex: 0 0 auto; padding: var(--shin-gap-1) var(--shin-gap-2); border-bottom: 1px solid var(--shin-border); background: var(--shin-bg); }
 /* Dòng báo ở đáy: một hàng chữ nhỏ, thẻ rút gọn còn chữ và nút nằm ngang; z-index cao hơn lớp phủ bận (100) để không bị tối đi. */

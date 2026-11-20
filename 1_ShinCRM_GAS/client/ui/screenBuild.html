@@ -97,6 +97,12 @@ function screenHeaderGroup(side, elements) {
     : Row({ className: uiLayoutClass('headerGroupEnd'), elements: elements });
 }
 
+/** Thanh nút đáy của màn: căn giữa là mặc định của chính thanh này (`footerBar`), màn không khai căn lề. Không có nút thì không có thanh, để vùng footer ẩn hẳn. */
+function screenFooterBar(elements) {
+  if (!elements.length) { return []; }
+  return [Row({ className: uiLayoutClass('footerBar'), elements: elements })];
+}
+
 function screenHeader(header, viTri) {
   if (header === undefined || header === null) { return []; }
   if (!header || Array.isArray(header) || typeof header !== 'object') {
@@ -162,7 +168,7 @@ function screenBuild(decl, ten) {
     infoBar: decl.infoBar === true,
     header: screenHeader(decl.header, nhan + '.header'),
     body: screenBody(decl.body),
-    footer: screenBar(decl.footer, nhan + '.footer')
+    footer: screenFooterBar(screenBar(decl.footer, nhan + '.footer'))
   };
 }
 </script>
