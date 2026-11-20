@@ -92,6 +92,14 @@ function screenStateCloseSync() {
   return screenStateCloseForm();
 }
 
+/** Các khung form **sửa** (mọi tầng ngăn xếp, kể cả tầng đang bị màn đồng bộ đè) có bản gốc nằm trong `ids`: bên gọi vừa biết những bản ghi đó đổi trên Sheet và cần khung làm mới phần nằm ngoài RAM. */
+function screenStateEditFramesOf(ids) {
+  var wanted = (ids || []).map(function (id) { return String(id || '').trim(); });
+  return ScreenState.formStack.filter(function (frame) {
+    return !frame.themMoi && frame.screen !== SCREEN_SYNC && !!frame.record && wanted.indexOf(String(frame.record.id || '').trim()) >= 0;
+  });
+}
+
 /** Khung đang hiện, ném lỗi khi không có form nào mở: mọi hàm ghi kho cần một chủ để ghi vào, ghi rơi vào khoảng không là mất chữ người dùng. */
 function screenStateTopOrThrow(viec) {
   var top = screenStateTop();

@@ -248,7 +248,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── screen\                   Một tệp một màn người dùng nhìn thấy. Màn được mang theo style riêng, vì style đó chết cùng màn đó.
 │   │   ├── statusScreen.html     Điều phối dữ liệu cho màn tóm tắt nạp và màn thông báo dùng chung; không ghép HTML và không chạm DOM.
 │   │   ├── viewScreen.html       Màn xem khách — màn mặc định. Biết KHI NÀO vẽ lại cái gì, không biết vẽ ra sao. Chỗ duy nhất nối ScreenState.currentCustomerId với Store.
-│   │   └── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
+│   │   ├── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
+│   │   └── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
 │   │   ├── formCollect.html      Bộ nghe chung: input/change của ô mang data-field ghi thẳng vào kho của khung form (chỗ duy nhất đọc giá trị nhập từ DOM); dựng giá trị gửi lên từ kho. Bỏ qua ô data-readonly, cố ý không ép kiểu số — cửa ghi là bộ phân tích duy nhất.
 │   │   ├── saveFlow.html         Đường bấm Lưu: gửi đúng những trường đang có mặt trên form, tô đỏ chỗ cửa ghi trả về, lưu xong thì đóng một lớp form chứ không đóng cả ngăn xếp.

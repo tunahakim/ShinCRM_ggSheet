@@ -68,6 +68,9 @@ function refreshDecideAndRender(context) {
   var affectedCustomers = Array.isArray(ctx.affectedCustomerIds) ? ctx.affectedCustomerIds.map(function (id) { return String(id || '').trim(); }) : [];
   var affectedRecords = Array.isArray(ctx.affectedRecordIds) ? ctx.affectedRecordIds.map(function (id) { return String(id || '').trim(); }) : [];
 
+  // Form sửa nào (kể cả đang bị màn đồng bộ đè) có bản ghi vừa đổi thì thông tin đồng bộ của nó phải đọc lại.
+  if (typeof screenFormSyncStale === 'function') { screenFormSyncStale(affectedRecords); }
+
   // The sync module overlays the normal view; a RAM refresh must not repaint
   // that underlying surface while the module owns the shell.
   if (screenStateIsSync()) {

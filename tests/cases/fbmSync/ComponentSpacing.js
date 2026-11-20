@@ -10,14 +10,6 @@ function chay(so) {
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
   const sidebar = docTep('client/Sidebar.html');
-  check(so, 'Nút action dài được xếp dọc trong Sidebar hẹp',
-    [styles.indexOf('.shin-single-action-row { justify-content: center; flex-wrap: wrap; }') >= 0,
-      styles.indexOf('width: min(220px, 100%); max-width: 100%; min-width: 0;') >= 0,
-      styles.indexOf('white-space: normal; overflow-wrap: anywhere;') >= 0,
-      styles.indexOf('.shin-single-action-row > .shin-button { white-space: normal; text-align: center; overflow-wrap: anywhere; }') >= 0,
-      styles.indexOf('.shin-single-action-row > .shin-button .shin-btn-label { min-width: 0; overflow-wrap: anywhere; white-space: normal; }') >= 0,
-      styles.indexOf('.shin-single-action-row > * + *') === -1],
-    [true, true, true, true, true, true]);
   check(so, 'Section sở hữu khoảng giữa các Card bằng gap',
     [styles.indexOf('.shin-section { display: flex; flex-direction: column; gap: var(--shin-gap-2);') >= 0,
       styles.indexOf('.shin-section > * + *') === -1,

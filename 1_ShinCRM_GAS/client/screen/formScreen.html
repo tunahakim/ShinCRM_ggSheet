@@ -270,29 +270,6 @@ function screenFormRender() {
   return html;
 }
 
-/** Bản khai có ô `sync` không: chỉ form như vậy mới cần đọc thông tin đồng bộ. */
-function screenFormHasSync(decl) {
-  return decl.body.some(function (cum, c) {
-    return screenFormRowCells(cum, c, decl.entity).some(function (hang) { return hang.some(function (cell) { return cell.kind === 'sync'; }); });
-  });
-}
-
-/**
- * Đọc cột đồng bộ của bản ghi đang sửa từ GAS (cột đó không nằm trong `Schema` nên RAM không có) và vẽ lại form khi có. Chỉ form **sửa** có ô `sync`: form thêm chưa có dòng nào để đọc.
- *
- * Form có thể đã đóng hoặc bị form khác phủ lên lúc câu trả lời về; khi đó chỉ ghi vào khung của nó, không vẽ. Lỗi đi qua `errorReport`, không nuốt.
- */
-function screenFormSyncLoad(top, decl) {
-  if (top.themMoi || !screenFormHasSync(decl)) { return null; }
-  return fbmSyncCommand('record_sync_info', { entity: top.entity, id: top.record.id }).then(function (res) {
-    if (!res || res.found !== true) { throw new Error('Không đọc được thông tin đồng bộ: bản ghi ' + top.record.id + ' không còn trên Sheet.'); }
-    var info = { labels: res.labels, types: res.types, values: res.values };
-    if (!screenStateFrameUiSet(top, 'syncInfo', info)) { return null; }
-    if (screenStateTop() === top) { screenFormRender(); }
-    return info;
-  }).catch(function (err) { return errorReport(err, { key: 'formSyncInfo', action: 'form_sync_info' }); });
-}
-
 /** Mở form **sửa**: bản ghi đã có sẵn, bên gọi tra từ `Store` rồi truyền vào. */
 function screenFormOpen(man, record) {
   var decl = screenFormDecl(man);
@@ -316,7 +293,10 @@ function screenFormOpenNew(man, seed) {
 
 /** Vẽ màn đang ở đỉnh ngăn xếp sau khi bỏ một khung: còn form thì vẽ form đó cùng bản nháp của nó, hết form thì màn xem. Màn đồng bộ có đường vẽ riêng nên không đi qua đây. */
 function screenTopRender() {
-  return screenStateTop() ? screenFormRender() : screenViewRender();
+  if (!screenStateTop()) { return screenViewRender(); }
+  var html = screenFormRender();
+  screenFormSyncReloadTop();
+  return html;
 }
 
 /** Đóng đúng một form — đường của nút ✕ và nút Hủy. Không dùng `screenViewGo` vì `screenStateCloseForm` đã đặt màn về `view` khi hết form, gọi thêm chỉ dọn lại một ngăn xếp đang rỗng. */

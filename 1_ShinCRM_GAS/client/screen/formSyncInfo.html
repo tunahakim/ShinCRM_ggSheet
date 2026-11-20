@@ -1,0 +1,45 @@
+<script>
+/*
+ * Thông tin đồng bộ của form sửa: cột đồng bộ không nằm trong `Schema` nên RAM không có, phải hỏi GAS. Một tệp một việc: đọc, giữ trong `ui.syncInfo` của khung, đánh dấu cũ khi bản ghi đổi trên Sheet.
+ */
+
+/** Bản khai có ô `sync` không: chỉ form như vậy mới cần đọc thông tin đồng bộ. */
+function screenFormHasSync(decl) {
+  return decl.body.some(function (cum, c) {
+    return screenFormRowCells(cum, c, decl.entity).some(function (hang) { return hang.some(function (cell) { return cell.kind === 'sync'; }); });
+  });
+}
+
+/**
+ * Đọc cột đồng bộ của bản ghi đang sửa từ GAS (cột đó không nằm trong `Schema` nên RAM không có) và vẽ lại form khi có. Chỉ form **sửa** có ô `sync`: form thêm chưa có dòng nào để đọc.
+ *
+ * Form có thể đã đóng hoặc bị form khác phủ lên lúc câu trả lời về; khi đó chỉ ghi vào khung của nó, không vẽ. Lỗi đi qua `errorReport`, không nuốt.
+ */
+function screenFormSyncLoad(top, decl) {
+  if (top.themMoi || !screenFormHasSync(decl)) { return null; }
+  return fbmSyncCommand('record_sync_info', { entity: top.entity, id: top.record.id }).then(function (res) {
+    if (!res || res.found !== true) { throw new Error('Không đọc được thông tin đồng bộ: bản ghi ' + top.record.id + ' không còn trên Sheet.'); }
+    var info = { labels: res.labels, types: res.types, values: res.values };
+    if (!screenStateFrameUiSet(top, 'syncInfo', info)) { return null; }
+    if (screenStateTop() === top) { screenFormRender(); }
+    return info;
+  }).catch(function (err) { return errorReport(err, { key: 'formSyncInfo', action: 'form_sync_info' }); });
+}
+
+/**
+ * Bản ghi của form sửa đang mở vừa đổi trên Sheet (đồng bộ FBM ghi vào chính nó): thông tin đồng bộ đã đọc lúc mở không còn đúng. Khung nào cũng đánh dấu cũ; khung đang ở đỉnh đọc lại ngay, khung bị màn khác đè đọc lại lúc trở về đỉnh (`screenTopRender`). Cột đồng bộ không nằm trong RAM nên không có đường nào khác biết nó đã đổi.
+ */
+function screenFormSyncStale(ids) {
+  var frames = screenStateEditFramesOf(ids);
+  frames.forEach(function (frame) { screenStateFrameUiSet(frame, 'syncInfoStale', true); });
+  return screenFormSyncReloadTop();
+}
+
+/** Đỉnh là form sửa có ô `sync` đang đánh dấu cũ thì đọc lại thông tin đồng bộ (giữ bản cũ trên màn tới khi bản mới về) và bỏ dấu. */
+function screenFormSyncReloadTop() {
+  var top = screenStateTop();
+  if (!top || top.screen === SCREEN_SYNC || !top.ui.syncInfoStale) { return null; }
+  top.ui.syncInfoStale = false;
+  return screenFormSyncLoad(top, screenFormDecl(top.screen));
+}
+</script>

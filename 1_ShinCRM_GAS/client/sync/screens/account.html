@@ -41,10 +41,10 @@ function fbmSyncLoginCard() {
   var password = Field({ label: loginSchema.password.label, input: Input({ id: loginSchema.password.id, inputType: loginSchema.password.inputType, value: passwordValue, placeholder: passwordPlaceholder, label: loginSchema.password.label, disabled: !editing }) });
   return [Title({ id: FBM_SYNC_ACCOUNT_SCHEMA.regions.loginSection, text: FBM_SYNC_ACCOUNT_SCHEMA.cards.login, level: 2 })].concat(fbmSyncLoginConfiguredBlocks(), [username, password], fbmSyncLoginActionBlocks(), fbmSyncAccountNoticeBlocks('login'), fbmSyncLoginPolicyNavigationBlocks());
 }
-function fbmSyncConnectionCard(status) {
-  return Card({ id: FBM_SYNC_CONFIG_CARDS.connection.region, title: FBM_SYNC_ACCOUNT_SCHEMA.cards.connection, titleActions: fbmSyncConfigTitleActions('connection'), elements: fbmSyncIdentityBlock(status).concat(fbmSyncLoginCard()) });
+function fbmSyncConnectionCard() {
+  return Card({ id: FBM_SYNC_CONFIG_CARDS.connection.region, title: FBM_SYNC_ACCOUNT_SCHEMA.cards.connection, titleActions: fbmSyncConfigTitleActions('connection'), elements: fbmSyncIdentityBlock().concat(fbmSyncLoginCard()) });
 }
 function fbmSyncScreenAccount(status) {
-  return Page({ id: FBM_SYNC_ACCOUNT_SCHEMA.rootId, elements: [fbmSyncConnectionCard(status || {}), fbmSyncAccountSettingsCard()] });
+  return Page({ id: FBM_SYNC_ACCOUNT_SCHEMA.rootId, elements: [fbmSyncConnectionCard(), fbmSyncAccountSettingsCard()] });
 }
 </script>

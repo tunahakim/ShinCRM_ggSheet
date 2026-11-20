@@ -631,11 +631,10 @@ function fbmSyncShowConflict(conflict) {
  */
 function fbmSyncConflictPickPath(field) { return 'fbm.conflict.pick.' + field; }
 function fbmSyncConflictEditPath(side, field) { return 'fbm.conflict.edit.' + side + '.' + field; }
-function fbmSyncConflictDraftValue(path) { var frame = fbmSyncConfigFrame(); return frame ? frame.draft[path] : undefined; }
-function fbmSyncConflictChoice(field) { return fbmSyncConflictDraftValue(fbmSyncConflictPickPath(field)) || ''; }
+function fbmSyncConflictChoice(field) { return fbmSyncDraftAt(fbmSyncConflictPickPath(field)) || ''; }
 /** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong kho. */
 function fbmSyncConflictSide(field, side) {
-  var original = String((side === 'fbm' ? field.right : field.left) || ''), draft = fbmSyncConflictDraftValue(fbmSyncConflictEditPath(side, field.field));
+  var original = String((side === 'fbm' ? field.right : field.left) || ''), draft = fbmSyncDraftAt(fbmSyncConflictEditPath(side, field.field));
   var choice = fbmSyncConflictChoice(field.field), value = draft !== undefined ? String(draft) : original, selected = choice === side;
   return { value: value, selected: selected, dimmed: !!choice && !selected, editable: selected && field.editable === true, edited: value !== original };
 }
@@ -664,7 +663,7 @@ function fbmSyncConflictFieldChanged(name) {
   var parts = /^conflict\.(pick|edit|bulk)(?:\.(.+))?$/.exec(name), item = FBM_SYNC_CLIENT.conflict, schema = FBM_SYNC_CONFLICT_SCHEMA;
   if (!parts || !item) { return false; }
   if (parts[1] === 'bulk') {
-    var bulk = fbmSyncConflictDraftValue('fbm.conflict.bulk'), side = bulk === schema.bulk.fbm ? 'fbm' : bulk === schema.bulk.shin ? 'shin' : '';
+    var bulk = fbmSyncDraftAt('fbm.conflict.bulk'), side = bulk === schema.bulk.fbm ? 'fbm' : bulk === schema.bulk.shin ? 'shin' : '';
     screenStateDraftSet('fbm.conflict.bulk', schema.bulk.none);
     if (bulk === schema.bulk.none) { return false; }
     (item.fields || []).forEach(function (field) { screenStateDraftSet(fbmSyncConflictPickPath(field.field), side); });
@@ -1130,7 +1129,7 @@ function fbmSyncAfterBackground(started, task, startCall) {
     return { ok: false, code: 'SYNC_BACKGROUND_SKIPPED', status: status };
   });
 }
-/** Đưa màn đồng bộ về như vừa mở: xóa mọi dấu thao tác dở (dòng báo, tab Xung đột vừa bấm, chế độ kiểm tra) về giá trị lúc mở rồi vẽ bằng `status` thật của GAS. Dùng khi người dùng đóng popup lượt nền, coi như chưa bấm nút gây ra popup. */
+/** Đưa màn đồng bộ về như vừa mở: xóa mọi dấu thao tác dở (dòng báo, tab Xung đột vừa bấm, Loại đồng bộ và Mức quét đã chọn) về giá trị lúc mở rồi vẽ bằng `status` thật của GAS. Dùng khi người dùng đóng popup lượt nền, coi như chưa bấm nút gây ra popup. */
 function fbmSyncScreenFresh(status) {
   fbmSyncRunChoiceReset();
   FBM_SYNC_CLIENT.identityAction = '';

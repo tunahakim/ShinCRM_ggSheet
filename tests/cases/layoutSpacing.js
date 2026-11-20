@@ -23,7 +23,6 @@ function chay(so) {
   const row = rule(components, '.shin-row {');
   const sectionStyle = rule(components, '.shin-section {');
   const formField = rule(components, '.shin-form-field {');
-  const toggleRow = rule(components, '.shin-toggle-row {');
   const button = rule(components, '.shin-button {');
   const icon = rule(components, '.shin-icon {');
   const statusSchema = docTep('client/schema/status/common.html');
@@ -47,12 +46,8 @@ function chay(so) {
     [true, true, true, true]);
   check(so, 'Field/Toggle không tự cộng margin ngoài khi nằm trong layout wrapper',
     [formField.indexOf('gap: var(--shin-gap-1);') >= 0,
-      formField.indexOf('margin-bottom') === -1,
-      toggleRow.indexOf('justify-content: space-between;') >= 0,
-      toggleRow.indexOf('display: flex') === -1,
-      toggleRow.indexOf('gap: var') === -1,
-      toggleRow.indexOf('margin: var') === -1],
-    [true, true, true, true, true, true]);
+      formField.indexOf('margin-bottom') === -1],
+    [true, true]);
   check(so, 'Loading/trạng thái rỗng/Notice/Table dùng preset riêng của chúng',
     [components.indexOf('.shin-loading {') >= 0 && components.indexOf('justify-content: center;') >= 0,
       components.indexOf('.shin-text.is-empty { padding: var(--shin-space-block) 0;') >= 0 && components.indexOf('text-align: center; overflow-wrap: anywhere; }') >= 0,

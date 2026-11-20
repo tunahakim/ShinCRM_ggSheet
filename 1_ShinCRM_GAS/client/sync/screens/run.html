@@ -5,7 +5,7 @@
  */
 function fbmSyncRunChoicePath(name) { return 'fbm.run.' + name; }
 function fbmSyncRunChoice(name) {
-  var frame = fbmSyncConfigFrame(), value = frame ? frame.draft[fbmSyncRunChoicePath(name)] : undefined;
+  var value = fbmSyncDraftAt(fbmSyncRunChoicePath(name));
   if (value !== undefined) { return String(value); }
   return name === 'pack' ? FBM_SYNC_RUN_SCHEMA.pack.defaultValue : 'read';
 }

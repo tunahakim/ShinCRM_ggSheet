@@ -36,6 +36,9 @@ function fbmSyncConfigClone(value) {
  */
 function fbmSyncConfigFrame() { return screenStateIsSync() ? screenStateTop() : null; }
 
+/** Một ô nháp của khung đồng bộ theo đường `data-field` (`undefined` khi chưa gõ hay không có khung): cổng đọc duy nhất, màn Chạy và màn xung đột đọc qua đây. */
+function fbmSyncDraftAt(path) { var frame = fbmSyncConfigFrame(); return frame ? frame.draft[path] : undefined; }
+
 /** Đường `data-field` của một ô thẻ, cũng là khóa của nó trong bản nháp. */
 function fbmSyncConfigFieldPath(key, path) { return 'fbm.' + fbmSyncConfigCanonicalKey(key) + '.' + path; }
 

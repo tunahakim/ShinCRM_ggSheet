@@ -106,7 +106,7 @@ function chay(so) {
     [true, true]);
 
   check(so, 'core khai đủ Block helper dùng chung cho Sync',
-    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'StandaloneField', 'Notice', 'Input', 'Toggle'].every((name) => common.indexOf('function ' + name + '(') >= 0),
+    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'Notice', 'Input', 'Toggle'].every((name) => common.indexOf('function ' + name + '(') >= 0),
     true);
   check(so, 'renderer StandaloneControl dùng lớp input/toggle chung, không có lớp Sync riêng',
     [engine.indexOf("'shin-input'") >= 0, engine.indexOf("'shin-toggle-control'") >= 0, engine.indexOf('shin-sync-') === -1],
@@ -126,13 +126,8 @@ function chay(so) {
     [source['client/sync/fbmSyncConfigEditor.html'].indexOf('function fbmSyncConfigButtonRow(') >= 0,
       source['client/sync/screens/account.html'].indexOf("fbmSyncConfigTitleActions('connection')") >= 0,
       source['client/sync/fbmSyncSettingsScreen.html'].indexOf("fbmSyncConfigIsEditing('connection')") >= 0,
-      engine.indexOf("Row({ className: 'shin-card-actions'") >= 0 && styles.indexOf('.shin-card-actions > * { flex: 0 0 auto; }') >= 0 && (cardActionsCss.match(/}/g) || []).length === 2,
-      styles.indexOf('.shin-button.shin-config-edit') >= 0,
-      styles.indexOf('.shin-button.shin-config-edit { border-color: var(--shin-bg-hover); background: var(--shin-bg-hover); color: var(--shin-text); }') >= 0,
-      styles.indexOf('.shin-button.shin-config-edit:hover { border-color: var(--shin-bg-hover-strong); background: var(--shin-bg-hover-strong); }') >= 0,
-      styles.indexOf('.shin-card-head .shin-icon.shin-config-save') >= 0,
-      styles.indexOf('.shin-card-head .shin-icon.shin-config-cancel') >= 0],
-    [true, true, true, true, true, true, true, true, true]);
+      engine.indexOf("Row({ className: 'shin-card-actions'") >= 0 && styles.indexOf('.shin-card-actions > * { flex: 0 0 auto; }') >= 0 && (cardActionsCss.match(/}/g) || []).length === 2],
+    [true, true, true, true]);
   check(so, 'Sync không tạo DOM trực tiếp trong renderer component',
     [all.indexOf('document.createElement') === -1, all.indexOf('.innerHTML') === -1, all.indexOf('.appendChild') === -1],
     [true, true, true]);
@@ -142,8 +137,8 @@ function chay(so) {
   check(so, 'Sync không còn lớp layout/trạng thái trùng với component dùng chung',
     REMOVED_DUPLICATE_LAYOUT_CLASSES.filter((name) => all.indexOf(name) >= 0),
     []);
-  check(so, 'lớp generic notice/form/toggle/value/pagination nằm ở components chung',
-    ['shin-form-field', 'shin-toggle-row', 'shin-toggle-control', 'shin-notice', 'shin-kv-label', 'shin-pagination', 'shin-section', 'shin-content-disabled', 'shin-loading'].every((name) => styles.indexOf(name) >= 0),
+  check(so, 'lớp generic notice/form/toggle nằm ở components chung',
+    ['shin-form-field', 'shin-toggle-control', 'shin-notice', 'shin-section', 'shin-content-disabled', 'shin-loading'].every((name) => styles.indexOf(name) >= 0),
     true);
 }
 

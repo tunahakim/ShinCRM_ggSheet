@@ -21,15 +21,7 @@
 
 /* --- Hàng và hộp ------------------------------------------------- */
 
-.shin-single-action-row { justify-content: center; flex-wrap: wrap; }
-.shin-single-action-row > * { flex: 0 1 auto; width: min(220px, 100%); max-width: 100%; min-width: 0; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; }
-.shin-single-action-row > .shin-button { white-space: normal; text-align: center; overflow-wrap: anywhere; }
-.shin-single-action-row > .shin-button .shin-btn-label { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 .shin-action-stack > * { width: min(100%, 220px); }
-.shin-inline-field-row { align-items: center; }
-.shin-inline-field-row > .shin-form-label { flex: 1 1 auto; min-width: 0; }
-.shin-inline-field-row > .shin-standalone-control { flex: 0 0 20%; max-width: 20%; min-width: 0; }
-.shin-inline-field-row > .shin-standalone-control + .shin-standalone-control { flex-basis: 20%; }
 .shin-form-field.is-invalid .shin-input { border-color: var(--shin-error); box-shadow: 0 0 0 1px var(--shin-error); }
 .shin-form-field.is-invalid .shin-form-label { color: var(--shin-error); }
 
@@ -70,8 +62,6 @@
 .shin-form-label { min-width: 0; color: var(--shin-text-soft); font-size: var(--shin-text-xs); font-weight: 500; line-height: 1.2; text-transform: uppercase; }
 
 /* Hàng bật/tắt dùng cho cấu hình và các màn hình trạng thái. */
-.shin-toggle-row { justify-content: space-between; }
-.shin-toggle-copy { flex: 1 1 auto; min-width: 0; color: var(--shin-text); font-size: var(--shin-text-sm); }
 .shin-toggle-control {
   position: relative;
   display: inline-flex;
@@ -104,14 +94,6 @@
 .shin-notice-warning { border-left-color: var(--shin-warn); background: var(--shin-warn-soft); color: var(--shin-warn); }
 .shin-notice-error { border-left-color: var(--shin-error); background: var(--shin-error-soft); color: var(--shin-error); }
 .shin-muted { color: var(--shin-text-soft); font-size: var(--shin-text-sm); }
-.shin-preview-row { margin: 0; font-size: var(--shin-text-sm); overflow-wrap: anywhere; }
-.shin-error-message { margin: 0; color: var(--shin-error); font-size: var(--shin-text-sm); }
-.shin-pass-row { margin: 0; color: var(--shin-ok); font-size: var(--shin-text-sm); }
-.shin-action-status { margin: 0; color: var(--shin-primary-dark); font-size: var(--shin-text-sm); }
-.shin-kv-label { color: var(--shin-text-soft); font-size: var(--shin-text-sm); }
-.shin-pagination { margin: 0; }
-.shin-pagination .shin-button { width: 100%; min-height: 32px; padding: var(--shin-gap-1) var(--shin-gap-2); }
-.shin-pagination .shin-button:disabled { border-color: var(--shin-border-strong); background: var(--shin-bg-sunken); color: var(--shin-text-soft); cursor: not-allowed; opacity: 1; }
 
 /* Tiêu đề trong thanh header dùng chung cho màn form và shell Đồng bộ. Chỉ màu sắc là do từng màn chọn. */
 .shin-header-title {
@@ -443,6 +425,7 @@
 
 .shin-button:focus-visible,
 .shin-icon:focus-visible,
+.shin-standalone-control { min-width: 0; }
 .shin-toggle-control:focus-visible { outline: 2px solid var(--shin-primary); outline-offset: 1px; }
 
 .shin-text { min-width: 0; overflow-wrap: break-word; }

@@ -13,7 +13,7 @@ module.exports = {
     'sync/fbmSyncShell.html': 2
   },
   'px': {
-    'css style/components.html': 65,
+    'css style/components.html': 63,
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
@@ -24,7 +24,7 @@ module.exports = {
     'style/frame.html': 2,
   },
   'lop-ten-man': {
-    'css style/components.html': 6,
+    'css style/components.html': 5,
     'css style/slots.html': 28,
     'css style/status.html': 16,
     'css sync/fbmSyncShell.html': 3,

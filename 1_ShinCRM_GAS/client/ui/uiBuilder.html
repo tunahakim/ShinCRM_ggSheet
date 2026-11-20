@@ -203,16 +203,4 @@ function Icon(spec) {
 /** Control độc lập cho giá trị giao diện không thuộc DATA_SCHEMA (input, combo, menu chọn, công tắc). */
 function StandaloneControl(spec) { return Block(spec, 'standaloneControl'); }
 
-/* Ô trạng thái của màn hình (không thuộc DATA_SCHEMA) có nhãn dùng chung. */
-function StandaloneField(label, controlSpec, options) {
-  var o = options || {}, spec = controlSpec || {};
-  return Box({
-    id: o.id || null,
-    className: uiLayoutClass('field') + (o.className ? ' ' + o.className : ''),
-    elements: [
-      Text({ className: 'shin-form-label', text: String(label === undefined || label === null ? '' : label) }),
-      StandaloneControl(spec)
-    ]
-  });
-}
 </script>
