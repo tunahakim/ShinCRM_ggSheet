@@ -70,10 +70,6 @@ function sidebarBusyKeyHold(key, promise) {
   return held;
 }
 
-function sidebarBusyActive() {
-  return SIDEBAR_BUSY.operations.length > 0;
-}
-
 function sidebarBusyBlocked() {
   return SIDEBAR_BUSY.operations.some(function (operation) { return operation.block; });
 }
@@ -147,13 +143,6 @@ function sidebarBusyBegin(message, options) {
     sidebarBusyPaint();
   };
   return finish;
-}
-
-/** Đổi lời báo của việc đang nằm trên cùng, dùng cho từng bước của lượt nạp dài. */
-function sidebarBusyMessage(message) {
-  if (!sidebarBusyActive()) { return; }
-  SIDEBAR_BUSY.operations[SIDEBAR_BUSY.operations.length - 1].message = String(message || 'Đang xử lý dữ liệu…');
-  sidebarBusyPaint();
 }
 
 /** Bọc cả phần cập nhật RAM và vẽ lại, không chỉ thời gian lời gọi máy chủ đang bay. */

@@ -27,8 +27,9 @@ function dungBoot() {
     sidebarBusyBegin: (chu, tuyChon) => { const ten = tuyChon.block ? 'chan' : 'nen'; nhatKy.push('bat-' + ten); const nha = () => nhatKy.push('nha-' + ten); nha.say = () => {}; return nha; }
   });
   // Máy chủ giả: `loadCore` và `loadActivityChunk` chỉ trả khi ca kiểm bấm `hop._cho.core()` / `hop._cho.chunk()`.
-  hop.callServer = (ten) => new Promise((xong) => {
+  hop.callServer = (ten) => new Promise((xong, loi) => {
     nhatKy.push('goi:' + ten);
+    if (hop._hong) { loi(hop._hong); return; }
     if (ten === 'loadCore') { hop._cho.core = () => xong({ ok: true, notices: [], blocked: false, activity: { total: 0 }, warnings: [] }); }
     else { hop._cho.chunk = () => xong({ fields: [], rows: [], nextCursor: null }); }
   });
@@ -77,6 +78,26 @@ async function chay(so) {
   await tick();
   hop._cho.chunk();
   await e;
+
+  // Nhánh lỗi: lỗi máy chủ không được kẹt cửa hay khóa khung, và lượt đang xếp hàng vẫn chạy sau lượt lỗi.
+  hop._hong = new Error('mạng đứt');
+  hop._nhatKy.length = 0;
+  const f = hop.sidebarBoot();
+  await tick();
+  const g = hop.sidebarBoot();
+  const kf = await f;
+  check(so, 'lượt lỗi trả lỗi cho bên gọi và nhả khóa khung', [kf.ok, kf.error, hop._nhatKy.indexOf('nha-chan') > 0], [false, 'mạng đứt', true]);
+  const kg = await g;
+  check(so, 'lượt đang xếp hàng vẫn chạy sau lượt lỗi (cửa đã mở lại) và cũng báo lỗi riêng của nó',
+    [kg.ok, hop._nhatKy.filter((x) => x === 'goi:loadCore').length, hop._nhatKy.filter((x) => x === 'nha-chan').length], [false, 2, 2]);
+  hop._hong = null;
+  const h = hop.sidebarBoot();
+  await tick();
+  check(so, 'sau lỗi, yêu cầu mới chạy ngay chứ không bị kẹt', hop._nhatKy.filter((x) => x === 'goi:loadCore').length, 3);
+  hop._cho.core();
+  await tick();
+  hop._cho.chunk();
+  await h;
 }
 
 module.exports = { chay };

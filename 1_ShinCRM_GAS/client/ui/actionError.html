@@ -42,6 +42,7 @@ function errorNotice(kind, message, logState) {
   var lines = kind.note ? [message, kind.note] : [message];
   return {
     line: kind.lead + message,
+    level: 'error',
     button: kind.button,
     blocks: [{ variant: 'error', title: kind.title, lines: lines, hint: ERROR_LOG_TEXT[logState], buttons: kind.button ? [kind.button] : undefined }]
   };

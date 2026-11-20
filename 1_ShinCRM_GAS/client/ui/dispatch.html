@@ -56,7 +56,7 @@ function dispatchAfter(ket) {
 /**
  * Gọi một hành động theo tên rồi ăn phần dư nó trả về.
  *
- * Hành động trả `Promise` — bốn núm đổi cách xem và nút Nạp lại — thì lỗi tới muộn, nên phải bắt ở nhánh chối chứ không chỉ ở `try`. Bỏ nhánh đó là để một lượt gửi thất bại trôi vào im lặng, đúng loại lỗi mà tài liệu 04 Phần 7 lập ra để chống.
+ * Hành động trả `Promise` thì lỗi tới muộn, nên phải bắt ở nhánh chối chứ không chỉ ở `try`. Bỏ nhánh đó là để một lượt gửi thất bại trôi vào im lặng, đúng loại lỗi mà tài liệu 04 Phần 7 lập ra để chống.
  *
  * Hành động trả `Promise` giữ khóa `<tên>[:pick]` ở kho bận cho tới khi xong: nút mang khóa đó tự tắt, và bấm lại khi còn chạy không gọi lần hai. Không có nút nào cũng chạy được — đường gọi từ console lúc nghiệm thu.
  */

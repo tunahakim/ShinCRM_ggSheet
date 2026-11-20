@@ -1,9 +1,9 @@
 <script>
 /*
- * `ACTIONS` — mười lăm hành động của cả hệ thống, tài liệu 04 Phần 7. Nhìn một phát là thấy hết những gì sidebar làm được.
+ * `ACTIONS` — bảng hành động của cả hệ thống, tài liệu 04 Phần 7. Nhìn một phát là thấy hết những gì sidebar làm được.
  *
- * Chữ ký `(payload) => any`, với `payload` là `{pick, value}` do bộ phát click đọc từ `data-pick` và `data-value`. Phần lớn hành động trả kết quả vẽ để bộ phát click lấy `focusId`; bốn núm đổi cách xem trả về Promise để bắt được lượt gửi thất bại. Schema chỉ chứa **tên hàm dạng chuỗi** và engine tra bảng này, nên tên gõ sai bị bắt lúc khởi động chứ không hiện ra dưới dạng "bấm nút không có gì xảy ra".
- * Tài liệu 04 Phần 7 khai mười lăm tên; `deleteSelectedActivities` (xóa hàng loạt) đã bỏ và `setCurrentCustomer` của tài liệu 04 Phần 2 vào thay chỗ. Ràng buộc là bảng **đóng và tra theo tên**, không phải có đúng bao nhiêu dòng.
+ * Chữ ký `(payload) => any`, với `payload` là `{pick, value}` do bộ phát click đọc từ `data-pick` và `data-value`. Phần lớn hành động trả kết quả vẽ để bộ phát click lấy `focusId`; hành động gửi lên máy chủ trả về Promise để bắt được lượt gửi thất bại. Schema chỉ chứa **tên hàm dạng chuỗi** và engine tra bảng này, nên tên gõ sai bị bắt lúc khởi động chứ không hiện ra dưới dạng "bấm nút không có gì xảy ra".
+ * Ràng buộc là bảng **đóng và tra theo tên**, không phải có đúng bao nhiêu dòng.
  *
  * Tệp này không chạm DOM và không gọi `google.script.run` trực tiếp: việc vẽ đã nằm trong `renderScreen`, còn hai việc còn lại — đặt con trỏ vào ô đầu, hiện lỗi lên mắt người — thì trả về cho bộ phát click. Nhờ vậy mọi thân hàm kiểm được offline, và một bảng tra tên đúng là loại chỗ mà lỗi chính tả nằm im được rất lâu.
  */
@@ -64,11 +64,6 @@ function actionsActivity(id) {
     if (list[i].id === id) { return list[i]; }
   }
   throw new Error('Không có giao dịch mã "' + id + '" trong danh sách của khách đang xem. Bấm Nạp lại rồi thử lần nữa.');
-}
-
-/** Hành động đã có tên trong bảng nhưng thân hàm thuộc chặng sau. Ném lỗi để bộ phát click hiện lên — im lặng đúng là ca mà tài liệu 04 Phần 7 chống. */
-function actionsChuaDung(viec, chang) {
-  throw new Error(viec + ' chưa dựng — thuộc chặng ' + chang + '. Tên đã có trong bảng ACTIONS để phép kiểm khởi động xanh, thân hàm nối ở chặng đó.');
 }
 
 

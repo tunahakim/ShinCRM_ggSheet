@@ -2,7 +2,7 @@
 /*
  * Đường bấm Lưu: đọc kho trạng thái của khung form, gửi lên cửa ghi, rồi hoặc tô đỏ chỗ sai hoặc đóng form. Tài liệu 06 Phần 4. Tệp này không đọc DOM: chữ đang gõ đã nằm trong kho nhờ bộ nghe chung (`formCollect`).
  *
- * Hai chỗ dễ làm sai. Một: **chỉ gửi trường đang có mặt trên form** cộng `id` cộng trường chỉ-đọc mang theo — cửa ghi kiểm `required` trên đúng những khóa bên gọi gửi, nên gửi cả bản ghi RAM (ảnh chụp có thể đã bốn tiếng) là vừa làm khách thiếu trường không sửa nổi ghi chú, vừa ghi đè cột người khác vừa sửa. Hai: **không dùng `data-busy` trên nút ✓** — nút không có `.shin-btn-label` nên `dispatchBusy` ghi thẳng `textContent` và glyph mất vĩnh viễn; chống bấm đôi bằng khóa `saveForm` ở kho bận (`sidebarBusyKeyHold`).
+ * Hai chỗ dễ làm sai. Một: **chỉ gửi trường đang có mặt trên form** cộng `id` cộng trường chỉ-đọc mang theo — cửa ghi kiểm `required` trên đúng những khóa bên gọi gửi, nên gửi cả bản ghi RAM (ảnh chụp có thể đã bốn tiếng) là vừa làm khách thiếu trường không sửa nổi ghi chú, vừa ghi đè cột người khác vừa sửa. Hai: chống bấm đôi bằng khóa `saveForm` ở kho bận (`sidebarBusyKeyHold`), nút ✓ không bị ghi chữ đè nên glyph giữ nguyên.
  */
 
 /** Trường máy — cửa ghi tự điền. Bản đối chiếu máy chủ là `WRITE_GATE_MACHINE_FIELDS`; sửa một bên thì mở bên kia. */

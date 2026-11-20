@@ -79,8 +79,8 @@ async function chay(so) {
   blockOnly();
   let thieuKhaiBao = '';
   try { hop.sidebarBusyBegin('Đang lưu…'); } catch (err) { thieuKhaiBao = err.message; }
-  check(so, 'không khai báo block thì ném lỗi chứ không tự chọn khóa hay không, và không để lại trạng thái bận',
-    [thieuKhaiBao.indexOf('block') >= 0, dom.root.hasAttribute('inert'), hop.sidebarBusyActive()], [true, false, false]);
+  check(so, 'không khai báo block thì ném lỗi chứ không tự chọn, và không để lại trạng thái bận',
+    [thieuKhaiBao.indexOf('block') >= 0, dom.root.hasAttribute('inert'), hop.sidebarBusyBlocked()], [true, false, false]);
 
   const focus = dom.document.createElement('input');
   focus.id = 'o-can-focus';

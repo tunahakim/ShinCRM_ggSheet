@@ -148,15 +148,14 @@ function unsavedChangesFinish(operation) {
       unsavedChangesNotifyFailure(value.message || value.error || 'Không lưu được thay đổi chưa lưu.');
       return;
     }
-    /* discard đã là quyết định bỏ bản nháp của provider. Không đọc lại DOM cũ
-       sau đó, vì form chưa render lại có thể vẫn trả dirty dù nháp đã bị bỏ. */
+    /* discard đã bỏ nháp của provider; không đọc lại DOM cũ vì form chưa vẽ lại có thể vẫn trả dirty. */
     var state = operation === 'save' && typeof provider.read === 'function' ? provider.read() : null;
     if (operation === 'save' && state && state.dirty) { UNSAVED_CHANGES.pending = pending; unsavedChangesSetBusy(false); return; }
     unsavedChangesClearFields();
     UNSAVED_CHANGES.provider = null;
     UNSAVED_CHANGES.pending = null;
     unsavedChangesSetBusy(false);
-    if (typeof pending === 'function') { return pending(); }
+    if (typeof pending === 'function') { try { return pending(); } catch (error) { unsavedChangesNotifyFailure(error); } }
     return null;
   }, function (error) {
     UNSAVED_CHANGES.pending = pending;

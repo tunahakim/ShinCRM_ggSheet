@@ -164,11 +164,11 @@ function noticeDialogShowing() {
   return DIALOG.open && DIALOG.build === noticeDialogBuild;
 }
 
-/** Mở hộp danh sách thông báo; không có thông báo nào thì không mở. Hộp hỏi quyết định đang mở thì không đè. */
+/** Mở hộp danh sách thông báo; không có thông báo nào thì không mở. Hộp danh sách đang mở thì vẽ lại theo nội dung mới. Hộp hỏi quyết định đang mở thì không đè. */
 function noticeDialogOpen() {
-  if (!noticeList().length || noticeDialogShowing() || DIALOG.open) { return null; }
-  dialogOpen(noticeDialogBuild, 'Thông báo', true);
-  return null;
+  if (noticeDialogShowing()) { return noticeDialogSync(); }
+  if (!noticeList().length || DIALOG.open) { return null; }
+  dialogOpen(noticeDialogBuild, 'Thông báo', true).then(null, function (error) { errorReport(error, { fallback: 'Không mở được hộp thông báo.' }); }); return null;
 }
 
 /** Hộp danh sách đang mở thì theo danh sách mới: hết thông báo thì đóng, còn thì vẽ lại. */

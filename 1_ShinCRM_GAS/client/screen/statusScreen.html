@@ -45,15 +45,6 @@ function statusBudgetBlocked(budget) {
   }]);
 }
 
-/** Một dòng ngắn trong khối thông tin chung, dùng để báo tiến độ nạp nền. */
-function statusInfoLine(text) {
-  if (typeof sidebarBusyActive === 'function' && sidebarBusyActive()) {
-    sidebarBusyMessage(text);
-    return;
-  }
-  if (typeof renderRegionText === 'function') { renderRegionText('info', text); }
-}
-
 function statusSummaryModel(info) {
   var core = info.core;
   var timing = info.timing || {};

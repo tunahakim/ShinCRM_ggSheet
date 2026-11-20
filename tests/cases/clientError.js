@@ -111,7 +111,8 @@ async function chay(so) {
   const man = [];
   Object.assign(boot, {
     callTimingReset() {}, dispatchInstall() {}, formCollectInstall() {}, selectionPollInstall() {}, sheetLinkInstall() {}, changeSignalInstall() {},
-    selectionPollSetReady() {}, statusInfoLine() {}, NOTICES: {}, console: { error() {} }
+    selectionPollSetReady() {}, NOTICES: {}, console: { error() {} },
+    sidebarBusyBegin: () => { const nha = () => {}; nha.say = () => {}; return nha; }
   });
   const trangThaiTu = (hint) => Object.keys(boot.ERROR_LOG_TEXT).find((k) => boot.ERROR_LOG_TEXT[k] === hint);
   boot.noticeSet = (key, notice) => { if (notice) { boot.NOTICES[key] = notice; man.push(trangThaiTu(notice.blocks[0].hint)); } else { delete boot.NOTICES[key]; } };

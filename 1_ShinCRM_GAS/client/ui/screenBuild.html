@@ -2,8 +2,7 @@
 /*
  * Dịch bản khai một màn trong `UI_SCHEMA` thành cây Block. Tài liệu 03 Phần 8 và Phần 9.
  *
- * Vì sao tách khỏi `uiBuilder`: `uiBuilder` biết **hình dạng một node**, tệp này biết **lối viết tắt của schema** — mảng lồng mảng, chuỗi trần thay cho object, `group` và `rows`. Hai luật đổi vì hai lý do khác nhau: thêm một khóa cho Block là chuyện của cái trước, đổi cách viết bố cục là chuyện của cái sau.
- *
+ * Vì sao tách khỏi `uiBuilder`: `uiBuilder` biết **hình dạng một node**, tệp này biết **lối viết tắt của schema** (mảng lồng mảng, chuỗi trần, `group`, `rows`); hai luật đổi vì hai lý do khác nhau: thêm khóa cho Block là chuyện của cái trước, đổi cách viết bố cục là chuyện của cái sau.
  * Tệp này cũng **không chạm DOM**, nên bộ kiểm offline gọi được đúng hàm thật.
  */
 
@@ -65,7 +64,7 @@ function screenFieldSpec(phanTu, viTri) {
 /**
  * Một mục của `header`, `titleActions` hay `footer` thành Block.
  *
- * Có `button` là nút chữ, còn lại là nút glyph — và nút glyph vắng `icon` vẫn hợp lệ, đó là ca `{ label: "Đang xem", menu: [...] }` ở card lịch sử. Nhận diện theo khóa `button` chứ không theo vùng, vì cùng một mục phải dựng được ở cả ba vùng mà không đổi cách viết.
+ * Có `button` là nút chữ, còn lại là nút glyph — và nút glyph vắng `icon` vẫn hợp lệ, đó là ca `{ label: "Đang xem", menu: [...] }` ở card lịch sử. Nhận diện theo khóa `button` chứ không theo vùng.
  */
 function screenBarItem(muc, viTri) {
   if (!muc || typeof muc !== 'object') { throw new Error('Mục ở ' + viTri + ' phải là object.'); }
@@ -88,6 +87,7 @@ function screenBarItem(muc, viTri) {
     if (muc[k] !== undefined) { icon[k] = muc[k]; }
   });
   icon.className = typeof uiResolveActionClass === 'function' ? uiResolveActionClass(icon.action, 'icon', surface) : '';
+  if (surface === 'header' && icon.action && icon.id === undefined) { icon.id = 'header-' + icon.action; } // so khớp ghép nút theo id, không theo vị trí: nút Sửa không thành nút Hủy
   return Icon(icon);
 }
 
@@ -140,7 +140,7 @@ function screenHeader(header, viTri) {
 /**
  * Thân màn thành mảng Block. Hai lối khai, nhận diện theo nội dung chứ không theo tên màn.
  *
- * Màn `view` khai thẳng bằng cây Block vì nó không lặp theo trường. Ba màn form khai bằng cụm `{ group, rows }` vì chúng lặp theo trường, và lối viết đó là chỗ tiết kiệm lớn nhất của cả thiết kế: thêm một trường lên form là thêm một chuỗi vào một mảng.
+ * Màn `view` khai thẳng bằng cây Block vì nó không lặp theo trường. Ba màn form khai bằng cụm `{ group, rows }` vì chúng lặp theo trường: thêm một trường là thêm một chuỗi vào một mảng.
  *
  * Trộn hai lối trong cùng một thân thì chặn. Không phải vì khó làm, mà vì một thân nửa cây nửa cụm là thứ không ai đọc ra được thứ tự hiện trên màn.
  */

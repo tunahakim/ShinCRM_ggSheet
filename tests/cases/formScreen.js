@@ -77,6 +77,9 @@ function chay(so) {
   check(so, 'đi từ màn xem sang form sửa, nhóm cuối header chỉ còn dấu ✕ (Hủy) và dấu ✓ (Lưu), không còn netVe bút của nút Sửa',
     [nhomCuoi.indexOf(netVe('close')) > 0, nhomCuoi.indexOf(netVe('check')) > 0, nhomCuoi.indexOf(netVe('pencil')) < 0, nhomCuoi.indexOf('data-action="cancelForm"') > 0], [true, true, true, true]);
 
+  check(so, 'nút header có id theo hành động, để bộ so khớp không tái dùng nút Sửa của màn xem làm nút Hủy',
+    [headerHtml.indexOf('id="header-cancelForm"') > 0, headerHtml.indexOf('id="header-saveForm"') > 0], [true, true]);
+
   check(so, 'ô nhập đầu tiên bỏ qua trường mà DATA_SCHEMA khóa: mã khách chỉ-đọc nên con trỏ về tên khách',
     raSua.focusId, 'shin-f-customer-companyName');
 
