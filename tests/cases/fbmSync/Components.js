@@ -117,15 +117,11 @@ function chay(so) {
       source['client/schema/sync/screens/settings.html'].indexOf("directionId: 'fbm-sync-background-direction'") >= 0,
       source['client/sync/fbmSyncAuditScreen.html'].indexOf("schema.ids.bulk, bind: 'fbm.conflict.bulk'") >= 0],
     [true, true, true, true]);
-  check(so, 'mọi màn Sync dùng field độc lập chung cho control ngoài DATA_SCHEMA',
-    [source['client/sync/screens/account.html'].indexOf('StandaloneField(') >= 0,
-      source['client/sync/screens/settings.html'].indexOf('StandaloneField(') >= 0,
-      source['client/sync/fbmSyncSettingsScreen.html'].indexOf('StandaloneField(') >= 0],
+  check(so, 'màn Tài khoản và khối liên kết dựng ô nhập bằng Field và Input của danh mục',
+    [source['client/sync/screens/account.html'].indexOf('StandaloneField(') < 0,
+      source['client/sync/screens/account.html'].indexOf('Input(') >= 0,
+      source['client/sync/fbmSyncSettingsScreen.html'].indexOf('StandaloneField(') < 0],
     [true, true, true]);
-  check(so, 'các hàng thao tác dùng Row chung để tự chia đều',
-    [source['client/sync/fbmSyncUiSchema.html'].indexOf('singleAction: function') >= 0,
-      source['client/sync/fbmSyncUiSchema.html'].indexOf('FBM_SYNC_ACCOUNT_UI') >= 0],
-    [true, true]);
   check(so, 'card cấu hình dùng hàng action và style sửa chung, không tự đặt kích thước từng màn',
     [source['client/sync/fbmSyncConfigEditor.html'].indexOf('function fbmSyncConfigButtonRow(') >= 0,
       source['client/sync/screens/account.html'].indexOf("fbmSyncConfigTitleActions('connection')") >= 0,

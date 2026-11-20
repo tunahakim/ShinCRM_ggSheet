@@ -55,34 +55,26 @@ module.exports = {
   'class-name': {
     'schema/status/common.html': 26,
     'sync/fbmSync.html': 5,
-    'sync/fbmSyncConfigEditor.html': 14,
-    'sync/fbmSyncSettingsScreen.html': 8,
     'sync/fbmSyncShell.html': 15,
     'sync/fbmSyncUiSchema.html': 46,
-    'sync/screens/account.html': 6,
     'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
     'ui/menu.html': 1,
     'ui/slots.html': 15
   },
   'layout-rieng': {
-    'sync/fbmSyncSettingsScreen.html': 1,
     'sync/fbmSyncUiSchema.html': 4,
-    'sync/screens/account.html': 8,
     'sync/screens/settings.html': 33
   },
   'han-gio-thong-bao': {},
   'ten-bo': {
     'schema/status/common.html': 5,
-    'sync/fbmSyncSettingsScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
     'sync/fbmSyncUiSchema.html': 22,
-    'sync/screens/account.html': 3,
     'sync/screens/settings.html': 3
   },
   'row-group-con-la-row': {
     'fbm:settings': 11,
-    'fbm:account': 21,
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
     'loi:view:slot-khach': 3
   },
@@ -93,13 +85,12 @@ module.exports = {
     'loi:view:slot-khach': 6
   },
   'row-trong-khung-chua': {
-    'fbm:settings': 16,
-    'fbm:account': 1
+    'fbm:settings': 11
   },
   'o-nhap-thieu-bind': {
     'fbm:settings': 22,
     'fbm:khung': 1,
-    'fbm:account': 8
+    'fbm:account': 1
   },
   'o-nhap-thieu-id': {},
   'builder-nhan-class': {

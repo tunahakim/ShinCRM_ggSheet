@@ -6,19 +6,19 @@ function fbmSyncIdentitySummaryBlocks() {
   var identity = FBM_SYNC_CLIENT.identityStatus || {}, binding = identity.binding || {};
   var messages = FBM_SYNC_ACCOUNT_SCHEMA.identity.messages;
   var message = identity.status === 'BOUND' ? messages.bound + String(binding.accountName || '') : messages.unbound;
-  return [identity.status === 'REBIND_REQUIRED' ? Notice({ level: 'warning', text: message }) : Text({ className: FBM_SYNC_ACCOUNT_UI.classes.preview, text: message })];
+  return [identity.status === 'REBIND_REQUIRED' ? Notice({ level: 'warning', text: message }) : Text({ tone: 'muted', text: message })];
 }
 function fbmSyncIdentityFormBlocks() {
   var editing = fbmSyncConfigIsEditing('connection'), values = fbmSyncIdentityActionValues();
   return FBM_SYNC_ACCOUNT_SCHEMA.identity.fields.map(function (field) {
     var value = values[field.draftKey], controlId = FBM_SYNC_ACCOUNT_SCHEMA.identity.fieldPrefix + field.key;
-    return StandaloneField(field.label, { id: controlId, kind: 'input', inputType: FBM_SYNC_ACCOUNT_SCHEMA.identity.inputType, value: value, data: { field: fbmSyncConfigFieldPath('connection', 'identity.' + field.draftKey) }, placeholder: field.placeholder, disabled: !editing || fbmSyncBusy(), ariaLabel: field.label }, { id: controlId + '-field' });
+    return Field({ id: controlId + '-field', label: field.label, input: Input({ id: controlId, bind: fbmSyncConfigFieldPath('connection', 'identity.' + field.draftKey), inputType: FBM_SYNC_ACCOUNT_SCHEMA.identity.inputType, value: value, placeholder: field.placeholder, disabled: !editing || fbmSyncBusy(), label: field.label }) });
   });
 }
 function fbmSyncIdentityActionBlocks() {
   var active = fbmSyncBusy(), action = FBM_SYNC_CLIENT.identityAction, editing = fbmSyncConfigIsEditing('connection');
   var schema = FBM_SYNC_ACCOUNT_SCHEMA.identity;
-  return [Button({ id: schema.actionIds.check, label: action === 'check' ? schema.actionLabels.checking : schema.actionLabels.check, className: uiResolveActionClass('save', 'button'), disabled: active || (!editing && !fbmSyncIdentityActionReady()), action: 'syncIdentityCheck' }), Button({ id: schema.actionIds.probe, label: action === 'probe' ? schema.actionLabels.probing : schema.actionLabels.probe, className: uiResolveActionClass('save', 'button'), disabled: active || !editing, action: 'syncIdentityProbe' })];
+  return [Button({ id: schema.actionIds.check, label: action === 'check' ? schema.actionLabels.checking : schema.actionLabels.check, variant: 'primary', disabled: active || (!editing && !fbmSyncIdentityActionReady()), action: 'syncIdentityCheck' }), Button({ id: schema.actionIds.probe, label: action === 'probe' ? schema.actionLabels.probing : schema.actionLabels.probe, variant: 'primary', disabled: active || !editing, action: 'syncIdentityProbe' })];
 }
 /** Bốn trường liên kết đang hiệu lực: bản nháp khi thẻ kết nối đang sửa, liên kết đã lưu khi không; đã cắt khoảng trắng hai đầu. */
 function fbmSyncIdentityActionValues() {
@@ -30,9 +30,9 @@ function fbmSyncIdentityActionReady() {
   var value = fbmSyncIdentityActionValues();
   return !!(value.spreadsheetId && value.userId && value.username && value.accountName);
 }
-function fbmSyncIdentityBlock(status) {
-  var active = fbmSyncBusy();
+function fbmSyncIdentityBlock() {
   var schema = FBM_SYNC_ACCOUNT_SCHEMA, messages = schema.identity.messages;
-  return FBM_SYNC_ACCOUNT_UI.layout.identity({ summary: fbmSyncIdentitySummaryBlocks(), form: fbmSyncIdentityFormBlocks(), actions: fbmSyncIdentityActionBlocks(), actionStatus: FBM_SYNC_CLIENT.identityAction ? [Text({ className: FBM_SYNC_ACCOUNT_UI.classes.actionStatus, text: FBM_SYNC_CLIENT.identityAction === 'check' ? messages.actionCheck : messages.actionProbe })] : [], notice: fbmSyncAccountNoticeBlocks('identity') });
+  var actionStatus = FBM_SYNC_CLIENT.identityAction ? [Text({ tone: 'muted', text: FBM_SYNC_CLIENT.identityAction === 'check' ? messages.actionCheck : messages.actionProbe })] : [];
+  return [Title({ id: schema.regions.identitySection, text: schema.cards.identity, level: 2 })].concat(fbmSyncIdentitySummaryBlocks(), fbmSyncIdentityFormBlocks(), [ActionBar({ vertical: true, actions: fbmSyncIdentityActionBlocks() })], actionStatus, fbmSyncAccountNoticeBlocks('identity'));
 }
 </script>

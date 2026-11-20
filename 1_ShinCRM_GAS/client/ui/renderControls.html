@@ -40,7 +40,7 @@ var RENDER_LEAVES = {
     attrs: function (node, ctx) {
       var type = String(node.inputType || 'text');
       return renderAttr('type', RENDER_INPUT_TAG_TYPE[type] || type) + (type === 'numeric' ? ' inputmode="numeric"' : '') + ' value="' + renderEscape(renderInputValue(node, type)) + '"' + renderAttr('placeholder', node.placeholder)
-        + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '');
+        + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '') + (type === 'password' && !node.disabled ? ' data-outside-store="1"' : '');
     },
     inner: function () { return ''; }
   },
