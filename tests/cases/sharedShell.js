@@ -26,8 +26,8 @@ function chay(so) {
   section('sharedShell — căn lề header và thanh đáy là mặc định của thành phần');
   const frameRules = parseRules(readCss('client/style/frame.html'));
   const bodyOf = (selector) => (frameRules.filter((rule) => rule.selector === selector)[0] || { body: '' }).body;
-  check(so, 'nhóm cuối của header đẩy sát phải, thanh nút đáy căn giữa: khai một lần ở CSS khung',
-    [/margin-left:\s*auto/.test(bodyOf('.shin-header-group-end')), /justify-content:\s*center/.test(bodyOf('.shin-footer-bar'))], [true, true]);
+  check(so, 'nhóm đầu của header giãn ra nên nhóm cuối sát phải, thanh nút đáy căn giữa: khai một lần ở CSS khung',
+    [/flex:\s*1 1 auto/.test(bodyOf('.shin-header-group-start')) && /flex:\s*0 0 auto/.test(bodyOf('.shin-header-group-end')), /justify-content:\s*center/.test(bodyOf('.shin-footer-bar'))], [true, true]);
   check(so, 'tệp màn và bản khai màn không khai căn lề hay gọi thẳng lớp header/đáy',
     SCREEN_FILES.filter((file) => ALIGN_TOKENS.test(readFile(file).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/.*$/gm, ''))), []);
 

@@ -46,7 +46,7 @@ html, body {
 
 ::-webkit-scrollbar-track { background: transparent; }
 
-::-webkit-scrollbar-thumb { background: var(--shin-border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--shin-border-strong); border-radius: var(--shin-radius-xs); }
 
 ::-webkit-scrollbar-thumb:hover { background: var(--shin-text-faint); }
 
@@ -56,6 +56,7 @@ html, body {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  row-gap: var(--shin-gap-2);
   background: var(--shin-bg-sunken);
 }
 
@@ -83,14 +84,14 @@ html, body {
   align-items: center;
   gap: var(--shin-gap-1);
   padding: 0 var(--shin-gap-2);
-  border-bottom: 1px solid var(--shin-border);
+  border-bottom: var(--shin-line) solid var(--shin-border);
   background: var(--shin-bg);
 }
 
 /* HeaderGroup dùng Row làm nền; preset này chỉ đổi nhịp header và chính sách co giãn hai nhóm. */
 .shin-row.shin-header-group { gap: var(--shin-gap-1); min-width: 0; }
 .shin-header-group-start { flex: 1 1 auto; }
-.shin-header-group-end { flex: 0 0 auto; margin-left: auto; }
+.shin-header-group-end { flex: 0 0 auto; }
 .shin-header-group > * { min-width: 0; }
 
 /* Vùng 2 — Dải tiến trình. Primitive loading ở components.html giữ hình thức; frame chỉ giữ vị trí và chiều cao ổn định. */
@@ -102,7 +103,7 @@ html, body {
 #shin-search {
   flex: 0 0 auto;
   padding: var(--shin-gap-1) var(--shin-scrollbar-size);
-  border-bottom: 1px solid var(--shin-border);
+  border-bottom: var(--shin-line) solid var(--shin-border);
   background: var(--shin-bg-sunken);
 }
 
@@ -117,9 +118,8 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: var(--shin-gap-1);
-  margin-bottom: var(--shin-gap-2);
   padding: var(--shin-gap-2) var(--shin-card-pad);
-  border-bottom: 1px solid var(--shin-border);
+  border-bottom: var(--shin-line) solid var(--shin-border);
   background: var(--shin-bg);
 }
 
@@ -148,7 +148,7 @@ html, body {
   align-items: center;
   gap: var(--shin-gap-2);
   padding: var(--shin-gap-2) var(--shin-scrollbar-size);
-  border-top: 1px solid var(--shin-border);
+  border-top: var(--shin-line) solid var(--shin-border);
   background: var(--shin-bg);
 }
 
@@ -157,7 +157,7 @@ html, body {
 .shin-footer-bar > .shin-button { flex: 0 0 auto; }
 
 /* Dải chữ tiến trình: ngay dưới thanh tiến trình, một thẻ do `client/ui/statusStrip` vẽ. */
-.shin-strip { flex: 0 0 auto; padding: var(--shin-gap-1) var(--shin-gap-2); border-bottom: 1px solid var(--shin-border); background: var(--shin-bg); }
+.shin-strip { flex: 0 0 auto; padding: var(--shin-gap-1) var(--shin-gap-2); border-bottom: var(--shin-line) solid var(--shin-border); background: var(--shin-bg); }
 /* Dòng báo ở đáy: một hàng chữ nhỏ, thẻ rút gọn còn chữ và nút nằm ngang; z-index cao hơn lớp phủ bận (100) để không bị tối đi. */
 .shin-notice-line { flex: 0 0 auto; position: relative; z-index: 101; background: var(--shin-bg); }
 .shin-notice-line[hidden], .shin-strip[hidden] { display: none; }

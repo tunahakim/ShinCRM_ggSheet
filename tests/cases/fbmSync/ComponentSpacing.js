@@ -38,7 +38,7 @@ function chay(so) {
     []);
   check(so, 'shared layout contracts',
     [frame.indexOf('#sidebar-root {') >= 0 && frame.indexOf('background: var(--shin-bg-sunken);') > frame.indexOf('#sidebar-root {'),
-      frame.indexOf('#sidebar-info {') >= 0 && frame.indexOf('margin-bottom: var(--shin-gap-2);') > frame.indexOf('#sidebar-info {'),
+      frame.indexOf('row-gap: var(--shin-gap-2);') > frame.indexOf('#sidebar-root {'),
       styles.indexOf('.is-idle') === -1],
     [true, true, true]);
 }

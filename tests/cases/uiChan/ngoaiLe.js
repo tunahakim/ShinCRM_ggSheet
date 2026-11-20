@@ -7,18 +7,9 @@
 module.exports = {
   'css-tep': {},
   'style-rai': {},
-  'px': {
-    'css style/components.html': 63,
-    'css style/frame.html': 6,
-    'js ui/renderEngine.html': 1
-  },
-  'margin': {
-    'style/components.html': 1,
-    'style/frame.html': 2,
-  },
-  'lop-ten-man': {
-    'css style/components.html': 1
-  },
+  'px': {},
+  'margin': {},
+  'lop-ten-man': {},
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
     'classList ui/combo.html': 3,
