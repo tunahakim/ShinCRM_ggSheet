@@ -2,16 +2,20 @@
 /* Primitive schema dùng chung cho các màn trạng thái; không có thao tác DOM hay ghép HTML. */
 var STATUS_SCHEMA = {};
 
+/** Tông của `Text` theo vai chữ của màn trạng thái; `title` là `Title`. Vai lạ ném lỗi để không có chữ vẽ sai âm thầm. */
+var STATUS_TEXT_TONES = { copy: 'normal', info: 'muted', strong: 'strong' };
+
 function statusSchemaText(text, variant) {
-  var className = uiResolveStatusTextClass(variant);
-  if (!className) { throw new Error('Vai trò text status không hợp lệ: "' + variant + '".'); }
-  return Text({ className: className, text: text === null || text === undefined ? '' : String(text) });
+  var value = text === null || text === undefined ? '' : String(text);
+  if (variant === 'title') { return Title({ text: value }); }
+  var tone = STATUS_TEXT_TONES[variant || 'copy'];
+  if (!tone) { throw new Error('Vai trò text status không hợp lệ: "' + variant + '".'); }
+  return Text({ tone: tone, text: value });
 }
 
+/** Khối có viền: `Card` với tông `normal`, `warning` hoặc `error`. */
 function statusSchemaBox(elements, variant) {
-  var className = uiResolveStatusBoxClass(variant);
-  if (!className) { throw new Error('Vai trò box status không hợp lệ: "' + variant + '".'); }
-  return Box({ className: className, elements: elements || [] });
+  return Card({ tone: variant || 'normal', elements: elements || [] });
 }
 
 /** `id` gắn vào khối gốc của thân để bên ngoài hỏi được màn này còn đang hiện hay đã bị màn khác vẽ đè. */
@@ -22,31 +26,20 @@ function statusSchemaRoot(infoText, elements, id) {
     infoSlot: 'statusInfo',
     infoText: infoText || '',
     header: [],
-    body: [RowGroup({ id: id || null, className: uiResolveStatusClass('root'), elements: elements || [] })],
+    body: [Page({ id: id || null, elements: elements || [] })],
     footer: []
   };
 }
 
 function statusSchemaKeyValues(pairs) {
-  return Box({ className: uiResolveStatusClass('kv'), elements: (pairs || []).reduce(function (nodes, pair) {
-    nodes.push(Text({ className: uiResolveStatusTextClass('kvLabel'), text: pair[0] }));
-    nodes.push(Text({ className: uiResolveStatusTextClass('kvValue'), text: pair[1] }));
-    return nodes;
-  }, []) });
+  return KeyValue({ items: (pairs || []).map(function (pair) { return { label: pair[0], value: pair[1] }; }) });
 }
 
 function statusSchemaTable(sheets) {
-  var rows = [Box({ className: uiClassJoin(uiResolveStatusClass('tableRow'), uiResolveStatusClass('tableHead')), elements: [
-    Text({ text: 'Sheet' }), statusSchemaText('Hàng', 'tableNum'),
-    statusSchemaText('Cột', 'tableNum'), statusSchemaText('Số ô', 'tableNum')
-  ] })];
-  (sheets || []).forEach(function (sheet) {
-    rows.push(Box({ className: uiResolveStatusClass('tableRow'), elements: [
-      Text({ text: sheet.name }), statusSchemaText(sheet.rows, 'tableNum'),
-      statusSchemaText(sheet.columns, 'tableNum'), statusSchemaText(sheet.cells, 'tableNum')
-    ] }));
+  return Table({
+    columns: [{ label: 'Sheet' }, { label: 'Hàng', number: true }, { label: 'Cột', number: true }, { label: 'Số ô', number: true }],
+    rows: (sheets || []).map(function (sheet) { return [sheet.name, sheet.rows, sheet.columns, sheet.cells]; })
   });
-  return Box({ className: uiResolveStatusClass('table'), elements: rows });
 }
 
 SLOTS.statusInfo = function (ctx) {

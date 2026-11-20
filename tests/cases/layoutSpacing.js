@@ -25,14 +25,11 @@ function chay(so) {
   const button = rule(components, '.shin-button {');
   const icon = rule(components, '.shin-icon {');
   const statusSchema = docTep('client/schema/status/common.html');
-  const statusStyle = docTep('client/style/status.html');
 
   check(so, 'spacing token có đúng một nguồn khai báo',
     (tokens.match(/^\s*--shin-gap-[1-5]\s*:/gm) || []).length, 5);
-  check(so, 'Status root dÃ¹ng RowGroup, cÃ²n table giá»¯ Grid Ä‘á»ƒ tháº³ng cÃ¡c cá»™t',
-    [statusSchema.indexOf('body: [RowGroup({') >= 0,
-      statusStyle.indexOf('.shin-status { display: flex;') === -1,
-      statusStyle.indexOf('.shin-status-table-row { display: grid;') >= 0],
+  check(so, 'màn trạng thái dựng bằng Page, KeyValue và Table dùng chung, không còn tệp style riêng',
+    [statusSchema.indexOf('body: [Page({') >= 0, statusSchema.indexOf('KeyValue({') >= 0, statusSchema.indexOf('Table({') >= 0],
     [true, true, true]);
   check(so, 'ActionStack không còn fallback margin có thể cộng với gap',
     [components.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1],
@@ -51,7 +48,7 @@ function chay(so) {
     [components.indexOf('.shin-loading {') >= 0 && components.indexOf('justify-content: center;') >= 0,
       components.indexOf('.shin-text.is-empty { padding: var(--shin-space-block) 0;') >= 0 && components.indexOf('text-align: center; overflow-wrap: anywhere; }') >= 0,
       components.indexOf('.shin-notice {') >= 0 && components.indexOf('margin: 0;') >= 0,
-      docTep('client/style/status.html').indexOf('.shin-status-table-num {') >= 0 && docTep('client/style/status.html').indexOf('text-align: right;') >= 0],
+      components.indexOf('.shin-table-cell.is-number') >= 0],
     [true, true, true, true]);
   check(so, 'Button và Icon không sở hữu margin bên ngoài',
     [button.indexOf('margin') === -1, icon.indexOf('margin') === -1],

@@ -7,27 +7,6 @@
 var UI_PRESENTATION_CLASSES = {
   component: {
     shellSolo: 'shin-shell-solo'
-  },
-  status: {
-    text: {
-      copy: 'shin-status-copy',
-      title: 'shin-status-title',
-      strong: 'shin-status-strong',
-      info: 'shin-status-info',
-      tableNum: 'shin-status-table-num',
-      kvLabel: 'shin-status-kv-label',
-      kvValue: 'shin-status-kv-value'
-    },
-    box: {
-      normal: 'shin-status-box',
-      warning: 'shin-status-box shin-status-warn',
-      error: 'shin-status-box shin-status-error'
-    },
-    root: 'shin-status',
-    table: 'shin-status-table',
-    tableRow: 'shin-status-table-row',
-    tableHead: 'shin-status-table-head',
-    kv: 'shin-status-kv'
   }
 };
 
@@ -39,18 +18,6 @@ function uiClassJoin() {
 
 function uiResolveComponentClass(name) {
   return UI_PRESENTATION_CLASSES.component[name] || '';
-}
-
-function uiResolveStatusTextClass(variant) {
-  return UI_PRESENTATION_CLASSES.status.text[variant || 'copy'] || '';
-}
-
-function uiResolveStatusBoxClass(variant) {
-  return UI_PRESENTATION_CLASSES.status.box[variant || 'normal'] || '';
-}
-
-function uiResolveStatusClass(name) {
-  return UI_PRESENTATION_CLASSES.status[name] || '';
 }
 
 </script>

@@ -15,13 +15,11 @@ function statusSchemaNoticeBlock(block) {
   if (block.table) { elements.push(statusSchemaTable(block.table)); }
   if (block.hint) { elements.push(statusSchemaText(block.hint)); }
   var buttons = block.buttons || (block.button ? [block.button] : []);
-  if (buttons.length) { elements.push(Row({ elements: buttons.map(statusSchemaNoticeButton) })); }
+  if (buttons.length) { elements.push(ActionBar({ actions: buttons.map(statusSchemaNoticeButton) })); }
   return statusSchemaBox(elements, block.variant || 'error');
 }
 
 function statusSchemaNoticeButton(button) {
-  var data = button.value ? {} : undefined;
-  if (button.value) { data.value = button.value; }
-  return Button({ label: button.label, action: button.action, data: data });
+  return Button({ label: button.label, action: button.action, data: button.value ? { value: button.value } : undefined });
 }
 </script>

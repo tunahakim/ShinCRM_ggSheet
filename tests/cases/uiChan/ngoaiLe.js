@@ -5,14 +5,11 @@
  */
 
 module.exports = {
-  'css-tep': {
-    'style/status.html': 1
-  },
+  'css-tep': {},
   'style-rai': {},
   'px': {
     'css style/components.html': 63,
     'css style/frame.html': 6,
-    'css style/status.html': 2,
     'js ui/renderEngine.html': 1
   },
   'margin': {
@@ -20,9 +17,7 @@ module.exports = {
     'style/frame.html': 2,
   },
   'lop-ten-man': {
-    'css style/components.html': 1,
-    'css style/status.html': 16,
-    'js ui/uiClassMap.html': 17
+    'css style/components.html': 1
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -34,21 +29,17 @@ module.exports = {
     'style ui/popupList.html': 6
   },
   'gia-tri-o': {
-    'schema/status/notices.html': 1,
     'ui/combo.html': 1,
     'ui/inputs.html': 1
   },
   'class-name': {
-    'schema/status/common.html': 26,
     'ui/collapse.html': 2,
     'ui/menu.html': 1
   },
   'layout-rieng': {
   },
   'han-gio-thong-bao': {},
-  'ten-bo': {
-    'schema/status/common.html': 5,
-  },
+  'ten-bo': {},
   'row-group-con-la-row': {},
   'row-trong-row': {},
   'row-trong-khung-chua': {},
