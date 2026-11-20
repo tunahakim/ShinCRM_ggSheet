@@ -1,11 +1,9 @@
 <script>
 /* Thẻ Trạng thái phiên: mỗi ý một dòng. `info` là thông tin lượt, `results` là bộ đếm `counts` của GAS theo thứ tự hiện. */
 var FBM_SYNC_STATUS_SCHEMA = {
-  regions: { progressLabel: 'fbm-sync-progress-label', progressTrack: 'fbm-sync-progress-track', progressFill: 'fbm-sync-progress-fill', liveStatus: 'fbm-sync-live-status-region' },
   title: 'Trạng thái phiên',
   phaseFallback: 'Sẵn sàng',
   resultsTitle: 'Kết quả lượt',
-  labelSeparator: ': ',
   info: { direction: 'Chiều chạy', pack: 'Mức quét', session: 'Phiên FBM', current: 'Đang xử lý' },
   directionFallback: 'Chưa xác định',
   session: { customer: 'khách hàng ', activity: 'giao dịch ', confirmed: 'đã xác nhận', absent: 'chưa có', separator: ', ' },

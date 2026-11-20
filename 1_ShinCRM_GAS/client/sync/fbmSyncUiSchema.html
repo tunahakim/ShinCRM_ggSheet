@@ -83,15 +83,6 @@ var FBM_SYNC_SETTINGS_UI = {
   }
 };
 
-var FBM_SYNC_STATUS_UI = {
-  classes: uiSyncClasses('status'),
-  layout: {
-    progress: function (slots) { return RowGroup({ className: FBM_SYNC_STATUS_UI.classes.progress, elements: [Text({ id: FBM_SYNC_STATUS_SCHEMA.regions.progressLabel, className: FBM_SYNC_STATUS_UI.classes.progressLabel, text: slots.label }), Box({ id: FBM_SYNC_STATUS_SCHEMA.regions.progressTrack, className: uiClassJoin(FBM_SYNC_STATUS_UI.classes.track, slots.trackClass), ariaValueNow: slots.ariaValueNow, elements: [Box({ id: FBM_SYNC_STATUS_SCHEMA.regions.progressFill, className: uiClassJoin(FBM_SYNC_STATUS_UI.classes.fill, slots.fillClass), spatialConfig: { width: slots.width }, elements: [] })] })] }); },
-    card: function (elements) { return Card({ title: FBM_SYNC_STATUS_SCHEMA.title, elements: elements }); }
-  }
-};
-
-var FBM_SYNC_ISSUES_UI = { classes: uiSyncClasses('issues'), card: function (title, elements) { return Card({ title: title, elements: elements }); } };
 var FBM_SYNC_AUDIT_UI = { classes: uiSyncClasses('audit'), card: function (title, elements) { return Card({ title: title, elements: elements }); } };
 var FBM_SYNC_CONFLICT_UI = { classes: uiSyncClasses('conflict'), card: function (elements) { return Card({ title: FBM_SYNC_CONFLICT_SCHEMA.title, elements: elements }); } };
 </script>

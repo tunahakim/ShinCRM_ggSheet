@@ -13,7 +13,7 @@ async function chay(so) {
   const resultTabsNode = content.querySelector('.shin-sync-tab-row');
   hop.fbmSyncPaint(Object.assign(statusNghi(), { runId: 'run-ket-qua', counts: { completed: 9, succeeded: 8 }, metadata: { traceTail: Array.from({ length: 21 }, (_, index) => ({ stage: String(index) })) } }));
   check(so, 'snapshot GAS vá Kết quả tại chỗ, giữ nguyên hàng tab',
-    [content.querySelector('.shin-sync-tab-row') === resultTabsNode, content.textContent.indexOf('Đọc từ FBM: 9') >= 0],
+    [content.querySelector('.shin-sync-tab-row') === resultTabsNode, /Đọc từ FBM\s*9/.test(content.textContent)],
     [true, true]);
   const resultTabs = ['summary', 'conflict', 'errors', 'log', 'audit'];
   const resultTabDescriptions = { summary: 'Tóm tắt kết quả phiên', conflict: 'Các thay đổi chờ xử lý', errors: 'Bản ghi cần xem lại', log: 'Nhật ký hoạt động', audit: 'Kết quả kiểm tra dữ liệu thử nghiệm' };

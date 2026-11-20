@@ -55,10 +55,10 @@ function testPipelineVaTienDo(so) {
     ve(hop, content, hop.fbmSyncScreenRun, statusGas({ phase: 'error', message: 'Máy chủ không phản hồi hàm fbmStartSync sau 30000 ms.' })).textContent.indexOf('không phản hồi hàm fbmStartSync') >= 0, true);
 
   const roi = statusGas({ phase: 'idle' });
-  const khoiTienDo = hop.fbmSyncProgressBlocks(roi, {}).elements[1];
-  check(so, 'tiến độ rảnh rỗng hoàn toàn: không tô fill giả, track ẩn nhưng giữ node',
-    [hop.fbmSyncProgressData(roi).active, khoiTienDo.elements[0].spatialConfig.width, khoiTienDo.elements[0].className, khoiTienDo.className],
-    [false, '0%', 'shin-loading-fill', 'shin-loading-track is-idle']);
+  const thanh = (status) => hop.fbmSyncProgressBlocks(status, {})[1].value;
+  check(so, 'thanh tiến độ: rảnh thì rỗng 0%, đang chạy chưa có tổng thì chạy vô định (không giá trị), có tổng thì theo phần trăm',
+    [hop.fbmSyncProgressData(roi).active, thanh(roi), thanh(statusGas(stateDangChay())), thanh(statusGas(stateDangChay({ progress: { total: 10, done: 2 } })))],
+    [false, 0, null, 20]);
   check(so, 'lượt chưa có tổng: thanh không xác định, nhãn đang xử lý',
     [hop.fbmSyncProgressData(statusGas(stateDangChay())).determinate, hop.fbmSyncProgressData(statusGas(stateDangChay())).label],
     [false, 'Tiến trình: đang xử lý…']);
@@ -138,18 +138,19 @@ function testBangPhamViVaNut(so) {
 
 function testDongTrangThai(so) {
   const { hop } = taoBoGoc();
+  const dong = (muc) => muc.label + ': ' + muc.value;
   const dem = { completed: 1445, succeeded: 3, pushed: 1, missingCustomer: 0, missingActivity: 2 };
   check(so, 'Thẻ Trạng thái phiên tách kết quả lượt thành từng dòng, số có dấu chấm nghìn, có số không thấy bên FBM; dòng đẩy chỉ ở chiều có đẩy; chưa có lượt thì không có dòng', [
-    hop.fbmSyncStatusResultLines(statusGas({ phase: 'done', runId: 'r1', mode: 'write' }), dem),
-    hop.fbmSyncStatusResultLines(statusGas({ phase: 'done', runId: 'r1', mode: 'read' }), { completed: 5 }).map((dong) => dong.split(':')[0]),
-    hop.fbmSyncStatusResultLines(statusGas({ phase: 'idle', runId: '' }), { completed: 5 })
+    hop.fbmSyncStatusResultItems(statusGas({ phase: 'done', runId: 'r1', mode: 'write' }), dem).map(dong),
+    hop.fbmSyncStatusResultItems(statusGas({ phase: 'done', runId: 'r1', mode: 'read' }), { completed: 5 }).map((muc) => muc.label),
+    hop.fbmSyncStatusResultItems(statusGas({ phase: 'idle', runId: '' }), { completed: 5 })
   ], [
     ['Đọc từ FBM: 1.445', 'Ghi vào Sheet: 3', 'Đẩy lên FBM: 1', 'Không thấy bên FBM: 0 khách, 2 giao dịch', 'Đã chuyển cho người khác: 0 khách, 0 giao dịch', 'Xung đột: 0', 'Lỗi: 0', 'Bỏ qua: 0'],
     ['Đọc từ FBM', 'Ghi vào Sheet', 'Không thấy bên FBM', 'Đã chuyển cho người khác', 'Xung đột', 'Lỗi', 'Bỏ qua'],
     []
   ]);
-  const xong = hop.fbmSyncStatusInfoLines(statusGas({ phase: 'done', mode: 'write', scanPack: 'quick' }));
-  const dang = hop.fbmSyncStatusInfoLines(statusGas(stateDangChay({ phase: 'pull_activity', entity: 'activity', current: 'CUS-000001' })));
+  const xong = hop.fbmSyncStatusInfoItems(statusGas({ phase: 'done', mode: 'write', scanPack: 'quick' })).map(dong);
+  const dang = hop.fbmSyncStatusInfoItems(statusGas(stateDangChay({ phase: 'pull_activity', entity: 'activity', current: 'CUS-000001' }))).map(dong);
   check(so, 'Thẻ Trạng thái phiên hiện chiều chạy và mức quét theo GAS; dòng Đang xử lý chỉ có khi lượt còn chạy',
     [xong.slice(0, 2), xong.some((dong) => dong.indexOf('Đang xử lý') === 0), dang[0], dang.filter((dong) => dong.indexOf('Đang xử lý') === 0)],
     [['Chiều chạy: Hai chiều', 'Mức quét: Quét nhanh'], false, 'Chiều chạy: FBM → ShinCRM', ['Đang xử lý: Giao dịch CUS-000001']]);
