@@ -15,7 +15,7 @@ async function chay(so) {
   hop.unsavedChangesApplyFields = () => {};
   hop.unsavedChangesRegisterSurface('form', () => ({ read: () => ({ editing: true, dirty: true, fieldIds: [] }), canRun: () => false }));
   const giu = (action) => hop.unsavedChangesGuardTransition({ action }, () => null);
-  check(so, 'đang sửa dở: xem và tắt thông báo, trả lời hộp không bị giữ lại', ['openNotices', 'noticeDismiss', 'dialogChoose'].map(giu), [false, false, false]);
+  check(so, 'đang sửa dở: xem và tắt thông báo, trả lời hộp, gập mở nhóm của form không bị giữ lại', ['openNotices', 'noticeDismiss', 'dialogChoose', 'toggleFormGroup'].map(giu), [false, false, false, false]);
   check(so, 'đang sửa dở: hành động khác (chọn khách, đổi màn) vẫn bị giữ lại', ['setCurrentCustomer', 'reloadAll'].map(giu), [true, true]);
 }
 

@@ -23,6 +23,7 @@ function dungKhungForm() {
   hop.DISPATCH_ROOT_ID = 'sidebar-root';
   hop.dispatchAfter = () => null;
   hop.errorReport = (err) => { throw err; };
+  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
   hop.formCollectInstall();
   hop.storeReset();
   hop.prefsReset();

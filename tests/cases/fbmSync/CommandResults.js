@@ -8,7 +8,7 @@ const { datCongTac } = require('../../lib/fbm/cai-dat-thu');
 const { datState } = require('../../lib/fbm/dat-state');
 
 /** Hộp cát đủ tệp cho mọi lệnh (lưu cài đặt chung đổi mã ra khách qua cổng mã, `trace_read` đọc sổ bước). */
-const HOP = { extraFiles: ['server/gate/IdGate.js', 'fbm_sync/diagnostic/Trace.js'], LOG_WARN: 'warn' };
+const HOP = { extraFiles: ['server/gate/IdGate.js', 'fbm_sync/diagnostic/Trace.js', 'fbm_sync/read/RecordSyncInfo.js'], LOG_WARN: 'warn' };
 
 /** Mở lượt nhận dạng rồi để máy A nhận phong bì, cho các lệnh cần lượt đang chờ response. */
 function luotDangCho(FbmSync) {
@@ -60,6 +60,7 @@ const CA = [
   { lenh: 'relay_config', ten: 'relay_config', chuan: (F) => { F.relayUrlStored = () => 'https://script.test/exec'; } },
   { lenh: 'relay_rotate_key', ten: 'relay_rotate_key', chuan: (F) => { F.relayUrlStored = () => 'https://script.test/exec'; } },
   { lenh: 'relay_switch_log', ten: 'relay_switch_log', payload: { decision: 'keep', fromSpreadsheetId: 'sheet-cu' } },
+  { lenh: 'record_sync_info', ten: 'record_sync_info bản ghi không còn trên Sheet', payload: { entity: 'customer', id: 'CUS-1' }, chuan: (F) => { F.recordSyncInfoRead = () => ({ ok: true, found: false, labels: {}, values: {} }); } },
   { lenh: 'status', ten: 'status' },
   { lenh: 'trace_read', ten: 'trace_read' }
 ];
@@ -72,7 +73,7 @@ const CO_MONG_DOI = {
   assign_background_machine: 'lock', release_background_machine: 'lock', cancel: '', stop_background: '',
   open_conflict: 'lock slice drives', confirm_conflict: 'lock', save_settings: 'lock', reset_settings: 'lock', set_master: '',
   save_credential: 'lock', reset_state: 'lock', retry_push_failures: 'lock', client_error: 'lock reply',
-  relay_config: 'lock noview', relay_rotate_key: 'lock noview', relay_switch_log: 'noview', status: 'noview', trace_read: 'noview'
+  relay_config: 'lock noview', relay_rotate_key: 'lock noview', relay_switch_log: 'noview', record_sync_info: 'noview', status: 'noview', trace_read: 'noview'
 };
 const coCua = (spec) => ['lock', 'slice', 'reply', 'relay', 'drives'].filter((co) => spec[co] === true).concat(spec.view === false ? ['noview'] : []).join(' ');
 
@@ -115,6 +116,20 @@ async function chay(so) {
   check(so, 'không lệnh nào ném lỗi khi chạy qua cửa lệnh', nem, []);
   check(so, 'phần ruột mỗi lệnh chạy trong khóa điều phối và trong lát đúng như cờ lock, slice khai trong bảng lệnh', sai, []);
   check(so, 'không lệnh nào để lọt bí mật phiên FBM ra ngoài phong bì request', lo, []);
+
+  // Đường đọc cột đồng bộ cho form Sửa: nhãn lấy từ SYNC_SCHEMA, giá trị luôn là chuỗi, thiếu thực thể/mã thì ném chứ không trả rỗng im lặng.
+  const { hop: hopSync } = workflowGas(HOP);
+  hopSync.SYNC_SCHEMA = { customer: { fbmCustomerCode: { label: 'Mã khách FBM' }, fbmHash: { label: 'Dấu vân FBM' }, syncedAt: { label: 'Đồng bộ lúc' } }, activity: { fbmId: { label: 'FBM ID' } } };
+  hopSync.FbmSync.readLocalById = (entity, id) => id === 'CUS-1' ? { id, fbmCustomerCode: 'ALT001', fbmId: 'F1', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } : null;
+  const doc = hopSync.FbmSync.recordSyncInfoRead({ entity: 'customer', id: 'CUS-1' });
+  check(so, 'đọc cột đồng bộ một khách: có nhãn từ SYNC_SCHEMA, thiếu cột thì chuỗi rỗng',
+    [doc.found, doc.labels.fbmCustomerCode, doc.values.fbmCustomerCode, doc.values.fbmHash, doc.values.syncedAt], [true, 'Mã khách FBM', 'ALT001', '', '2026-11-01 10:00']);
+  check(so, 'bản ghi không còn trên Sheet thì found=false chứ không ném',
+    hopSync.FbmSync.recordSyncInfoRead({ entity: 'activity', id: 'ACT-9' }).found, false);
+  let loiThuc = '', loiMa = '';
+  try { hopSync.FbmSync.recordSyncInfoRead({ entity: 'category', id: 'x' }); } catch (e) { loiThuc = e.message; }
+  try { hopSync.FbmSync.recordSyncInfoRead({ entity: 'customer', id: ' ' }); } catch (e) { loiMa = e.message; }
+  check(so, 'thực thể ngoài SYNC_SCHEMA hoặc mã rỗng thì ném lỗi rõ', [/entity/.test(loiThuc), /id/.test(loiMa)], [true, true]);
 }
 
 module.exports = { chay };

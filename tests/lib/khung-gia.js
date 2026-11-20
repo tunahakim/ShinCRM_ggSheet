@@ -17,6 +17,8 @@ function khungGia(hop) {
   document._els = new Proxy({}, { get: (t, id) => document.getElementById(id) });
   Object.keys(TOAN_CUC_DOM).forEach((key) => { hop[key] = TOAN_CUC_DOM[key]; });
   hop.document = document;
+  // Cửa gọi GAS của form khi mở sửa (đọc cột đồng bộ): mặc định trả "không có dòng"; ca nào cần câu trả lời khác thì gán lại.
+  if (typeof hop.fbmSyncCommand !== 'function') { hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } }); }
   return document;
 }
 

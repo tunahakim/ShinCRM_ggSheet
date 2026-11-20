@@ -132,6 +132,18 @@ function chay(so) {
   check(so, 'hai lượt hỏng không gửi gì lên máy chủ và không đổi nấc — RAM với `UserProperties` không lệch nhau vì một cú bấm sai',
     [hop._daGui.length, hop.Prefs.activityView], [3, 'all']);
 
+  section('actions — nhóm thu gọn của form: đổi RAM, vẽ lại form, gửi sau');
+
+  hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
+  const soGui = hop._daGui.length;
+  hop.ACTIONS.toggleFormGroup({ pick: 'formSyncOpen' });
+  check(so, 'bấm tiêu đề nhóm: núm đổi trong RAM, form vẽ lại với phần ruột nhóm, rồi gửi một lượt lên máy chủ',
+    [hop.Prefs.formSyncOpen, hop.document._els['sidebar-body'].innerHTML.indexOf('data-field="customer.fbmSyncPermission"') > 0, hop._daGui.slice(soGui)],
+    [true, true, ['userPrefsWrite(["formSyncOpen",true])']]);
+  checkThrows(so, 'tên núm ngoài danh sách nhóm của form thì bị chặn, không lật nhầm núm khác',
+    () => hop.ACTIONS.toggleFormGroup({ pick: 'followSelection' }), 'không phải núm nhóm của form');
+  hop.screenFormClose();
+
   section('actions — bốn cửa mở form');
 
   const hop2 = dungCanh();

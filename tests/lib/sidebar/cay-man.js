@@ -29,14 +29,29 @@ function noSlot(hop, schema, nodes, ctx) {
   return ten.reduce((ra, t) => duyet(hop.SLOTS[t](ctx), ra), []);
 }
 
+/** Ngữ cảnh dựng form cho kịch bản cây: cả hai nhóm thu gọn mở và thông tin đồng bộ đủ trường, để mọi ô của bản khai đều sinh node. */
+const SYNC_MAU = {
+  labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' },
+  values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
+};
+const laForm = (decl) => Array.isArray(decl.body) && decl.body.length > 0 && decl.body.every((cum) => Array.isArray(cum.rows));
+
+function cayForm(hop, decl, ten) {
+  gieoKho(hop, '');
+  const khach = hop.Store.getCustomer('CUS-000001');
+  const records = { customer: khach, activity: { id: 'ACT-000001', customerId: 'CUS-000001', recordStatus: 'active' } };
+  const ctx = { entity: decl.entity, records, carried: null, errors: null, sync: SYNC_MAU, prefs: { formSystemOpen: true, formSyncOpen: true } };
+  return hop.screenFormTree(decl, ctx, ten);
+}
+
 function cayLoi() {
   const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/prefs.html', 'client/util/valueText.html',
-    'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/slots.html',
+    'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/screen/formScreen.html', 'client/ui/slots.html',
     'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
     'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html']);
   const ra = [];
   Object.keys(hop.UI_SCHEMA).forEach((ten) => {
-    const man = hop.screenBuild(hop.UI_SCHEMA[ten], ten);
+    const man = laForm(hop.UI_SCHEMA[ten]) ? cayForm(hop, hop.UI_SCHEMA[ten], ten) : hop.screenBuild(hop.UI_SCHEMA[ten], ten);
     const nodes = duyet([].concat(man.header || [], man.body || [], man.footer || []), []);
     ra.push({ khoa: 'loi:' + ten, entity: hop.UI_SCHEMA[ten].entity, nodes: nodes });
     if (!nodes.some((n) => typeof n.elements === 'string') && !hop.UI_SCHEMA[ten].infoBar) { return; }

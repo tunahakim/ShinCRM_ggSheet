@@ -140,22 +140,19 @@ function chay(so) {
   check(so, 'card không tiêu đề và không hành động thì không sinh hàng tiêu đề rỗng',
     hop.renderNode(hop.Card({ elements: [hop.Text('x')] }), null).indexOf('shin-card-head') === -1, true);
 
-  section('renderEngine — trường và bảy control');
+  section('renderEngine — trường kiểu cũ (chỉ còn control readText của màn xem)');
 
   const ctx = {
     entity: 'customer',
-    records: {
-      customer: { id: 'KH-0007', companyName: 'Cty "Xanh" & Co', bidClosingDate: '2026-09-20', note: 'dòng 1\ndòng 2', province: 'Hà Nội', recordStatus: 'active' },
-      activity: { contractValue: 1500000, dueAt: '2026-09-06 14:30', priority: 'Cao' }
-    }
+    records: { customer: { id: 'KH-0007', companyName: 'Cty "Xanh" & Co', note: 'dòng 1\ndòng 2', recordStatus: 'active' } }
   };
   const o = (spec) => hop.renderNode(hop.Field(spec), ctx);
 
-  // Một phép so nguyên chuỗi, vì bốn luật cùng nằm trong nó: đường dẫn đầy đủ ở `data-field`, nhãn lấy từ bảng khai, `for` khớp `id`, dấu * cho trường bắt buộc, và tên công ty có dấu ngoặc kép không phá được thuộc tính.
-  check(so, 'trường khai cụt lấy entity của màn, và `data-field` mang đủ đường dẫn',
+  // Một phép so nguyên chuỗi, vì ba luật cùng nằm trong nó: đường dẫn đầy đủ ở `data-field`, nhãn lấy từ bảng khai, `for` khớp `id`, và tên công ty có dấu ngoặc kép không phá được thuộc tính.
+  check(so, 'trường khai cụt lấy entity của màn, `data-field` mang đủ đường dẫn, nhãn thoát ký tự',
     o({ field: 'companyName' }),
     '<div class="' + L('Field') + '"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
-    + '<input type="text" class="shin-input" id="shin-f-customer-companyName" data-field="customer.companyName" value="Cty &quot;Xanh&quot; &amp; Co" autocomplete="new-password" spellcheck="false"></div>');
+    + '<div class="shin-readtext" id="shin-f-customer-companyName" data-field="customer.companyName" data-readonly="1">Cty &quot;Xanh&quot; &amp; Co</div></div>');
 
   check(so, 'nhãn khai ở UI_SCHEMA thắng nhãn ở bảng khai trường',
     o({ field: 'companyName', label: 'Tên KH' }).indexOf('>Tên KH<span') > 0, true);
@@ -165,99 +162,21 @@ function chay(so) {
     () => hop.renderNode(hop.Field({ field: 'companyName' }), { records: {} }), 'không có `entity`');
   checkThrows(so, 'tên trường gõ sai thì chính Schema nổ kèm gợi ý', () => o({ field: 'taxNo' }), 'taxNumber');
 
-  check(so, 'trường của thực thể khác lấy đúng bản ghi của nó, và NUMBER bày theo nếp Việt Nam',
-    [o({ field: 'activity.contractValue' }).indexOf('data-field="activity.contractValue"') > 0,
-      o({ field: 'activity.contractValue' }).indexOf('value="1.500.000"') > 0,
-      o({ field: 'activity.contractValue' }).indexOf('inputmode="numeric"') > 0],
-    [true, true, true]);
-
-  check(so, 'DATE theo precision: ngày thì đi nguyên chuỗi, phút thì đổi dấu cách thành T cho trình duyệt',
-    [o({ field: 'bidClosingDate' }).indexOf('type="date"') > 0,
-      o({ field: 'bidClosingDate' }).indexOf('value="2026-09-20"') > 0,
-      o({ field: 'activity.dueAt' }).indexOf('type="datetime-local"') > 0,
-      o({ field: 'activity.dueAt' }).indexOf('value="2026-09-06T14:30"') > 0],
-    [true, true, true, true]);
-
-  const combo = o({ field: 'province' });
-  check(so, 'SELECT thành ô gõ-để-lọc, mang tên danh mục và một hộp danh sách đóng sẵn',
-    [combo.indexOf('data-source="@CAT_TINH_THANH"') > 0, combo.indexOf('role="combobox"') > 0,
-      combo.indexOf('<div class="shin-popup-list" hidden></div>') > 0],
-    [true, true, true]);
-
-  // Không có mũi tên thì chữ mờ trong ô là thứ **duy nhất** nói rằng ô này có danh sách, và nói luôn là có được gõ tay hay không.
-  check(so, 'hai ô gõ-để-lọc mang hai chữ mời khác nhau, đúng chữ bản cũ đặt',
-    [combo.indexOf('placeholder="--Chọn--"') > 0,
-      o({ field: 'parentCompanyName', control: 'customerPicker' }).indexOf('placeholder="--Chọn hoặc nhập--"') > 0,
-      o({ field: 'companyName' }).indexOf('placeholder') === -1],
-    [true, true, true]);
-
-  // Mũi tên sổ xuống ăn 24 pixel bề ngang của một sidebar rộng 300 — bỏ hẳn, và bù bằng phép tự bung lúc ô nhận con trỏ.
-  check(so, 'ô gõ-để-lọc không vẽ mũi tên, nhưng nút menu thì vẫn còn mũi tên của nó',
-    [combo.indexOf('shin-caret') === -1,
-      hop.renderNode(hop.Icon({ label: 'Đang xem', menu: [{ label: 'A', action: 'a' }] }), null).indexOf('shin-caret') > 0],
-    [true, true]);
-
-  // Bản cũ phải quét cả DOM sau mỗi lần vẽ để dập hộp gợi ý của Chrome; ở đây mọi ô đi qua một hàm nên đặt được ngay lúc dựng chuỗi.
-  check(so, 'mọi ô nhập đều tắt gợi ý của Chrome và tắt gạch chân chính tả',
-    ['text', 'textarea', 'number', 'date'].map((c) => {
-      const s = o({ field: c === 'number' ? 'activity.contractValue' : c === 'date' ? 'bidClosingDate' : 'companyName', control: c });
-      return s.indexOf('autocomplete="new-password"') > 0 && s.indexOf('spellcheck="false"') > 0;
-    }).concat([combo.indexOf('autocomplete="new-password"') > 0, combo.indexOf('spellcheck="false"') > 0]),
-    [true, true, true, true, true, true]);
-
-  check(so, 'customerPicker là ô gõ-để-lọc mang dấu riêng để phần bàn phím biết đường tra khách',
-    o({ field: 'parentCompanyName', control: 'customerPicker' }).indexOf('data-picker="customer"') > 0, true);
-
-  const ta = o({ field: 'note', control: 'textarea' });
-  check(so, 'textarea đặt nội dung trong ruột thẻ, không có thuộc tính value',
-    [ta.indexOf('>dòng 1\ndòng 2</textarea>') > 0, ta.indexOf('value=') === -1], [true, true]);
-
-  // Màu chip theo **danh mục**, nên thêm một mức ưu tiên mới vào sheet `Category` không phải sửa CSS.
-  check(so, 'badge lấy lớp màu theo danh mục, còn trường khai bằng options thì chip xám',
-    [o({ field: 'activity.priority', control: 'badge' }).indexOf('class="shin-badge shin-badge-uu-tien"') > 0,
-      o({ field: 'recordStatus', control: 'badge' }).indexOf('class="shin-badge"') > 0],
-    [true, true]);
-
-  checkThrows(so, 'tên control lạ bị chặn kèm danh sách tên đúng',
-    () => o({ field: 'companyName', control: 'toggle' }), 'Các control');
-
   // Card GHI CHÚ của màn xem thu gọn theo chiều cao thật của chữ, nên control này phải ra một khối cao theo nội dung chứ không ra ô nhập cao cố định.
-  const doc = o({ field: 'note', control: 'readText' });
+  const doc = o({ field: 'note' });
   check(so, 'readText ra div chữ, tự mang dấu chỉ-đọc dù bản khai không đặt cờ',
     [doc.indexOf('<div class="shin-readtext"') > 0, doc.indexOf('data-readonly="1"') > 0,
       doc.indexOf('>dòng 1\ndòng 2</div>') > 0, doc.indexOf('<input') === -1],
     [true, true, true, true]);
 
-  // Cả khối ghi chú là chỗ bấm, thay cho một cái bút chì 20 pixel ở góc. Hai nửa phải đi cùng nhau: mang được việc, và **thôi** mọc bút chì — mọc cả hai thì cùng một việc có hai cửa dán sát nhau.
-  const ghiChu = o({ field: 'note', control: 'readText', action: 'openNoteForm' });
-  check(so, 'readText khai action thì cả khối chữ mang data-action, và hàng nhãn không mọc thêm bút chì',
-    [ghiChu.indexOf('data-action="openNoteForm"') > 0, ghiChu.indexOf('title="Sửa"') > 0,
-      ghiChu.indexOf('shin-field-edit') === -1, doc.indexOf('data-action') === -1],
+  // Cả khối ghi chú là chỗ bấm, thay cho một cái bút chì 20 pixel ở góc.
+  const ghiChu = o({ field: 'note', action: 'openNoteForm' });
+  check(so, 'readText khai action thì cả khối chữ mang data-action, hàng nhãn không có nút riêng',
+    [ghiChu.indexOf('data-action="openNoteForm"') > 0, ghiChu.indexOf('title="Sửa"') > 0, ghiChu.indexOf('<button') === -1, doc.indexOf('data-action') === -1],
     [true, true, true, true]);
 
-  // Ô nhập tuyệt đối không được mang việc: bấm vào ô để gõ mà nó nhảy sang màn khác là một cái bẫy.
-  check(so, 'control loại ô nhập thì action vẫn nằm ở nút bút chì riêng, không lên chính ô',
-    [o({ field: 'note', control: 'textarea', action: 'openNoteForm' }).indexOf('<textarea rows="3" class="shin-input shin-textarea" id="shin-f-customer-note" data-field="customer.note" autocomplete') > 0,
-      o({ field: 'note', control: 'textarea', action: 'openNoteForm' }).indexOf('shin-field-edit') > 0],
-    [true, true]);
-
-  // Luật một chiều của tài liệu 03 Phần 7: UI siết thêm được, mở khóa thì không.
-  check(so, 'chỉ-đọc: bảng khai khóa thì khóa, UI siết thêm được, UI mở khóa thì không',
-    [o({ field: 'id' }).indexOf(' readonly>') > 0,
-      o({ field: 'id' }).indexOf('data-readonly="1"') > 0,
-      o({ field: 'companyName', readonly: true }).indexOf(' readonly>') > 0,
-      o({ field: 'id', readonly: false }).indexOf(' readonly>') > 0],
-    [true, true, true, true]);
-
-  check(so, 'trường khai action thì mọc nút bút chì cạnh nhãn, chứ không biến cả ô thành chỗ bấm',
-    [o({ field: 'companyName', action: 'openParentPicker' }).indexOf('<button type="button" class="shin-field-edit" title="Sửa" data-action="openParentPicker">') > 0,
-      o({ field: 'companyName', action: 'openParentPicker' }).indexOf('shin-field" data-action') === -1],
-    [true, true]);
-
-  check(so, 'không có bản ghi thì ô rỗng — đó là ca form thêm mới, không phải lỗi',
-    hop.renderNode(hop.Field({ field: 'companyName' }), { entity: 'customer', records: {} }),
-    '<div class="' + L('Field') + '"><div class="shin-field-head"><label class="shin-label" for="shin-f-customer-companyName">Tên công ty<span class="shin-label-req" aria-hidden="true"> *</span></label></div>'
-    + '<input type="text" class="shin-input" id="shin-f-customer-companyName" data-field="customer.companyName" autocomplete="new-password" spellcheck="false"></div>');
+  check(so, 'không có bản ghi thì khối chữ rỗng — không phải lỗi',
+    hop.renderNode(hop.Field({ field: 'companyName' }), { entity: 'customer', records: {} }).indexOf('data-readonly="1"></div>') > 0, true);
 
   section('renderEngine — gán vào khung, chống nháy, và vẽ lại một vùng');
 

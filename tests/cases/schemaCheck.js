@@ -116,7 +116,7 @@ function chay(so) {
 
   let hopUi = null;
   try {
-    hopUi = napTheoSidebar(['client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html',
+    hopUi = napTheoSidebar(['client/ui/icons.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/screen/formScreen.html',
       'client/util/valueText.html', 'client/ui/renderEngine.html', 'client/ui/slots.html',
       'client/schema/screens/formHeader.html', 'client/schema/screens/view.html', 'client/schema/screens/customerForm.html',
       'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
@@ -158,7 +158,7 @@ function chay(so) {
     '"openActivityFormm"');
 
   batLoiUi('bắt được hành động gắn trên một trường chỉ-đọc — ô ghi chú trên form giao dịch bấm vào là mở form ghi chú',
-    (u) => { u.activityForm.body[0].rows[6][0].action = 'openNoteFormm'; },
+    (u) => { u.activityForm.body[0].rows[4][0].action = 'openNoteFormm'; },
     'màn "activityForm" · customer.note trỏ tới hàm "openNoteFormm"');
 
   batLoiUi('bắt được mục menu trỏ tới hàm không có trong bảng, và gọi tên mục menu chứ không gọi tên nút mẹ',
@@ -194,7 +194,7 @@ function chay(so) {
     'trỏ tới trường "customer.companyNamee" không có trong DATA_SCHEMA');
 
   batLoiUi('bắt được thực thể không có trong DATA_SCHEMA',
-    (u) => { u.activityForm.body[0].rows[6] = [{ field: 'khachhang.note' }]; },
+    (u) => { u.activityForm.body[0].rows[4] = [{ field: 'khachhang.note' }]; },
     'trỏ tới thực thể "khachhang" không có trong DATA_SCHEMA');
 
   batLoiUi('đường dẫn trường sai cú pháp thì kể lại lỗi của engine chứ không làm sập cả lượt kiểm',

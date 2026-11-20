@@ -25,7 +25,7 @@ function chay(so) {
 
   let hop;
   try {
-    hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html', 'client/ui/renderEngine.html']);
+    hop = napTheoSidebar(['client/util/valueText.html', 'client/ram/prefs.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html', 'client/ui/renderEngine.html']);
   } catch (err) {
     return ghiLoiNap(so, 'nạp bảng đăng ký, component ghép và bộ vẽ', err);
   }
@@ -82,7 +82,7 @@ function chay(so) {
   const radio = hop.renderNode(hop.Check({ id: 'r', bind: 'm.k', kind: 'radio', group: 'g', value: 'a', pressed: true }), {});
   check(so, 'Check radio: thẻ input rỗng, đúng nhóm, đang chọn', [radio.indexOf('<input') === 0, radio.indexOf('</input>') < 0, radio.indexOf('name="g"') > 0, radio.indexOf(' checked') > 0], [true, true, true, true]);
   checkThrows(so, 'Check radio thiếu group thì nổ', () => hop.Check({ id: 'r', bind: 'm.k', kind: 'radio' }), 'cần `group`');
-  checkThrows(so, 'Input kiểu lạ thì nổ, không lặng lẽ thành ô chữ', () => hop.renderNode(hop.Input({ id: 'i', bind: 'a.b', inputType: 'date' }), {}), 'inputType');
+  checkThrows(so, 'Input kiểu lạ thì nổ, không lặng lẽ thành ô chữ', () => hop.renderNode(hop.Input({ id: 'i', bind: 'a.b', inputType: 'lạ' }), {}), 'inputType');
   checkThrows(so, 'ActionBar nhận con không phải nút hành động thì nổ', () => hop.ActionBar([hop.Badge({ text: 'x' })]), 'chỉ chứa nút hành động');
   const dongNhan = hop.renderNode(hop.ListItem({ title: 'A', badges: [hop.Badge({ text: 'Đã xóa', tone: 'error' })], actions: [nut()] }), {});
   check(so, 'ListItem: nhãn là ô riêng của dòng, ngoài ActionBar', [dongNhan.split('shin-l-x-end').length - 1, dongNhan.indexOf('shin-badge') < dongNhan.indexOf('data-action')], [1, true]);

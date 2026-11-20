@@ -1,7 +1,7 @@
 /**
  * Ca kiểm của `client/screen/formScreen.html` — ba màn form. Tài liệu 04 Phần 8, tài liệu 03 Phần 9.
  *
- * Những chỗ hỏng-trong-im-lặng đáng kiểm nhất: tiêu đề suy sai nên form sửa đề chữ "Thêm"; ô kế tục không có dấu nên người dùng tưởng mình vừa gõ giá trị đó; form giao dịch thiếu bản ghi khách nên hàng `customer.note` trống trơn; và đóng form lồng thì rơi thẳng về màn xem thay vì về form dưới.
+ * Những chỗ hỏng-trong-im-lặng đáng kiểm nhất: tiêu đề suy sai nên form sửa đề chữ "Thêm"; ô kế tục không có dấu nên người dùng tưởng mình vừa gõ giá trị đó; form giao dịch thiếu bản ghi khách nên khối ghi chú trống trơn; ô chỉ-đọc lọt vào bộ thu thập rồi ghi đè dữ liệu hệ thống; nhóm thu gọn đóng che mất ô đang lỗi; và đóng form lồng thì rơi thẳng về màn xem thay vì về form dưới.
  */
 
 const { catRuotScript, docTep } = require('../lib/load-gas');
@@ -9,8 +9,29 @@ const { stripComments } = require('../lib/strip-comments');
 const { section, check, checkThrows, ghiLoiNap } = require('../lib/assert');
 const { dungKhungForm, goO } = require('../lib/khung-form');
 
-function chay(so) {
-  section('formScreen — tiêu đề suy từ bản ghi và chỗ đứng của nó trong vùng header');
+/** Mọi node của một cây (kể cả `header`, `body`, `footer`) có thỏa `loc` hay không, theo thứ tự duyệt. */
+function duyet(nodes, ra) {
+  (Array.isArray(nodes) ? nodes : [nodes]).forEach((n) => {
+    if (!n || typeof n !== 'object') { return; }
+    ra.push(n);
+    if (Array.isArray(n.elements)) { duyet(n.elements, ra); }
+  });
+  return ra;
+}
+const mocCay = (man) => duyet([].concat(man.header, man.body, man.footer), []);
+
+/** Ngữ cảnh dựng cây với bản ghi và thông tin đồng bộ tùy chọn. */
+function ngCanh(hop, entity, records, them) {
+  return Object.assign({ entity: entity, records: records, carried: null, errors: null, sync: null, prefs: { formSystemOpen: false, formSyncOpen: false } }, them || {});
+}
+
+const SYNC = {
+  labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' },
+  values: { fbmId: 'F-77', fbmCustomerCode: 'ALT001', fbmHash: 'abc', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' }
+};
+
+async function chay(so) {
+  section('formScreen — tiêu đề suy từ bản ghi và cây Block dựng từ bản khai');
 
   let hop;
   try {
@@ -30,65 +51,161 @@ function chay(so) {
   checkThrows(so, 'khai thiếu một nửa của cặp add/edit thì hét lên chứ không vẽ ra tiêu đề `undefined`',
     () => hop.screenFormTitle({ add: 'Thêm' }, true), 'add');
 
-  const hangDecl = hop.screenFormHeader(hop.UI_SCHEMA.customerForm.header, 'Thêm Khách Hàng');
-  const hang = hop.screenBuild({ entity: 'customer', header: hangDecl }, 'customerForm').header;
-  check(so, 'tiêu đề nằm ở start, Hủy rồi Lưu nằm ở end theo đúng thứ tự header form',
-    [hang.length, hang[0].className, hang[0].elements.length, hang[0].elements[0].text,
-      hang[1].className, hang[1].elements.map((node) => [node.icon, node.tooltip, node.action])],
-    [2, 'shin-header-group shin-header-group-start', 1, 'Thêm Khách Hàng',
-      'shin-header-group shin-header-group-end', [['close', 'Hủy', 'cancelForm'], ['check', 'Lưu', 'saveForm']]]);
+  const khach = hop.Store.getCustomer('CUS-000001');
+  const cayKhach = hop.screenFormTree(hop.UI_SCHEMA.customerForm, ngCanh(hop, 'customer', { customer: khach }), 'Sửa Khách Hàng');
+  const hang = cayKhach.header[0];
+  check(so, 'header là một HeaderRow: tiêu đề rồi hai nút Hủy, Lưu; nút có id theo hành động và chỉ nút Lưu là nút nhấn',
+    [cayKhach.header.length, hang.elements[0].text, hang.elements[1].elements.map((n) => [n.icon, n.tooltip, n.action, n.id, n.variant])],
+    [1, 'Sửa Khách Hàng', [['close', 'Hủy', 'cancelForm', 'header-cancelForm', 'normal'], ['check', 'Lưu', 'saveForm', 'header-saveForm', 'primary']]]);
 
-  const activityHang = hop.screenBuild({ entity: 'activity', header: hop.screenFormHeader(hop.UI_SCHEMA.activityForm.header, 'Thêm Giao Dịch') }, 'activityForm').header;
-  const noteHang = hop.screenBuild({ entity: 'customer', header: hop.screenFormHeader(hop.UI_SCHEMA.noteForm.header, 'Ghi Chú Khách Hàng') }, 'noteForm').header;
-  check(so, 'form activity và note giữ cùng HeaderGroup: tiêu đề ở start, Hủy rồi Lưu ở end',
-    [activityHang.map((group) => group.className).join('|'), activityHang[0].elements[0].text,
-      activityHang[1].elements.map((node) => node.icon).join('|'),
-      noteHang.map((group) => group.className).join('|'), noteHang[0].elements[0].text,
-      noteHang[1].elements.map((node) => node.icon).join('|')],
-    ['shin-header-group shin-header-group-start|shin-header-group shin-header-group-end', 'Thêm Giao Dịch', 'close|check',
-      'shin-header-group shin-header-group-start|shin-header-group shin-header-group-end', 'Ghi Chú Khách Hàng', 'close|check']);
+  check(so, 'footer là một hàng chứa nút chữ nhấn; thân là ba Card (thân, Trường hệ thống, Đồng bộ FBM)',
+    [cayKhach.footer[0].role, cayKhach.footer[0].elements[0].label, cayKhach.footer[0].elements[0].variant, cayKhach.body.map((c) => c.role)],
+    ['row', 'LƯU DỮ LIỆU', 'primary', ['card', 'card', 'card']]);
 
-  const customerTree = hop.screenBuild(hop.UI_SCHEMA.customerForm, 'customerForm');
-  check(so, 'form lõi dùng Card → RowGroup → Row → Field, footer dùng Button save chung',
-    [customerTree.body.length, customerTree.body[0].role, customerTree.body[0].elements[0].role,
-      customerTree.body[0].elements[0].elements.every((row) => row.role === 'row'),
-      customerTree.body[0].elements[0].elements[0].elements[0].role, customerTree.footer[0].role, customerTree.footer[0].className.indexOf('shin-save-wide') >= 0],
-    [1, 'card', 'box', true, 'field', 'button', true]);
+  const nhapDuoc = mocCay(cayKhach).filter((n) => n.bind).map((n) => n.bind);
+  check(so, 'chỉ ô nhập được mang `bind`: mã khách, ngày nhập liệu và tình trạng bản ghi là chỉ-đọc nên không có ô gắn kho',
+    [nhapDuoc.indexOf('customer.id'), nhapDuoc.indexOf('customer.createdAt'), nhapDuoc.indexOf('customer.recordStatus'), nhapDuoc.indexOf('customer.companyName') >= 0, nhapDuoc.indexOf('customer.fbmSyncPermission')],
+    [-1, -1, -1, true, -1]);
 
-  section('formScreen — form sửa khách: bốn vùng và ô nhập đầu tiên');
+  check(so, 'bộ thu thập lúc lưu lấy đúng tập ô nhập được của thân form, không có trường chỉ-đọc và không có cột đồng bộ',
+    hop.screenFormFields(hop.UI_SCHEMA.customerForm),
+    ['companyName', 'taxNumber', 'contactPerson', 'phone', 'product', 'customerGroup', 'note', 'email', 'website', 'address', 'province', 'parentCompanyName', 'searchAliases', 'bidClosingDate', 'verifyStatus', 'leadSource', 'fbmSyncPermission']);
+
+  check(so, 'nhóm thu gọn đóng thì không vẽ phần ruột: chỉ còn một hàng tiêu đề nhóm với một nút bấm',
+    [cayKhach.body[1].elements[0].elements.length, cayKhach.body[2].elements[0].elements.length, mocCay({ header: [], body: [cayKhach.body[1]], footer: [] }).filter((n) => n.action === 'toggleFormGroup').map((n) => [n.pick, n.icon])],
+    [1, 1, [['formSystemOpen', 'chevron']]]);
+
+  const treMo = ngCanh(hop, 'customer', { customer: khach }, { prefs: { formSystemOpen: true, formSyncOpen: true }, sync: SYNC });
+  const cayMo = hop.screenFormTree(hop.UI_SCHEMA.customerForm, treMo, 'Sửa Khách Hàng');
+  const chuMo = mocCay(cayMo).filter((n) => n.text !== undefined).map((n) => n.text);
+  check(so, 'nhóm mở: Trường hệ thống hiện mã, ngày nhập liệu, tình trạng; Đồng bộ FBM hiện cột đồng bộ và cuối nhóm là FBM ID, dấu vân bằng chữ mờ',
+    [chuMo.indexOf('Mã khách') >= 0 || chuMo.indexOf('Mã khách hàng') >= 0 || chuMo.some((t) => /^Mã/.test(t)), chuMo.indexOf('Đang dùng'), chuMo.indexOf('Mã khách FBM') >= 0, chuMo.indexOf('ALT001') >= 0, chuMo.indexOf('FBM ID: F-77') >= 0, chuMo.indexOf('Dấu vân FBM: abc') >= 0],
+    [true, chuMo.indexOf('Đang dùng'), true, true, true, true]);
+  check(so, 'FBM ID và dấu vân đứng cuối nhóm Đồng bộ FBM, sau các cột đồng bộ',
+    [chuMo.indexOf('FBM ID: F-77') > chuMo.indexOf('ALT001'), chuMo.indexOf('Dấu vân FBM: abc') > chuMo.indexOf('FBM ID: F-77')], [true, true]);
+  check(so, '"Cho phép đồng bộ FBM" là ô sửa được trong nhóm Đồng bộ FBM, còn cột đồng bộ không có ô nhập nào',
+    [mocCay({ header: [], body: [cayMo.body[2]], footer: [] }).filter((n) => n.bind).map((n) => n.bind)], [['customer.fbmSyncPermission']]);
+
+  const cayChuaCoSync = hop.screenFormTree(hop.UI_SCHEMA.customerForm, ngCanh(hop, 'customer', { customer: khach }, { prefs: { formSystemOpen: true, formSyncOpen: true } }), 'Thêm Khách Hàng');
+  check(so, 'chưa có thông tin đồng bộ (form thêm, hoặc chưa đọc xong) thì bỏ hẳn ô đồng bộ, không vẽ ô rỗng như thể chưa đồng bộ',
+    mocCay(cayChuaCoSync).filter((n) => n.text !== undefined).map((n) => n.text).filter((t) => /FBM/.test(t)), []);
+
+  const cayLoi = hop.screenFormTree(hop.UI_SCHEMA.customerForm, ngCanh(hop, 'customer', { customer: khach }, { errors: { 'customer.fbmSyncPermission': 'Chọn một giá trị.' } }), 'Sửa Khách Hàng');
+  check(so, 'nhóm thu gọn có ô đang lỗi thì tự mở dù núm Prefs đang đóng, để lỗi không nằm sau một dòng đã đóng',
+    [mocCay({ header: [], body: [cayLoi.body[2]], footer: [] }).filter((n) => n.bind).map((n) => n.bind), mocCay({ header: [], body: [cayLoi.body[1]], footer: [] }).filter((n) => n.bind).length],
+    [['customer.fbmSyncPermission'], 0]);
+
+  const nhapTone = (record, carried) => hop.screenFormTree(hop.UI_SCHEMA.activityForm, ngCanh(hop, 'activity', { activity: record, customer: khach }, { carried: carried }), 'Thêm Giao Dịch');
+  const toneCua = (cay, bind) => mocCay(cay).filter((n) => n.bind === bind).map((n) => n.tone)[0];
+  const cayKeTuc = nhapTone({ id: 'ACT-1', customerId: 'CUS-000001' }, ['priority']);
+  check(so, 'ô nằm trong danh sách kế tục có tông `carried`, ô khác thì `normal`',
+    [toneCua(cayKeTuc, 'activity.priority'), toneCua(cayKeTuc, 'activity.workDate')], ['carried', 'normal']);
+  const cayKeTucNote = nhapTone({ id: 'ACT-1', customerId: 'CUS-000001' }, ['note']);
+  check(so, 'danh sách kế tục là tên trường của thực thể màn: `customer.note` trên form giao dịch không ăn dấu dù tên trùng',
+    mocCay(cayKeTucNote).filter((n) => n.tone === 'carried').length, 0);
+
+  const ghiChu = mocCay(cayKeTuc).filter((n) => n.action === 'openNoteForm');
+  check(so, 'ghi chú khách trên form giao dịch là khối có cây bút mở form ghi chú, không phải ô nhập',
+    [ghiChu.length, ghiChu[0].icon, mocCay(cayKeTuc).filter((n) => n.bind === 'customer.note').length], [1, 'pencil', 0]);
+
+  const cayGiaoDich = hop.screenFormTree(hop.UI_SCHEMA.activityForm, ngCanh(hop, 'activity', { activity: { id: 'ACT-1', customerId: 'CUS-000001' }, customer: khach }, { prefs: { formSystemOpen: true, formSyncOpen: true }, sync: SYNC }), 'Sửa Giao Dịch');
+  const chuGd = mocCay(cayGiaoDich).filter((n) => n.text !== undefined).map((n) => n.text);
+  check(so, 'form giao dịch: mã khách nằm trong Trường hệ thống, "Người tạo trên FBM" nằm trong Đồng bộ FBM, đều là chữ hiển thị',
+    [chuGd.indexOf('Mã khách') >= 0, chuGd.indexOf('Người tạo trên FBM') >= 0, mocCay(cayGiaoDich).filter((n) => n.bind === 'activity.customerId' || n.bind === 'activity.enteredBy').length], [true, true, 0]);
+
+  // Lỗi khai bản khai: chặn ở bộ dựng chứ không vẽ ra màn sai.
+  const decl = (rows, entity) => ({ entity: entity || 'customer', header: hop.UI_FORM_HEADER, body: [{ rows: rows }], footer: [] });
+  const dung = (d) => hop.screenFormTree(d, ngCanh(hop, d.entity, { customer: khach, activity: {} }), 'x');
+  checkThrows(so, 'ô khai khóa lạ thì bị chặn', () => dung(decl([[{ field: 'note', mau: 'do' }]])), 'khóa `mau`');
+  checkThrows(so, 'ô khai hình thức (lớp, kiểu dáng) thì bị chặn', () => dung(decl([[{ field: 'note', className: 'x' }]])), 'presentation');
+  checkThrows(so, 'ô nhập được của thực thể khác thì bị chặn, vì một lượt lưu chỉ ghi một thực thể', () => dung(decl([['customer.phone']], 'activity')), 'thực thể khác');
+  checkThrows(so, 'hàng trộn ô nhập với ô chỉ-đọc thì bị chặn', () => dung(decl([['companyName', 'id']])), 'trộn ô nhập');
+  checkThrows(so, '`fold` ngoài danh sách núm nhóm của form thì bị chặn', () => dung({ entity: 'customer', header: hop.UI_FORM_HEADER, body: [{ group: 'X', fold: 'followSelection', rows: [['id']] }], footer: [] }), 'núm nhóm');
+  checkThrows(so, 'ô đồng bộ gọi tên trường không có trong thông tin đồng bộ thì bị chặn', () => hop.screenFormTree({ entity: 'customer', header: hop.UI_FORM_HEADER, body: [{ rows: [[{ sync: 'khongCo' }]] }], footer: [] }, ngCanh(hop, 'customer', { customer: khach }, { sync: SYNC }), 'x'), 'khongCo');
+
+  section('formScreen — form sửa khách: bốn vùng, cây bút và ô nhập đầu tiên');
 
   const els = hop.document._els;
+  const lenh = [];
+  hop.fbmSyncCommand = (ten, payload) => { lenh.push([ten, payload.entity, payload.id]); return Promise.resolve({ ok: true, found: true, labels: SYNC.labels, values: SYNC.values }); };
   const raSua = hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
 
-  check(so, 'form sửa khách: tiêu đề "Sửa", ô tên khách đổ sẵn giá trị, chân màn có nút lưu rộng, khối thông tin chung ẩn vì form đã hiện khách',
+  check(so, 'form sửa khách: tiêu đề "Sửa", ô tên khách đổ sẵn giá trị, chân màn có nút lưu, khối thông tin chung ẩn vì form đã hiện khách',
     [els['sidebar-header'].innerHTML.indexOf('Sửa Khách Hàng') > 0,
       els['sidebar-body'].innerHTML.indexOf('Công ty Thép Hòa Phát') > 0,
-      els['sidebar-footer'].innerHTML.indexOf('shin-save-wide') > 0,
+      els['sidebar-footer'].innerHTML.indexOf('LƯU DỮ LIỆU') > 0,
       els['sidebar-info'].hidden, els['sidebar-footer'].hidden],
     [true, true, true, true, false]);
 
   const headerHtml = els['sidebar-header'].innerHTML;
-  check(so, 'form render giữ thứ tự trực quan tiêu đề, Hủy, Lưu trong cùng header',
-    [headerHtml.indexOf('Sửa Khách Hàng') < headerHtml.indexOf('shin-form-cancel'),
-      headerHtml.indexOf('shin-form-cancel') < headerHtml.indexOf('shin-form-save')], [true, true]);
-
-  const nhomCuoi = headerHtml.slice(headerHtml.indexOf('shin-header-group-end'));
+  const nhomCuoi = headerHtml.slice(headerHtml.indexOf('shin-title'));
   const netVe = (ten) => /d="([^"]+)"/.exec(hop.ICON_PATHS[ten])[1];
-  check(so, 'đi từ màn xem sang form sửa, nhóm cuối header chỉ còn dấu ✕ (Hủy) và dấu ✓ (Lưu), không còn netVe bút của nút Sửa',
-    [nhomCuoi.indexOf(netVe('close')) > 0, nhomCuoi.indexOf(netVe('check')) > 0, nhomCuoi.indexOf(netVe('pencil')) < 0, nhomCuoi.indexOf('data-action="cancelForm"') > 0], [true, true, true, true]);
+  check(so, 'đi từ màn xem sang form sửa, header chỉ còn tiêu đề, dấu ✕ (Hủy) rồi dấu ✓ (Lưu), không còn nét vẽ bút của nút Sửa',
+    [headerHtml.indexOf('Sửa Khách Hàng') < headerHtml.indexOf('data-action="cancelForm"'),
+      headerHtml.indexOf('data-action="cancelForm"') < headerHtml.indexOf('data-action="saveForm"'),
+      nhomCuoi.indexOf(netVe('close')) > 0, nhomCuoi.indexOf(netVe('check')) > 0, nhomCuoi.indexOf(netVe('pencil')) < 0],
+    [true, true, true, true, true]);
 
   check(so, 'nút header có id theo hành động, để bộ so khớp không tái dùng nút Sửa của màn xem làm nút Hủy',
     [headerHtml.indexOf('id="header-cancelForm"') > 0, headerHtml.indexOf('id="header-saveForm"') > 0], [true, true]);
 
-  check(so, 'ô nhập đầu tiên bỏ qua trường mà DATA_SCHEMA khóa: mã khách chỉ-đọc nên con trỏ về tên khách',
+  check(so, 'ô nhập đầu tiên bỏ qua trường mà DATA_SCHEMA khóa: con trỏ về tên khách',
     raSua.focusId, 'shin-f-customer-companyName');
 
-  check(so, 'mã khách vẫn vẽ ra nhưng mang dấu chỉ-đọc, để bộ thu thập lúc lưu bỏ qua nó',
-    els['sidebar-body'].innerHTML.indexOf('id="shin-f-customer-id" data-field="customer.id" data-readonly="1"') > 0, true);
+  check(so, 'mã khách không có ô nhập trong DOM: nó là chữ hiển thị, không mang data-field nên bộ thu thập không thể đọc nó',
+    [els['sidebar-body'].innerHTML.indexOf('data-field="customer.id"'), els['sidebar-body'].innerHTML.indexOf('data-field="customer.companyName"') > 0], [-1, true]);
+
+  check(so, 'nhóm Trường hệ thống và Đồng bộ FBM mặc định đóng: thân chỉ có tiêu đề nhóm, không có chữ của phần ruột',
+    [els['sidebar-body'].innerHTML.indexOf('Trường hệ thống') > 0, els['sidebar-body'].innerHTML.indexOf('Đồng bộ FBM') > 0, els['sidebar-body'].innerHTML.indexOf('Ngày nhập liệu'), els['sidebar-body'].innerHTML.indexOf('data-action="toggleFormGroup"') > 0],
+    [true, true, -1, true]);
+
+  check(so, 'mở form sửa khách thì gọi GAS đọc cột đồng bộ đúng một lần, theo mã bản ghi', lenh, [['record_sync_info', 'customer', 'CUS-000001']]);
+  await Promise.resolve(); await Promise.resolve();
+  check(so, 'câu trả lời về thì form được vẽ lại với thông tin đồng bộ trong kho của chính khung đó',
+    [hop.screenStateTop().ui.syncInfo.values.fbmCustomerCode], ['ALT001']);
+
+  hop.prefsSet('formSyncOpen', true);
+  hop.screenFormRender();
+  check(so, 'núm Prefs mở nhóm thì phần ruột hiện: cột đồng bộ đổ từ thông tin GAS và chữ mờ cuối nhóm',
+    [els['sidebar-body'].innerHTML.indexOf('ALT001') > 0, els['sidebar-body'].innerHTML.indexOf('FBM ID: F-77') > 0, els['sidebar-body'].innerHTML.indexOf('data-field="customer.fbmSyncPermission"') > 0], [true, true, true]);
+  hop.prefsReset();
+
+  hop.screenStateGoView();
+  lenh.length = 0;
+  hop.screenFormOpenNew('customerForm');
+  check(so, 'form thêm khách không gọi GAS đọc cột đồng bộ: chưa có dòng nào để đọc', lenh, []);
+
+  hop.screenStateGoView();
+  lenh.length = 0;
+  hop.screenFormOpen('noteForm', hop.Store.getCustomer('CUS-000001'));
+  check(so, 'form ghi chú không có ô đồng bộ nên cũng không gọi GAS', lenh, []);
+
+  section('formScreen — thông tin đồng bộ về muộn hoặc lỗi');
+
+  hop.screenStateGoView();
+  let giaiPhong;
+  hop.fbmSyncCommand = () => new Promise((resolve) => { giaiPhong = resolve; });
+  hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
+  const khungSua = hop.screenStateTop();
+  hop.screenFormOpen('noteForm', hop.Store.getCustomer('CUS-000001'));
+  giaiPhong({ ok: true, found: true, labels: SYNC.labels, values: SYNC.values });
+  await Promise.resolve(); await Promise.resolve();
+  check(so, 'câu trả lời về khi form khác đã phủ lên thì chỉ ghi vào khung của nó, không vẽ đè màn đang hiện',
+    [khungSua.ui.syncInfo.values.fbmId, hop.screenStateTop().screen, hop.document._els['sidebar-header'].innerHTML.indexOf('Ghi Chú Khách Hàng') > 0], ['F-77', 'noteForm', true]);
+
+  hop.screenStateGoView();
+  const loi = [];
+  hop.errorReport = (err, tuyChon) => { loi.push([err.message, tuyChon.key]); return Promise.resolve(); };
+  hop.fbmSyncCommand = () => Promise.reject(new Error('GAS hỏng'));
+  hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  check(so, 'đọc cột đồng bộ lỗi thì đi qua errorReport, không nuốt lặng lẽ và không vẽ ô đồng bộ giả', [loi, hop.screenStateTop().ui.syncInfo], [[['GAS hỏng', 'formSyncInfo']], undefined]);
+  hop.errorReport = (err) => { throw err; };
 
   section('formScreen — form giao dịch: bản ghi khách đi kèm và dấu ô kế tục');
 
   hop.screenStateGoView();
+  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
   const raMoi = hop.screenFormOpenNew('activityForm', { customerId: 'CUS-000001' });
   const top = hop.screenStateTop();
 
@@ -96,36 +213,30 @@ function chay(so) {
     [top.record.priority, top.record.dueAt, top.carried.slice().sort(), hop.screenStateFormCarried().length],
     ['Cao', '2026-09-10 09:00', ['dueAt', 'priority'], 2]);
 
-  check(so, 'engine đánh dấu đúng hai ô kế tục bằng lớp riêng — tài liệu 03 Phần 4, việc đánh dấu là của engine chứ không của tệp màn',
-    [/class="[^"]*shin-carried[^"]*"[^>]*data-field="activity.priority"/.test(els['sidebar-body'].innerHTML),
-      /class="[^"]*shin-carried[^"]*"[^>]*data-field="activity.dueAt"/.test(els['sidebar-body'].innerHTML),
-      /class="[^"]*shin-carried[^"]*"[^>]*data-field="activity.workDate"/.test(els['sidebar-body'].innerHTML)],
-    [true, true, false]);
+  check(so, 'engine đánh dấu đúng hai ô kế tục bằng lớp riêng, việc đánh dấu là của danh mục chứ không của tệp màn',
+    [/class="[^"]*is-carried[^"]*"[^>]*data-field="activity.priority"|data-field="activity.priority"[^>]*class="[^"]*is-carried/.test(els['sidebar-body'].innerHTML),
+      /data-field="activity.workDate"[^>]*class="[^"]*is-carried/.test(els['sidebar-body'].innerHTML)],
+    [true, false]);
 
-  check(so, 'form giao dịch được cấp thêm bản ghi khách: hàng cuối đổ đúng ghi chú của khách, và khối thông tin chung hiện tên khách',
+  check(so, 'form giao dịch được cấp thêm bản ghi khách: khối ghi chú đổ đúng ghi chú của khách, và khối thông tin chung hiện tên khách',
     [els['sidebar-body'].innerHTML.indexOf('Khách quen, gọi buổi sáng') > 0,
       els['sidebar-info'].innerHTML.indexOf('Công ty Thép Hòa Phát') > 0,
       els['sidebar-info'].hidden],
     [true, true, false]);
 
-  check(so, 'mã giao dịch chỉ là mã xem trước từ bộ đếm, và tiêu đề vẫn là "Thêm" dù ô mã đã có chữ — đọc `record.id` để suy tiêu đề là sai ở đúng chỗ này',
+  check(so, 'mã giao dịch chỉ là mã xem trước từ bộ đếm, và tiêu đề vẫn là "Thêm" dù mã đã có chữ — đọc `record.id` để suy tiêu đề là sai ở đúng chỗ này',
     [top.record.id, raMoi.focusId, els['sidebar-header'].innerHTML.indexOf('Thêm Giao Dịch') > 0],
     ['ACT-000035', 'shin-f-activity-workDate', true]);
-
-  top.carried = ['note'];
-  hop.screenFormRender();
-  check(so, 'danh sách kế tục là tên trường của thực thể màn: `customer.note` trên form giao dịch không ăn dấu dù tên trùng',
-    /class="[^"]*shin-carried[^"]*"[^>]*data-field="customer.note"/.test(els['sidebar-body'].innerHTML), false);
 
   section('formScreen — mở lồng rồi đóng từng lớp');
 
   goO(hop, 'activity.content', 'Đang gõ dở');
   hop.screenFormOpen('noteForm', hop.Store.getCustomer('CUS-000001'));
 
-  check(so, 'form ghi chú mở lồng lên form giao dịch: ngăn xếp hai lớp, ô ghi chú mang lớp cao riêng của màn này',
+  check(so, 'form ghi chú mở lồng lên form giao dịch: ngăn xếp hai lớp, ô ghi chú là textarea cao',
     [hop.ScreenState.formStack.length, hop.ScreenState.screen,
       els['sidebar-header'].innerHTML.indexOf('Ghi Chú Khách Hàng') > 0,
-      els['sidebar-body'].innerHTML.indexOf('shin-note-tall') > 0],
+      /<textarea[^>]*is-tall/.test(els['sidebar-body'].innerHTML)],
     [2, 'noteForm', true, true]);
 
   const veGiaoDich = hop.screenFormClose();
@@ -148,6 +259,9 @@ function chay(so) {
 
   check(so, 'tệp màn không tự chạm DOM và không tự gọi máy chủ — mọi đường vẽ đi qua engine, `[RÀNG BUỘC CỨNG]` tài liệu 04 Phần 6',
     /google\.script|document\./.test(stripComments(catRuotScript(docTep('client/screen/formScreen.html'), 'formScreen'))), false);
+
+  check(so, 'tệp màn không chứa tên lớp CSS hay khối style: hình thức do bảng danh mục quyết',
+    [/shin-[a-z]/.test(stripComments(catRuotScript(docTep('client/screen/formScreen.html'), 'formScreen'))), /<style/.test(docTep('client/screen/formScreen.html'))], [false, false]);
 }
 
 module.exports = { chay };

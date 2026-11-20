@@ -10,13 +10,11 @@ module.exports = {
     'style/status.html': 1
   },
   'style-rai': {
-    'screen/formScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
     'sync/screens/settings.html': 1
   },
   'px': {
-    'css screen/formScreen.html': 7,
-    'css style/components.html': 69,
+    'css style/components.html': 67,
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
@@ -30,14 +28,13 @@ module.exports = {
     'sync/fbmSyncShell.html': 2
   },
   'lop-ten-man': {
-    'css screen/formScreen.html': 1,
     'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
     'css sync/fbmSyncShell.html': 71,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 67
+    'js ui/uiClassMap.html': 66
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -57,7 +54,6 @@ module.exports = {
   },
   'class-name': {
     'schema/status/common.html': 26,
-    'screen/formScreen.html': 3,
     'sync/fbmSync.html': 5,
     'sync/fbmSyncAuditScreen.html': 52,
     'sync/fbmSyncConfigEditor.html': 14,
@@ -125,16 +121,9 @@ module.exports = {
     'fbm:run-dang-chay': 2,
     'fbm:run': 2,
     'fbm:account': 8,
-    'fbm:xung-dot': 3,
-    'loi:activityForm': 10,
-    'loi:customerForm': 19,
-    'loi:noteForm': 1
+    'fbm:xung-dot': 3
   },
-  'o-nhap-thieu-id': {
-    'loi:activityForm': 10,
-    'loi:customerForm': 19,
-    'loi:noteForm': 1
-  },
+  'o-nhap-thieu-id': {},
   'builder-nhan-class': {
     // 8 → 10 ở chặng 4d (duyệt): đếm theo bảng đăng ký thấy cả Box, RowGroup, ActionStack (chung vai box). Màn còn truyền className cho ba component này (FBM, status, slots, unsavedChanges) đến hết chặng 6; mỗi nhóm chặng 6 bỏ `className` khỏi `legacyParams` khi hết người gọi.
     'ui/uiCatalog.html': 10

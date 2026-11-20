@@ -87,7 +87,7 @@ function chay(so) {
     [toTruoc, oLoi.classList.contains('shin-input-error'), hop.screenStateTop().errors, hop.document.querySelector('[data-field="activity.content"]') === oLoi],
     [true, false, {}, true]);
   checkThrows(so, 'bản khai có ô nhập được của thực thể khác thì hét lên: một lượt lưu chỉ ghi một thực thể',
-    () => hop.screenFormFields(hop.screenBuild({ entity: 'activity', body: [hop.Field({ field: 'customer.phone' })] }, 'thu')), 'thực thể khác');
+    () => hop.screenFormFields({ entity: 'activity', body: [{ rows: [['customer.phone']] }] }), 'thực thể khác');
   hop.screenFormClose();
 
   hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));

@@ -19,8 +19,8 @@ function chay(so) {
 
   // Hình dạng node. Mọi node cùng một bộ khóa nên engine không phải hỏi khóa có tồn tại không.
   const hop1 = hop.Block({});
-  check(so, 'Block trần có vai box và đủ ba mươi sáu khóa',
-    [hop1.role, Object.keys(hop1).length], ['box', 36]);
+  check(so, 'Block trần có vai box và đủ ba mươi bảy khóa',
+    [hop1.role, Object.keys(hop1).length], ['box', 37]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
     [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ field: 'a' }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
@@ -41,8 +41,8 @@ function chay(so) {
     [hop.Text('chữ').text, hop.Button('LƯU').label, hop.Icon('pencil').icon], ['chữ', 'LƯU', 'pencil']);
 
   check(so, 'catalog chọn class theo action thay vì schema truyền class',
-    [hop.Button({ label: 'Lưu', action: 'saveForm' }).className, hop.Icon({ icon: 'check', action: 'saveForm' }).className],
-    ['shin-primary shin-save-wide', 'shin-form-save']);
+    [hop.Button({ label: 'Lưu', action: 'save' }).className, hop.Icon({ icon: 'check', action: 'save' }).className],
+    ['shin-primary', 'shin-config-save']);
 
   const notice = hop.Notice({ level: 'success', text: 'Đã xong' });
   check(so, 'Notice: vai text, lớp sắc thái do bảng quyết theo `level`', [notice.role, notice.component, hop.uiCatalogValueClasses('Notice', notice)], ['text', 'Notice', ['shin-notice-success']]);
@@ -112,9 +112,7 @@ function chay(so) {
       start: [{ icon: 'close', tooltip: 'Hủy', action: 'cancelForm' }],
       end: [{ icon: 'check', tooltip: 'Lưu', action: 'saveForm' }]
     },
-    body: [
-      { group: '', rows: [['companyName'], ['id', 'taxNumber'], [{ field: 'note', control: 'textarea' }]] }
-    ],
+    body: [],
     footer: [{ button: 'LƯU DỮ LIỆU', action: 'saveForm' }]
   }, 'customerForm');
 
@@ -123,20 +121,10 @@ function chay(so) {
     [2, 'row', 'shin-header-group shin-header-group-start', [['close', 'Hủy', 'cancelForm']], 'row', 'shin-header-group shin-header-group-end', [['check', 'Lưu', 'saveForm']]]);
 
   check(so, 'footer khai bằng khóa `button` thì thành nút chữ, không thành nút glyph',
-    [form.footer[0].role, form.footer[0].label, form.footer[0].className],
-    ['button', 'LƯU DỮ LIỆU', 'shin-primary shin-save-wide']);
+    [form.footer[0].role, form.footer[0].label], ['button', 'LƯU DỮ LIỆU']);
 
-  check(so, 'một cụm thành một Card chứa RowGroup, mỗi mảng con thành một Row',
-    [form.body.length, form.body[0].role, form.body[0].elements.map((h) => h.role), form.body[0].elements[0].elements.map((h) => h.role)],
-    [1, 'card', ['box'], ['row', 'row', 'row']]);
-
-  check(so, 'chuỗi trần trong hàng thành Field, cùng hàng thì cùng một Row',
-    form.body[0].elements[0].elements[1].elements.map((o) => [o.role, o.field]),
-    [['field', 'id'], ['field', 'taxNumber']]);
-
-  check(so, 'object trong hàng giữ được control khai thêm',
-    [form.body[0].elements[0].elements[2].elements[0].field, form.body[0].elements[0].elements[2].elements[0].control],
-    ['note', 'textarea']);
+  checkThrows(so, 'thân khai cụm `{ rows }` là nhầm bộ dựng: màn form đi qua screenFormTree, không qua screenBuild',
+    () => hop.screenBuild({ entity: 'customer', body: [{ rows: [['companyName']] }] }, 'customerForm'), 'screenFormTree');
 
   check(so, 'title giữ nguyên hình dạng đã khai, việc chọn add hay edit không thuộc tệp này',
     [form.title, form.infoBar, form.entity], [{ add: 'Thêm Khách Hàng', edit: 'Sửa Khách Hàng' }, false, 'customer']);
@@ -156,15 +144,9 @@ function chay(so) {
     view.header[0].elements[0].menu.length, 1);
 
   checkThrows(so, 'thân trộn cây Block với cụm group/rows thì bị chặn',
-    () => hop.screenBuild({ entity: 'customer', body: [hop.Card({}), { group: '', rows: [] }] }, 'lẫn'), 'trộn cây Block');
+    () => hop.screenBuild({ entity: 'customer', body: [hop.Card({}), { group: '', rows: [] }] }, 'lẫn'), 'screenFormTree');
   checkThrows(so, 'màn thiếu entity thì bị chặn, vì bộ thu thập lúc lưu dựa vào nó',
     () => hop.screenBuild({ body: [] }, 'thiếu'), 'thiếu khóa `entity`');
-  checkThrows(so, 'hàng không phải mảng thì bị chặn',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: '', rows: ['companyName'] }] }, 'x'), 'phải là mảng, vì cùng một mảng là cùng một hàng');
-  checkThrows(so, 'cụm thiếu rows thì bị chặn',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: 'A' }] }, 'x'), 'phải có khóa `rows`');
-  checkThrows(so, 'phần tử trong hàng không phải tên trường thì bị chặn',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: '', rows: [[{ control: 'text' }]] }] }, 'x'), 'phải là tên trường');
   checkThrows(so, 'header khai bằng một mục lẻ thay vì nhóm start/end thì bị chặn',
     () => hop.screenBuild({ entity: 'customer', header: { icon: 'close' } }, 'x'), 'phải là object có hai nhóm');
   checkThrows(so, 'header thiếu nhóm end thì bị chặn',
@@ -182,18 +164,12 @@ function chay(so) {
     'shin-config-edit-icon');
   checkThrows(so, 'titleActions dạng object không được truyền className',
     () => hop.screenBar([{ icon: 'pencil', className: 'shin-x' }], 'titleActions của card'), 'không được khai `className`');
-  checkThrows(so, 'screen schema không nhận className ở group body',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: '', rows: [], className: 'shin-x' }] }, 'x'), 'không được khai `className`');
   checkThrows(so, 'screen schema không nhận className ở footer item',
     () => hop.screenBuild({ entity: 'customer', footer: [{ button: 'Lưu', action: 'saveForm', className: 'shin-x' }] }, 'x'), 'không được khai `className`');
-  checkThrows(so, 'screen schema không nhận className ở field object',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: '', rows: [[{ field: 'companyName', className: 'shin-x' }]] }] }, 'x'), 'không được khai `className`');
   checkThrows(so, 'screen schema không nhận style ở menu lồng',
     () => hop.screenBuild({ entity: 'customer', header: { start: [{ icon: 'more', menu: [{ label: 'Lưu', action: 'saveForm', style: 'color:red' }] }], end: [] } }, 'x'), 'không được khai `style`');
   checkThrows(so, 'screen schema không nhận khóa layout ở cấp màn',
     () => hop.screenBuild({ entity: 'customer', align: 'right' }, 'x'), 'không được khai `align`');
-  checkThrows(so, 'body group chỉ nhận group và rows',
-    () => hop.screenBuild({ entity: 'customer', body: [{ group: '', rows: [], extra: true }] }, 'x'), 'chỉ dùng `group` và `rows`');
 
   check(so, 'vùng không khai thì thành mảng rỗng, để engine ẩn hẳn vùng đó',
     [hop.screenBuild({ entity: 'customer' }, 'trống').header, hop.screenBuild({ entity: 'customer' }, 'trống').footer, hop.screenBuild({ entity: 'customer' }, 'trống').body],

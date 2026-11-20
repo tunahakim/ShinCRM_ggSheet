@@ -30,8 +30,6 @@ const DAU_DO = [
   { vai: 'card', khoa: 'titleActions', nen: {}, gia: [{ icon: 'pencil', label: 'Sửa', action: 'openNoteForm' }] },
   { vai: 'text', khoa: 'text', nen: {}, gia: 'một dòng chữ' },
   { vai: 'field', khoa: 'field', nen: { field: 'customer.note' }, gia: 'customer.phone' },
-  { vai: 'field', khoa: 'control', nen: { field: 'customer.note' }, gia: 'readText' },
-  { vai: 'field', khoa: 'readonly', nen: { field: 'customer.phone' }, gia: true },
   { vai: 'field', khoa: 'width', nen: { field: 'customer.note' }, gia: '65%' },
   { vai: 'field', khoa: 'label', nen: { field: 'customer.note' }, gia: 'Ghi chú riêng' },
   { vai: 'icon', khoa: 'icon', nen: { icon: 'pencil' }, gia: 'trash' },
@@ -78,6 +76,19 @@ const DAU_DO = [
   ,{ vai: 'textarea', khoa: 'readonly', nen: { id: 'probe-o', bind: 'probe.a' }, gia: true }
   ,{ vai: 'textarea', khoa: 'disabled', nen: { id: 'probe-o', bind: 'probe.a' }, gia: true }
   ,{ vai: 'textarea', khoa: 'label', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'Ô thử' }
+  ,{ vai: 'field', khoa: 'required', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: true }
+  ,{ vai: 'input', khoa: 'tone', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'carried' }
+  ,{ vai: 'textarea', khoa: 'tone', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'carried' }
+  ,{ vai: 'textarea', khoa: 'variant', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'tall' }
+  ,{ vai: 'combo', khoa: 'bind', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'probe.b' }
+  ,{ vai: 'combo', khoa: 'value', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'x' }
+  ,{ vai: 'combo', khoa: 'kind', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list', source: '@CAT_TINH_THANH' }, gia: 'customer' }
+  ,{ vai: 'combo', khoa: 'source', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: '@CAT_TINH_THANH' }
+  ,{ vai: 'combo', khoa: 'placeholder', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'gợi ý' }
+  ,{ vai: 'combo', khoa: 'readonly', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: true }
+  ,{ vai: 'combo', khoa: 'disabled', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: true }
+  ,{ vai: 'combo', khoa: 'label', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'Ô thử' }
+  ,{ vai: 'combo', khoa: 'tone', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'carried' }
   ,{ vai: 'toggle', khoa: 'bind', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'probe.b' }
   ,{ vai: 'toggle', khoa: 'pressed', nen: { id: 'probe-o', bind: 'probe.a' }, gia: true }
   ,{ vai: 'toggle', khoa: 'action', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'saveProbe' }
