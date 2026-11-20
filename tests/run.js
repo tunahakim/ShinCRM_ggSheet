@@ -28,6 +28,7 @@ const NHOM_CA = [
   require('./cases/devProbes'),
   require('./cases/sourceEncoding'),
   require('./cases/settings'),
+  require('./cases/settingsScreen'),
   require('./cases/logMask'),
   require('./cases/logGate'),
   require('./cases/clientError'),

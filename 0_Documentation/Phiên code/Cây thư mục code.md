@@ -47,7 +47,9 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── config\
 │   │   └── Settings.js           Hằng số phía code (SETTINGS). Nơi duy nhất biết LOG_TRACE (đọc từ cài đặt core_ops) đang bật cho nguồn nào.
 │   ├── settings\                 Cổng cài đặt người dùng chỉnh được, lưu ở DocumentProperties khóa SETTINGS:<phần>. Không biết có những phần nào; mỗi module tự khai.
-│   │   ├── SettingsKinds.js      Bộ kiểu trường cố định (select, number, text, columnTypes, sortLevels, fieldDefaults): giá trị rỗng, chuẩn hóa và kiểm thuần của từng kiểu.
+│   │   ├── SettingsKinds.js      Bộ kiểu trường cố định (select, number, text, columnTypes, sortLevels, fieldDefaults): giá trị rỗng, chuẩn hóa và kiểm thuần của từng kiểu; columnTypes và sortLevels nhận cả chữ nhiều dòng.
+│   │   ├── SettingsDefaults.js   Luật ngầm định gõ tay của các kênh nhập: trường nào được đặt (một lý do chặn cho cả bộ kiểm và danh sách mời của màn), bộ kiểm một bảng ngầm định.
+│   │   ├── SettingsScreen.js     Kênh Sidebar của cổng cài đặt: khai tĩnh các phần hiện trên màn (SIDEBAR_SERVER_DATA.settings), sidebarSettingsRead, sidebarSettingsSave, sidebarSettingsReset.
 │   │   ├── SettingsGate.js       Công cụ đọc, kiểm, ghi, tra một phần cài đặt. Tệp duy nhất chạm khóa SETTINGS:. Chưa có khóa thì mặc định, JSON hỏng thì ném.
 │   │   ├── SettingsService.js    Người điều phối: settingsSave (khóa, đọc, phủ, kiểm, ghi, tín hiệu nạp lại), kiểm ngầm định theo kênh nhập (settings_stale), gói config cho Sidebar, đường chữa cháy shinSettingsShow/shinLogTraceOff.
 │   ├── diagnostic\
@@ -423,6 +425,7 @@ tests\
     ├── domGia.js                 DOM giả đủ giống trình duyệt: phân tích và in HTML, value sống, bộ chọn ném lỗi khi không hiểu, idiomorph chạy được và giữ ô đang gõ.
     ├── devProbes.js              Bảng tài liệu Hàm dò DEV khớp DEV_RUNNER_ALLOWED (thiếu dòng hoặc dòng trỏ hàm không có là đỏ); danh sách bọc của FbmPerfProbe chỉ chứa tên còn trong code.
     ├── sourceEncoding.js         Mã GAS và Sidebar không chứa chữ mojibake (UTF-8 bị đọc nhầm bảng mã).
+    ├── settingsScreen.js         Kênh Sidebar của cổng cài đặt: khai tĩnh, đọc giá trị dạng ô nhập, lưu gói chữ, lỗi từng ô, khóa hỏng một phần, đặt về mặc định.
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.
     ├── logMask.js                Luật che bí mật. Sai một lần là bí mật ra sheet, không thu lại được.
     ├── logGate.js                Kỷ luật bộ đệm, "cả lượt một lệnh ghi", và hai trần cắt log.

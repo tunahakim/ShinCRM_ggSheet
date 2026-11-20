@@ -65,7 +65,12 @@ function settingsValidate(section, values, context) {
     var field = section.fields[name], kind = SETTINGS_KINDS[field.kind];
     var value = Object.prototype.hasOwnProperty.call(input, name) ? input[name] : kind.empty(field);
     var checked = kind.check(value, field, context || {});
-    if (checked.reason) { problems.push({ field: name, label: field.label, reason: field.label + ': ' + checked.reason }); return; }
+    if (checked.reason) {
+      var problem = { field: name, label: field.label, reason: field.label + ': ' + checked.reason };
+      if (checked.cells) { problem.cells = checked.cells; }
+      problems.push(problem);
+      return;
+    }
     result[name] = checked.value;
   });
   // Ràng buộc giữa các trường chỉ xét khi từng trường đã đạt, trên giá trị hiệu lực (trường để trống mang giá trị mặc định đã khai).

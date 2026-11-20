@@ -91,7 +91,7 @@ function fbmSettingsSections() {
       }
     },
     {
-      name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', label: 'Ngầm định khi kéo từ FBM',
+      name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', screen: true, label: 'Ngầm định khi kéo từ FBM',
       fields: {
         values: {
           kind: 'fieldDefaults', label: 'Giá trị điền cho bản ghi mới',

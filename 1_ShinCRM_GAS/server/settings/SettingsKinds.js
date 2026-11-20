@@ -3,7 +3,7 @@
  *
  * Chỉ có những kiểu đang được một phần cài đặt dùng thật (tài liệu 01 nguyên tắc 5). Thêm cài đặt bot hay Extension mà dùng được kiểu sẵn có thì chỉ thêm bảng khai; cần kiểu mới thì thêm vào đây, không viết bộ kiểm riêng ở module.
  *
- * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }`. Không tự đọc Sheet hay kho.
+ * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }` (kiểu `fieldDefaults` thêm `cells`: từng ô hỏng). Kiểu có ô nhập là chữ khai thêm `toText(value)` để màn hiện giá trị đang lưu. Không tự đọc Sheet hay kho.
  */
 
 /** Mã cột đúng dạng, cùng luật với `SCHEMA_CHECK_CODE_PATTERN` phía client (tài liệu 02 Phần 2.3). */
@@ -18,49 +18,9 @@ function settingsKindText(value) {
   return String(value === null || value === undefined ? '' : value).trim();
 }
 
-/**
- * Kiểm bảng ngầm định gõ tay của một kênh nhập: `{ customer: { tênTrường: giá trị } }`. Trả `{ values, problems }`: `values` chỉ giữ mục đạt, `problems` mỗi mục hỏng một dòng `{ entity, field, reason }`.
- *
- * Giá trị kiểm bằng đúng bộ kiểm của cửa ghi (`writeGateCheckValue`), nên ngầm định đạt ở đây thì lưu xuống cũng đạt. Ba loại trường bị chặn bằng luật chứ không bằng phép kiểm giá trị: trường chỉ đọc (máy điền), trường đã có ngầm định tính toán trong `DATA_SCHEMA` (luật một nguồn ngầm định, tài liệu 03 Phần 2) và trường ngày (ngày cố định gõ tay hết đúng sau một ngày; ngày nên tính bằng hàm như `today`).
- *
- * `field.entities` (nếu có) giới hạn trường được phép theo kênh, ví dụ kênh kéo từ FBM chỉ điền những trường FBM không có.
- */
-function settingsDefaultsCheck(input, field, category) {
-  var values = {}, problems = [];
-  var source = settingsKindIsObject(input) ? input : {};
-  if (!settingsKindIsObject(input) && input !== undefined && input !== null) {
-    problems.push({ entity: '', field: '', reason: 'Bảng ngầm định phải là một bảng theo thực thể.' });
-  }
-  Object.keys(source).forEach(function (entity) {
-    var schema = DATA_SCHEMA[entity];
-    if (!schema || !settingsKindIsObject(source[entity])) {
-      problems.push({ entity: entity, field: '', reason: 'Không có thực thể "' + entity + '" để đặt ngầm định.' });
-      return;
-    }
-    var allowed = field.entities ? field.entities[entity] || [] : null;
-    Object.keys(source[entity]).forEach(function (name) {
-      var raw = source[entity][name];
-      if (settingsKindText(raw) === '') { return; }
-      var spec = schema[name];
-      var reason = '';
-      if (!spec) { reason = 'Không có trường "' + name + '".'; }
-      else if (allowed && allowed.indexOf(name) < 0) { reason = 'Kênh này không đặt ngầm định cho trường "' + spec.label + '".'; }
-      else if (spec.readonly) { reason = 'Trường "' + spec.label + '" do máy điền, không đặt ngầm định.'; }
-      else if (spec.default) { reason = 'Trường "' + spec.label + '" đã có ngầm định tính toán, mỗi trường chỉ một nguồn ngầm định.'; }
-      else if (spec.type === 'DATE') { reason = 'Trường ngày "' + spec.label + '" không đặt ngầm định gõ tay.'; }
-      if (!reason) {
-        var checked = writeGateCheckValue(raw, spec, {}, spec.source ? writeGateSelectAllowed(category, [spec.source]) : null);
-        if (checked.reason) { reason = checked.reason; }
-        else {
-          values[entity] = values[entity] || {};
-          values[entity][name] = checked.value;
-          return;
-        }
-      }
-      problems.push({ entity: entity, field: name, reason: reason });
-    });
-  });
-  return { values: values, problems: problems };
+/** Chữ nhiều dòng của người dùng thành các dòng đã cắt khoảng trắng, bỏ dòng trống. */
+function settingsKindLines(text) {
+  return String(text).split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line !== ''; });
 }
 
 /** Bảng kiểu. `needsCategory` báo người điều phối phải đọc Category trước khi kiểm. */
@@ -116,10 +76,24 @@ var SETTINGS_KINDS = {
       return text.length > field.max ? { reason: 'dài tối đa ' + field.max + ' ký tự.' } : { value: text };
     }
   },
-  /** Kiểu của cột người dùng tự thêm vào sheet kho, lưu theo mã cột: `{ '@CUS_X': 'NUMBER' }`. Cột đã có trong `DATA_SCHEMA` thì kiểu thuộc code. */
+  /**
+   * Kiểu của cột người dùng tự thêm vào sheet kho, lưu theo mã cột: `{ '@CUS_X': 'NUMBER' }`. Cột đã có trong `DATA_SCHEMA` thì kiểu thuộc code.
+   * Ô nhập là chữ mỗi dòng một cột (`@CUS_X = NUMBER`): chữ được đọc ở đây, một chỗ, để màn không phân tích số liệu; `toText` là chiều ngược cho ô hiện giá trị đang lưu.
+   */
   columnTypes: {
     empty: function () { return {}; },
+    toText: function (value) { return Object.keys(value || {}).map(function (code) { return code + ' = ' + value[code]; }).join('\n'); },
     check: function (value) {
+      if (typeof value === 'string') {
+        var parsed = {}, badLines = [];
+        settingsKindLines(value).forEach(function (line) {
+          var match = /^(\S+?)\s*[=:\s]\s*(\S+)$/.exec(line);
+          if (!match || Object.prototype.hasOwnProperty.call(parsed, match[1])) { badLines.push(line); return; }
+          parsed[match[1]] = match[2];
+        });
+        if (badLines.length) { return { reason: 'mỗi dòng một cột dạng "@MÃ_CỘT = KIỂU" và không lặp mã cột. Dòng sai: ' + badLines.join('; ') + '.' }; }
+        value = parsed;
+      }
       if (!settingsKindIsObject(value)) { return { reason: 'phải là bảng mã cột → kiểu.' }; }
       var result = {}, bad = [];
       Object.keys(value).forEach(function (code) {
@@ -130,10 +104,17 @@ var SETTINGS_KINDS = {
       return bad.length ? { reason: 'mã cột sai dạng, trùng cột của code hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
-  /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. */
+  /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Ô nhập là chữ mỗi dòng một cấp (`@CUS_MA_KH desc`), đọc ở đây như `columnTypes`. */
   sortLevels: {
     empty: function () { return []; },
+    toText: function (value) { return (value || []).map(function (item) { return item.col + ' ' + item.level; }).join('\n'); },
     check: function (value) {
+      if (typeof value === 'string') {
+        value = settingsKindLines(value).map(function (line) {
+          var match = /^(\S+)\s+(.+)$/.exec(line);
+          return match ? { col: match[1], level: match[2] } : { col: line, level: '' };
+        });
+      }
       if (!Array.isArray(value)) { return { reason: 'phải là danh sách cấp sắp xếp.' }; }
       if (value.length > VIEW_SORT_MAX_LEVELS) { return { reason: 'tối đa ' + VIEW_SORT_MAX_LEVELS + ' cấp.' }; }
       var result = [], bad = [];
@@ -151,7 +132,11 @@ var SETTINGS_KINDS = {
     check: function (value, field, context) {
       var result = settingsDefaultsCheck(value, field, context.category);
       if (!result.problems.length) { return { value: result.values }; }
-      return { reason: result.problems.map(function (p) { return (p.entity ? p.entity + '.' + p.field + ': ' : '') + p.reason; }).join(' ') };
+      return {
+        reason: result.problems.map(function (p) { return (p.entity ? p.entity + '.' + p.field + ': ' : '') + p.reason; }).join(' '),
+        // Từng ô hỏng để màn tô đúng ô; lỗi không gắn được vào một ô (thực thể lạ, bảng sai dạng) chỉ nằm ở `reason`.
+        cells: result.problems.filter(function (p) { return p.entity && p.field; }).map(function (p) { return { entity: p.entity, field: p.field, reason: p.reason }; })
+      };
     }
   }
 };

@@ -70,7 +70,7 @@ const NGOAI_LE = [
   ['2_ShinCRM_Extension/content_scripts/bridge/iframe_bridge.js', 251, 13716, 'giữ', 'cầu postMessage; C8.4: báo read plan hỏng, giữ tin lỗi chưa tới worker để gửi lại'],
   ['2_ShinCRM_Extension/content_scripts/model/live_model_reader.js', 485, 23041, 'giữ', 'một người điều phối đọc model Sheets'],
   ['2_ShinCRM_Extension/content_scripts/scout/sheet_scout.js', 228, 9426, 'giữ', 'trinh sát Sheet; mỗi nhịp đọc live model và gắn wake, bộ lọc click lưới kèm cờ gridRootFound'],
-  ['tests/run.js', 201, 9086, 'giữ', 'danh sách nạp các nhóm test, mỗi nhóm một dòng'],
+  ['tests/run.js', 202, 9123, 'giữ', 'danh sách nạp các nhóm test, mỗi nhóm một dòng'],
   ['tests/cases/actions.js', 298, 16683, 'giữ', 'một module'],
   ['tests/cases/domUi.js', 251, 13713, 'giữ', 'một module'],
   ['tests/cases/extensionBridge.js', 905, 97634, 'B4', 'tách ở C9; kiểm bridge, scout, service worker, executor + quét chữ GAS/Sidebar; B11: kiểm cổng phiên đọc Slice.js, SessionStage.js'],
