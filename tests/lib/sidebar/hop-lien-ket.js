@@ -83,7 +83,7 @@ function dungHopLienKet() {
   // Ghi Log lỗi nền: ghi lại lời gọi; `callServerErrorLog` thật được kiểm ở `tests/cases/clientError.js`.
   hop._errorLogs = [];
   hop.callServerErrorLog = (err, action) => { hop._errorLogs.push([action, err && err.message]); return syncValue(err && err.inLog ? 'server' : 'logged'); };
-  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/statusStrip.html', 'client/ui/actionError.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
+  napTheoSidebar(['client/ram/refresh.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/statusStrip.html', 'client/ui/actionError.html', 'client/link/extensionContext.html', 'client/link/cellFollow.html', 'client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html'], hop);
   // Hộp thông báo là phần của lớp nổi thật; ở đây chỉ ghi lại lần mở.
   khoRanh(hop);
   hop._dialogOpens = [];

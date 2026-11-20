@@ -18,8 +18,8 @@ const GOC = path.join(__dirname, '..', '..');
 
 /** [đường dẫn, trần dòng, trần byte, nhóm sẽ xử lý, lý do]. Chỉ được hạ trần hoặc xóa dòng; nâng trần thì lý do phải nói vì sao. */
 const NGOAI_LE = [
-  ['1_ShinCRM_GAS/client/link/selectionPoll.html', 248, 10803, 'giữ', 'bộ thăm dò chọn'],
-  ['1_ShinCRM_GAS/client/link/sheetLink.html', 738, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh, giữ mốc ô đã theo để gõ phím không đè khách chọn bằng hộp tìm; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],
+  ['1_ShinCRM_GAS/client/link/selectionPoll.html', 252, 11534, 'giữ', 'bộ thăm dò chọn; thêm lý do thứ tư của thông báo Extension (không nhận ra lưới) cùng chỗ với mất kết nối'],
+  ['1_ShinCRM_GAS/client/link/sheetLink.html', 737, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],
   ['1_ShinCRM_GAS/client/ram/bootstrap.html', 226, 12581, 'UI', 'khởi động Sidebar; nhận khối modules của gói lõi (đèn icon ⟳); gắn bộ nghe chung ghi kho'],
   ['1_ShinCRM_GAS/client/ram/refresh.html', 226, 11274, 'giữ', 'áp reload vào RAM'],
   ['1_ShinCRM_GAS/client/ram/store.html', 300, 16906, 'giữ', 'kho RAM'],
@@ -65,7 +65,7 @@ const NGOAI_LE = [
   ['2_ShinCRM_Extension/background/service_worker.js', 820, 58867, 'B4/B6', 'C8.4: chuông tạo hỏng thì bỏ dấu đã đặt; từ chối cấu hình relay thiếu nhịp thay vì tự điền mặc định; điều khiển tab, gọi relay, vòng relay, đăng ký sự kiện, lệnh chuông GAS; kho khóa, md5 và điền ô đăng nhập ở credential_vault.js'],
   ['2_ShinCRM_Extension/content_scripts/bridge/iframe_bridge.js', 251, 13716, 'giữ', 'cầu postMessage; C8.4: báo read plan hỏng, giữ tin lỗi chưa tới worker để gửi lại'],
   ['2_ShinCRM_Extension/content_scripts/model/live_model_reader.js', 485, 23041, 'giữ', 'một người điều phối đọc model Sheets'],
-  ['2_ShinCRM_Extension/content_scripts/scout/sheet_scout.js', 228, 9099, 'giữ', 'trinh sát Sheet'],
+  ['2_ShinCRM_Extension/content_scripts/scout/sheet_scout.js', 228, 9426, 'giữ', 'trinh sát Sheet; mỗi nhịp đọc live model và gắn wake, bộ lọc click lưới kèm cờ gridRootFound'],
   ['tests/cases/actions.js', 286, 15783, 'giữ', 'một module'],
   ['tests/cases/domUi.js', 251, 13713, 'giữ', 'một module'],
   ['tests/cases/extensionBridge.js', 905, 97634, 'B4', 'tách ở C9; kiểm bridge, scout, service worker, executor + quét chữ GAS/Sidebar; B11: kiểm cổng phiên đọc Slice.js, SessionStage.js'],

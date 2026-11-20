@@ -65,12 +65,12 @@ async function chay(so) {
   quiet.Store = { hasCustomer: () => true };
   quiet.callServer = (name, args, options) => { quiet._calls.push({ name, args, options }); return syncValue({ ok: true, reload: { revision: 0 } }); };
   const timersBefore = quiet._timers.size;
-  const okContext = (seq, cellRef, row, hint) => ({ action: 'CRM_CONTEXT', nonce: quiet.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, sheetName: 'Customer', cellRef, row, col: 1, hint, readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-00000' + row }] });
-  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(1, 'A4', 4, 'keydown') });
-  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(2, 'A4', 4, 'keyboardHint') });
+  const okContext = (seq, cellRef, row, wake) => ({ action: 'CRM_CONTEXT', nonce: quiet.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, sheetName: 'Customer', cellRef, row, col: 1, wake, readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-00000' + row }] });
+  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(1, 'A4', 4, 'poll') });
+  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(2, 'A4', 4, 'poll') });
   quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(3, 'A5', 5, 'canvasClick') });
-  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(4, 'A1:A9', 9, '') });
-  check(so, 'Extension đọc được: keydown, canvasClick, đổi vị trí, chọn vùng đều không hỏi GAS và không đặt hẹn giờ đánh thức',
+  quiet.sheetLinkOnMessage({ origin: quiet.SHEET_LINK_ORIGIN, data: okContext(4, 'A1:A9', 9, 'poll') });
+  check(so, 'Extension đọc được: nhịp, canvasClick, đổi vị trí, chọn vùng đều không hỏi GAS và không đặt hẹn giờ đánh thức',
     [quiet._calls.length, quiet._timers.size - timersBefore], [0, 0]);
 
   // Rời sheet kho chỉ hỏi ngay khi còn việc chờ; kênh sống và không có gì chờ thì không tốn lượt GAS.
@@ -80,7 +80,7 @@ async function chay(so) {
     h.SHEET_LINK_LAST_ACK = 5000; h._clock.now = 5001;
     h.Store = { hasCustomer: () => true };
     h.callServer = (name, args, options) => { h._calls.push(name); return syncValue({ ok: true, reload: { revision: 0 } }); };
-    const tin = (seq, sheetName, cellRef, row) => ({ action: 'CRM_CONTEXT', nonce: h.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, sheetName, cellRef, row, col: 1, readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-000004' }] });
+    const tin = (seq, sheetName, cellRef, row) => ({ action: 'CRM_CONTEXT', nonce: h.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, sheetName, cellRef, row, col: 1, wake: 'poll', readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-000004' }] });
     h.sheetLinkOnMessage({ origin: h.SHEET_LINK_ORIGIN, data: tin(1, 'Customer', 'A4', 4) });
     await new Promise((resolve) => setImmediate(resolve));
     h._calls = [];
@@ -119,7 +119,7 @@ async function chay(so) {
   readerDown.ACTIONS.setCurrentCustomer = (input) => { pickedDown.push(input.pick); };
   let nextGas = gasSelection('CUS-000004', 'C4');
   readerDown.callServer = (name, args, options) => { readerDown._calls.push({ name, args, options }); return syncValue(nextGas); };
-  const downContext = { action: 'CRM_CONTEXT', nonce: readerDown.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', cellRef: 'C4', hint: 'canvasClick', readStatus: 'unavailable', readReason: 'LIVE_GRID_NOT_FOUND', headerComplete: false, rawHeaderRow: [], reads: [] };
+  const downContext = { action: 'CRM_CONTEXT', nonce: readerDown.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', cellRef: 'C4', wake: 'canvasClick', readStatus: 'unavailable', readReason: 'LIVE_GRID_NOT_FOUND', headerComplete: false, rawHeaderRow: [], reads: [] };
   readerDown.sheetLinkOnMessage({ origin: readerDown.SHEET_LINK_ORIGIN, data: downContext });
   check(so, 'Extension sống nhưng đọc hỏng: click ô đặt wake theo nhịp đổi vị trí một giây, không chờ ba giây',
     [chayHenGio(readerDown, 1000), readerDown._calls.length], [1000, 1]);
@@ -151,7 +151,7 @@ async function chay(so) {
   const pickedFree = [];
   free.ACTIONS.setCurrentCustomer = (input) => { pickedFree.push(input.pick); };
   free.callServer = (name, args, options) => { free._calls.push({ name, args, options }); return syncValue({ ok: true, reload: { revision: 0 } }); };
-  const freeContext = (seq, row, extra) => Object.assign({ action: 'CRM_CONTEXT', nonce: free.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, gid: '9', sheetName: 'Bao cao', cellRef: 'C' + row, row, col: 3, readStatus: 'unavailable', readReason: 'LIVE_GRID_SEARCHING', rawHeaderRow: [], reads: [] }, extra || {});
+  const freeContext = (seq, row, extra) => Object.assign({ action: 'CRM_CONTEXT', nonce: free.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq, gid: '9', sheetName: 'Bao cao', cellRef: 'C' + row, row, col: 3, wake: 'poll', readStatus: 'unavailable', readReason: 'LIVE_GRID_SEARCHING', rawHeaderRow: [], reads: [] }, extra || {});
   check(so, 'chỉ sheet ngoài kho và ngoài ! là sheet tự do',
     [free.sheetLinkIsFreeSheet('Bao cao'), free.sheetLinkIsFreeSheet('Customer'), free.sheetLinkIsFreeSheet('Category'), free.sheetLinkIsFreeSheet('!lead')], [true, false, false, false]);
   free.sheetLinkOnMessage({ origin: free.SHEET_LINK_ORIGIN, data: freeContext(1, 4) });
@@ -213,7 +213,7 @@ async function chay(so) {
   readerOk.callServer = (name, args, options) => { readerOk._calls.push({ name, args, options }); return syncValue(gasSelection('CUS-000009', 'A4')); };
   readerOk.sheetLinkOnMessage({
     origin: readerOk.SHEET_LINK_ORIGIN,
-    data: { action: 'CRM_CONTEXT', nonce: readerOk.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', cellRef: 'A4', hint: 'canvasClick', readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-000004' }] }
+    data: { action: 'CRM_CONTEXT', nonce: readerOk.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', cellRef: 'A4', wake: 'canvasClick', readStatus: 'ok', readReason: '', headerComplete: true, rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }], reads: [{ token: 'id', status: 'ok', matched: true, value: 'CUS-000004' }] }
   });
   check(so, 'Extension tự đọc được thì giữ quyền chọn khách, không hỏi GAS, không hiện băng',
     [pickedOk, readerOk._calls.length, readerOk._banner.hidden], [['CUS-000004'], 0, true]);
@@ -260,7 +260,7 @@ async function chay(so) {
   staleSelection.SHEET_LINK_LAST_ACK = Date.now();
   let releaseStaleProbe;
   staleSelection.callServer = () => new Promise((resolve) => { releaseStaleProbe = resolve; });
-  const context108 = { action: 'CRM_CONTEXT', nonce: staleSelection.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', row: 4, col: 1, rowEnd: 4, colEnd: 1, reads: [{ status: 'ok', matched: true, value: 'CUS-108' }] };
+  const context108 = { action: 'CRM_CONTEXT', wake: 'poll', wake: 'poll', nonce: staleSelection.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', row: 4, col: 1, rowEnd: 4, colEnd: 1, reads: [{ status: 'ok', matched: true, value: 'CUS-108' }] };
   const context113 = Object.assign({}, context108, { seq: 2, row: 5, reads: [{ status: 'ok', matched: true, value: 'CUS-113' }] });
   staleSelection.sheetLinkOnMessage({ origin: staleSelection.SHEET_LINK_ORIGIN, data: context108 });
   staleSelection.sheetLinkProbeSelectionAndReload('old-selection');
@@ -366,9 +366,9 @@ async function chay(so) {
 
   const taiLai = dungHopLienKet(); batDauLienKet(taiLai); taiLai.SHEET_LINK_SEQ = 99;
   taiLai.sheetLinkOnMessage({ origin: taiLai.SHEET_LINK_ORIGIN, data: { action: 'CRM_HANDSHAKE_ACK', nonce: taiLai.SHEET_LINK_NONCE, sessionId: 'extension-moi' } });
-  taiLai.sheetLinkOnMessage({ origin: taiLai.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: taiLai.SHEET_LINK_NONCE, sessionId: 'extension-moi', spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', row: 4, col: 1 } });
+  taiLai.sheetLinkOnMessage({ origin: taiLai.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', wake: 'poll', wake: 'poll', nonce: taiLai.SHEET_LINK_NONCE, sessionId: 'extension-moi', spreadsheetId: 'sheet-1', seq: 1, sheetName: 'Customer', row: 4, col: 1 } });
   const seqSauContextMoi = taiLai.SHEET_LINK_SEQ;
-  taiLai.sheetLinkOnMessage({ origin: taiLai.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: taiLai.SHEET_LINK_NONCE, sessionId: 'extension-cu', spreadsheetId: 'sheet-1', seq: 200, sheetName: 'Customer', row: 5, col: 1 } });
+  taiLai.sheetLinkOnMessage({ origin: taiLai.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', wake: 'poll', wake: 'poll', nonce: taiLai.SHEET_LINK_NONCE, sessionId: 'extension-cu', spreadsheetId: 'sheet-1', seq: 200, sheetName: 'Customer', row: 5, col: 1 } });
   check(so, 'Extension tải lại đặt lại seq và bỏ context của phiên cũ',
     [seqSauContextMoi, taiLai.SHEET_LINK_SEQ],
     [1, 1]);

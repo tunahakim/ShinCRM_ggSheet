@@ -57,7 +57,7 @@ function chay(so) {
   hop.callServer = (name, args, options) => { hop._calls.push({ name, args, options }); return { then() { return this; } }; };
   let seq = 0;
   const read = (cot, value) => ({ token: 'x', status: 'ok', matched: true, valueAddress: cot + '7', value });
-  const gui = (cellRef, reads) => hop.sheetLinkOnMessage({ origin: hop.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: hop.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: ++seq, gid: '9', sheetName: 'Kanban', cellRef, row: 7, readStatus: 'ok', readReason: '', rawHeaderRow: hang1, reads } });
+  const gui = (cellRef, reads) => hop.sheetLinkOnMessage({ origin: hop.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: hop.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: ++seq, gid: '9', sheetName: 'Kanban', cellRef, row: 7, wake: 'poll', readStatus: 'ok', readReason: '', rawHeaderRow: hang1, reads } });
 
   // Plan còn là bản mẫu `!` (chỉ cột A, B): nhấp khối 2 thì chưa biết, không được mở khách khối 1.
   gui('F7', [read('A', 'CUS-000004')]);
@@ -89,7 +89,7 @@ function chay(so) {
   view.SHEET_LINK_READ_PLAN = { Customer: [], Activity: [], Category: [], Config: [], '!': JSON.parse(JSON.stringify(MAU_VIEW)) };
   view.SHEET_LINK_LAST_ACK = 5000; view._clock.now = 5001;
   view.callServer = () => ({ then() { return this; } });
-  view.sheetLinkOnMessage({ origin: view.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: view.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, gid: '11', sheetName: '!Trung', cellRef: 'C4', row: 4, readStatus: 'ok', readReason: '', rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }, { address: 'B1', column: 2, value: '@ACT_MA_KH' }, { address: 'E1', column: 5, value: '@CUS_MA_KH' }], reads: [] } });
+  view.sheetLinkOnMessage({ origin: view.SHEET_LINK_ORIGIN, data: { action: 'CRM_CONTEXT', nonce: view.SHEET_LINK_NONCE, spreadsheetId: 'sheet-1', seq: 1, gid: '11', sheetName: '!Trung', cellRef: 'C4', row: 4, wake: 'poll', readStatus: 'ok', readReason: '', rawHeaderRow: [{ address: 'A1', column: 1, value: '@CUS_MA_KH' }, { address: 'B1', column: 2, value: '@ACT_MA_KH' }, { address: 'E1', column: 5, value: '@CUS_MA_KH' }], reads: [] } });
   check(so, 'Sidebar: sheet `!` có @CUS_MA_KH nhân đôi thì plan bỏ mã đó, chỉ giữ mã có đúng một cột',
     view.sheetLinkPlanForSheet('!Trung').map((item) => item.expectedValue + '@' + item.valueAddressTemplate),
     ['@ACT_MA_KH@B{row}']);
