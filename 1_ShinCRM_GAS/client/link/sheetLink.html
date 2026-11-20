@@ -31,6 +31,8 @@ var SHEET_LINK_RELOAD_CHECKING = null;
 var SHEET_LINK_WAKE_TIMER = null;
 var SHEET_LINK_SELECTION_CONTEXT = null;
 var SHEET_LINK_PREVIOUS_CUSTOMER_ID = '';
+/** Vị trí + mã khách của lần cuối Sidebar đã đi theo ô đang chọn; context lặp lại đúng ô và đúng mã đó không được kéo khách về nữa. */
+var SHEET_LINK_FOLLOWED_CELL = '';
 var SHEET_LINK_SELECTION_PENDING = null;
 var SHEET_LINK_SELECTION_WAKE_QUEUED = false;
 var SHEET_LINK_SELECTION_WAKE_NEEDS_READ = false;
@@ -625,6 +627,10 @@ function sheetLinkApplyCustomerContext(ctx) {
 
   var ma = sheetLinkCustomerIdFromContext(ctx);
   if (ma) {
+    // Khách đang xem có thể do hộp tìm chọn, khác khách của ô đang đứng. Gõ phím hay nhịp đọc lại cùng ô, cùng mã không phải ý định đổi khách; chỉ đổi ô, đổi mã trong ô, hoặc nhấp vào lưới mới kéo khách về theo ô.
+    var cellKey = sheetLinkPositionKey(ctx) + '|' + ma;
+    if (cellKey === SHEET_LINK_FOLLOWED_CELL && ctx.hint !== 'canvasClick') { return false; }
+    SHEET_LINK_FOLLOWED_CELL = cellKey;
     if (ma === ScreenState.currentCustomerId) { return false; }
     ACTIONS.setCurrentCustomer({ pick: ma });
     return true;

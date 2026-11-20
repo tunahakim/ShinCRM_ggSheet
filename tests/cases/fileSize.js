@@ -19,7 +19,7 @@ const GOC = path.join(__dirname, '..', '..');
 /** [đường dẫn, trần dòng, trần byte, nhóm sẽ xử lý, lý do]. Chỉ được hạ trần hoặc xóa dòng; nâng trần thì lý do phải nói vì sao. */
 const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/link/selectionPoll.html', 248, 10803, 'giữ', 'bộ thăm dò chọn'],
-  ['1_ShinCRM_GAS/client/link/sheetLink.html', 732, 40803, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],
+  ['1_ShinCRM_GAS/client/link/sheetLink.html', 738, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh, giữ mốc ô đã theo để gõ phím không đè khách chọn bằng hộp tìm; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],
   ['1_ShinCRM_GAS/client/ram/bootstrap.html', 226, 12581, 'UI', 'khởi động Sidebar; nhận khối modules của gói lõi (đèn icon ⟳); gắn bộ nghe chung ghi kho'],
   ['1_ShinCRM_GAS/client/ram/refresh.html', 226, 11274, 'giữ', 'áp reload vào RAM'],
   ['1_ShinCRM_GAS/client/ram/store.html', 300, 16906, 'giữ', 'kho RAM'],

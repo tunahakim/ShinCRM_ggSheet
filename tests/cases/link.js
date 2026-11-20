@@ -5,6 +5,7 @@ const NHOM = [
   require('./link/probeError'),
   require('./link/changeSignal'),
   require('./link/viewSync'),
+  require('./link/followSelection'),
   require('./link/serverData'),
   require('./link/headerRow')
 ];
