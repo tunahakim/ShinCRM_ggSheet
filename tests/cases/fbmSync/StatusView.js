@@ -61,7 +61,7 @@ async function chay(so) {
   const lenh = (ten) => F.controlDispatch(ten, {}, 'sidebar');
   check(so, 'cửa lệnh gắn status đủ trường cho mọi lệnh thường, lệnh `view: false` không gắn',
     [['cancel', 'reset_state', 'retry_push_failures'].map((ten) => TRUONG.filter((k) => !(k in (lenh(ten).status || {})))), 'status' in lenh('trace_read'), Object.keys(F.COMMANDS).filter((ten) => F.COMMANDS[ten].view === false).sort()],
-    [[[], [], []], false, ['record_sync_info', 'relay_config', 'relay_rotate_key', 'relay_switch_log', 'status', 'trace_read']]);
+    [[[], [], []], false, ['record_sync_info', 'record_sync_labels', 'relay_config', 'relay_rotate_key', 'relay_switch_log', 'status', 'trace_read']]);
 
   F.stateRead = () => { throw new Error('bộ dựng không được đọc kho'); };
   check(so, 'bộ dựng thuần: cùng đầu vào cho cùng kết quả, không đọc kho', JSON.stringify(dung(dangChay)) === JSON.stringify(tay), true);

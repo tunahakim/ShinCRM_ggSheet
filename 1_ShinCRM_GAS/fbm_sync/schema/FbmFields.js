@@ -14,6 +14,35 @@ FbmSync.SYNC_STATUS = {
   skipped: 'không đủ điều kiện đẩy', unknownCategory: 'mã danh mục lạ'
 };
 
+/**
+ * Lời dễ hiểu và tông màu của nhãn đồng bộ hiện ở Sidebar, theo từng tình trạng kỹ thuật; bảng duy nhất đổi `SYNC_STATUS` sang chữ cho người dùng (Sidebar không giữ bản sao). Khóa là tên khóa của `SYNC_STATUS`, không phải chữ lưu trong ô, để đổi chữ ô không làm lệch nhãn. Tông: `ok` đã xong, `neutral` đang chờ hoặc không đồng bộ, `info` đang chạy, `warning` cần người quyết, `error` hỏng.
+ * Ô tình trạng để trống (bản ghi chưa từng qua đồng bộ) là `notPushed`.
+ */
+FbmSync.SYNC_LABELS = {
+  notPushed: { text: 'Chờ đồng bộ', tone: 'neutral' }, pending: { text: 'Chờ đồng bộ', tone: 'neutral' },
+  pushing: { text: 'Đang đồng bộ', tone: 'info' }, pushed: { text: 'Chờ xác nhận', tone: 'info' },
+  synced: { text: 'Đã đồng bộ', tone: 'ok' },
+  missing: { text: 'Không thấy bên FBM', tone: 'error' }, transferred: { text: 'Đã chuyển cho người khác', tone: 'warning' },
+  conflict: { text: 'Xung đột', tone: 'warning' }, error: { text: 'Lỗi đồng bộ', tone: 'error' }, notApplied: { text: 'FBM chưa nhận', tone: 'error' },
+  skipped: { text: 'Không đủ điều kiện', tone: 'neutral' }, unknownCategory: { text: 'Mã danh mục lạ', tone: 'error' }
+};
+
+/** Quyền đồng bộ mà nhãn ghi thay cho tình trạng: khách hoặc giao dịch không đi qua đồng bộ nên tình trạng không có nghĩa. */
+FbmSync.SYNC_LABEL_PERMISSIONS = ['Không đồng bộ', 'Cấm đồng bộ'];
+
+/**
+ * Nhãn đồng bộ của một bản ghi: quyền Không/Cấm đồng bộ thì ghi quyền, ngược lại ghi tình trạng. Chữ tình trạng lạ (ô sửa tay, bản cũ) hiện nguyên văn tông `warning` để người dùng thấy chứ không bị che.
+ * Thuần: nhận bản ghi đã đọc, không đọc Sheet.
+ */
+FbmSync.syncLabelOf = function (record) {
+  var permission = String(record && record.fbmSyncPermission || '').trim();
+  if (FbmSync.SYNC_LABEL_PERMISSIONS.indexOf(permission) >= 0) { return { text: permission, tone: 'neutral' }; }
+  var status = String(record && record.syncStatus || '').trim();
+  if (!status) { return FbmSync.SYNC_LABELS.notPushed; }
+  var key = Object.keys(FbmSync.SYNC_STATUS).filter(function (k) { return FbmSync.SYNC_STATUS[k] === status; })[0];
+  return key ? FbmSync.SYNC_LABELS[key] : { text: status, tone: 'warning' };
+};
+
 FbmSync.GRID_FIELDS = {
   customer: ['stt_rec_kh', 'ma_kh', 'ten_kh', 'ma_so_thue', 'ong_ba', 'dc_lh', 'dien_thoai', 'email', 'ten_tt', 'website', 'ten_lv', 'ten_qmo', 'ten_dclh_tinh', 'ten_loai', 'nh_kh1', 'nh_kh2', 'nh_kh3', 'ten_cv', 'ten_nguon_dm', 'nv_tele', 'nv_kd', 'ten_sp', 'ten_module', 'ngay_gd', 'ngay_kh', 'datetime0', 'nguoi_sua', 'xorder'],
   activity: ['id', 'ten_loai', 'ten_cv', 'details', 'start_date', 'end_date', 'ten_tt', 'owner', 'nguoi_sua', 'datetime0', 'line_nbr']

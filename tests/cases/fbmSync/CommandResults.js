@@ -8,7 +8,7 @@ const { datCongTac } = require('../../lib/fbm/cai-dat-thu');
 const { datState } = require('../../lib/fbm/dat-state');
 
 /** Hộp cát đủ tệp cho mọi lệnh (lưu cài đặt chung đổi mã ra khách qua cổng mã, `trace_read` đọc sổ bước). */
-const HOP = { extraFiles: ['server/gate/IdGate.js', 'fbm_sync/diagnostic/Trace.js', 'fbm_sync/read/RecordSyncInfo.js'], LOG_WARN: 'warn' };
+const HOP = { extraFiles: ['server/gate/IdGate.js', 'fbm_sync/diagnostic/Trace.js', 'fbm_sync/read/RecordSyncInfo.js', 'fbm_sync/read/RecordSyncLabels.js'], LOG_WARN: 'warn' };
 
 /** Mở lượt nhận dạng rồi để máy A nhận phong bì, cho các lệnh cần lượt đang chờ response. */
 function luotDangCho(FbmSync) {
@@ -61,6 +61,7 @@ const CA = [
   { lenh: 'relay_rotate_key', ten: 'relay_rotate_key', chuan: (F) => { F.relayUrlStored = () => 'https://script.test/exec'; } },
   { lenh: 'relay_switch_log', ten: 'relay_switch_log', payload: { decision: 'keep', fromSpreadsheetId: 'sheet-cu' } },
   { lenh: 'record_sync_info', ten: 'record_sync_info bản ghi không còn trên Sheet', payload: { entity: 'customer', id: 'CUS-1' }, chuan: (F) => { F.recordSyncInfoRead = () => ({ ok: true, found: false, labels: {}, values: {} }); } },
+  { lenh: 'record_sync_labels', ten: 'record_sync_labels khách không còn trên Sheet', payload: { customerId: 'CUS-1', activityIds: [] }, chuan: (F) => { F.readLocalById = () => null; } },
   { lenh: 'status', ten: 'status' },
   { lenh: 'trace_read', ten: 'trace_read' }
 ];
@@ -73,7 +74,7 @@ const CO_MONG_DOI = {
   assign_background_machine: 'lock', release_background_machine: 'lock', cancel: '', stop_background: '',
   open_conflict: 'lock slice drives', confirm_conflict: 'lock', save_settings: 'lock', reset_settings: 'lock', set_master: '',
   save_credential: 'lock', reset_state: 'lock', retry_push_failures: 'lock', client_error: 'lock reply',
-  relay_config: 'lock noview', relay_rotate_key: 'lock noview', relay_switch_log: 'noview', record_sync_info: 'noview', status: 'noview', trace_read: 'noview'
+  relay_config: 'lock noview', relay_rotate_key: 'lock noview', relay_switch_log: 'noview', record_sync_info: 'noview', record_sync_labels: 'noview', status: 'noview', trace_read: 'noview'
 };
 const coCua = (spec) => ['lock', 'slice', 'reply', 'relay', 'drives'].filter((co) => spec[co] === true).concat(spec.view === false ? ['noview'] : []).join(' ');
 
@@ -126,6 +127,29 @@ async function chay(so) {
     [doc.found, doc.labels.fbmCustomerCode, doc.values.fbmCustomerCode, doc.values.fbmHash, doc.values.syncedAt], [true, 'Mã khách FBM', 'ALT001', '', '2026-11-01 10:00']);
   check(so, 'bản ghi không còn trên Sheet thì found=false chứ không ném',
     hopSync.FbmSync.recordSyncInfoRead({ entity: 'activity', id: 'ACT-9' }).found, false);
+  // Nhãn đồng bộ của màn xem: một bảng đổi tình trạng sang chữ, quyền Không/Cấm thắng tình trạng, chữ lạ hiện nguyên văn (không che).
+  const nhan = (ban) => hopSync.FbmSync.syncLabelOf(ban);
+  const SS = hopSync.FbmSync.SYNC_STATUS;
+  check(so, 'bảng nhãn đồng bộ bao đủ mọi tình trạng của SYNC_STATUS', Object.keys(SS).filter((k) => !hopSync.FbmSync.SYNC_LABELS[k]), []);
+  check(so, 'nhãn: đã đồng bộ xanh, ô trống là chờ, xung đột cam, lỗi đỏ',
+    [nhan({ syncStatus: SS.synced }), nhan({ syncStatus: '' }), nhan({ syncStatus: SS.conflict }), nhan({ syncStatus: SS.error })].map((n) => n.text + '/' + n.tone),
+    ['Đã đồng bộ/ok', 'Chờ đồng bộ/neutral', 'Xung đột/warning', 'Lỗi đồng bộ/error']);
+  check(so, 'quyền Không/Cấm đồng bộ thắng tình trạng; quyền Cho phép thì ghi tình trạng',
+    [nhan({ fbmSyncPermission: 'Cấm đồng bộ', syncStatus: SS.synced }).text, nhan({ fbmSyncPermission: 'Không đồng bộ', syncStatus: SS.error }).text, nhan({ fbmSyncPermission: 'Cho phép', syncStatus: SS.synced }).text],
+    ['Cấm đồng bộ', 'Không đồng bộ', 'Đã đồng bộ']);
+  check(so, 'tình trạng lạ hiện nguyên văn tông warning, không đổi thành chữ khác', nhan({ syncStatus: 'chữ sửa tay' }), { text: 'chữ sửa tay', tone: 'warning' });
+  hopSync.entityReadCombinedFields = () => undefined;
+  hopSync.entityReadContext = () => ({});
+  hopSync.entityReadByIds = (ctx, ids) => ({ ids });
+  hopSync.entityBlockRecords = (blk) => blk.ids.map((id) => ({ id, syncStatus: SS.synced, fbmSyncPermission: 'Cho phép' }));
+  hopSync.FbmSync.readLocalById = (entity, id) => id === 'CUS-1' ? { id, fbmCustomerCode: 'ALT001', syncStatus: SS.conflict, fbmSyncPermission: 'Cho phép' } : null;
+  const nhanDoc = hopSync.FbmSync.recordSyncLabelsRead({ customerId: 'CUS-1', activityIds: ['ACT-1', 'ACT-2'] });
+  check(so, 'đọc nhãn màn xem: mã khách FBM, nhãn khách và nhãn từng giao dịch trong một lời gọi',
+    [nhanDoc.customer.fbmCustomerCode, nhanDoc.customer.label.text, Object.keys(nhanDoc.activities), nhanDoc.activities['ACT-2'].text], ['ALT001', 'Xung đột', ['ACT-1', 'ACT-2'], 'Đã đồng bộ']);
+  check(so, 'khách không còn trên Sheet thì customer là null', hopSync.FbmSync.recordSyncLabelsRead({ customerId: 'CUS-9' }).customer, null);
+  let loiNhan = '';
+  try { hopSync.FbmSync.recordSyncLabelsRead({ customerId: ' ' }); } catch (e) { loiNhan = e.message; }
+  check(so, 'thiếu mã khách thì ném lỗi rõ', /customerId/.test(loiNhan), true);
   let loiThuc = '', loiMa = '';
   try { hopSync.FbmSync.recordSyncInfoRead({ entity: 'category', id: 'x' }); } catch (e) { loiThuc = e.message; }
   try { hopSync.FbmSync.recordSyncInfoRead({ entity: 'customer', id: ' ' }); } catch (e) { loiMa = e.message; }

@@ -5,11 +5,11 @@ const { datCongTac, datNen } = require('../../lib/fbm/cai-dat-thu');
 
 const SECRETS = ['COOKIE_MAU', 'AUTH_KHACH_MAU', 'AUTH_GIAO_DICH_MAU'];
 /** Lệnh nào cần payload mới chạy hết đường thì cho payload mẫu; lệnh khác chạy với payload chỉ có mã máy. */
-const PAYLOAD = { start: { kind: 'identity_probe' }, save_settings: { patches: { fbm_run: { approvalThreshold: 5 } } }, reset_settings: { section: 'fbm_run' }, record_sync_info: { entity: 'customer', id: 'CUS-1' } };
+const PAYLOAD = { start: { kind: 'identity_probe' }, save_settings: { patches: { fbm_run: { approvalThreshold: 5 } } }, reset_settings: { section: 'fbm_run' }, record_sync_info: { entity: 'customer', id: 'CUS-1' }, record_sync_labels: { customerId: 'CUS-1', activityIds: [] } };
 
 async function chay(so) {
   section('FBM sync — cửa fbmCommand của Sidebar và tham số lệnh start');
-  const { hop } = workflowGas({ extraFiles: ['fbm_sync/read/RecordSyncInfo.js'] });
+  const { hop } = workflowGas({ extraFiles: ['fbm_sync/read/RecordSyncInfo.js', 'fbm_sync/read/RecordSyncLabels.js'] });
   hop.SYNC_SCHEMA = { customer: { fbmId: { label: 'FBM ID' } }, activity: { fbmId: { label: 'FBM ID' } } };
   hop.FbmSync.readLocalById = () => null;
   // Lệnh relay_config cần địa chỉ Web App đã ghi; hộp giả không có lần mở Web App nào.

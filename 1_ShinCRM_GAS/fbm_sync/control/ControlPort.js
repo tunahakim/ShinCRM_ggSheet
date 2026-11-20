@@ -33,6 +33,7 @@ FbmSync.COMMANDS = {
   relay_rotate_key: { lock: true, view: false, run: function () { return FbmSync.relayConfig(true); } },
   relay_switch_log: { view: false, run: function (input) { return FbmSync.relaySwitchDecisionLog(input.decision === 'switch' ? 'switch' : 'keep', input.fromSpreadsheetId); } },
   record_sync_info: { view: false, run: function (input) { return FbmSync.recordSyncInfoRead(input); } },
+  record_sync_labels: { view: false, run: function (input) { return FbmSync.recordSyncLabelsRead(input); } },
   status: { view: false, run: function () { return FbmSync.statusRead(); } },
   trace_read: { view: false, run: function () { return { ok: true, trace: FbmSync.traceRead(24) }; } }
 };
