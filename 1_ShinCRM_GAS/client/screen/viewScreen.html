@@ -25,9 +25,10 @@ function screenViewDeleted() {
   return !!ban && (ban.recordStatus || STORE_ACTIVE) === STORE_DELETED;
 }
 
-/** Bản ghi cho lượt vẽ. `search` có mặt sẵn dù rỗng, để hộp gợi ý có đúng một khóa để đổ kết quả vào rồi vẽ lại vùng của nó. */
+/** Bản ghi cho lượt vẽ. `sync` là nhãn đồng bộ đã đọc của đúng khách này (`viewSyncInfo.html`), `null` khi chưa về. `search` có mặt sẵn dù rỗng, để hộp gợi ý có đúng một khóa để đổ kết quả vào rồi vẽ lại vùng của nó. */
 function screenViewRecords() {
-  return { customer: screenViewCustomer(), selectionMiss: ScreenState.selectionMiss, search: [] };
+  var customer = screenViewCustomer();
+  return { customer: customer, selectionMiss: ScreenState.selectionMiss, search: [], sync: customer ? screenViewSyncOf(customer.id) : null };
 }
 
 /** Nhãn ngắn của nấc lọc lịch sử, hiển thị ngay trên tiêu đề card. */
@@ -55,7 +56,9 @@ function screenViewRender() {
   var man = screenBuild(UI_SCHEMA.view, 'view');
   // Card ghi chú và lịch sử chỉ có nghĩa khi có khách; không có khách thì câu báo ở khối thông tin chung là nội dung duy nhất.
   if (!records.customer) { man = Object.assign({}, man, { body: [] }); }
-  return renderScreen(man, { records: records });
+  var drawn = renderScreen(man, { records: records });
+  screenViewSyncEnsure();
+  return drawn;
 }
 
 /**
@@ -88,7 +91,9 @@ function screenViewGo() {
 function screenViewActivityCard() {
   if (ScreenState.screen !== SCREEN_VIEW || !screenViewCustomer()) { return null; }
   screenViewSyncActivityLabel();
-  return renderTarget(SCREEN_VIEW_HISTORY_ID);
+  var drawn = renderTarget(SCREEN_VIEW_HISTORY_ID);
+  screenViewSyncEnsure();
+  return drawn;
 }
 
 /**

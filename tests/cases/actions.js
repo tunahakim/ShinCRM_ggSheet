@@ -29,7 +29,7 @@ function loiHua(giaTri) {
   return { then: (fn) => loiHua(fn(giaTri)) };
 }
 
-/** Hộp cát: cả tầng dữ liệu, bộ máy vẽ, hai tệp màn, cộng hai cửa ra ngoài được thay bằng bản ghi lại. */
+/** Hộp cát: tầng dữ liệu, bộ vẽ, tệp màn, hai cửa ra ngoài thay bằng bản ghi lại. */
 function dungCanh() {
   const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html',
     'client/ram/prefs.html', 'client/ram/screenState.html', 'client/util/valueText.html',
@@ -37,7 +37,7 @@ function dungCanh() {
     'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
     'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
     'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html',
+    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/viewSyncInfo.html',
     'client/ui/actions.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);

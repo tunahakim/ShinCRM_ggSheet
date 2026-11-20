@@ -18,7 +18,9 @@ function khungGia(hop) {
   Object.keys(TOAN_CUC_DOM).forEach((key) => { hop[key] = TOAN_CUC_DOM[key]; });
   hop.document = document;
   // Cửa gọi GAS của form khi mở sửa (đọc cột đồng bộ): mặc định trả "không có dòng"; ca nào cần câu trả lời khác thì gán lại.
-  if (typeof hop.fbmSyncCommand !== 'function') { hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } }); }
+  // Nhãn đồng bộ của màn xem: mặc định chưa có giao dịch nào có nhãn, khách có nhãn "Đã đồng bộ" và mã FBM.
+  const nhanMau = (payload) => ({ ok: true, customer: { fbmCustomerCode: 'ALT001', label: { text: 'Đã đồng bộ', tone: 'ok' } }, activities: (payload.activityIds || []).reduce((acc, id) => { acc[id] = { text: 'Đã đồng bộ', tone: 'ok' }; return acc; }, {}) });
+  if (typeof hop.fbmSyncCommand !== 'function') { hop.fbmSyncCommand = (lenh, payload) => lenh === 'record_sync_labels' ? Promise.resolve(nhanMau(payload || {})) : Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } }); }
   return document;
 }
 

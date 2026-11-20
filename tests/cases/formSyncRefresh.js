@@ -18,6 +18,8 @@ async function chay(so) {
   let lan = 0;
   const lenh = [];
   hop.fbmSyncCommand = (ten, payload) => {
+    // Nhãn của màn xem là lời đọc riêng, không thuộc việc đếm lần đọc thông tin đồng bộ của form.
+    if (ten === 'record_sync_labels') { return Promise.resolve({ ok: true, customer: null, activities: {} }); }
     lan += 1; lenh.push([ten, payload.id]);
     return Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân', syncStatus: 'Tình trạng', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F-' + lan, fbmCustomerCode: 'A', fbmHash: 'h', syncStatus: 'ok', syncedAt: '' } });
   };

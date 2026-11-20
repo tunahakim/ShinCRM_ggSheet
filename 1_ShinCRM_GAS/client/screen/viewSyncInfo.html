@@ -1,0 +1,70 @@
+<script>
+/*
+ * Nhãn đồng bộ và mã khách FBM của màn xem khách. Cột đồng bộ không nằm trong `Schema` nên RAM không có: một lời gọi GAS đọc cả khách lẫn các giao dịch đang hiện, GAS quyết chữ và tông của nhãn, Sidebar chỉ giữ kết quả theo mã khách và các mã giao dịch đã hỏi (`SCREEN_VIEW_SYNC`). Một tệp một việc: đọc, giữ, đánh dấu cũ khi bản ghi đổi trên Sheet.
+ *
+ * Một quy tắc duy nhất quyết khi nào đọc (`screenViewSyncEnsure`): chìa (khách + mã giao dịch) chưa có kết quả, chưa có lượt đang bay và chưa hỏng thì đọc. Vì vậy không có ai khác phải nhớ gọi đúng lúc, và lượt vẽ lại sau khi kết quả về không gọi thêm lượt nữa.
+ */
+
+/** Kết quả đọc nhãn đã giữ — dữ liệu GAS, không phải chữ người dùng gõ nên không vào kho trạng thái màn. `key` chìa đã có kết quả, `loading` chìa đang bay, `failed` chìa vừa lỗi (không lặp lại), `stale` bản ghi đã đổi. */
+var SCREEN_VIEW_SYNC = { key: '', customerId: '', data: null, loading: '', failed: '', stale: false };
+
+/** Chìa của một lượt đọc: khách đang xem cùng các mã giao dịch đang có trong RAM. */
+function screenViewSyncKey(customerId) {
+  return customerId + '|' + Store.getActivities(customerId).map(function (a) { return a.id; }).join(',');
+}
+
+/** Kết quả đọc dùng cho lượt vẽ: chỉ khi nó thuộc đúng khách đang xem, nếu không `null` (chưa có nhãn nào được vẽ). */
+function screenViewSyncOf(customerId) {
+  var held = SCREEN_VIEW_SYNC;
+  return held.data && held.customerId === customerId ? held.data : null;
+}
+
+/**
+ * Đọc nhãn khi chìa hiện tại chưa có kết quả. Đang nạp giao dịch thì chờ: lúc đó chưa biết các mã, đọc bây giờ là phải đọc lại ngay sau.
+ * Lượt trả về muộn của khách hay chìa cũ bị bỏ (đã có lượt mới ghi đè `loading`); lỗi ghi `failed` để không lặp lại cùng chìa, và đi qua `errorReport`.
+ */
+function screenViewSyncEnsure() {
+  var customerId = ScreenState.currentCustomerId;
+  var held = SCREEN_VIEW_SYNC;
+  if (!customerId || ScreenState.screen !== SCREEN_VIEW || Store.activityState === STORE_LOADING || !Store.hasCustomer(customerId)) { return null; }
+  var key = screenViewSyncKey(customerId);
+  if (held.loading === key || held.failed === key || (held.key === key && !held.stale)) { return null; }
+
+  held.loading = key;
+  held.stale = false;
+  var ids = Store.getActivities(customerId).map(function (a) { return a.id; });
+  return fbmSyncCommand('record_sync_labels', { customerId: customerId, activityIds: ids }).then(function (res) {
+    if (held.loading !== key) { return null; }
+    if (!res || typeof res.activities !== 'object' || res.activities === null) { throw new Error('Lệnh record_sync_labels trả về sai dạng (thiếu bảng nhãn của giao dịch).'); }
+    held.loading = '';
+    held.key = key;
+    held.customerId = customerId;
+    held.data = res;
+    held.failed = '';
+    if (ScreenState.screen === SCREEN_VIEW && ScreenState.currentCustomerId === customerId) { screenViewRender(); }
+    return res;
+  }).catch(function (err) {
+    if (held.loading === key) { held.loading = ''; held.failed = key; }
+    return errorReport(err, { key: 'viewSyncInfo', action: 'view_sync_info' });
+  });
+}
+
+/**
+ * Bản ghi vừa đổi trên Sheet (đồng bộ FBM ghi vào chính nó, người khác sửa): nhãn đã đọc không còn đúng nếu chạm khách hoặc một giao dịch đang hiện. Đánh dấu cũ rồi đọc lại; nhãn cũ vẫn hiện tới khi nhãn mới về, không nháy trống.
+ */
+function screenViewSyncStale(ids) {
+  var held = SCREEN_VIEW_SYNC;
+  if (!held.customerId || !Array.isArray(ids)) { return null; }
+  var mine = [held.customerId].concat(Object.keys(held.data ? held.data.activities : {}));
+  if (!ids.some(function (id) { return mine.indexOf(id) >= 0; })) { return null; }
+  held.stale = true;
+  held.failed = '';
+  return screenViewSyncEnsure();
+}
+
+/** Một cửa cho "bản ghi đổi thì thông tin đồng bộ đã đọc từ GAS cũ đi": form và màn xem cùng đánh dấu, `refresh.html` chỉ gọi một chỗ. */
+function screenSyncStale(ids) {
+  screenFormSyncStale(ids);
+  return screenViewSyncStale(ids);
+}
+</script>

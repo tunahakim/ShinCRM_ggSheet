@@ -16,14 +16,14 @@ function dungKhungForm() {
     'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
     'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
     'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/settingsScreen.html', 'client/screen/settingsScreenFlow.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
+    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/viewSyncInfo.html', 'client/screen/settingsScreen.html', 'client/screen/settingsScreenFlow.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   khungGia(hop);
   hop.DISPATCH_ROOT_ID = 'sidebar-root';
   hop.dispatchAfter = () => null;
   hop.errorReport = (err) => { throw err; };
-  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
+  hop.fbmSyncCommand = (lenh) => Promise.resolve(lenh === 'record_sync_labels' ? { ok: true, customer: null, activities: {} } : { ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
   hop.formCollectInstall();
   hop.storeReset();
   hop.prefsReset();

@@ -207,7 +207,7 @@ async function chay(so) {
   hop.screenStateGoView();
   const loi = [];
   hop.errorReport = (err, tuyChon) => { loi.push([err.message, tuyChon.key]); return Promise.resolve(); };
-  hop.fbmSyncCommand = () => Promise.reject(new Error('GAS hỏng'));
+  const stubGoc = hop.fbmSyncCommand; hop.fbmSyncCommand = () => Promise.reject(new Error('GAS hỏng'));
   hop.screenFormOpen('customerForm', hop.Store.getCustomer('CUS-000001'));
   await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
   check(so, 'đọc cột đồng bộ lỗi thì đi qua errorReport, không nuốt lặng lẽ và không vẽ ô đồng bộ giả', [loi, hop.screenStateTop().ui.syncInfo], [[['GAS hỏng', 'formSyncInfo']], undefined]);
@@ -216,7 +216,7 @@ async function chay(so) {
   section('formScreen — form giao dịch: bản ghi khách đi kèm và dấu ô kế tục');
 
   hop.screenStateGoView();
-  hop.fbmSyncCommand = () => Promise.resolve({ ok: true, found: true, labels: { fbmId: 'FBM ID', fbmCustomerCode: 'Mã khách FBM', fbmHash: 'Dấu vân FBM', syncStatus: 'Tình trạng đồng bộ', syncedAt: 'Đồng bộ lúc' }, types: { fbmId: 'TEXT', fbmCustomerCode: 'TEXT', fbmHash: 'TEXT', syncStatus: 'TEXT', syncedAt: 'DATE' }, values: { fbmId: 'F1', fbmCustomerCode: 'ALT001', fbmHash: 'h', syncStatus: 'Đã đồng bộ', syncedAt: '2026-11-01 10:00' } });
+  hop.fbmSyncCommand = stubGoc;
   const raMoi = hop.screenFormOpenNew('activityForm', { customerId: 'CUS-000001' });
   const top = hop.screenStateTop();
 

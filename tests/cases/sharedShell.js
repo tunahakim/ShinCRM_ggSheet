@@ -19,7 +19,7 @@ function parseRules(cssText) {
   return rules;
 }
 
-const SCREEN_FILES = ['client/screen/formScreen.html', 'client/screen/viewScreen.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/screens/formHeader.html', 'client/schema/screens/view.html'];
+const SCREEN_FILES = ['client/screen/formScreen.html', 'client/screen/viewScreen.html', 'client/screen/viewSyncInfo.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html', 'client/schema/screens/noteForm.html', 'client/schema/screens/formHeader.html', 'client/schema/screens/view.html'];
 const ALIGN_TOKENS = /alignX|alignY|shin-l-x-|justify|text-align|margin-left|margin-right|margin:\s*0\s+auto|shin-footer-bar|shin-header-group/;
 
 function chay(so) {
