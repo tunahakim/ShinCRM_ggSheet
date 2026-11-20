@@ -19,47 +19,62 @@ function formCollectDateText(text, precision) {
 
 /** Giá trị một ô, đọc theo khai của trường. Menu chọn độc lập (thẻ FBM) giữ giá trị ở `data-value`, chữ trên nút chỉ là nhãn. */
 function formCollectValue(node, khai) {
-  var raw = node.getAttribute('data-standalone-menu') === '1' ? node.getAttribute('data-value') : node.value;
+  var raw = node.getAttribute('data-choice-menu') === '1' ? node.getAttribute('data-value') : node.value;
   var text = raw === null || raw === undefined ? '' : String(raw);
 
   if (khai && khai.type === 'DATE') { return formCollectDateText(text, khai.precision); }
   return text;
 }
 
-/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. Ô thẻ FBM mang `fbm.<thẻ>.<trường>` và ô màn Cài đặt mang `settings.<phần>.<trường>`, trường có thể nhiều đoạn. */
-function formCollectPath(node) {
-  if (!node || typeof node.getAttribute !== 'function') { return null; }
-  if (node.getAttribute('data-readonly') === '1') { return null; }
-
-  var duong = String(node.getAttribute('data-field') || '').split('.');
+/** Đường dẫn trường (`data-field` hoặc `bind`) thành `{ entity, name }`, hoặc `null` khi sai hình. Thẻ FBM mang `fbm.<thẻ>.<trường>` và màn Cài đặt mang `settings.<phần>.<trường>`, trường có thể nhiều đoạn. */
+function formCollectSplit(path) {
+  var duong = String(path || '').split('.');
   if ((duong[0] === 'fbm' || duong[0] === SCREEN_SETTINGS) && duong.length > 2) { return { entity: duong[0], name: duong.slice(1).join('.') }; }
   if (duong.length !== 2 || !duong[0] || !duong[1]) { return null; }
-
   return { entity: duong[0], name: duong[1] };
 }
 
+/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. */
+function formCollectPath(node) {
+  if (!node || typeof node.getAttribute !== 'function') { return null; }
+  if (node.getAttribute('data-readonly') === '1') { return null; }
+  return formCollectSplit(node.getAttribute('data-field'));
+}
+
 /**
- * Một sự kiện `input`/`change` thành một lần ghi kho. Ô vừa gõ đang có dấu lỗi thì vẽ lại form để dấu mất; còn lại không vẽ, vì màn hình đã đúng bằng kho. Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
+ * Cửa ghi duy nhất của chữ người dùng nhập vào kho khung: một giá trị cho trường `duong` (`{ entity, name }`), rồi vẽ lại khi cần. Ô gõ và công tắc cùng đi qua đây; ô vừa gõ đang có dấu lỗi thì vẽ lại để dấu mất, còn lại không vẽ vì màn hình đã đúng bằng kho. `redraw` buộc vẽ (công tắc đổi cả ô khóa theo nó). Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
  *
- * Ô màn Cài đặt cũng không có trong bảng khai trường (bảng khai của nó do GAS gửi): ghi nguyên chuỗi vào khung `settings`, vẽ lại khi ô vừa gõ đang có dấu lỗi.
+ * Ô màn Cài đặt và ô thẻ FBM không có trong bảng khai trường (bảng khai của màn Cài đặt do GAS gửi, `Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung của chúng. Ô thẻ FBM chỉ vẽ lại màn FBM theo `fbmSyncFieldNeedsDraw`.
  *
- * Ô thẻ FBM không có trong bảng khai trường (`Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung `sync`; chỉ vẽ lại màn FBM khi ô vừa gõ đang có dấu lỗi.
- *
- * Lỗi (không có form nào mở, trường không có trong bảng khai) đi qua cửa báo lỗi thao tác: tai nghe sự kiện ném lỗi thì trình duyệt chỉ ghi console, người dùng tưởng đã gõ vào form.
+ * Không có form nào mở hoặc trường không có trong bảng khai thì ném lỗi; bên gọi báo qua cửa báo lỗi thao tác.
+ */
+function formCollectStore(duong, value, redraw) {
+  if (duong.entity === 'fbm') {
+    if (fbmSyncFieldNeedsDraw(duong.name, screenStateDraftSet('fbm.' + duong.name, value)) || redraw === true) { fbmSyncDraw(); }
+    return;
+  }
+  if (duong.entity === SCREEN_SETTINGS) {
+    if (screenStateDraftSet('settings.' + duong.name, value) || redraw === true) { screenFormRender(); dispatchAfter(null); }
+    return;
+  }
+  var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
+  if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
+  if (screenStateDraftSet(duong.entity + '.' + duong.name, value) || redraw === true) {
+    screenFormRender();
+    dispatchAfter(null);
+  }
+}
+
+/**
+ * Một sự kiện `input`/`change` thành một lần ghi kho. Giá trị đọc theo khai của trường (`formCollectValue`); lỗi đi qua cửa báo lỗi thao tác vì tai nghe sự kiện ném lỗi thì trình duyệt chỉ ghi console, người dùng tưởng đã gõ vào form.
  */
 function formCollectListen(e) {
   var duong = formCollectPath(e && e.target);
   if (!duong) { return false; }
 
   try {
-    if (duong.entity === 'fbm') { if (fbmSyncFieldNeedsDraw(duong.name, screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null)))) { fbmSyncDraw(); } return true; }
-    if (duong.entity === SCREEN_SETTINGS) { if (screenStateDraftSet('settings.' + duong.name, formCollectValue(e.target, null))) { screenFormRender(); dispatchAfter(null); } return true; }
-    var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
-    if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
-    if (screenStateDraftSet(duong.entity + '.' + duong.name, formCollectValue(e.target, khai))) {
-      screenFormRender();
-      dispatchAfter(null);
-    }
+    var khai = duong.entity === 'fbm' || duong.entity === SCREEN_SETTINGS ? null : Schema[duong.entity] && Schema[duong.entity][duong.name];
+    formCollectStore(duong, formCollectValue(e.target, khai), false);
   } catch (err) {
     errorReport(err);
   }

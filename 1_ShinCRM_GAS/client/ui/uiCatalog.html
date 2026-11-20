@@ -37,6 +37,8 @@ var UI_LEGACY_KEYS = ['className', 'spatialConfig', 'action', 'menu', 'pick', 'd
 
 /** Tông của ô nhập: `carried` là ô đang mang giá trị kế tục từ lần làm việc trước (nền vàng nhạt, không viền để không nhầm với ô lỗi). */
 var UI_INPUT_TONES = { normal: '', carried: 'is-carried' };
+/** Ô nhiều dòng có thêm hai tông của màn chọn một trong hai giá trị: ô đang được chọn (viền nhấn) và ô bên kia (mờ). */
+var UI_TEXTAREA_TONES = { normal: '', carried: 'is-carried', chosen: 'is-chosen', dimmed: 'is-dimmed' };
 
 /** Kiểu ô một dòng. `numeric` là số hiển thị dạng chữ có phân nghìn (ô `type=number` gốc không giữ định dạng `1.500.000`); `date` và `datetime-local` là ô ngày của trình duyệt. */
 var UI_INPUT_TYPES = { text: '', password: '', number: '', numeric: 'shin-number', date: '', 'datetime-local': '' };
@@ -57,7 +59,6 @@ var UI_CATALOG = {
   Button: { role: 'button', tag: 'button', className: 'shin-button', params: ['label', 'disabled', 'variant'], allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger' } }, layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Icon: { role: 'icon', tag: 'button', className: 'shin-icon', params: ['icon', 'tooltip', 'label', 'toggle', 'disabled'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Check: { role: 'check', tag: 'input', className: 'shin-check', params: ['bind', 'kind', 'group', 'value', 'pressed', 'label', 'disabled'], layout: null, cellWidth: 'fit', roleDefault: true, input: true, empty: true, allowedValues: { kind: { checkbox: '', radio: '' } } },
-  StandaloneControl: { role: 'standaloneControl', tag: 'div', className: 'shin-standalone-control', params: ['kind', 'inputType', 'label', 'value', 'placeholder', 'options', 'disabled', 'pressed', 'readonly', 'group', 'ariaLabel', 'bind'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true, input: true },
   Page: { role: 'box', tag: 'div', params: ['elements'], layout: {}, container: true },
   Stack: { role: 'box', tag: 'div', params: [], layout: { gap: 'inner' } },
   Title: { role: 'title', tag: 'div', className: 'shin-title', params: ['text', 'level'], layout: null, roleDefault: true, allowedValues: { level: { '1': '', '2': 'is-level-2' } } },
@@ -67,10 +68,10 @@ var UI_CATALOG = {
   Indent: { role: 'indent', tag: 'div', className: 'shin-indent', params: [], layout: null, cellWidth: 'fit', roleDefault: true },
   Input: { role: 'input', tag: 'input', className: 'shin-input', params: ['bind', 'value', 'inputType', 'placeholder', 'readonly', 'disabled', 'label', 'tone'], layout: null, roleDefault: true, input: true, empty: true, allowedValues: { tone: UI_INPUT_TONES, inputType: UI_INPUT_TYPES } },
   Combo: { role: 'combo', tag: 'div', className: 'shin-combo', params: ['bind', 'value', 'kind', 'source', 'placeholder', 'readonly', 'disabled', 'label', 'tone'], layout: null, roleDefault: true, input: true, allowedValues: { kind: { list: '', customer: '' }, tone: UI_INPUT_TONES } },
-  Textarea: { role: 'textarea', tag: 'textarea', className: 'shin-input shin-textarea', params: ['bind', 'value', 'placeholder', 'readonly', 'disabled', 'label', 'tone', 'variant'], layout: null, roleDefault: true, input: true, allowedValues: { tone: UI_INPUT_TONES, variant: { normal: '', tall: 'is-tall' } } },
+  Textarea: { role: 'textarea', tag: 'textarea', className: 'shin-input shin-textarea', params: ['bind', 'value', 'placeholder', 'readonly', 'disabled', 'label', 'tone', 'variant'], layout: null, roleDefault: true, input: true, allowedValues: { tone: UI_TEXTAREA_TONES, variant: { normal: '', tall: 'is-tall' } } },
   Choice: { role: 'choice', tag: 'div', className: 'shin-choice', params: ['bind', 'value', 'options', 'placeholder', 'disabled', 'label'], layout: null, roleDefault: true, input: true },
   Toggle: { role: 'toggle', tag: 'button', className: 'shin-toggle-control', params: ['bind', 'pressed', 'action', 'pick', 'disabled', 'label'], layout: null, cellWidth: 'fit', roleDefault: true, input: true },
-  Progress: { role: 'progress', tag: 'div', className: 'shin-loading-track', params: ['value'], layout: null, roleDefault: true },
+  Progress: { role: 'progress', tag: 'div', className: 'shin-loading-track', params: ['value', 'tone'], layout: null, roleDefault: true, allowedValues: { tone: { normal: '', waiting: 'is-waiting' } } },
   Label: { role: 'text', tag: 'label', className: 'shin-form-label', params: [], layout: null },
   FieldControl: { role: 'field', tag: 'div', params: [], layout: { gap: 'cluster' } },
   FieldInline: { role: 'field', tag: 'div', params: [], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
@@ -80,7 +81,7 @@ var UI_CATALOG = {
   ListItem: { role: 'box', tag: 'div', className: 'shin-list-item', params: ['lead', 'title', 'badges', 'actions', 'body', 'lines', 'foot', 'tone'], layout: { gap: 'row' }, allowedValues: { tone: { normal: '', muted: 'is-muted' } } },
   Steps: { role: 'box', tag: 'div', params: ['steps'], layout: { gap: 'row' }, rowsOnly: true },
   Step: { role: 'row', tag: 'div', className: 'shin-step', params: [], layout: { axis: 'horizontal', alignY: 'center', gap: 'cluster' }, allowedValues: { tone: { pending: '', running: 'is-running', done: 'is-done', error: 'is-error' } } },
-  Tabs: { role: 'box', tag: 'div', params: ['tabs', 'current', 'action', 'elements'], layout: {} },
+  Tabs: { role: 'box', tag: 'div', params: ['tabs', 'current', 'action', 'field', 'elements'], layout: {} },
   TabBar: { role: 'box', tag: 'div', className: 'shin-tab-bar', params: [], layout: { axis: 'horizontal', gap: 'none' } },
   Tab: { role: 'button', tag: 'button', className: 'shin-tab', params: [], layout: null, allowedValues: { variant: { normal: '', current: 'is-current' } } },
   Table: { role: 'box', tag: 'div', className: 'shin-table', params: ['columns', 'rows'], layout: { gap: 'none' }, rowsOnly: true },
@@ -196,7 +197,8 @@ function uiTreeViolations(nodes) {
   var entry = function (n) { return UI_CATALOG[uiCatalogNameOf(n)] || {}; };
   var children = function (n) { return Array.isArray(n.elements) ? n.elements : []; };
   var isRow = function (n) { return n.role === 'row'; };
-  var isInput = function (n) { return !!entry(n).input && n.readonly !== true; };
+  /* Công tắc lệnh (`action`) không phải ô nhập: bấm gửi lệnh, không ghi bản nháp. */
+  var isInput = function (n) { return !!entry(n).input && n.readonly !== true && !(uiCatalogNameOf(n) === 'Toggle' && n.action && n.action !== 'toggleField'); };
   var collect = function (parentFilter, childFilter) { return nodes.filter(parentFilter).reduce(function (result, n) { return result.concat(children(n).filter(childFilter)); }, []); };
   return {
     rowGroupNonRowChild: collect(function (n) { return !!entry(n).rowsOnly; }, function (c) { return !isRow(c); }),

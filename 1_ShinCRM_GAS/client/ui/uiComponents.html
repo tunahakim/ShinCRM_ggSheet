@@ -51,8 +51,15 @@ function Choice(spec) { return uiBlock('Choice', spec); }
 /** Ô nhập nhiều dòng, gắn trường kho bằng `bind`. */
 function Textarea(spec) { return uiBlock('Textarea', spec); }
 
-/** Công tắc bật/tắt; bấm gửi `action` với giá trị sau khi bấm. */
-function Toggle(spec) { return uiBlock('Toggle', spec); }
+/**
+ * Công tắc bật/tắt, đúng một trong hai: `bind` là công tắc bản nháp (bấm đảo giá trị bool của trường trong kho khung qua hành động chung `toggleField`, màn không khai `action`), `action` là công tắc lệnh (bấm gửi lệnh với giá trị sau khi bấm, trạng thái nằm ở GAS nên không có bản nháp để `bind`).
+ * Hai dạng loại nhau để một công tắc không vừa ghi nháp vừa gửi lệnh.
+ */
+function Toggle(spec) {
+  var s = spec || {};
+  if (!!s.bind === !!s.action) { throw new Error('Toggle cần đúng một trong `bind` (công tắc bản nháp) hoặc `action` (công tắc lệnh), đang nhận ' + (s.bind ? 'cả hai' : 'không có cái nào') + '.'); }
+  return uiBlock('Toggle', s.bind ? Object.assign({}, s, { action: 'toggleField', pick: s.bind }) : s);
+}
 
 /** Ô đánh dấu (`kind: 'checkbox'`) hoặc nút tròn chọn một trong nhóm (`kind: 'radio'`, cần `group`). */
 function Check(spec) {
@@ -135,11 +142,11 @@ function Steps(spec) {
   return uiCompose('Steps', s, 'Steps', { elements: rows });
 }
 
-/** Thanh thẻ chuyển và vùng nội dung của thẻ đang chọn; bấm thẻ gửi `action` với `pick` là giá trị thẻ. */
+/** Thanh thẻ chuyển và vùng nội dung của thẻ đang chọn; bấm thẻ gửi `action` với `pick` là `field` (ô cần đổi) và `value` là giá trị thẻ, cùng hình với mọi nút đổi một ô. */
 function Tabs(spec) {
   var s = spec || {};
   var tabs = uiComponentList('Tabs', 'tabs', s.tabs).map(function (tab) {
-    return uiNode('Tab', { label: tab.label, action: s.action, pick: String(tab.value), variant: String(tab.value) === String(s.current) ? 'current' : 'normal' });
+    return uiNode('Tab', { label: tab.label, action: s.action, pick: s.field, data: { value: String(tab.value) }, variant: String(tab.value) === String(s.current) ? 'current' : 'normal' });
   });
   return uiCompose('Tabs', s, 'Tabs', { elements: [uiNode('TabBar', { elements: tabs }), uiNode('Page', { elements: uiComponentList('Tabs', 'elements', s.elements) })] });
 }

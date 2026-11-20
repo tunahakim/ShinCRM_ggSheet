@@ -2,7 +2,7 @@
 /*
  * `Menu` — component điều phối của họ popup cho danh sách mở bằng bấm nút. Hai dạng chỉ khác chọn xong làm gì:
  * - menu nổi (nút mang `data-menu`, mục ở `RENDER_INDEX.menus`): mục mang `data-action`, chọn là chạy hành động qua bộ phát click, nên menu không mở thêm đường gọi hàm nào và tên hành động vẫn chịu phép kiểm lúc khởi động;
- * - `Choice` (nút `data-standalone-menu` trong `.shin-choice`): chọn là ghi giá trị vào nút (`data-value`, nhãn) rồi phát `change` — hợp đồng với bộ ghi kho.
+ * - `Choice` (nút `data-choice-menu` trong `.shin-choice`): chọn là ghi giá trị vào nút (`data-value`, nhãn) rồi phát `change` — hợp đồng với bộ ghi kho.
  *
  * Dòng do `PopupList.fill` dựng, phím do `popupKeyIntent` hiểu, mục menu do `popupSourceMenu` trả. Dòng đang sáng đọc từ DOM, không giữ biến chỉ số. Một lúc chỉ một popup mở; `Esc` hoặc bấm ra ngoài thì đóng.
  */
@@ -76,7 +76,7 @@ function menuToggle(trigger) {
 /* ─── Choice ─── */
 
 function menuChoiceTriggerOf(el) {
-  var trigger = el && el.closest ? el.closest('[data-standalone-menu="1"]') : null;
+  var trigger = el && el.closest ? el.closest('[data-choice-menu="1"]') : null;
   return trigger || null;
 }
 
@@ -145,7 +145,7 @@ function menuClick(e) {
   if (!origin || !origin.closest) { return; }
   var row = origin.closest('.shin-choice .shin-popup-item');
   var wrapper = row ? row.closest('.shin-choice') : null;
-  var rowTrigger = wrapper ? wrapper.querySelector('[data-standalone-menu="1"]') : null;
+  var rowTrigger = wrapper ? wrapper.querySelector('[data-choice-menu="1"]') : null;
   if (rowTrigger) { e.preventDefault(); menuChoicePick(rowTrigger, row.getAttribute('data-value')); return; }
   var trigger = menuChoiceTriggerOf(origin);
   if (!trigger) { return; }

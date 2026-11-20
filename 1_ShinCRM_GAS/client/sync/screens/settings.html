@@ -1,7 +1,7 @@
 <script>
-/** Công tắc nháp của thẻ: lớp bật/tắt, lệnh `syncSet` vào đúng ô nháp và mặc định khóa theo thẻ đều suy từ (thẻ, trường). */
+/** Công tắc nháp của thẻ: `bind` vào đúng ô nháp và mặc định khóa theo thẻ đều suy từ (thẻ, trường). */
 function fbmSyncDraftToggle(id, card, path, pressed, ariaLabel, disabled) {
-  return Toggle({ id: id, pressed: pressed, action: 'syncSet', pick: fbmSyncConfigFieldPath(card, path), disabled: disabled === undefined ? fbmSyncConfigControlDisabled(card, path) : disabled, label: ariaLabel });
+  return Toggle({ id: id, pressed: pressed, bind: fbmSyncConfigFieldPath(card, path), disabled: disabled === undefined ? fbmSyncConfigControlDisabled(card, path) : disabled, label: ariaLabel });
 }
 /** Một dòng bật/tắt: chữ bên trái, công tắc bên phải. */
 function fbmSyncToggleField(id, label, card, path, pressed, disabled) {

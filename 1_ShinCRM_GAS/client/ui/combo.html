@@ -38,9 +38,9 @@ function comboInputOfRow(row) {
   return container ? container.querySelector('.shin-input') : null;
 }
 
-/** Ô chỉ đọc hoặc khóa thì không mở (không nhận chữ nên danh sách bung ra là lời hứa hão), trừ control `select` độc lập: chỉ đọc nhưng chọn được. */
+/** Ô chỉ đọc hoặc khóa thì không mở: không nhận chữ nên danh sách bung ra là lời hứa hão. */
 function comboCanOpen(inp) {
-  return !((inp.readOnly && inp.getAttribute('data-standalone-select') !== '1') || inp.disabled);
+  return !(inp.readOnly || inp.disabled);
 }
 
 /** Nguồn đã lọc của một ô: `{ items, more, note, markFirst }`, hoặc `null` khi không có gì để hiện. Có thể là `Promise` nếu nguồn bất đồng bộ. */
@@ -97,8 +97,7 @@ function comboOpen(inp) {
 /** Dòng không mở đối tượng thì điền: giá trị vào `data-value`, nhãn vào ô, phát `change` để bộ ghi kho nghe, rồi nhảy ô kế. */
 function comboPick(inp, row) {
   var value = row.getAttribute('data-value');
-  var labelEl = row.querySelector('.shin-popup-label');
-  inp.value = inp.hasAttribute('data-standalone-options') && labelEl ? labelEl.textContent : value;
+  inp.value = value;
   inp.classList.remove('is-filled');
   PopupList.commit(inp, value);
   inputsFocusNext(inp);

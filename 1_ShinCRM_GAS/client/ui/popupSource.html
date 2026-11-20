@@ -31,8 +31,8 @@ function popupSourceFieldDecl(el) {
  * Nguồn tại chỗ: `options` của control độc lập, hoặc `options` / danh mục `Store` của trường. Hỏi bảng khai chứ không hỏi `data-source` trên thẻ, vì trường khai `options` thì thẻ không mang gì.
  */
 function popupSourceOptions(el) {
-  if (el.hasAttribute('data-standalone-options')) {
-    return renderStandaloneOptions(el).map(function (o) { return { value: o.value, label: o.label }; });
+  if (el.hasAttribute('data-choice-options')) {
+    return renderChoiceOptions(el).map(function (o) { return { value: o.value, label: o.label }; });
   }
   var decl = popupSourceFieldDecl(el);
   var list = !decl ? [] : decl.options || (decl.source && Store.categories && Store.categories[decl.source]) || [];

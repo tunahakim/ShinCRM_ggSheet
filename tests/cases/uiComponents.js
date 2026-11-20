@@ -48,7 +48,7 @@ function chay(so) {
     KeyValue: hop.KeyValue({ items: [{ label: 'Máy', value: 'A' }, { label: 'Lần chạy', value: 3 }] }),
     ListItem: hop.ListItem({ lead: '01/02', title: 'Công ty A', body: 'Nội dung dài', lines: 3, foot: [hop.Text({ text: 'Người nhập: A', tone: 'muted' })], tone: 'muted', badges: [hop.Badge({ text: 'Đã xóa', tone: 'error' })], actions: [nut()] }),
     Steps: hop.Steps({ steps: [{ label: 'Đọc', tone: 'done' }, { label: 'Ghi', tone: 'running' }] }),
-    Tabs: hop.Tabs({ tabs: [{ label: 'Chạy', value: 'run' }, { label: 'Cài đặt', value: 'settings' }], current: 'run', action: 'setTab', elements: [hop.Text('nội dung')] }),
+    Tabs: hop.Tabs({ tabs: [{ label: 'Chạy', value: 'run' }, { label: 'Cài đặt', value: 'settings' }], current: 'run', action: 'setTab', field: 'tab', elements: [hop.Text('nội dung')] }),
     Table: hop.Table({ columns: [{ label: 'Tên' }, { label: 'Số', number: true }], rows: [['A', 1], ['B', 2]] }),
     LogCard: hop.LogCard({ title: 'Kiểm tra', lines: [{ text: 'a' }, { text: 'b', tone: 'error' }, { text: 'c' }], limit: 2, pageAction: 'logPage' }),
     Field: hop.Field({ label: 'Mật khẩu', hint: 'Không lưu trên máy', input: hop.Input({ id: 'f-pass', bind: 'login.password', inputType: 'password' }) })
@@ -59,8 +59,8 @@ function chay(so) {
   const loiVe = Object.keys(mau).map((ten) => { try { html[ten] = hop.renderNode(mau[ten], {}); return ''; } catch (e) { html[ten] = ''; return ten + ': ' + e.message; } }).filter(Boolean);
   check(so, 'mọi component ghép vẽ được thành HTML', loiVe, []);
 
-  check(so, 'Tabs: thẻ đang chọn mang lớp is-current, bấm thẻ gửi action với pick là giá trị thẻ',
-    [html.Tabs.indexOf('class="shin-b shin-tab is-current"') > 0, html.Tabs.indexOf('data-action="setTab"') > 0, html.Tabs.indexOf('data-pick="settings"') > 0], [true, true, true]);
+  check(so, 'Tabs: thẻ đang chọn mang lớp is-current, bấm thẻ gửi action với pick là ô cần đổi và value là giá trị thẻ',
+    [html.Tabs.indexOf('class="shin-b shin-tab is-current"') > 0, html.Tabs.indexOf('data-action="setTab"') > 0, html.Tabs.indexOf('data-pick="tab"') > 0, html.Tabs.indexOf('data-value="settings"') > 0], [true, true, true, true]);
   check(so, 'Table: cột số căn phải bằng lớp is-number, hàng đầu là hàng tiêu đề', [html.Table.split('is-number').length - 1, html.Table.indexOf('is-head') > 0], [3, true]);
   check(so, 'LogCard: quá `limit` dòng thì chia trang, nút trang trước khóa ở trang đầu',
     [html.LogCard.indexOf('>c<') < 0, /disabled data-pick="-1"/.test(html.LogCard), html.LogCard.indexOf('shin-card') > 0], [true, true, true]);
@@ -77,8 +77,13 @@ function chay(so) {
     hop.Field({ label: 'Bật', horizontal: true, input: hop.Toggle({ id: 't', bind: 'm.on' }) }).component, 'FieldInline');
   checkThrows(so, 'Field nhận `input` không phải ô dựng sẵn thì nổ', () => hop.Field({ label: 'x', input: hop.Text('x') }), 'ô dựng sẵn');
 
-  const toggle = hop.renderNode(hop.Toggle({ id: 't', bind: 'm.on', pressed: true, action: 'setOn' }), {});
-  check(so, 'Toggle: nút aria-pressed, bấm gửi giá trị sau khi bấm', [toggle.indexOf('aria-pressed="true"') > 0, toggle.indexOf('data-value="false"') > 0], [true, true]);
+  const toggle = hop.renderNode(hop.Toggle({ id: 't', bind: 'm.on', pressed: true }), {});
+  check(so, 'Toggle có bind: nút aria-pressed, bấm gửi hành động chung toggleField với đường nháp và giá trị sau khi bấm',
+    [toggle.indexOf('aria-pressed="true"') > 0, toggle.indexOf('data-value="false"') > 0, toggle.indexOf('data-action="toggleField"') > 0, toggle.indexOf('data-pick="m.on"') > 0, toggle.indexOf('data-field="m.on"') > 0], [true, true, true, true, true]);
+  const lenh = hop.renderNode(hop.Toggle({ id: 't2', pressed: false, action: 'syncMaster', label: 'Tổng' }), {});
+  check(so, 'Toggle công tắc lệnh: gửi lệnh của màn, không mang đường nháp', [lenh.indexOf('data-action="syncMaster"') > 0, lenh.indexOf('data-field') < 0], [true, true]);
+  checkThrows(so, 'Toggle thiếu cả bind lẫn action thì nổ', () => hop.Toggle({ id: 't3' }), 'đúng một trong');
+  checkThrows(so, 'Toggle khai cả bind lẫn action thì nổ', () => hop.Toggle({ id: 't4', bind: 'a.b', action: 'x' }), 'đúng một trong');
   const radio = hop.renderNode(hop.Check({ id: 'r', bind: 'm.k', kind: 'radio', group: 'g', value: 'a', pressed: true }), {});
   check(so, 'Check radio: thẻ input rỗng, đúng nhóm, đang chọn', [radio.indexOf('<input') === 0, radio.indexOf('</input>') < 0, radio.indexOf('name="g"') > 0, radio.indexOf(' checked') > 0], [true, true, true, true]);
   checkThrows(so, 'Check radio thiếu group thì nổ', () => hop.Check({ id: 'r', bind: 'm.k', kind: 'radio' }), 'cần `group`');
@@ -88,6 +93,8 @@ function chay(so) {
   check(so, 'ListItem: nhãn là ô riêng của dòng, ngoài ActionBar', [dongNhan.split('shin-l-x-end').length - 1, dongNhan.indexOf('shin-badge') < dongNhan.indexOf('data-action')], [1, true]);
   checkThrows(so, 'Badge tone lạ thì nổ lúc dựng', () => hop.Badge({ text: 'x', tone: 'red' }), 'tone = "red"');
   const tienTrinh = [hop.renderNode(hop.Progress({ value: 40 }), {}), hop.renderNode(hop.Progress(), {})];
+  check(so, 'Progress `waiting`: vạch đầy chạy sáng', [hop.renderNode(hop.Progress({ tone: 'waiting' }), {}).indexOf('is-waiting') > 0], [true]);
+  check(so, 'Textarea tone chosen/dimmed ra lớp sửa đổi', [hop.renderNode(hop.Textarea({ id: 'a', bind: 'fbm.conflict.x', tone: 'chosen' }), {}).indexOf('is-chosen') > 0, hop.renderNode(hop.Textarea({ id: 'b', bind: 'fbm.conflict.y', tone: 'dimmed' }), {}).indexOf('is-dimmed') > 0], [true, true]);
   check(so, 'Progress: có số thì vạch theo phần trăm, không số thì chạy vô định',
     [tienTrinh[0].indexOf('width: 40%') > 0, tienTrinh[1].indexOf('is-indeterminate') > 0], [true, true]);
 }

@@ -25,7 +25,7 @@ function fbmSyncShellHeaderBlocks(status) {
       Text({ id: schema.ids.title, className: uiSyncClass('shell', 'header'), text: fbmSyncShellTitle() })
     ]),
     screenHeaderGroup('end', [
-      StandaloneControl({ id: schema.ids.master, kind: 'toggle', pressed: enabled, className: enabled ? uiSyncClass('shell', 'toggleOn') : uiSyncClass('shell', 'toggleOff'), ariaLabel: schema.masterAria, action: 'syncMaster' }),
+      Toggle({ id: schema.ids.master, pressed: enabled, label: schema.masterAria, action: 'syncMaster' }),
       Icon({ id: schema.ids.menu, icon: 'more', tooltip: schema.tooltips.menu, disabled: !fbmSyncStatusReady(), action: 'syncSet', pick: 'navOpen', data: { value: String(fbmSyncUiValue('navOpen') !== true) } })
     ])
   ];

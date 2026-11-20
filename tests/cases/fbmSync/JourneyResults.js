@@ -18,7 +18,7 @@ async function chay(so) {
   const resultTabs = ['summary', 'conflict', 'errors', 'log', 'audit'];
   const resultTabDescriptions = { summary: 'Tóm tắt kết quả phiên', conflict: 'Các thay đổi chờ xử lý', errors: 'Bản ghi cần xem lại', log: 'Nhật ký hoạt động', audit: 'Kết quả kiểm tra dữ liệu thử nghiệm' };
   resultTabs.forEach((tab) => {
-    bamNut(dom, nutLenh(dom, 'syncResultsTab', tab));
+    bamNut(dom, nutLenh(dom, 'syncSet', 'resultsTab', tab));
     check(so, 'kết quả chuyển đúng tab và đổi mô tả body ' + tab,
       [hop.fbmSyncUiValue('resultsTab'), content.querySelector('#fbm-sync-results-root').textContent.indexOf(resultTabDescriptions[tab]) >= 0, content.querySelector('.shin-tab-bar') === resultTabsNode],
       [tab, true, true]);
@@ -27,7 +27,7 @@ async function chay(so) {
   const realOpenConflict = hop.fbmSyncOpenConflict;
   let conflictOpens = 0;
   hop.fbmSyncOpenConflict = () => { conflictOpens += 1; return new Promise(() => {}); };
-  const conflictTab = nutLenh(dom, 'syncResultsTab', 'conflict');
+  const conflictTab = nutLenh(dom, 'syncSet', 'resultsTab', 'conflict');
   hop.FBM_SYNC_CLIENT.conflict = null; hop.FBM_SYNC_CLIENT.conflictOpening = false;
   hop.FBM_SYNC_CLIENT.lastStatus = Object.assign(statusNghi(), { metadata: { conflictCount: 0 } });
   bamNut(dom, conflictTab);

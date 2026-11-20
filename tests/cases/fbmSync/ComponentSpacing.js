@@ -39,7 +39,7 @@ function chay(so) {
   check(so, 'shared layout contracts',
     [frame.indexOf('#sidebar-root {') >= 0 && frame.indexOf('background: var(--shin-bg-sunken);') > frame.indexOf('#sidebar-root {'),
       frame.indexOf('#sidebar-info {') >= 0 && frame.indexOf('margin-bottom: var(--shin-gap-2);') > frame.indexOf('#sidebar-info {'),
-      styles.indexOf('.shin-loading-track.is-idle { visibility: hidden; background: transparent; }') >= 0],
+      styles.indexOf('.is-idle') === -1],
     [true, true, true]);
 }
 

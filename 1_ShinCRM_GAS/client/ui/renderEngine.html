@@ -126,20 +126,19 @@ function renderActionAttrs(node) {
   return ra;
 }
 
-/** Thuộc tính thẻ ngoài theo vai: `combo` nhường `id` cho ô gõ bên trong (nhãn trỏ vào ô, không vào vỏ); `card` nhường style không gian cho thẻ ruột để tiêu đề không cuộn mất; `field` không nhận `data-action` (việc của trường là bút chì cạnh nhãn); `standaloneControl` để thuộc tính cho ô bên trong; nút cần `type="button"`. */
+/** Thuộc tính thẻ ngoài theo vai: `combo` nhường `id` cho ô gõ bên trong (nhãn trỏ vào ô, không vào vỏ); `card` nhường style không gian cho thẻ ruột để tiêu đề không cuộn mất; `field` không nhận `data-action` (việc của trường là bút chì cạnh nhãn); nút cần `type="button"`. */
 function renderNodeAttrs(node, ctx) {
-  var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : (node.role === 'combo' || node.role === 'choice' ? '' : renderAttr('id', node.id)) + renderAttr('class', renderClassList(node, ctx)));
+  ra += (node.role === 'combo' || node.role === 'choice' ? '' : renderAttr('id', node.id)) + renderAttr('class', renderClassList(node, ctx));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
-  if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
-  if (!rieng) { ra += renderDataAttrs(node.data); }
+  if (node.role !== 'field') { ra += renderActionAttrs(node); }
+  ra += renderDataAttrs(node.data);
   if (node.ariaValueNow !== null && node.ariaValueNow !== undefined) { ra += renderAttr('aria-valuenow', node.ariaValueNow); }
   if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
   if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled' + (sidebarBusyNodeHeld(node) ? ' data-busy-lock="1"' : ''); }
   if (node.hidden) { ra += ' hidden'; }
-  if (!rieng) { ra += renderAttr('data-pick', node.pick); }
+  ra += renderAttr('data-pick', node.pick);
 
   return ra;
 }
@@ -240,51 +239,6 @@ function renderFieldReadonly(node, khai) {
   return khai.readonly === true || node.readonly === true;
 }
 
-/** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. Công tắc có `action` thì bấm gửi `data-value` là giá trị sau khi bấm. */
-function renderStandaloneControlInner(node, ctx) {
-  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('data-field', node.bind) + renderAttr('aria-label', node.ariaLabel || node.label) + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
-  if (!node.id) { throw new Error('Block vai "standaloneControl" cần `id` để thao tác và giữ node ổn định.'); }
-  if (kind === 'input') {
-    var inputType = String(node.inputType || 'text');
-    if (['text', 'password', 'number'].indexOf(inputType) < 0) { throw new Error('StandaloneControl input chỉ nhận inputType text, password hoặc number.'); }
-    return '<input' + renderAttr('type', inputType) + renderAttr('class', 'shin-input' + (className ? ' ' + className : '')) + common + ' value="' + renderEscape(node.value === null || node.value === undefined ? '' : node.value) + '"' + renderAttr('placeholder', node.placeholder) + '>';
-  }
-  if (kind === 'select') {
-    if (!Array.isArray(node.options)) { throw new Error('StandaloneControl select cần `options` là mảng.'); }
-    node.options.forEach(function (option) {
-      if (!option || typeof option !== 'object' || option.value === undefined || option.label === undefined) { throw new Error('Mỗi option của StandaloneControl select cần `value` và `label`.'); }
-    });
-    var selected = node.options.filter(function (option) { return String(option.value) === String(node.value); })[0] || null;
-    var selectedValue = selected ? selected.value : (node.options[0] ? node.options[0].value : '');
-    var selectedLabel = selected ? selected.label : (node.options[0] ? node.options[0].label : '');
-    var attrs = renderAttr('class', 'shin-input' + (className ? ' ' + className : ''))
-      + renderAttr('id', node.id) + renderDataAttrs(node.data)
-      + renderAttr('aria-label', node.ariaLabel || node.label)
-      + renderAttr('aria-expanded', 'false') + renderAttr('data-standalone-select', '1')
-      + renderAttr('data-value', selectedValue) + renderAttr('data-standalone-options', JSON.stringify(node.options))
-      + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '')
-      + renderAttr('value', selectedLabel) + renderAttr('placeholder', node.placeholder || '--Chọn--')
-      + renderInputGuard() + ' readonly';
-    return '<div class="shin-combo shin-combo-standalone">'
-      + '<input type="text" role="combobox"' + attrs + '>'
-      + '<div class="shin-popup-list" hidden></div>'
-      + '</div>';
-  }
-  if (kind === 'textarea') {
-    return '<textarea rows="1"' + renderAttr('class', 'shin-input shin-textarea' + (className ? ' ' + className : '')) + common + renderAttr('placeholder', node.placeholder) + renderInputGuard() + (node.readonly ? ' readonly' : '') + '>' + renderEscape(node.value === null || node.value === undefined ? '' : node.value) + '</textarea>';
-  }
-  // Nút tròn chọn một trong nhóm: `group` là tên nhóm, `pressed` là đang chọn.
-  if (kind === 'radio') {
-    if (!node.group) { throw new Error('StandaloneControl radio cần `group` để các nút cùng nhóm loại trừ nhau.'); }
-    return '<input type="radio"' + renderAttr('class', className) + common + renderAttr('name', node.group) + renderAttr('value', node.value) + (node.pressed ? ' checked' : '') + '>';
-  }
-  if (kind === 'toggle') {
-    return '<button type="button"' + renderAttr('class', 'shin-toggle-control' + (className ? ' ' + className : '')) + common + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + renderAttr('data-action', node.action) + renderAttr('data-pick', node.pick) + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + '>'
-      + '<span class="shin-toggle-label">' + (node.pressed ? 'ON' : 'OFF') + '</span><span class="shin-toggle-knob"></span></button>';
-  }
-  throw new Error('StandaloneControl có `kind` không hợp lệ: "' + kind + '".');
-}
-
 /** Ruột từng vai. Nút và icon tự thêm mũi nhọn khi có menu, còn hộp và hàng thì chỉ có con. */
 var RENDER_INNER_BY_ROLE = {
   box: renderChildren,
@@ -292,7 +246,6 @@ var RENDER_INNER_BY_ROLE = {
   row: renderChildren,
   text: function (node) { return renderEscape(node.text); },
   field: function (node, ctx) { return renderFieldControl(node, ctx); },
-  standaloneControl: renderStandaloneControlInner,
   button: function (node) { return '<span class="shin-btn-label">' + renderEscape(node.label) + '</span>' + renderMenuCaret(node); },
   /** Glyph và chữ, cả hai khi cả hai được khai. Không khai gì thì chặn: nút rỗng vẫn bấm được là chỗ bấm vô hình. */
   icon: function (node) {
@@ -313,7 +266,7 @@ function renderNode(node, ctx) {
   if (!node || BLOCK_ROLES.indexOf(node.role) === -1) {
     throw new Error('Block phải có `role` thuộc: ' + BLOCK_ROLES.join(', ') + '. Đang nhận "' + (node && node.role) + '".');
   }
-  if (node.id && node.role !== 'standaloneControl') { RENDER_INDEX.nodes[node.id] = node; }
+  if (node.id) { RENDER_INDEX.nodes[node.id] = node; }
 
   var entry = uiCatalogEntry(uiCatalogNameOf(node));
   var open = '<' + entry.tag + renderNodeAttrs(node, ctx) + (RENDER_LEAVES[node.role] ? RENDER_LEAVES[node.role].attrs(node, ctx) : '') + '>';
@@ -326,9 +279,10 @@ function renderNodes(nodes, ctx) {
   return out;
 }
 
-function renderStandaloneOptions(control) {
+/** Các lựa chọn của một nút `Choice`, đọc lại từ thuộc tính `data-choice-options` bộ vẽ đã ghi. */
+function renderChoiceOptions(control) {
   if (!control || !control.getAttribute) { return []; }
-  var raw = control.getAttribute('data-standalone-options') || '[]';
+  var raw = control.getAttribute('data-choice-options') || '[]';
   return JSON.parse(String(raw).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
 }
 

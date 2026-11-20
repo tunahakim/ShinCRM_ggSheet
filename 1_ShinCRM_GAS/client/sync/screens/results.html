@@ -8,14 +8,15 @@ function fbmSyncResultsBodyBlocks(status) {
   if (tab === 'log') { return fbmSyncResultPageBlocks(status, 'log'); }
   return fbmSyncStatusBlocks(status, status.counts || {}).concat(fbmSyncRecordIssueBlocks(status.metadata || {}));
 }
-/** Hàng thẻ, mô tả thẻ đang chọn và nội dung của thẻ đó; bấm thẻ gửi `syncResultsTab` với `pick` là mã thẻ. */
+/** Hàng thẻ, mô tả thẻ đang chọn và nội dung của thẻ đó; bấm thẻ gửi `syncSet` đổi ô `resultsTab` thành mã thẻ. */
 function fbmSyncScreenResults(status) {
   var current = fbmSyncUiValue('resultsTab');
   var tab = FBM_SYNC_RESULT_TABS.filter(function (item) { return item.id === current; })[0] || FBM_SYNC_RESULT_TABS[0];
   return Page({ id: FBM_SYNC_RESULTS_SCHEMA.rootId, elements: [Tabs({
     tabs: FBM_SYNC_RESULT_TABS.map(function (item) { return { label: item.label, value: item.id }; }),
     current: tab.id,
-    action: 'syncResultsTab',
+    action: 'syncSet',
+    field: 'resultsTab',
     elements: [Text({ tone: 'muted', text: tab.description })].concat(fbmSyncResultsBodyBlocks(status || {}))
   })] });
 }

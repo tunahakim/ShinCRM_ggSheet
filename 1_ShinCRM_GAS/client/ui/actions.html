@@ -69,6 +69,14 @@ function actionsActivity(id) {
 
 /* ─── Núm đổi cách xem ─── */
 
+/** Công tắc bản nháp (`Toggle` có `bind`): đảo giá trị bool của trường `pick` trong kho khung, `value` là giá trị sau khi bấm. Cửa ghi chung với ô gõ (`formCollectStore`), buộc vẽ lại vì công tắc đổi cả ô khóa theo nó. */
+ACTIONS.toggleField = function (payload) {
+  var path = formCollectSplit(actionsPick(payload, 'Đổi công tắc'));
+  if (!path) { throw new Error('Công tắc có `bind` "' + payload.pick + '" sai hình, cần dạng `<phạm vi>.<trường>`.'); }
+  formCollectStore(path, actionsValue(payload, 'Đổi công tắc') === 'true', true);
+  return null;
+};
+
 ACTIONS.toggleFollowSelection = function () {
   var kq = prefsToggle('followSelection');
   screenViewRender();

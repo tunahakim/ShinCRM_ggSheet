@@ -69,7 +69,7 @@ function blockElements(elements) {
   }
   return elements.map(function (con, i) {
     if (!con || typeof con !== 'object' || BLOCK_ROLES.indexOf(con.role) === -1) {
-      throw new Error('Phần tử thứ ' + (i + 1) + ' trong `elements` không phải Block. Dựng nó bằng Card, Row, Text, Field, Button, Icon, Check hoặc StandaloneControl; chuỗi trần chỉ dùng được khi cả `elements` là tên slot.');
+      throw new Error('Phần tử thứ ' + (i + 1) + ' trong `elements` không phải Block. Dựng nó bằng Card, Row, Text, Field, Button, Icon hoặc Check; chuỗi trần chỉ dùng được khi cả `elements` là tên slot.');
     }
     return con;
   });
@@ -194,8 +194,5 @@ function Icon(spec) {
   delete o.surface;
   return Block(o, 'icon');
 }
-
-/** Control độc lập cho giá trị giao diện không thuộc DATA_SCHEMA (input, combo, menu chọn, công tắc). */
-function StandaloneControl(spec) { return Block(spec, 'standaloneControl'); }
 
 </script>

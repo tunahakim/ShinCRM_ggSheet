@@ -118,7 +118,7 @@ async function testHeaderVaMenu(so) {
     [['run', 'account', 'results', 'settings'], false]);
   check(so, 'header Đồng bộ dùng hai HeaderGroup chung với header Sidebar/form',
     [shellHeader.length, shellHeader[0].className, shellHeader[0].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].className, shellHeader[1].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].elements[0].disabled, hop.fbmSyncShellTitle()],
-    [2, 'shin-header-group shin-header-group-start', 'icon:fbm-sync-back|text:fbm-sync-module-title', 'shin-header-group shin-header-group-end', 'standaloneControl:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
+    [2, 'shin-header-group shin-header-group-start', 'icon:fbm-sync-back|text:fbm-sync-module-title', 'shin-header-group shin-header-group-end', 'toggle:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
   check(so, 'header Đồng bộ dùng cùng khung và tiêu đề với header Sidebar/form',
     [shellHeader[0].elements[1].className.indexOf('shin-header-title') >= 0],
     [true]);

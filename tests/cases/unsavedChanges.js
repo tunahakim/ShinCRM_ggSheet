@@ -412,7 +412,7 @@ function testFbmAdapterUseCaseMatrix(so) {
   const inside = yDinh('syncLoginTest', '', insideButton), save = yDinh('syncCardSave', 'login'), cancel = yDinh('syncCardCancel', 'identity');
   const outside = yDinh('syncRun', '', outsideButton), screen = yDinh('syncScreen', 'login-policy', insideButton);
   check(so, 'FBM adapter phân biệt nội bộ, cancel sạch, save (kể cả tên cũ của thẻ), đổi màn từ trong thẻ, ô nháp của thẻ và target rỗng',
-    [provider.canRun(inside, state), provider.canRun(cancel, state), provider.canRun(save, state), provider.canRun(outside, state), provider.canRun(screen, state), provider.canRun(yDinh('syncSet', 'fbm.connection.identity.username'), state), provider.canRun(yDinh('syncSet', 'fbm.module.enabled'), state), provider.canRun(null, state)],
+    [provider.canRun(inside, state), provider.canRun(cancel, state), provider.canRun(save, state), provider.canRun(outside, state), provider.canRun(screen, state), provider.canRun(yDinh('toggleField', 'fbm.connection.identity.username'), state), provider.canRun(yDinh('toggleField', 'fbm.module.enabled'), state), provider.canRun(null, state)],
     [true, true, true, false, false, true, false, false]);
   state.dirty = true;
   check(so, 'cancel cùng connection chỉ bị chặn khi thật sự dirty',

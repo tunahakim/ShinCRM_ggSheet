@@ -101,9 +101,9 @@ function chay(so) {
   checkThrows(so, 'tên glyph lạ thì nổ kèm danh sách tên đúng, chứ không vẽ nút trống',
     () => hop.renderNode(hop.Icon('bánh-xe'), null), 'Các tên hiện có');
 
-  const toggleHtml = hop.renderNode(hop.StandaloneControl({ id: 'sync-switch', kind: 'toggle', pressed: true, className: 'is-on', ariaLabel: 'Bật lịch' }), null);
-  check(so, 'công tắc StandaloneControl dùng lớp generic, không phụ thuộc Sync',
-    [toggleHtml.indexOf('class="shin-toggle-control is-on"') > 0, toggleHtml.indexOf('shin-toggle-label') > 0, toggleHtml.indexOf('shin-sync-') === -1],
+  const toggleHtml = hop.renderNode(hop.Toggle({ id: 'sync-switch', pressed: true, action: 'syncMaster', label: 'Bật lịch' }), null);
+  check(so, 'công tắc lệnh Toggle dùng lớp generic, không phụ thuộc Sync',
+    [toggleHtml.indexOf('class="shin-b shin-toggle-control') > 0, toggleHtml.indexOf('shin-toggle-label') > 0, toggleHtml.indexOf('shin-sync-') === -1],
     [true, true, true]);
 
   hop.Prefs = { followSelection: true };

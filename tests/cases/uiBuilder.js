@@ -23,8 +23,8 @@ function chay(so) {
     [hop1.role, Object.keys(hop1).length], ['box', 37]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
-    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ label: 'a', input: hop.Input({ bind: 'x' }) }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.StandaloneControl({ id: 'c', kind: 'input' }).role],
-    ['card', 'row', 'text', 'field', 'button', 'icon', 'check', 'standaloneControl']);
+    [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ label: 'a', input: hop.Input({ bind: 'x' }) }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.Toggle({ id: 't', bind: 'x.y' }).role],
+    ['card', 'row', 'text', 'field', 'button', 'icon', 'check', 'toggle']);
 
   check(so, 'bảng đăng ký quyết lớp bố cục: Row ngang căn giữa dọc khoảng cột, RowGroup dọc khoảng dòng, ActionStack căn giữa',
     [hop.uiCatalogLayoutClasses('Row').join(' '), hop.uiCatalogLayoutClasses('RowGroup').join(' '), hop.uiCatalogLayoutClasses('ActionStack').join(' '), hop.uiCatalogLayoutClasses('Text').join(' ')],

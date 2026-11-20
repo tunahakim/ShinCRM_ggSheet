@@ -264,7 +264,7 @@ function fbmSyncConfigUnsavedRead() {
 var FBM_SYNC_CONFIG_EDIT_RULES = {
   syncCardSave: function (key, pick) { return fbmSyncConfigCanonicalKey(pick) === key; },
   syncCardCancel: function (key, pick, state) { return fbmSyncConfigCanonicalKey(pick) === key && !state.dirty; },
-  syncSet: function (key, pick) { return pick.indexOf(fbmSyncConfigFieldPath(key, '')) === 0; }
+  toggleField: function (key, pick) { return pick.indexOf(fbmSyncConfigFieldPath(key, '')) === 0; }
 };
 var FBM_SYNC_CONFIG_UNSAVED_PROVIDER = null;
 function fbmSyncConfigUnsavedProvider() {

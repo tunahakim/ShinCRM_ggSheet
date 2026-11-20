@@ -42,6 +42,7 @@ const DAU_DO = [
   { vai: 'badge', khoa: 'text', nen: {}, gia: 'Đã xóa' },
   { vai: 'badge', khoa: 'tone', nen: {}, gia: 'error' },
   { vai: 'progress', khoa: 'value', nen: {}, gia: 40 },
+  { vai: 'progress', khoa: 'tone', nen: {}, gia: 'waiting' },
   { vai: 'card', khoa: 'tone', nen: {}, gia: 'warning' },
   { vai: 'text', khoa: 'tone', nen: { text: 'x' }, gia: 'muted' },
   { vai: 'button', khoa: 'variant', nen: { label: 'LƯU' }, gia: 'primary' },
@@ -49,19 +50,6 @@ const DAU_DO = [
   { vai: 'field', khoa: 'input', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: (hop) => hop.Input({ id: 'probe-p', bind: 'probe.b' }) },
   { vai: 'field', khoa: 'hint', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: 'Lời giải thích' },
   { vai: 'field', khoa: 'horizontal', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'kind', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'toggle' }
-  ,{ vai: 'standaloneControl', khoa: 'label', nen: { id: 'probe-control', kind: 'toggle' }, gia: 'Nhãn' }
-  ,{ vai: 'standaloneControl', khoa: 'inputType', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'password' }
-  ,{ vai: 'standaloneControl', khoa: 'value', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'y' }
-  ,{ vai: 'standaloneControl', khoa: 'bind', nen: { id: 'probe-control', kind: 'input', value: 'x', bind: 'probe.a' }, gia: 'probe.b' }
-  ,{ vai: 'standaloneControl', khoa: 'placeholder', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'gợi ý' }
-  ,{ vai: 'standaloneControl', khoa: 'options', nen: { id: 'probe-control', kind: 'select', options: [{ value: 'a', label: 'A' }], value: 'a' }, gia: [{ value: 'b', label: 'B' }] }
-  ,{ vai: 'standaloneControl', khoa: 'disabled', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'pressed', nen: { id: 'probe-control', kind: 'toggle' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'readonly', nen: { id: 'probe-control', kind: 'textarea', value: 'x' }, gia: true }
-  ,{ vai: 'standaloneControl', khoa: 'group', nen: { id: 'probe-control', kind: 'radio', group: 'nhom-a', value: 'a' }, gia: 'nhom-b' }
-  ,{ vai: 'standaloneControl', khoa: 'ariaLabel', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'Ô thử' }
-  ,{ vai: 'standaloneControl', khoa: 'hidden', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }
   ,{ vai: 'input', khoa: 'bind', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'probe.b' }
   ,{ vai: 'input', khoa: 'value', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'x' }
   ,{ vai: 'input', khoa: 'inputType', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'password' }

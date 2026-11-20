@@ -15,13 +15,11 @@ function fbmSyncFlight(key, work, failText) {
   return flight;
 }
 
-/** Ô giao diện và ô nháp mà nút `syncSet` được đổi; khóa ngoài danh sách là lỗi bản khai bố cục. */
+/** Ô giao diện mà nút `syncSet` được đổi; khóa ngoài danh sách là lỗi bản khai bố cục. Công tắc bản nháp của thẻ không đi đường này mà đi `toggleField`. */
 function fbmSyncSetValue(key, value) {
-  var draft = /^fbm\.(\w+)\.(\w+)$/.exec(key);
   if (key === 'navOpen') { fbmSyncUiSet(key, value === 'true'); return fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {}); }
   if (key === 'resultsTab') { fbmSyncUiSet(key, value); fbmSyncDraw(); return fbmSyncConflictTabLoad(); }
   if (/^page\.\w+$/.test(key)) { fbmSyncUiSet(key, Math.max(0, Number(value) || 0)); return fbmSyncDraw(); }
-  if (draft) { if (fbmSyncConfigSetDraftValue(draft[1], draft[2], value === 'true')) { fbmSyncDraw(); } return null; }
   throw new Error('Nút Đồng bộ FBM đổi ô "' + key + '" không có trong danh sách ô được đổi.');
 }
 
@@ -48,7 +46,6 @@ function fbmSyncCardEdit(key) {
 }
 
 ACTIONS.syncSet = function (payload) { return fbmSyncSetValue(actionsPick(payload, 'Đổi ô Đồng bộ FBM'), actionsValue(payload, 'Đổi ô Đồng bộ FBM')); };
-ACTIONS.syncResultsTab = function (payload) { return fbmSyncSetValue('resultsTab', actionsPick(payload, 'Chuyển thẻ Kết quả FBM')); };
 ACTIONS.syncResultsPage = function (payload) { return fbmSyncSetValue('page.' + fbmSyncUiValue('resultsTab'), actionsPick(payload, 'Chuyển trang Kết quả FBM')); };
 ACTIONS.syncScreen = function (payload) { return fbmSyncGoScreen(actionsValue(payload, 'Chuyển màn Đồng bộ FBM'), payload && payload.pick); };
 ACTIONS.syncCardEdit = function (payload) { return fbmSyncCardEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Sửa thẻ cấu hình FBM'))); };

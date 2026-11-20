@@ -22,7 +22,7 @@ function chay(so) {
     label: 'Loại đồng bộ'
   }), null);
   check(so, 'menu chọn render thành button, không phải input combo',
-    [html.indexOf('data-standalone-menu="1"') > 0, html.indexOf('class="shin-choice-trigger"') > 0, html.indexOf('<input') === -1, html.indexOf('class="shin-popup-list"') > 0],
+    [html.indexOf('data-choice-menu="1"') > 0, html.indexOf('class="shin-choice-trigger"') > 0, html.indexOf('<input') === -1, html.indexOf('class="shin-popup-list"') > 0],
     [true, true, true, true]);
 
   body.innerHTML = html;

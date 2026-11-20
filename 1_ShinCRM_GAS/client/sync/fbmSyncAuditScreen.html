@@ -31,7 +31,7 @@ function fbmSyncConflictContentBlocks(status) {
       return RowGroup({ elements: [
         Row({ elements: [Text({ tone: 'muted', text: sideLabel }), Badge({ id: schema.ids.editedPrefix + key, text: schema.labels.edited, tone: 'warning', hidden: !view.edited })] }),
         Row({ elements: [
-          Textarea({ id: schema.ids.valuePrefix + key, bind: fbmSyncConflictEditPath(side, field.field), value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, label: fill(schema.labels.valueAria) }),
+          Textarea({ id: schema.ids.valuePrefix + key, bind: fbmSyncConflictEditPath(side, field.field), value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, tone: view.selected ? 'chosen' : (view.dimmed ? 'dimmed' : 'normal'), label: fill(schema.labels.valueAria) }),
           Check({ id: schema.ids.radioPrefix + key, kind: 'radio', group: schema.ids.radioPrefix + index, value: side, pressed: view.selected, bind: fbmSyncConflictPickPath(field.field), label: fill(schema.labels.choiceAria) })
         ] })
       ] });

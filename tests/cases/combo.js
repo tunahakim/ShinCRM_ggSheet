@@ -24,7 +24,7 @@ function setup(attrs) {
     storeSearchTokens: (q) => String(q).split(/\s+/).filter(Boolean),
     Store: { searchCustomers: (q, n) => (String(q).indexOf('zzz') >= 0 ? [] : CUSTOMERS.slice(0, n)) },
     STORE_ACTIVE: 'active', STORE_DELETED: 'deleted',
-    renderStandaloneOptions: (el) => JSON.parse(el.getAttribute('data-standalone-options')),
+    Schema: { cat: { loai: { options: ['Mục A', 'Mục B'] } } },
     inputsFocusNext: (el) => { focusMoves.push(el); },
     ScreenState: { screen: 'view' }, SCREEN_VIEW: 'view'
   }));
@@ -150,7 +150,7 @@ async function runCustomerSearch(so) {
 async function runCategory(so) {
   let scene;
   try {
-    scene = setup({ 'data-standalone-select': '1', 'data-standalone-options': JSON.stringify([{ value: 'a', label: 'Mục A' }, { value: 'b', label: 'Mục B' }]) });
+    scene = setup({ 'data-field': 'cat.loai' });
   } catch (err) { return ghiLoiNap(so, 'nạp họ popup cho ô danh mục', err); }
   const { dom, input, popup, focusMoves, rows, active, press } = scene;
 
@@ -165,7 +165,7 @@ async function runCategory(so) {
   press('ArrowDown', 40);
   const enterKey = press('Enter');
   check(so, 'ô danh mục: mũi tên rồi Enter điền nhãn, giữ giá trị ở data-value, ẩn và nhảy ô kế',
-    [input.value, input.getAttribute('data-value'), popup.hidden, enterKey.chan === true, focusMoves.length], ['Mục A', 'a', true, true, 1]);
+    [input.value, input.getAttribute('data-value'), popup.hidden, enterKey.chan === true, focusMoves.length], ['Mục A', 'Mục A', true, true, 1]);
 
   dom.root.listeners.click({ target: input });
   press('ArrowDown', 40);

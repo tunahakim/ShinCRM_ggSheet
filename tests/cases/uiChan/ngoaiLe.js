@@ -46,7 +46,7 @@ module.exports = {
   'class-name': {
     'schema/status/common.html': 26,
     'sync/fbmSync.html': 5,
-    'sync/fbmSyncShell.html': 15,
+    'sync/fbmSyncShell.html': 12,
     'ui/collapse.html': 2,
     'ui/menu.html': 1
   },
@@ -64,13 +64,11 @@ module.exports = {
   },
   'row-trong-khung-chua': {},
   'o-nhap-thieu-bind': {
-    'fbm:settings': 11,
-    'fbm:khung': 1,
     'fbm:account': 1
   },
   'o-nhap-thieu-id': {},
   'builder-nhan-class': {
     // 8 → 10 ở chặng 4d (duyệt): đếm theo bảng đăng ký thấy cả Box, RowGroup, ActionStack (chung vai box). Màn còn truyền className cho ba component này (FBM, status, slots, unsavedChanges) đến hết chặng 6; mỗi nhóm chặng 6 bỏ `className` khỏi `legacyParams` khi hết người gọi.
-    'ui/uiCatalog.html': 10
+    'ui/uiCatalog.html': 9
   }
 };

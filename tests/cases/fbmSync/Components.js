@@ -44,6 +44,7 @@ function chay(so) {
   const { source, all } = nguonDongBo();
   const common = docTep('client/ui/uiBuilder.html') + docTep('client/ui/uiComponents.html');
   const engine = docTep('client/ui/renderEngine.html');
+  const controls = docTep('client/ui/renderControls.html');
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
   const cardActionsCss = styles.slice(styles.indexOf('.shin-card-actions {'), styles.indexOf('/* Nút trong hàng tiêu đề card'));
@@ -106,10 +107,10 @@ function chay(so) {
     [true, true]);
 
   check(so, 'core khai đủ Block helper dùng chung cho Sync',
-    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'StandaloneControl', 'Notice', 'Input', 'Toggle'].every((name) => common.indexOf('function ' + name + '(') >= 0),
+    ['Box', 'RowGroup', 'ActionStack', 'Card', 'Row', 'Text', 'Field', 'Button', 'Icon', 'Check', 'Notice', 'Input', 'Toggle'].every((name) => common.indexOf('function ' + name + '(') >= 0),
     true);
-  check(so, 'renderer StandaloneControl dùng lớp input/toggle chung, không có lớp Sync riêng',
-    [engine.indexOf("'shin-input'") >= 0, engine.indexOf("'shin-toggle-control'") >= 0, engine.indexOf('shin-sync-') === -1],
+  check(so, 'renderer dùng lớp input/toggle chung, không có lớp Sync riêng',
+    [controls.indexOf('shin-input') >= 0, controls.indexOf('shin-toggle') >= 0, (engine + controls).indexOf('shin-sync-') === -1],
     [true, true, true]);
   check(so, 'các lựa chọn cố định dùng menu trigger, không dùng nhầm combo input',
     [engine.indexOf("kind === 'menu'") < 0,
