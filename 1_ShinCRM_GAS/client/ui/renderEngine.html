@@ -286,7 +286,7 @@ function renderFieldInner(node, ctx) {
 
 /** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. Công tắc có `action` thì bấm gửi `data-value` là giá trị sau khi bấm. */
 function renderStandaloneControlInner(node, ctx) {
-  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('aria-label', node.ariaLabel || node.label) + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
+  var f = node.data && node.data.field, kind = String(node.kind || 'input'), className = [node.className, f && ctx && ctx.errors && ctx.errors[f] ? RENDER_FIELD_ERROR_CLASS : ''].filter(Boolean).join(' '), common = renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('data-field', node.bind) + renderAttr('aria-label', node.ariaLabel || node.label) + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
   if (!node.id) { throw new Error('Block vai "standaloneControl" cần `id` để thao tác và giữ node ổn định.'); }
   if (kind === 'input') {
     var inputType = String(node.inputType || 'text');

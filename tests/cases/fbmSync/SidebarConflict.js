@@ -22,9 +22,13 @@ const banGhi = () => ({
 });
 
 function datBanGhi(hop, choices, draft) {
-  Object.assign(hop.FBM_SYNC_CLIENT, { conflict: banGhi(), conflictChoices: choices || {}, conflictDraft: draft || {} });
+  hop.FBM_SYNC_CLIENT.conflict = banGhi();
+  if (!hop.screenStateIsSync()) { hop.screenStateOpenSync(); }
+  hop.screenStateRecordDrop('conflict', 'fbm.conflict');
+  Object.keys(choices || {}).forEach((field) => hop.screenStateDraftSet(hop.fbmSyncConflictPickPath(field), choices[field]));
+  Object.keys(draft || {}).forEach((field) => Object.keys(draft[field]).forEach((side) => hop.screenStateDraftSet(hop.fbmSyncConflictEditPath(side, field), draft[field][side])));
 }
-
+const luaChon = (hop) => ({ phone: hop.fbmSyncConflictChoice('phone'), name: hop.fbmSyncConflictChoice('name') });
 
 async function testQuyetDinh(so) {
   const { hop } = taoBo();
@@ -57,15 +61,15 @@ async function testChonVaLuu(so) {
   check(so, 'Lưu khi còn trường chưa chọn: tô đỏ đúng trường thiếu, không gọi GAS, nút không bị khóa',
     [Object.keys(hop.fbmSyncConflictMarks()), goi, nut.disabled],
     [['name'], [], false]);
-  const mucTieu = { id: '', getAttribute: (attr) => ({ 'data-fbm-conflict-pick': 'name', 'data-fbm-conflict-side': 'shin' })[attr] };
-  hop.fbmSyncConflictPick(mucTieu);
+  hop.screenStateDraftSet(hop.fbmSyncConflictPickPath('name'), 'shin');
+  hop.fbmSyncConflictFieldChanged('conflict.pick.name');
   check(so, 'chọn một phía của trường thì trường đó hết đỏ và lựa chọn được giữ trong RAM',
-    [hop.FBM_SYNC_CLIENT.conflictChoices.name, hop.fbmSyncConflictMarks().name],
+    [hop.fbmSyncConflictChoice('name'), hop.fbmSyncConflictMarks().name],
     ['shin', undefined]);
-  const oSua = { value: '0777', getAttribute: (attr) => ({ 'data-fbm-conflict-value': 'phone', 'data-fbm-conflict-side': 'fbm' })[attr] };
-  hop.fbmSyncConflictEdit(oSua);
+  hop.screenStateDraftSet(hop.fbmSyncConflictEditPath('fbm', 'phone'), '0777');
+  hop.fbmSyncConflictFieldChanged('conflict.edit.fbm.phone');
   check(so, 'gõ vào ô đang chọn giữ bản sửa theo từng phía, không đổi bản gốc',
-    [hop.FBM_SYNC_CLIENT.conflictDraft.phone.fbm, hop.FBM_SYNC_CLIENT.conflict.fields[0].right],
+    [hop.fbmSyncConflictSide(hop.FBM_SYNC_CLIENT.conflict.fields[0], 'fbm').value, hop.FBM_SYNC_CLIENT.conflict.fields[0].right],
     ['0777', '0902']);
 }
 
@@ -103,7 +107,7 @@ async function testGasTraVe(so) {
     [[['busy', 'customer']], true]);
   const hoanBat = await chay({ ok: false, code: 'CONFLICT_RECORD_BUSY', busy: [{ id: 'CUS-1' }] }, { pick: 'wait' });
   check(so, 'bản ghi bận mà người dùng không thử lại: không gọi lại GAS, lựa chọn trên màn còn nguyên',
-    [hoanBat.goi.filter((n) => n === 'confirm_conflict').length, hoanBat.hop.FBM_SYNC_CLIENT.conflictChoices],
+    [hoanBat.goi.filter((n) => n === 'confirm_conflict').length, luaChon(hoanBat.hop)],
     [1, { phone: 'shin', name: 'shin' }]);
   const loi = await chay({ ok: false, code: 'CONFLICT_X', message: 'GAS từ chối' });
   check(so, 'GAS từ chối: đọc lại status GAS cho màn khớp nguồn sự thật rồi ném lỗi về nút bấm',
@@ -127,7 +131,7 @@ async function testSheetDoi(so) {
   const sheet = await chay('sheet'), quayLai = await chay('back'), cuaToi = await chay('mine');
   const f = sheet.hop.FBM_SYNC_CLIENT;
   check(so, 'Sheet đổi và người dùng nhận giá trị trên Sheet: đưa vào phía ShinCRM của ô đổi và chọn nó, ô khác giữ lựa chọn, màn vẫn mở, chỉ một lần gọi GAS',
-    [f.conflict.fields[0].left, f.conflictChoices, f.conflict.snapshot.old.phone, sheet.goi], ['0555', { name: 'fbm', phone: 'shin' }, '0555', 1]);
+    [f.conflict.fields[0].left, luaChon(sheet.hop), f.conflict.snapshot.old.phone, sheet.goi], ['0555', { phone: 'shin', name: 'fbm' }, '0555', 1]);
   const g = quayLai.hop.FBM_SYNC_CLIENT;
   check(so, 'Sheet đổi và người dùng quay lại: tô đỏ đúng ô Sheet vừa đổi, không gọi GAS lần hai, mốc vẫn dời',
     [quayLai.hop.fbmSyncConflictMarks(), quayLai.goi, g.conflict.snapshot.old.phone],

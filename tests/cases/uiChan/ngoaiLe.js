@@ -118,8 +118,7 @@ module.exports = {
   'o-nhap-thieu-bind': {
     'fbm:settings': 23,
     'fbm:khung': 1,
-    'fbm:account': 8,
-    'fbm:xung-dot': 3
+    'fbm:account': 8
   },
   'o-nhap-thieu-id': {},
   'builder-nhan-class': {

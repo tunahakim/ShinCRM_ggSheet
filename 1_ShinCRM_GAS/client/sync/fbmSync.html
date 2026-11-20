@@ -355,6 +355,11 @@ function fbmSyncProgressData(status) {
   var progress = status.progress || {}, active = progress.active === true, waiting = progress.waiting === true, determinate = progress.determinate === true, percent = Number(progress.percent || 0);
   return { active: active, waitingForResponse: waiting, determinate: determinate, percent: percent, label: determinate ? 'Tiến trình: ' + Number(progress.done || 0) + '/' + Number(progress.total || 0) + ' (' + percent + '%)' + (waiting ? ' · đang chờ phản hồi' : '') : (active ? 'Tiến trình: đang xử lý…' : '') };
 }
+/** Ô của khung `sync` vừa ghi vào kho có cần vẽ lại màn không: ô đang có dấu lỗi (để dấu mất), ô lựa chọn của màn Chạy (Loại đồng bộ đổi thì hàng Mức quét hiện hay ẩn), ô của màn xung đột. */
+function fbmSyncFieldNeedsDraw(name, hadError) {
+  if (name.indexOf('conflict.') === 0) { return fbmSyncConflictFieldChanged(name); }
+  return hadError || name.indexOf('run.') === 0;
+}
 function fbmSyncInstall() {
   if (FBM_SYNC_CLIENT.installed) { return; }
   FBM_SYNC_CLIENT.installed = true;
@@ -383,11 +388,9 @@ function fbmSyncInstall() {
       }
       target.setAttribute('data-value', rawValue === null || rawValue === undefined ? '' : String(rawValue));
     }
-    if (target.hasAttribute('data-fbm-conflict-pick') || target.id === FBM_SYNC_CONFLICT_SCHEMA.ids.bulk) { fbmSyncConflictPick(target); }
   });
   document.addEventListener('input', function (event) {
     var target = event.target, id = String(target && target.id || '');
-    if (target && target.hasAttribute && target.hasAttribute('data-fbm-conflict-value')) { fbmSyncConflictEdit(target); return; }
     // Chữ gõ vào ô thẻ đã được bộ nghe chung ghi vào kho theo `data-field`; ở đây chỉ còn việc phụ theo thẻ của ô.
     var field = String(target && target.getAttribute && target.getAttribute('data-field') || ''), name = field.split('.').pop();
     if (field.indexOf('fbm.connection.') === 0) { FBM_SYNC_CLIENT.pendingLoginEnvelope = null; }
@@ -634,15 +637,20 @@ function fbmSyncOpenConflict() {
 }
 function fbmSyncShowConflict(conflict) {
   FBM_SYNC_CLIENT.conflict = conflict || null;
-  FBM_SYNC_CLIENT.conflictChoices = {};
-  FBM_SYNC_CLIENT.conflictDraft = {};
-  fbmSyncConflictMarksSet({});
+  if (screenStateIsSync()) { screenStateRecordDrop('conflict', 'fbm.conflict'); }
   fbmSyncUiSet('subscreen', 'results'); fbmSyncUiSet('resultsTab', conflict ? 'conflict' : 'summary');
 }
-/** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong RAM. */
+/**
+ * Lựa chọn và bản sửa của màn xung đột ở kho khung `sync`: `fbm.conflict.pick.<trường>` là phía đã chọn (`shin`, `fbm`, rỗng là chưa chọn), `fbm.conflict.edit.<phía>.<trường>` là chữ đã sửa của từng phía nên đổi lựa chọn qua lại không mất phần đã sửa. Ô của màn khai `bind` đúng các đường này, bộ nghe chung ghi vào kho.
+ */
+function fbmSyncConflictPickPath(field) { return 'fbm.conflict.pick.' + field; }
+function fbmSyncConflictEditPath(side, field) { return 'fbm.conflict.edit.' + side + '.' + field; }
+function fbmSyncConflictDraftValue(path) { var frame = fbmSyncConfigFrame(); return frame ? frame.draft[path] : undefined; }
+function fbmSyncConflictChoice(field) { return fbmSyncConflictDraftValue(fbmSyncConflictPickPath(field)) || ''; }
+/** Một phía của một trường xung đột, tính từ DTO GAS cùng lựa chọn và bản sửa đang giữ trong kho. */
 function fbmSyncConflictSide(field, side) {
-  var original = String((side === 'fbm' ? field.right : field.left) || ''), draft = ((FBM_SYNC_CLIENT.conflictDraft || {})[field.field] || {})[side];
-  var choice = (FBM_SYNC_CLIENT.conflictChoices || {})[field.field], value = draft !== undefined ? String(draft) : original, selected = choice === side;
+  var original = String((side === 'fbm' ? field.right : field.left) || ''), draft = fbmSyncConflictDraftValue(fbmSyncConflictEditPath(side, field.field));
+  var choice = fbmSyncConflictChoice(field.field), value = draft !== undefined ? String(draft) : original, selected = choice === side;
   return { value: value, selected: selected, dimmed: !!choice && !selected, editable: selected && field.editable === true, edited: value !== original };
 }
 /**
@@ -652,7 +660,7 @@ function fbmSyncConflictSide(field, side) {
 function fbmSyncConflictDecision(item) {
   var missing = [], merged = {}, kinds = {};
   ((item && item.fields) || []).forEach(function (field) {
-    var choice = (FBM_SYNC_CLIENT.conflictChoices || {})[field.field];
+    var choice = fbmSyncConflictChoice(field.field);
     if (choice !== 'shin' && choice !== 'fbm') { missing.push(field.field); return; }
     var side = fbmSyncConflictSide(field, choice);
     merged[field.field] = side.edited ? { choice: 'manual', value: side.value } : { choice: choice };
@@ -661,42 +669,25 @@ function fbmSyncConflictDecision(item) {
   var kindList = Object.keys(kinds), whole = kindList.length === 1 && kindList[0] !== 'manual' ? kindList[0] : '';
   return { missing: missing, choice: whole || 'manual', merged: whole ? null : merged, pushes: kindList.some(function (kind) { return kind !== 'fbm'; }) };
 }
-/** Trường xung đột bị tô đỏ nằm ở `errors` của khung sync, phạm vi `conflict`: `missing` là chưa chọn khi bấm Lưu (được đếm ở dòng nhắc), `sheet` là bị sửa trên Sheet mà người dùng chọn "Quay lại" ở popup (như ô đỏ của form). */
-function fbmSyncConflictMarks() { return screenStateIsSync() ? screenStateScopeOf(screenStateTop().errors, 'conflict') : {}; }
-function fbmSyncConflictMarksSet(marks) { if (screenStateIsSync()) { screenStateErrorsSet(marks, 'conflict'); } }
+/** Trường xung đột bị tô đỏ nằm ở `errors` của khung sync, phạm vi `fbm.conflict.pick` (cùng đường với ô chọn, chọn lại là hết đỏ): `missing` là chưa chọn khi bấm Lưu (được đếm ở dòng nhắc), `sheet` là bị sửa trên Sheet mà người dùng chọn "Quay lại" ở popup (như ô đỏ của form). */
+function fbmSyncConflictMarks() { return screenStateIsSync() ? screenStateScopeOf(screenStateTop().errors, 'fbm.conflict.pick') : {}; }
+function fbmSyncConflictMarksSet(marks) { if (screenStateIsSync()) { screenStateErrorsSet(marks, 'fbm.conflict.pick'); } }
 function fbmSyncConflictMarked(field) { return !!fbmSyncConflictMarks()[field.field]; }
-/** Nút tròn một trường hoặc menu chọn tất cả; chọn rồi thì trường đó hết bị tô đỏ. */
-function fbmSyncConflictPick(target) {
-  var item = FBM_SYNC_CLIENT.conflict, schema = FBM_SYNC_CONFLICT_SCHEMA;
-  if (!item) { return; }
-  FBM_SYNC_CLIENT.conflictChoices = FBM_SYNC_CLIENT.conflictChoices || {};
-  if (target.id === schema.ids.bulk) {
-    var bulk = fbmSyncControlValue(target.id), side = bulk === schema.bulk.fbm ? 'fbm' : bulk === schema.bulk.shin ? 'shin' : '';
-    if (bulk === schema.bulk.none) { return; }
-    (item.fields || []).forEach(function (field) {
-      if (side) { FBM_SYNC_CLIENT.conflictChoices[field.field] = side; fbmSyncConflictUnmark(field.field); } else { delete FBM_SYNC_CLIENT.conflictChoices[field.field]; }
-    });
-    // Menu là lệnh một lần, không phải trạng thái: màn luôn vẽ nó ở nhãn "Lựa chọn" nên bấm lại cùng mục vẫn có tác dụng.
-  } else {
-    FBM_SYNC_CLIENT.conflictChoices[target.getAttribute('data-fbm-conflict-pick')] = target.getAttribute('data-fbm-conflict-side');
-    fbmSyncConflictUnmark(target.getAttribute('data-fbm-conflict-pick'));
+/** Chỉ số tên một ô của màn xung đột (`conflict.pick.<trường>`, `conflict.edit.<phía>.<trường>`, `conflict.bulk`) sau khi bộ nghe chung ghi nó vào kho: chọn hoặc sửa một trường thì trường đó hết đỏ (dù đỏ vì chưa chọn hay vì Sheet đổi); menu chọn tất cả là lệnh một lần, áp cho mọi trường rồi tự rời kho nên bấm lại cùng mục vẫn có tác dụng. Trả `true` khi màn cần vẽ lại. */
+function fbmSyncConflictFieldChanged(name) {
+  var parts = /^conflict\.(pick|edit|bulk)(?:\.(.+))?$/.exec(name), item = FBM_SYNC_CLIENT.conflict, schema = FBM_SYNC_CONFLICT_SCHEMA;
+  if (!parts || !item) { return false; }
+  if (parts[1] === 'bulk') {
+    var bulk = fbmSyncConflictDraftValue('fbm.conflict.bulk'), side = bulk === schema.bulk.fbm ? 'fbm' : bulk === schema.bulk.shin ? 'shin' : '';
+    screenStateDraftSet('fbm.conflict.bulk', schema.bulk.none);
+    if (bulk === schema.bulk.none) { return false; }
+    (item.fields || []).forEach(function (field) { screenStateDraftSet(fbmSyncConflictPickPath(field.field), side); });
+    return true;
   }
-  fbmSyncDraw();
-}
-/** Gõ vào ô đang chọn: giữ bản sửa theo từng phía, đổi lựa chọn qua lại không mất phần đã sửa. */
-function fbmSyncConflictEdit(target) {
-  var field = target.getAttribute('data-fbm-conflict-value'), side = target.getAttribute('data-fbm-conflict-side');
-  FBM_SYNC_CLIENT.conflictDraft = FBM_SYNC_CLIENT.conflictDraft || {};
-  FBM_SYNC_CLIENT.conflictDraft[field] = FBM_SYNC_CLIENT.conflictDraft[field] || {};
-  FBM_SYNC_CLIENT.conflictDraft[field][side] = String(target.value || '');
-  fbmSyncConflictUnmark(field);
-  fbmSyncDraw();
-}
-/** Người dùng chọn hoặc sửa một trường thì trường đó hết đỏ, dù đỏ vì chưa chọn hay vì Sheet đổi. */
-function fbmSyncConflictUnmark(field) {
   var marks = fbmSyncConflictMarks();
-  delete marks[field];
+  delete marks[parts[1] === 'edit' ? parts[2].replace(/^\w+\./, '') : parts[2]];
   fbmSyncConflictMarksSet(marks);
+  return true;
 }
 /** Lưu một bản ghi xung đột: còn trường chưa chọn thì tô đỏ các trường đó như thiếu trường bắt buộc, không gọi GAS. */
 function fbmSyncSaveConflict() {
@@ -756,13 +747,12 @@ function fbmSyncConflictSheetChanged(item, conflicts, choice, merged) {
       fbmSyncDraw();
       return null;
     }
-    FBM_SYNC_CLIENT.conflictChoices = FBM_SYNC_CLIENT.conflictChoices || {};
     conflicts.forEach(function (c) {
       (item.fields || []).forEach(function (field) {
         if (field.localField !== c.field) { return; }
         field.left = c.current;
-        FBM_SYNC_CLIENT.conflictChoices[field.field] = 'shin';
-        if (FBM_SYNC_CLIENT.conflictDraft && FBM_SYNC_CLIENT.conflictDraft[field.field]) { delete FBM_SYNC_CLIENT.conflictDraft[field.field].shin; }
+        screenStateDraftSet(fbmSyncConflictPickPath(field.field), 'shin');
+        screenStateDraftSet(fbmSyncConflictEditPath('shin', field.field), String(c.current));
       });
     });
     return fbmSyncDraw();
@@ -857,12 +847,6 @@ function fbmSyncSaveAccountSettings() {
     key: 'accountSettings', okText: 'Đã lưu cấu hình tài khoản FBM.', failText: 'Không lưu được cấu hình tài khoản FBM',
     notify: function (kind, text) { noticeZoneSet('account.accountSettings', kind, text); }
   });
-}
-function fbmSyncControlValue(id) {
-  var node = document.getElementById(id);
-  if (!node) { return ''; }
-  return node.getAttribute('data-standalone-select') === '1' || node.getAttribute('data-standalone-menu') === '1'
-    ? (node.getAttribute('data-value') || '') : String(node.value || '');
 }
 /**
  * Cửa gửi duy nhất của mọi cài đặt FBM: `patches` là `{ tênPhần: { trường: giá trị ô } }` với giá trị ô là nguyên chuỗi người dùng gõ (ô trống là chuỗi rỗng = chưa đặt), GAS kiểm và trả `problems` theo `phần.trường`.

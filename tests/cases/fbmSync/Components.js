@@ -115,7 +115,7 @@ function chay(so) {
     [engine.indexOf("kind === 'menu'") >= 0,
       source['client/schema/sync/screens/run.html'].indexOf("id: 'fbm-sync-mode', label:") >= 0 && source['client/schema/sync/screens/run.html'].indexOf("kind: 'menu'") >= 0,
       source['client/schema/sync/screens/settings.html'].indexOf("directionId: 'fbm-sync-background-direction'") >= 0,
-      source['client/sync/fbmSyncAuditScreen.html'].indexOf("schema.ids.bulk, kind: 'menu'") >= 0],
+      source['client/sync/fbmSyncAuditScreen.html'].indexOf("schema.ids.bulk, bind: 'fbm.conflict.bulk', kind: 'menu'") >= 0],
     [true, true, true, true]);
   check(so, 'mọi màn Sync dùng field độc lập chung cho control ngoài DATA_SCHEMA',
     [source['client/sync/screens/account.html'].indexOf('StandaloneField(') >= 0,

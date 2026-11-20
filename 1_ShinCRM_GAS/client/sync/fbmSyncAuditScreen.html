@@ -22,7 +22,7 @@ function fbmSyncConflictContentBlocks(status) {
   var pending = Number(metadata.conflictCount || 0) > 0;
   if (!item) { return [ui.card([head, Text({ tone: 'empty', text: !pending ? schema.empty : FBM_SYNC_CLIENT.conflictNote || schema.opening })])]; }
   var marks = fbmSyncConflictMarks(), missingCount = Object.keys(marks).filter(function (field) { return marks[field] === 'missing'; }).length;
-  var bulk = StandaloneControl({ id: schema.ids.bulk, kind: 'menu', value: schema.bulk.none, ariaLabel: schema.labels.pick, options: [{ value: schema.bulk.none, label: schema.labels.pick }].concat([schema.bulk.fbm, schema.bulk.shin, schema.bulk.clear].map(function (value) { return { value: value, label: schema.bulkLabels[value] }; })) });
+  var bulk = StandaloneControl({ id: schema.ids.bulk, bind: 'fbm.conflict.bulk', kind: 'menu', value: schema.bulk.none, ariaLabel: schema.labels.pick, options: [{ value: schema.bulk.none, label: schema.labels.pick }].concat([schema.bulk.fbm, schema.bulk.shin, schema.bulk.clear].map(function (value) { return { value: value, label: schema.bulkLabels[value] }; })) });
   var fields = (item.fields || []).map(function (field, index) {
     var label = String(field.label || field.field || '');
     var sides = schema.sides.map(function (side) {
@@ -31,8 +31,8 @@ function fbmSyncConflictContentBlocks(status) {
       return RowGroup({ elements: [
         Row({ className: classes.sideHead, elements: [Text({ className: classes.sideLabel, text: sideLabel }), Text({ id: schema.ids.editedPrefix + key, className: classes.edited, text: schema.labels.edited, hidden: !view.edited })] }),
         Row({ className: classes.sideRow, elements: [
-          StandaloneControl({ id: schema.ids.valuePrefix + key, kind: 'textarea', value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, className: uiClassJoin(classes.value, view.selected ? classes.selected : '', view.dimmed ? classes.dimmed : ''), data: { 'fbm-conflict-value': field.field, 'fbm-conflict-side': side }, ariaLabel: fill(schema.labels.valueAria) }),
-          StandaloneControl({ id: schema.ids.radioPrefix + key, kind: 'radio', group: schema.ids.radioPrefix + index, value: side, pressed: view.selected, className: classes.radio, data: { 'fbm-conflict-pick': field.field, 'fbm-conflict-side': side }, ariaLabel: fill(schema.labels.choiceAria) })
+          StandaloneControl({ id: schema.ids.valuePrefix + key, kind: 'textarea', value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, className: uiClassJoin(classes.value, view.selected ? classes.selected : '', view.dimmed ? classes.dimmed : ''), bind: fbmSyncConflictEditPath(side, field.field), ariaLabel: fill(schema.labels.valueAria) }),
+          StandaloneControl({ id: schema.ids.radioPrefix + key, kind: 'radio', group: schema.ids.radioPrefix + index, value: side, pressed: view.selected, className: classes.radio, bind: fbmSyncConflictPickPath(field.field), ariaLabel: fill(schema.labels.choiceAria) })
         ] })
       ] });
     });

@@ -11,7 +11,7 @@ const NGOAI_LE = require('./uiChan/ngoaiLe');
 const TRAN = {
   'css-tep': [2, 2], 'style-rai': [2, 3], px: [7, 100], margin: [3, 5], 'lop-ten-man': [7, 208], 'dom-cham': [8, 24],
   'gia-tri-o': [4, 9], 'class-name': [15, 383], 'layout-rieng': [7, 66], 'han-gio-thong-bao': [0, 0], 'ten-bo': [7, 46],
-  'row-group-con-la-row': [10, 59], 'row-trong-row': [3, 8], 'row-trong-khung-chua': [6, 23], 'o-nhap-thieu-bind': [4, 35],
+  'row-group-con-la-row': [10, 59], 'row-trong-row': [3, 8], 'row-trong-khung-chua': [6, 23], 'o-nhap-thieu-bind': [3, 32],
   'o-nhap-thieu-id': [0, 0], 'builder-nhan-class': [1, 10]
 };
 

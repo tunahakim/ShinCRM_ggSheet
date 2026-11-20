@@ -11,8 +11,6 @@ function fbmSyncRunChoice(name) {
 }
 function fbmSyncRunChoiceSet(name, value) { screenStateDraftSet(fbmSyncRunChoicePath(name), String(value)); }
 function fbmSyncRunChoiceReset() { if (fbmSyncConfigFrame()) { screenStateRecordDrop('run', 'fbm.run'); } }
-/** Ô của khung `sync` vừa ghi vào kho có cần vẽ lại màn không: ô đang có dấu lỗi (để dấu mất) hoặc ô lựa chọn của màn Chạy (Loại đồng bộ đổi thì hàng Mức quét hiện hay ẩn). */
-function fbmSyncFieldNeedsDraw(name, hadError) { return hadError || name.indexOf('run.') === 0; }
 function fbmSyncPipelineBlock(status, id) {
   var pipeline = status.pipeline;
   var classes = FBM_SYNC_RUN_UI.classes;

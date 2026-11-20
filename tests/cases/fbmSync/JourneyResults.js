@@ -48,7 +48,7 @@ async function chay(so) {
   hop.fbmSyncResolveConflict = (entity, id, choice) => { conflictChoice = entity + ':' + id + ':' + choice; return Promise.resolve(null); };
   const retry = nutLenh(dom, 'syncRetryPush');
   hop.FBM_SYNC_CLIENT.conflict = { entity: 'customer', id: 'CUS-1', remaining: 1, fields: [{ field: 'phone', left: '0901', right: '0902' }] };
-  hop.FBM_SYNC_CLIENT.conflictChoices = { phone: 'shin' }; hop.FBM_SYNC_CLIENT.conflictDraft = {};
+  hop.screenStateDraftSet(hop.fbmSyncConflictPickPath('phone'), 'shin');
   const conflict = nutLenh(dom, 'syncConflictSave');
   bamNut(dom, retry);
   bamNut(dom, conflict);
