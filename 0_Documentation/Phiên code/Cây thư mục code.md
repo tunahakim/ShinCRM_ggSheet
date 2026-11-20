@@ -179,7 +179,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── screenState.html      Kho trạng thái màn: màn nào đang hiện, khách nào đang xem, ngăn xếp khung (form và sync) với bản ghi, bản nháp, lỗi ô theo phạm vi và trạng thái giao diện. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
 │   │   ├── refresh.html          Làm mới đúng các mã do trạng thái bẩn trả về; không tự đọc sheet hay đổi Store ngoài hai cửa của Store.
 │   │   ├── prefs.html            Bản sao ba núm chọn trong RAM. Ngầm định ở đây phải khớp từng núm với bảng khai máy chủ; việc gửi lên máy chủ là của ACTIONS, tệp này không gọi google.script.run.
-│   │   └── bootstrap.html        Trình tự khởi động: nạp lõi, hiện màn hình, rồi nạp giao dịch theo gói ở phía sau.
+│   │   ├── bootstrap.html        Trình tự khởi động: nạp lõi, nạp giao dịch nền song song với việc vẽ màn xem, nhả khóa khung khi danh sách khách đã dùng được.
+│   │   └── bootGate.html         Cửa một lượt nạp tại một thời điểm: yêu cầu đến lúc đang nạp xếp thành đúng một lượt kế, lỗi báo sau khi cửa mở lại.
 │   ├── schema\
 │   │   ├── schemaAccess.html     Cửa tra bảng khai bên client. Hỏi tên trường không có thì ném lỗi kèm gợi ý tên gần đúng, không trả về undefined.
 │   │   ├── uiSchema.html         Registry ghép các schema màn lõi; không chứa bố cục cụ thể của màn nào.
@@ -417,6 +418,7 @@ tests\
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.
     ├── logMask.js                Luật che bí mật. Sai một lần là bí mật ra sheet, không thu lại được.
     ├── logGate.js                Kỷ luật bộ đệm, "cả lượt một lệnh ghi", và hai trần cắt log.
+    ├── bootGate.js               Cửa một lượt nạp: ba yêu cầu chồng lên chỉ chạy hai lượt, gộp kết quả, khung nhả khóa trước khi giao dịch nạp xong, nút Thêm giao dịch khóa suốt lúc đó.
     ├── clientError.js            Lỗi sinh ở trình duyệt: hết hạn chờ có dòng Log nêu tên hàm và số ms, màn lỗi chỉ nói "đã ghi" khi máy chủ xác nhận.
     ├── entryPoint.js             Cửa vào Sidebar tự gọi ghi Log theo chuyển trạng thái lỗi.
     ├── noticeGate.js             Cổng thông báo: ghi đè cùng khóa, tự hết, bấm ✕, kho hỏng, trần, che bí mật; quét mã không còn đường báo cũ.

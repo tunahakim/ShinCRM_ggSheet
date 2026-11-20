@@ -124,7 +124,7 @@ function sidebarBusyBegin(message, options) {
   if (opts.block && document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
   sidebarBusyPaint();
 
-  return function () {
+  var finish = function () {
     if (operation.done) { return; }
     operation.done = true;
     SIDEBAR_BUSY.operations = SIDEBAR_BUSY.operations.filter(function (item) { return item.id !== operation.id; });
@@ -140,6 +140,13 @@ function sidebarBusyBegin(message, options) {
       else { closeProgress(); }
     }
   };
+  // Lời báo riêng của việc này: việc chạy nền không được đổi lời báo của việc khác đang nằm trên cùng.
+  finish.say = function (text) {
+    if (operation.done) { return; }
+    operation.message = String(text || 'Đang xử lý dữ liệu…');
+    sidebarBusyPaint();
+  };
+  return finish;
 }
 
 /** Đổi lời báo của việc đang nằm trên cùng, dùng cho từng bước của lượt nạp dài. */

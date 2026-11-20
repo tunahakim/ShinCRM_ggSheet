@@ -1,21 +1,11 @@
 <script>
 /**
- * Trình tự khởi động sidebar (tài liệu 05 Phần 4): ba bước, bước sau chỉ bắt đầu khi bước trước xong.
- *
- * Tệp này biết **thứ tự**, không biết cách làm từng việc: gọi máy chủ là việc của `serverCall`, bung dữ liệu là việc của `ingest`, vẽ là việc của màn hình; nhờ vậy thứ tự ba bước (ràng buộc cứng) đọc được trong một màn hình.
- *
- * `activity` để xuống bước ba vì nó nặng nhất và không cần để tra cứu một khách: khung hình đầu còn vài giây thay vì vài chục giây; lúc nó nạp nền, phần lịch sử làm việc bị hạn chế theo tài liệu 05 Phần 5.
- *
- * Dùng `async`/`await` (khác lối ES5 của phần còn lại) vì ba bước nối tiếp và vòng nạp gói không biết trước số lượt sẽ thành callback lồng nhiều tầng; code chạy trong trình duyệt nên an toàn, phía máy chủ vẫn ES5.
+ * Trình tự khởi động sidebar (tài liệu 05 Phần 4): bước sau chỉ bắt đầu khi bước trước xong. Tệp này biết **thứ tự**, không biết cách làm từng việc: gọi máy chủ là việc của `serverCall`, bung dữ liệu là `ingest`, vẽ là của màn hình.
+ * `activity` nạp nền, song song với việc vẽ màn xem, vì nó nặng nhất và không cần để tra cứu một khách: khung chỉ khóa tới khi danh sách khách đã nạp và màn xem đã vẽ. Trong lúc giao dịch còn nạp, lịch sử báo đang nạp và nút Thêm giao dịch khóa (tài liệu 05 Phần 5).
+ * Dùng `async`/`await` (khác lối ES5 của phần còn lại) vì các bước nối tiếp và vòng nạp gói không biết trước số lượt; code chạy trong trình duyệt nên an toàn, phía máy chủ vẫn ES5.
  */
 
-/**
- * Chạy cả ba bước. Mọi lỗi đều rơi vào một chỗ, và chỗ đó vẽ ra màn báo lỗi đọc được.
- *
- * Bắt lỗi ở đây **không phải nuốt lỗi**: lỗi máy chủ ném thì máy chủ đã ghi Log; lỗi sinh ở trình duyệt (hết hạn chờ) thì `callServer` đã tự gửi dòng Log và gắn kết quả vào `err.logged`. Việc của client là hiện lỗi lên và nói đúng là Log đã ghi hay chưa. Nếu không bắt thì thông báo chỉ nằm trong console của trình duyệt, chỗ mà chủ dự án không có lý do gì để mở.
- *
- * Bản đo thời gian chỉ gửi ở đường chạy xuôi: lượt gửi cũng đi qua `google.script.run`, đường truyền vừa gãy thì nó gãy lần nữa và cuốn theo thông báo lỗi thật. Lượt chạy vỡ đã có dòng Log riêng (máy chủ ghi, hoặc `callServer` ghi khi hết hạn chờ).
- */
+/** Vẽ màn sau lượt nạp: lượt đầu về màn xem; nạp lại tự động giữ màn đang đứng (màn đồng bộ chỉ vẽ lại ảnh chụp hiện tại). */
 function sidebarRenderAfterBoot(preserveView) {
   if (!preserveView) {
     screenViewDropStale();
@@ -24,7 +14,6 @@ function sidebarRenderAfterBoot(preserveView) {
   }
 
   if (screenStateIsSync()) {
-    // Sync owns the shell while it is open; only patch its current snapshot.
     if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncDraw === 'function') { fbmSyncDraw(); }
     return;
   }
@@ -33,31 +22,37 @@ function sidebarRenderAfterBoot(preserveView) {
   screenTopRender();
 }
 
-async function sidebarBoot(options) {
-  // Automatic full-core reloads must refresh RAM without changing the user's current surface.
-  var preserveView = !!(options && options.preserveView === true);
+/** Một việc bận của lượt nạp: có lời báo riêng (`say`) để không đè lời báo của việc khác chạy cùng lúc, và hàm nhả (`end`). */
+function bootBusy(message, block) {
+  if (typeof sidebarBusyBegin !== 'function') { return { say: function () {}, end: function () {} }; }
+  var end = sidebarBusyBegin(message, { block: block });
+  return { say: end.say, end: end };
+}
+
+/** Một lượt nạp trọn. Không bao giờ ném: trả `{ result }` hoặc `{ failure }` để `bootStart` mở cửa trước khi báo lỗi. */
+async function bootRun(preserveView) {
   errorReportClear('bootError');
   callTimingReset(Date.now());
-  var finishBusy = typeof sidebarBusyBegin === 'function' ? sidebarBusyBegin('Đang nạp dữ liệu ShinCRM…', { block: true }) : null;
+  var block = bootBusy('Đang nạp dữ liệu ShinCRM…', true);
+  var activity = bootBusy('Đang nạp giao dịch…', false);
+  var loading = null;
   bootClearStartupWarning();
   if (typeof sheetLinkSetRamReady === 'function') { sheetLinkSetRamReady(false); }
 
   try {
-    // Bộ phát click gắn **trước** mọi thứ khác, vì nó không cần một hạt dữ liệu nào mà màn báo lỗi thì có nút Thử lại. Gắn ở cuối như trước thì lượt nạp đầu tiên mà vỡ sẽ vẽ ra một cái nút bấm không kêu. Hàm này chạy nhiều lần cũng chỉ gắn một tai nghe.
+    // Bộ phát click gắn **trước** mọi thứ khác, vì nó không cần một hạt dữ liệu nào mà màn báo lỗi thì có nút Thử lại. Hàm này chạy nhiều lần cũng chỉ gắn một tai nghe.
     dispatchInstall(); formCollectInstall();
-    selectionPollInstall();
-    sheetLinkInstall();
-    changeSignalInstall();
+    selectionPollInstall(); sheetLinkInstall(); changeSignalInstall();
     if (typeof fbmSyncPrepareRelayForSidebarOpen === 'function') { fbmSyncPrepareRelayForSidebarOpen(); }
     selectionPollSetReady(false);
 
-    statusInfoLine('Đang đo ngân sách ô và nạp lõi…');
+    block.say('Đang đo ngân sách ô và nạp lõi…');
     var core = await callServer('loadCore');
     noticeServerApply(core.notices);
 
     if (core.blocked) {
       statusBudgetBlocked(core.budget);
-      return { ok: false, blocked: core.blocked, budget: core.budget };
+      return { result: { ok: false, blocked: core.blocked, budget: core.budget } };
     }
 
     var skipped = ingestCore(core);
@@ -69,11 +64,23 @@ async function sidebarBoot(options) {
     if (typeof sheetLinkApplyCoreHints === 'function') { sheetLinkApplyCoreHints(core); }
     if (typeof sheetLinkSetRamReady === 'function') { sheetLinkSetRamReady(true); }
     selectionPollSetReady(true);
-    statusInfoLine('Đã nạp danh sách khách — đang nạp giao dịch, vui lòng chờ…');
     callTimingFirstPaint(Date.now());
 
-    var loaded = await bootLoadActivities(core.activity.total);
+    // Khóa nút Thêm giao dịch trước khi vẽ màn xem: thêm giao dịch khi lịch sử còn nạp dở sẽ điền sẵn giá trị kế tục từ một "lần gần nhất" sai.
+    loading = bootLoadActivities(core.activity.total, activity.say);
+    if (typeof sidebarBusyKeyHold === 'function') { sidebarBusyKeyHold(sidebarBusyKey('openActivityForm'), loading); }
 
+    menuInstall();
+    collapseInstall();
+    searchInstall();
+    comboInstall();
+    inputsInstall();
+    sidebarRenderAfterBoot(preserveView);
+    if (typeof sheetLinkReplayContext === 'function') { await sheetLinkReplayContext(); }
+    collapseScan();
+    block.end();
+
+    var loaded = await loading;
     ingestActivityDone();
     var timing = callTimingReport(Date.now());
 
@@ -86,15 +93,7 @@ async function sidebarBoot(options) {
       timing: timing
     };
 
-    menuInstall();
-    collapseInstall();
-    searchInstall();
-    comboInstall();
-    inputsInstall();
-
-    sidebarRenderAfterBoot(preserveView);
-    if (typeof sheetLinkReplayContext === 'function') { await sheetLinkReplayContext(); }
-    collapseScan();
+    sidebarRenderAfterBoot(true);
     bootTellProblems(BOOT_LAST_SUMMARY);
 
     // Ghi timing là quan sát không bắt buộc: chỉ gọi khi GAS báo vết đang bật, và không giữ màn khóa chờ lời gọi này.
@@ -103,14 +102,14 @@ async function sidebarBoot(options) {
         if (typeof console !== 'undefined' && console.warn) { console.warn('Không ghi được timing lượt nạp.', timingError); }
       });
     }
-    return { ok: true, core: core, summary: BOOT_LAST_SUMMARY };
+    return { result: { ok: true, core: core, summary: BOOT_LAST_SUMMARY } };
   } catch (err) {
-    var message = err && err.message ? err.message : String(err);
-    // Đã bấm Thử lại trong lúc chờ ghi Log thì lượt mới đã gỡ thông báo này; cửa báo lỗi không vẽ lại thông báo đã gỡ.
-    var state = await errorReport(err, { key: 'bootError', action: 'boot_failed' });
-    return { ok: false, error: message, logged: state === 'logged' };
+    return { failure: err };
   } finally {
-    if (finishBusy) { finishBusy(); }
+    block.end();
+    // Nạp giao dịch còn bay thì chờ nó dừng trước khi mở cửa: lượt sau dọn `Store` mà gói cũ còn đang xếp vào là trộn dữ liệu. Lỗi của nó đã nằm trong Log (máy chủ hoặc `callServer` ghi).
+    if (loading) { await Promise.allSettled([loading]); }
+    activity.end();
   }
 }
 
@@ -199,7 +198,7 @@ async function bootChunkWithFallback(cursor, onRetry) {
  *
  * Chặn cứng ở 10.000 vòng: con trỏ không tiến thì vòng này quay mãi, trình duyệt treo mà người dùng chỉ thấy dải tiến trình không hết; thà ném một câu nói rõ con trỏ có vấn đề.
  */
-async function bootLoadActivities(total) {
+async function bootLoadActivities(total, say) {
   var cursor = null;
   var chunks = 0;
   var records = 0;
@@ -208,7 +207,7 @@ async function bootLoadActivities(total) {
   do {
     var chunk = await bootChunkWithFallback(cursor, function (hong, nho) {
       retries += 1;
-      statusInfoLine('Gói ' + statusNumber(hong) + ' hàng không nạp được, đang thử lại với gói ' + statusNumber(nho) + ' hàng…');
+      say('Gói ' + statusNumber(hong) + ' hàng không nạp được, đang thử lại với gói ' + statusNumber(nho) + ' hàng…');
     });
 
     records += ingestActivityChunk(chunk);
@@ -216,7 +215,7 @@ async function bootLoadActivities(total) {
     cursor = chunk.nextCursor;
 
     if (total) {
-      statusInfoLine('Đang nạp giao dịch: ' + statusNumber(records) + '/' + statusNumber(total) + '…');
+      say('Đang nạp giao dịch: ' + statusNumber(records) + '/' + statusNumber(total) + '…');
     }
 
     if (chunks > 10000) {

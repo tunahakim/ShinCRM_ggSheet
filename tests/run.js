@@ -24,6 +24,7 @@ const NHOM_CA = [
   require('./cases/logMask'),
   require('./cases/logGate'),
   require('./cases/clientError'),
+  require('./cases/bootGate'),
   require('./cases/entryPoint'),
   require('./cases/triggerSetup'),
   require('./cases/noticeGate'),

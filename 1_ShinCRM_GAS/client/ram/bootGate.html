@@ -1,0 +1,45 @@
+<script>
+/**
+ * Cửa vào của lượt nạp: bảo đảm mỗi lúc chỉ một lượt chạy và báo lỗi sau khi cửa đã mở lại. Trình tự bên trong lượt nạp ở `bootstrap.html`.
+ */
+
+/**
+ * Cửa duy nhất của lượt nạp: mỗi lúc chỉ một lượt chạy, vì lượt nạp dọn sạch `Store` rồi nạp lại và hai lượt chồng nhau sẽ trộn dữ liệu của nhau (lượt mở Sidebar, nút Nạp lại và nạp lại tự động đều đi qua đây).
+ *
+ * Yêu cầu đến lúc đang có lượt chạy thì xếp đúng một lượt kế, chạy sau khi lượt kia xong chứ không bỏ: lượt đang chạy đã đọc sheet từ trước yêu cầu này nên không thay nó được. Mọi yêu cầu chờ gộp vào lượt kế và nhận cùng một kết quả; giữ màn đang đứng chỉ khi mọi yêu cầu gộp đều muốn giữ.
+ */
+var BOOT_GATE = { running: null, queued: null };
+
+function sidebarBoot(options) {
+  var preserveView = !!(options && options.preserveView === true);
+  if (!BOOT_GATE.running) { return bootStart(preserveView); }
+  if (BOOT_GATE.queued) {
+    BOOT_GATE.queued.preserveView = BOOT_GATE.queued.preserveView && preserveView;
+    return BOOT_GATE.queued.promise;
+  }
+  var queued = { preserveView: preserveView };
+  queued.promise = BOOT_GATE.running.then(function () { BOOT_GATE.queued = null; return bootStart(queued.preserveView); });
+  BOOT_GATE.queued = queued;
+  return queued.promise;
+}
+
+/** Chạy một lượt rồi mới báo lỗi: cửa mở lại ngay khi lượt chạy xong, không chờ lời ghi Log của lỗi, để bấm Thử lại không bị kẹt sau một lỗi mạng. */
+function bootStart(preserveView) {
+  var run = bootRun(preserveView);
+  BOOT_GATE.running = run;
+  return run.then(function (outcome) {
+    if (BOOT_GATE.running === run) { BOOT_GATE.running = null; }
+    return outcome.failure ? bootFail(outcome.failure) : outcome.result;
+  });
+}
+
+/**
+ * Báo lỗi lượt nạp. Bắt lỗi ở đây **không phải nuốt lỗi**: lỗi máy chủ ném thì máy chủ đã ghi Log; lỗi sinh ở trình duyệt (hết hạn chờ) thì `callServer` đã tự gửi dòng Log và gắn kết quả vào `err.logged`. Việc của client là hiện lỗi lên và nói đúng là Log đã ghi hay chưa.
+ */
+async function bootFail(err) {
+  var message = err && err.message ? err.message : String(err);
+  // Đã bấm Thử lại trong lúc chờ ghi Log thì lượt mới đã gỡ thông báo này; cửa báo lỗi không vẽ lại thông báo đã gỡ.
+  var state = await errorReport(err, { key: 'bootError', action: 'boot_failed' });
+  return { ok: false, error: message, logged: state === 'logged' };
+}
+</script>

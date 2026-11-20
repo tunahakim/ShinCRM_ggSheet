@@ -104,7 +104,7 @@ async function chay(so) {
 
   let boot;
   try {
-    boot = dungClient({ tep: ['client/util/serverCall.html', 'client/ui/actionError.html', 'client/ram/bootstrap.html'], stubs: { Promise, Date, SIDEBAR_SERVER_DATA: duLieuServer() } });
+    boot = dungClient({ tep: ['client/util/serverCall.html', 'client/ui/actionError.html', 'client/ram/bootstrap.html', 'client/ram/bootGate.html'], stubs: { Promise, Date, SIDEBAR_SERVER_DATA: duLieuServer() } });
   } catch (err) {
     return ghiLoiNap(so, 'nạp bootstrap', err);
   }
