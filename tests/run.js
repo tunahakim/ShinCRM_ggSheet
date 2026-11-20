@@ -71,6 +71,7 @@ const NHOM_CA = [
   require('./cases/uiCatalog'),
   require('./cases/uiComponents'),
   require('./cases/cssClass'),
+  require('./cases/sharedShell'),
   require('./cases/layoutSpacing'),
   require('./cases/screenSchemaAudit'),
   require('./cases/uiSchema'),
