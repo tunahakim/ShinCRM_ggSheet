@@ -20,7 +20,7 @@ function dungCanh() {
   dom.document.body.appendChild(overlay);
   const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/statusStrip.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
   hop.noticeStripList = () => []; hop.pendingDeleteStatus = () => 0;
-  const notice = daiDay(() => hop).banner;
+  const notice = daiDay(() => hop).tienTrinh;
   hop._alerts = [];
   hop.alert = (message) => { hop._alerts.push(String(message)); };
   hop.console = { error: () => {} };

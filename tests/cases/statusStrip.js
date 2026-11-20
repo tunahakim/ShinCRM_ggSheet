@@ -15,14 +15,16 @@ async function chay(so) {
   hop.pendingDeleteStatus = () => undo;
   hop.noticeStripList = () => notices;
   const kind = () => { const s = hop.statusStripState(); return s && s.kind + ':' + s.text; };
+  const dong = () => hop.statusNoticeState();
 
-  check(so, 'cả ba kho rảnh thì không có dải', kind(), null);
+  check(so, 'cả ba kho rảnh thì không có dải nào', [kind(), dong()], [null, null]);
   notices = [{ line: 'Mất Extension', level: 'error', button: { label: 'Thử lại', action: 'reloadAll' } }, { line: 'Khác' }];
-  const tin = hop.statusStripState();
-  check(so, 'chỉ có thông báo: dải thông báo đầu danh sách kèm +N, nút riêng đứng trước nút Xem, tông theo mức',
+  const tin = dong();
+  check(so, 'chỉ có thông báo: dòng báo ở đáy là thông báo đầu danh sách kèm +N, nút riêng đứng trước nút Xem, tông theo mức; dải tiến trình trống',
     [tin.kind, tin.text, tin.buttons.map((b) => b.action), tin.tone], ['notice', 'Mất Extension · +1', ['reloadAll', 'openNotices'], 'error']);
+  check(so, 'không có việc bận thì dải tiến trình trống dù có thông báo', kind(), null);
   busyFree = 'Đang kiểm tra…';
-  check(so, 'việc bận không khóa đứng trên thông báo', kind(), 'busy:Đang kiểm tra…');
+  check(so, 'việc bận không khóa nằm ở dải tiến trình, thông báo vẫn ở dòng báo đáy (hai dòng cùng hiện)', [kind(), dong().text], ['busy:Đang kiểm tra…', 'Mất Extension · +1']);
   undo = 'Đã xóa 1 giao dịch — 5 giây';
   check(so, 'đếm ngược hoàn tác đứng trên việc bận không khóa, có nút Hoàn tác', [kind(), hop.statusStripState().buttons.map((b) => b.action)], ['undo:Đã xóa 1 giao dịch — 5 giây', ['undoDelete']]);
   busyBlock = 'Đang lưu…';
@@ -30,7 +32,7 @@ async function chay(so) {
   const cay = JSON.stringify(hop.statusStripNode(hop.statusStripState()));
   check(so, 'dải bận không có thanh chạy riêng: thanh duy nhất là dải tiến trình toàn cục', cay.indexOf('Progress') < 0, true);
   busyBlock = null; undo = null; busyFree = null; notices = [];
-  check(so, 'hết việc thì dải biến mất', kind(), null);
+  check(so, 'hết việc thì cả hai dòng biến mất', [kind(), dong()], [null, null]);
   overlayNeoTheoDai(so);
 }
 

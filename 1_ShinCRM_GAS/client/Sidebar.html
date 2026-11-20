@@ -41,7 +41,7 @@
       <div class="shin-loading-fill is-indeterminate" aria-hidden="true"></div>
     </div>
 
-    <!-- Dải chữ trạng thái duy nhất, ngay dưới dải tiến trình để chữ đứng cạnh thanh nó giải thích: `client/ui/statusStrip` chọn dải (bận có khóa, hoàn tác xóa, bận không khóa, thông báo) và vẽ vào đây. Nằm ngoài ba vùng engine vẽ theo màn để đổi màn không xóa dải đang đếm ngược. Lớp phủ bận bắt đầu từ đáy của dải này nên dải không bao giờ nằm dưới lớp phủ. -->
+    <!-- Dải chữ tiến trình, ngay dưới thanh tiến trình để chữ đứng cạnh thanh nó giải thích: `client/ui/statusStrip` chọn (bận có khóa, hoàn tác xóa, bận không khóa) và vẽ vào đây. Nằm ngoài các vùng engine vẽ theo màn để đổi màn không xóa dải đang đếm ngược. Lớp phủ bận bắt đầu từ đáy của dải này. -->
     <div id="sidebar-status" class="shin-strip" hidden></div>
 
     <!--
@@ -63,6 +63,9 @@
 
     <!-- Vùng 5 — Chân. Ghim đáy, ẩn khi màn không khai vùng này. -->
     <div id="sidebar-footer" hidden></div>
+
+    <!-- Dòng báo ở đáy, nhỏ: lỗi và tình trạng đang đứng (`client/ui/statusStrip` vẽ). Ngoài lớp phủ bận và ngoài vùng engine vẽ theo màn. -->
+    <div id="sidebar-notice" class="shin-notice-line" hidden></div>
 
     <!-- Lớp hộp nổi: `client/ui/dialog` vẽ component Dialog vào đây. Nằm trong khung để nút trong hộp đi qua bộ phát click. -->
     <div id="shin-layer" class="shin-layer" role="dialog" aria-modal="true" aria-hidden="true" hidden></div>

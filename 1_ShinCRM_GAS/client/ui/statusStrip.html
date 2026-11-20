@@ -1,15 +1,17 @@
 <script>
 /*
- * Dải chữ duy nhất của Sidebar (`#sidebar-status`): mỗi lúc chỉ một dải, chọn theo thứ tự ưu tiên từ ba kho đang giữ trạng thái và vẽ bằng component của danh mục. Nơi này không giữ trạng thái nào, chỉ đọc.
- * Thứ tự: việc bận có khóa (người dùng phải chờ, chạm vào cũng vô nghĩa) > đếm ngược hoàn tác xóa (có hạn, bỏ lỡ là mất đường lùi) > việc bận không khóa > thông báo cao nhất kèm số việc còn lại.
- * Ba kho và hàm đọc của chúng: `SIDEBAR_BUSY` qua `sidebarBusyTop` (progress.html), bộ chờ xóa qua `pendingDeleteStatus` (pendingDelete.html), thông báo qua `noticeList` (notices.html). Kho nào đổi thì gọi `statusStripPaint`.
+ * Hai dòng chữ của Sidebar, mỗi dòng một chỗ và một việc; nơi này không giữ trạng thái nào, chỉ đọc ba kho rồi vẽ bằng component của danh mục.
+ *   - Dải tiến trình (`#sidebar-status`, ngay dưới thanh tiến trình): chữ giải thích thanh đang chạy. Thứ tự: việc bận có khóa (người dùng phải chờ) > đếm ngược hoàn tác xóa (có hạn, bỏ lỡ là mất đường lùi) > việc bận không khóa.
+ *   - Dòng báo (`#sidebar-notice`, đáy Sidebar, nhỏ): thông báo cao nhất kèm số việc còn lại. Nằm ngoài lớp phủ bận nên lúc đang bận vẫn đọc được lỗi.
+ * Ba kho và hàm đọc của chúng: `SIDEBAR_BUSY` qua `sidebarBusyTop` (progress.html), bộ chờ xóa qua `pendingDeleteStatus` (pendingDelete.html), thông báo qua `noticeStripList` (notices.html). Kho nào đổi thì gọi `statusStripPaint`.
  */
 var STATUS_STRIP_ID = 'sidebar-status';
+var STATUS_NOTICE_ID = 'sidebar-notice';
 
 /** Mức của thông báo → tông thẻ; thông báo của Sidebar không khai mức nên lấy cảnh báo. */
 var STATUS_STRIP_TONES = { error: 'error', warning: 'warning', info: 'normal' };
 
-/** Dải cần hiện lúc này: `{ kind, text, tone, buttons }` hoặc `null` khi cả ba kho đều rảnh. */
+/** Dải tiến trình cần hiện lúc này: `{ kind, text, tone, buttons }` hoặc `null` khi hai kho bận rảnh. */
 function statusStripState() {
   var blocking = sidebarBusyTop(true);
   if (blocking) { return { kind: 'busy', text: blocking, tone: 'normal', buttons: [] }; }
@@ -17,6 +19,11 @@ function statusStripState() {
   if (undo) { return { kind: 'undo', text: undo, tone: 'warning', buttons: [{ label: 'Hoàn tác', action: 'undoDelete' }] }; }
   var waiting = sidebarBusyTop(false);
   if (waiting) { return { kind: 'busy', text: waiting, tone: 'normal', buttons: [] }; }
+  return null;
+}
+
+/** Dòng báo cần hiện lúc này: `{ kind: 'notice', text, tone, buttons }` hoặc `null` khi không có thông báo. */
+function statusNoticeState() {
   var list = noticeStripList();
   if (!list.length) { return null; }
   var top = list[0], buttons = [{ label: 'Xem', action: 'openNotices' }];
@@ -24,7 +31,7 @@ function statusStripState() {
   return { kind: 'notice', text: top.line + (list.length > 1 ? ' · +' + (list.length - 1) : ''), tone: STATUS_STRIP_TONES[top.level] || 'warning', buttons: buttons };
 }
 
-/** Cây của dải: chữ, rồi dãy nút nếu có. Không có thanh chạy riêng: dải tiến trình toàn cục ngay trên đầu đã là thanh duy nhất của Sidebar. */
+/** Cây của một dòng: chữ, rồi dãy nút nếu có. Không có thanh chạy riêng: dải tiến trình toàn cục ngay trên đầu đã là thanh duy nhất của Sidebar. */
 function statusStripNode(state) {
   var cells = [uiNode('Text', { text: state.text })];
   if (state.buttons.length) {
@@ -33,13 +40,21 @@ function statusStripNode(state) {
   return uiNode('Card', { tone: state.tone, elements: cells });
 }
 
-/** Vẽ lại dải chữ từ ba kho. Chưa có khung (đường nạp sớm, bộ kiểm không có DOM) thì bỏ qua. */
-function statusStripPaint() {
-  var host = typeof document === 'undefined' ? null : document.getElementById(STATUS_STRIP_ID);
+/** Vẽ một dòng vào chỗ của nó, đọc trạng thái bằng `read` sau khi chắc có khung; chưa có khung (đường nạp sớm, bộ kiểm không có DOM) thì bỏ qua. */
+function statusStripPaintHost(id, read) {
+  var host = typeof document === 'undefined' ? null : document.getElementById(id);
   if (!host || typeof renderReplaceChildren !== 'function') { return null; }
-  var state = statusStripState();
+  var state = read();
   host.hidden = !state;
   renderReplaceChildren(host, state ? [statusStripNode(state)] : [], {});
+  return state;
+}
+
+/** Vẽ lại cả hai dòng từ ba kho, rồi báo lớp phủ bận đặt lại hai mép theo chiều cao mới của chúng. */
+function statusStripPaint() {
+  var state = statusStripPaintHost(STATUS_STRIP_ID, statusStripState);
+  statusStripPaintHost(STATUS_NOTICE_ID, statusNoticeState);
+  if (typeof sidebarBusyOverlayPlace === 'function') { sidebarBusyOverlayPlace(); }
   return state;
 }
 </script>
