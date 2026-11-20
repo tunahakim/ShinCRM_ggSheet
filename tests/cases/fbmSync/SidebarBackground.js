@@ -63,7 +63,7 @@ async function testNutXMoiThaoTac(so) {
     chuanBi(hop);
     await bam(hop);
     const c = hop.FBM_SYNC_CLIENT;
-    ghi.sau = [c.mode, c.identityAction, c.identityLastAction, hop.fbmSyncUiValue('resultsTab'), c.conflictNote, hop.NOTICES['zone:account.identity'] || null, hop.NOTICES['zone:account.login'] || null];
+    ghi.sau = [hop.fbmSyncRunChoice('mode'), c.identityAction, c.identityLastAction, hop.fbmSyncUiValue('resultsTab'), c.conflictNote, hop.NOTICES['zone:account.identity'] || null, hop.NOTICES['zone:account.login'] || null];
     ghi.veCuoi = ghi.ve[ghi.ve.length - 1] === nen;
     ghi.dangMo = c.conflictOpening;
     return ghi;

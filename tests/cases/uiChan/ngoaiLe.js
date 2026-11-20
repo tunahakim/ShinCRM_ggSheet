@@ -118,8 +118,6 @@ module.exports = {
   'o-nhap-thieu-bind': {
     'fbm:settings': 23,
     'fbm:khung': 1,
-    'fbm:run-dang-chay': 2,
-    'fbm:run': 2,
     'fbm:account': 8,
     'fbm:xung-dot': 3
   },

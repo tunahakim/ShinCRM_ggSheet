@@ -2,7 +2,7 @@
 /*
  * Bảng đăng ký danh mục component: chủ duy nhất của tên component, tham số mở cho màn, bố cục cố định và lớp vỏ. Tài liệu 04 Phần 4.
  * Builder đọc bảng để chuẩn hóa và từ chối khóa; bộ vẽ đọc bảng để sinh lớp bố cục; CSS chỉ hiện thực lớp bố cục một lần ở `client/style/components.html`; test đọc chính bảng này. Không nơi nào khác được ghép tên lớp bố cục: màn tự chọn căn lề hay khoảng cách là đường gây lệch giữa các màn, nên màn không có cửa nào để chọn.
- * Tệp không vẽ và không chạm DOM, để bộ kiểm offline gọi được hàm thật.
+ * Tệp không vẽ, không chạm DOM, để bộ kiểm offline gọi hàm thật.
  */
 
 /**
@@ -57,7 +57,7 @@ var UI_CATALOG = {
   Button: { role: 'button', tag: 'button', className: 'shin-button', params: ['label', 'disabled', 'variant'], allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger' } }, layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Icon: { role: 'icon', tag: 'button', className: 'shin-icon', params: ['icon', 'tooltip', 'label', 'toggle', 'disabled'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Check: { role: 'check', tag: 'input', className: 'shin-check', params: ['bind', 'kind', 'group', 'value', 'pressed', 'label', 'disabled'], layout: null, cellWidth: 'fit', roleDefault: true, input: true, empty: true, allowedValues: { kind: { checkbox: '', radio: '' } } },
-  StandaloneControl: { role: 'standaloneControl', tag: 'div', className: 'shin-standalone-control', params: ['kind', 'inputType', 'label', 'value', 'placeholder', 'options', 'disabled', 'pressed', 'readonly', 'group', 'ariaLabel'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true, input: true },
+  StandaloneControl: { role: 'standaloneControl', tag: 'div', className: 'shin-standalone-control', params: ['kind', 'inputType', 'label', 'value', 'placeholder', 'options', 'disabled', 'pressed', 'readonly', 'group', 'ariaLabel', 'bind'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true, input: true },
   Page: { role: 'box', tag: 'div', params: ['elements'], layout: {}, container: true },
   Stack: { role: 'box', tag: 'div', params: [], layout: { gap: 'inner' } },
   Title: { role: 'title', tag: 'div', className: 'shin-title', params: ['text', 'level'], layout: null, roleDefault: true, allowedValues: { level: { '1': '', '2': 'is-level-2' } } },

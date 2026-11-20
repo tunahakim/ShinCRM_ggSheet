@@ -1,4 +1,18 @@
 <script>
+/**
+ * Lựa chọn của màn Chạy (`mode` Loại đồng bộ, `pack` Mức quét) là chữ người dùng chọn nên ở kho khung `sync` như mọi ô khác: ô khai `bind` `fbm.run.<tên>`, bộ nghe chung ghi vào `draft`. Chưa chọn thì là mặc định; màn đóng là khung mất, lựa chọn mất theo.
+ * Cổng chưa lưu chỉ xét thẻ đang sửa nên lựa chọn này không bị tính là thay đổi chưa lưu.
+ */
+function fbmSyncRunChoicePath(name) { return 'fbm.run.' + name; }
+function fbmSyncRunChoice(name) {
+  var frame = fbmSyncConfigFrame(), value = frame ? frame.draft[fbmSyncRunChoicePath(name)] : undefined;
+  if (value !== undefined) { return String(value); }
+  return name === 'pack' ? FBM_SYNC_RUN_SCHEMA.pack.defaultValue : 'read';
+}
+function fbmSyncRunChoiceSet(name, value) { screenStateDraftSet(fbmSyncRunChoicePath(name), String(value)); }
+function fbmSyncRunChoiceReset() { if (fbmSyncConfigFrame()) { screenStateRecordDrop('run', 'fbm.run'); } }
+/** Ô của khung `sync` vừa ghi vào kho có cần vẽ lại màn không: ô đang có dấu lỗi (để dấu mất) hoặc ô lựa chọn của màn Chạy (Loại đồng bộ đổi thì hàng Mức quét hiện hay ẩn). */
+function fbmSyncFieldNeedsDraw(name, hadError) { return hadError || name.indexOf('run.') === 0; }
 function fbmSyncPipelineBlock(status, id) {
   var pipeline = status.pipeline;
   var classes = FBM_SYNC_RUN_UI.classes;
@@ -33,19 +47,19 @@ function fbmSyncRunForceLoginBlocks(status) {
 /** Mức quét chỉ hiện với chiều có đọc FBM; dòng mô tả theo lựa chọn để người dùng biết gói đó bắt được gì và bỏ sót gì. */
 function fbmSyncRunPackBlocks(status) {
   var schema = FBM_SYNC_RUN_SCHEMA.pack;
-  if (schema.modes.indexOf(String(FBM_SYNC_CLIENT.mode || '')) < 0) { return []; }
-  var chosen = schema.options.filter(function (option) { return option.value === FBM_SYNC_CLIENT.pack; })[0] || schema.options[0];
+  if (schema.modes.indexOf(fbmSyncRunChoice('mode')) < 0) { return []; }
+  var chosen = schema.options.filter(function (option) { return option.value === fbmSyncRunChoice('pack'); })[0] || schema.options[0];
   return [
-    StandaloneField(schema.label, { id: schema.id, kind: schema.kind, options: schema.options.map(function (option) { return { value: option.value, label: option.label }; }), value: chosen.value, disabled: fbmSyncBusy(status), ariaLabel: schema.label }),
+    StandaloneField(schema.label, { id: schema.id, bind: fbmSyncRunChoicePath('pack'), kind: schema.kind, options: schema.options.map(function (option) { return { value: option.value, label: option.label }; }), value: chosen.value, disabled: fbmSyncBusy(status), ariaLabel: schema.label }),
     Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: chosen.hint })
   ];
 }
 /** Gói gửi kèm lệnh chạy; chiều không có mức quét gửi rỗng để GAS dùng gói mặc định. */
 function fbmSyncRunPack(mode) {
-  return FBM_SYNC_RUN_SCHEMA.pack.modes.indexOf(String(mode || '')) >= 0 ? String(FBM_SYNC_CLIENT.pack || FBM_SYNC_RUN_SCHEMA.pack.defaultValue) : '';
+  return FBM_SYNC_RUN_SCHEMA.pack.modes.indexOf(String(mode || '')) >= 0 ? fbmSyncRunChoice('pack') : '';
 }
 function fbmSyncRunModeBlock(status) {
-  return StandaloneField(FBM_SYNC_RUN_SCHEMA.mode.label, { id: FBM_SYNC_RUN_SCHEMA.mode.id, kind: FBM_SYNC_RUN_SCHEMA.mode.kind, options: FBM_SYNC_UI_SCHEMA.modes, value: FBM_SYNC_CLIENT.mode, disabled: fbmSyncBusy(status), ariaLabel: FBM_SYNC_RUN_SCHEMA.mode.label });
+  return StandaloneField(FBM_SYNC_RUN_SCHEMA.mode.label, { id: FBM_SYNC_RUN_SCHEMA.mode.id, bind: fbmSyncRunChoicePath('mode'), kind: FBM_SYNC_RUN_SCHEMA.mode.kind, options: FBM_SYNC_UI_SCHEMA.modes, value: fbmSyncRunChoice('mode'), disabled: fbmSyncBusy(status), ariaLabel: FBM_SYNC_RUN_SCHEMA.mode.label });
 }
 /** Băng cảnh báo phạm vi giới hạn (`scopeNotice` GAS dựng cả chữ), để người dùng luôn thấy lượt chạy chỉ chạy cho những khách nào. */
 function fbmSyncRunScopeBlocks(status) {

@@ -52,7 +52,7 @@ async function chay(so) {
   for (const mode of ['check', 'read', 'push', 'write']) {
     hop.fbmSyncPaint(statusNghi());
     const select = dom.document.getElementById('fbm-sync-mode');
-    select.value = mode;
+    select.setAttribute('data-value', mode);
     doiChon(dom, select);
     bamNut(dom, dom.document.getElementById('fbm-sync-start'));
     await choVong();

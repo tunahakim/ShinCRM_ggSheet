@@ -323,7 +323,7 @@ function renderStandaloneControlInner(node, ctx) {
     var selectedMenuValue = selectedMenu ? selectedMenu.value : (node.options[0] ? node.options[0].value : '');
     var selectedMenuLabel = selectedMenu ? selectedMenu.label : (node.options[0] ? node.options[0].label : (node.placeholder || '--Chọn--'));
     var menuAttrs = renderAttr('class', 'shin-choice-trigger' + (className ? ' ' + className : ''))
-      + renderAttr('id', node.id) + renderDataAttrs(node.data)
+      + renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('data-field', node.bind)
       + renderAttr('aria-label', node.ariaLabel || node.label)
       + renderAttr('aria-haspopup', 'listbox') + renderAttr('aria-expanded', 'false')
       + renderAttr('data-standalone-menu', '1') + renderAttr('data-value', selectedMenuValue)

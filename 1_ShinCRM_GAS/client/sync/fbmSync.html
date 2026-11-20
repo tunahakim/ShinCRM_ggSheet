@@ -1,6 +1,6 @@
 <script>
 /* Sidebar chỉ hiển thị tiến độ; GAS là nguồn state duy nhất. */
-var FBM_SYNC_CLIENT = { installed: false, conflictNote: '', rpcWaiters: {}, runWaiter: null, statusReady: false, mode: 'read', pack: 'quick', openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
+var FBM_SYNC_CLIENT = { installed: false, conflictNote: '', rpcWaiters: {}, runWaiter: null, statusReady: false, openedAt: 0, relayConfigured: false, relayOpenId: 0, viewEpoch: 0, statusRequestSeq: 0, lastServerUpdatedAt: 0, conflict: null, lastStatus: null, identityStatus: null, identityAction: '', identityLastAction: '', identityProbeSignature: '', loginStatus: null, loginPasswordMode: 'saved', loginPasswordFocused: false, loginPasswordTimer: null, pendingLoginEnvelope: null, syncSettings: null, localMachine: null, machineBusy: false, watchTimer: null, tone: { tone: '', updatedAt: 0 } };
 var FBM_SYNC_COMMAND_KEY = 'fbmCommand';
 /** Hạn chờ Extension trả lời một lệnh qua cầu nối (mã máy, nhận lượt, mã hóa, lưu cấu hình); các lệnh này không gọi FBM nên trả lời gần như ngay. */
 var FBM_SYNC_EXTENSION_RPC_MS = 5000;
@@ -383,8 +383,6 @@ function fbmSyncInstall() {
       }
       target.setAttribute('data-value', rawValue === null || rawValue === undefined ? '' : String(rawValue));
     }
-    if (target.id === 'fbm-sync-mode') { FBM_SYNC_CLIENT.mode = target.getAttribute('data-value') || target.value; fbmSyncDraw(); }
-    if (target.id === FBM_SYNC_RUN_SCHEMA.pack.id) { FBM_SYNC_CLIENT.pack = target.getAttribute('data-value') || target.value; fbmSyncDraw(); }
     if (target.hasAttribute('data-fbm-conflict-pick') || target.id === FBM_SYNC_CONFLICT_SCHEMA.ids.bulk) { fbmSyncConflictPick(target); }
   });
   document.addEventListener('input', function (event) {
@@ -804,7 +802,6 @@ function fbmSyncCheckIdentity() {
   }
   FBM_SYNC_CLIENT.identityAction = 'check';
   FBM_SYNC_CLIENT.identityLastAction = 'check';
-  FBM_SYNC_CLIENT.mode = 'check';
   return fbmSyncRequireBridge().then(function () {
     return fbmSyncDrive('start', { kind: 'identity_check', identity: identityTarget }, 'identity');
   }).then(function (value) {
@@ -824,7 +821,6 @@ function fbmSyncProbeIdentity() {
   FBM_SYNC_CLIENT.identityAction = 'probe';
   FBM_SYNC_CLIENT.identityLastAction = 'probe';
   FBM_SYNC_CLIENT.identityProbeSignature = '';
-  FBM_SYNC_CLIENT.mode = 'check';
   return fbmSyncRequireBridge().then(function () {
     return fbmSyncDrive('start', { kind: 'identity_probe' }, 'identity');
   }).then(function (value) {
@@ -1085,7 +1081,7 @@ function fbmSyncRotateRelay() {
  */
 function fbmSyncApprovePush(fingerprint) {
   return Promise.resolve(syncPanelToggle()).then(function () {
-    FBM_SYNC_CLIENT.mode = 'push';
+    fbmSyncRunChoiceSet('mode', 'push');
     return fbmSyncRun('push', { approvedFingerprint: String(fingerprint || '') });
   });
 }
@@ -1164,7 +1160,7 @@ function fbmSyncAfterBackground(started, task, startCall) {
 }
 /** Đưa màn đồng bộ về như vừa mở: xóa mọi dấu thao tác dở (dòng báo, tab Xung đột vừa bấm, chế độ kiểm tra) về giá trị lúc mở rồi vẽ bằng `status` thật của GAS. Dùng khi người dùng đóng popup lượt nền, coi như chưa bấm nút gây ra popup. */
 function fbmSyncScreenFresh(status) {
-  FBM_SYNC_CLIENT.mode = 'read';
+  fbmSyncRunChoiceReset();
   FBM_SYNC_CLIENT.identityAction = '';
   FBM_SYNC_CLIENT.identityLastAction = '';
   FBM_SYNC_CLIENT.identityProbeSignature = '';

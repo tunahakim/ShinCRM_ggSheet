@@ -72,7 +72,7 @@ function testKhoaOChon(so) {
   const { hop, content } = taoBoGoc();
   const oChon = (node) => ['fbm-sync-mode', 'fbm-sync-pack'].map((id) => { const el = node.querySelector('#' + id); return !!el && el.disabled === true; });
   const rai = statusGas({ phase: 'idle' }), tay = statusGas(stateDangChay()), nen = statusGas(stateDangChay({ origin: 'background' }));
-  hop.FBM_SYNC_CLIENT.mode = 'read';
+  hop.screenStateOpenSync(); hop.fbmSyncRunChoiceSet('mode', 'read');
   check(so, 'lượt tay đang chạy theo `actions.busy`: khóa cả Loại đồng bộ và Mức quét',
     oChon(ve(hop, content, hop.fbmSyncScreenRun, tay)),
     [true, true]);
@@ -95,7 +95,8 @@ function testMucQuet(so) {
   const rai = statusGas({ phase: 'idle' });
   const goi = hop.FBM_SYNC_RUN_SCHEMA.pack;
   const xem = (mode, pack) => {
-    hop.FBM_SYNC_CLIENT.mode = mode; hop.FBM_SYNC_CLIENT.pack = pack;
+    if (!hop.screenStateIsSync()) { hop.screenStateOpenSync(); }
+    hop.fbmSyncRunChoiceSet('mode', mode); hop.fbmSyncRunChoiceSet('pack', pack || 'quick');
     ve(hop, content, hop.fbmSyncScreenRun, rai);
     const hien = content.textContent.indexOf(goi.label) >= 0;
     return [hien, hien ? content.textContent.indexOf(goi.options.find((option) => option.value === (pack || 'quick')).hint) >= 0 : false];
@@ -105,7 +106,7 @@ function testMucQuet(so) {
   check(so, 'Mức quét có đúng ba gói theo thứ tự, mặc định Quét nhanh',
     [goi.options.map((option) => option.label), hop.fbmSyncRunPack('read').length > 0, goi.defaultValue],
     [['Quét nhanh', 'Quét kỹ', 'Quét toàn bộ'], true, 'quick']);
-  hop.FBM_SYNC_CLIENT.pack = 'deep';
+  hop.fbmSyncRunChoiceSet('pack', 'deep');
   check(so, 'gói gửi kèm lệnh chạy: Hai chiều gửi gói đã chọn, Đẩy gửi rỗng',
     [hop.fbmSyncRunPack('write'), hop.fbmSyncRunPack('push')],
     ['deep', '']);

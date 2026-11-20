@@ -55,6 +55,7 @@ const DAU_DO = [
   ,{ vai: 'standaloneControl', khoa: 'label', nen: { id: 'probe-control', kind: 'toggle' }, gia: 'Nhãn' }
   ,{ vai: 'standaloneControl', khoa: 'inputType', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'password' }
   ,{ vai: 'standaloneControl', khoa: 'value', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'y' }
+  ,{ vai: 'standaloneControl', khoa: 'bind', nen: { id: 'probe-control', kind: 'menu', options: [{ value: 'a', label: 'A' }], value: 'a', bind: 'probe.a' }, gia: 'probe.b' }
   ,{ vai: 'standaloneControl', khoa: 'placeholder', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'gợi ý' }
   ,{ vai: 'standaloneControl', khoa: 'options', nen: { id: 'probe-control', kind: 'select', options: [{ value: 'a', label: 'A' }], value: 'a' }, gia: [{ value: 'b', label: 'B' }] }
   ,{ vai: 'standaloneControl', khoa: 'disabled', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }

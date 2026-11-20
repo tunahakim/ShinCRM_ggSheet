@@ -50,7 +50,7 @@ function formCollectListen(e) {
   if (!duong) { return false; }
 
   try {
-    if (duong.entity === 'fbm') { if (screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null))) { fbmSyncDraw(); } return true; }
+    if (duong.entity === 'fbm') { if (fbmSyncFieldNeedsDraw(duong.name, screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null)))) { fbmSyncDraw(); } return true; }
     var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
     if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
     if (screenStateDraftSet(duong.entity + '.' + duong.name, formCollectValue(e.target, khai))) {

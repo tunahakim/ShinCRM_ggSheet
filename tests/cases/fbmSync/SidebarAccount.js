@@ -25,7 +25,7 @@ async function testKiemLienKet(so) {
   thieu.FBM_SYNC_CLIENT.identityStatus = { status: 'NONE', binding: { spreadsheetId: 'sheet-1', userId: '', username: 'an', accountName: '' } };
   const kq = await thieu.fbmSyncCheckIdentity();
   check(so, 'kiểm liên kết thiếu ô: báo ở thẻ Liên kết, không gọi GAS, không ghi Log, không đổi chế độ',
-    [kq, goi, theLienKet(thieu)[0], thieu.FBM_SYNC_CLIENT.mode, dongBao(thieu)], [null, [], 'error', 'read', ['zone:account.identity:Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi kiểm tra liên kết.']]);
+    [kq, goi, theLienKet(thieu)[0], thieu.fbmSyncRunChoice('mode'), dongBao(thieu)], [null, [], 'error', 'read', ['zone:account.identity:Cần đủ Spreadsheet ID, mã user, username và tên tài khoản FBM trước khi kiểm tra liên kết.']]);
 
   const ok = taoBo().hop, ghi = [];
   daLienKet(ok);

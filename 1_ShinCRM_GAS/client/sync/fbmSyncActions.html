@@ -69,7 +69,7 @@ var FBM_SYNC_FLIGHT_ACTIONS = {
   syncLoginDelete: [function () { return fbmSyncDeleteLoginCredential(); }, 'Không xóa được thông tin đăng nhập.'],
   syncLoginTest: [function () { return fbmSyncTestLogin(); }, 'Không đăng nhập thử được.'],
   syncConflictSave: [function () { return fbmSyncSaveConflict(); }, 'Không xử lý được xung đột.'],
-  syncRun: [function () { return fbmSyncRun(FBM_SYNC_CLIENT.mode); }, 'Không bắt đầu được lượt đồng bộ.'],
+  syncRun: [function () { return fbmSyncRun(fbmSyncRunChoice('mode')); }, 'Không bắt đầu được lượt đồng bộ.'],
   syncCancel: [function () { return fbmSyncCancel(); }, 'Không dừng được lượt đồng bộ.'],
   syncResetState: [function () { return fbmSyncResetState(); }, 'Không đặt lại được trạng thái đồng bộ.'],
   syncForceLogin: [function () { return fbmSyncForceLogin(); }, 'Không đăng nhập lại được FBM.']

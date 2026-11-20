@@ -20,7 +20,8 @@ async function testChayGuiGoi(so) {
   const guis = [], ve = [];
   hop.fbmSyncDrive = (command, payload) => { guis.push([payload.mode, payload.pack, command, payload.kind]); return Promise.resolve({ ok: true, status: statusGas({ phase: 'done' }) }); };
   hop.fbmSyncPaint = (status) => { ve.push(status); };
-  hop.FBM_SYNC_CLIENT.pack = 'deep';
+  hop.screenStateOpenSync();
+  hop.fbmSyncRunChoiceSet('pack', 'deep');
   await hop.fbmSyncRun('write');
   await hop.fbmSyncRun('push');
   check(so, 'Bắt đầu đồng bộ gửi Mức quét đã chọn cho Hai chiều, gửi rỗng cho Đẩy, và vẽ status GAS trả về',
@@ -130,7 +131,7 @@ async function testChapThuan(so) {
   const { hop } = taoBo();
   const chay = [], gui = [];
   hop.syncPanelToggle = () => null;
-  hop.fbmSyncRun = (mode, extra) => { chay.push([mode, extra, hop.FBM_SYNC_CLIENT.mode]); return Promise.resolve(null); };
+  hop.fbmSyncRun = (mode, extra) => { chay.push([mode, extra, hop.fbmSyncRunChoice('mode')]); return Promise.resolve(null); };
   await hop.fbmSyncApprovePush('abcd1234-2');
   const that = taoBo().hop;
   that.fbmSyncDrive = (command, payload) => { gui.push([command, payload.kind, payload.mode, payload.approvedFingerprint]); return Promise.resolve({ ok: true, status: statusGas({ phase: 'done' }) }); };

@@ -136,7 +136,7 @@ function fbmSyncShellBodyLook(node, status) {
 function fbmSyncShellBodyLocked(status) { return !fbmSyncStatusReady() || !!(status && status.enabled === false); }
 /** Dựng ngay màn mặc định bằng trạng thái trung tính trong lúc chờ gói mở màn của GAS; status GAS về sẽ vẽ đè qua `fbmSyncPaint`. */
 function fbmSyncRenderInitial() {
-  fbmSyncDraw({ phase: 'initializing', mode: FBM_SYNC_CLIENT.mode || 'read', counts: {} });
+  fbmSyncDraw({ phase: 'initializing', mode: fbmSyncRunChoice('mode'), counts: {} });
 }
 function fbmSyncSetScreen(screenId) {
   var ids = FBM_SYNC_UI_SCHEMA.screens.map(function (item) { return item.id; });
