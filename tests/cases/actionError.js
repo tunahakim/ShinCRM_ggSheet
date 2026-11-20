@@ -2,22 +2,10 @@
  * Kiểm cửa báo lỗi thao tác của Sidebar (`client/ui/actionError.html`): lỗi hiện ở dải chữ chứ không bật hộp thoại, vào sheet `Log` đúng một lần theo nguồn lỗi (máy chủ đã ghi, hết hạn chờ đã tự ghi, lỗi trình duyệt ghi tại đây), chữ gợi ý nói đúng đã ghi hay chưa, nút ✕ bỏ tại chỗ không gọi GAS, và màn đồng bộ FBM đang giữ khung thì lỗi sang thẻ lỗi của màn đó.
  */
 const { section, check, ghiLoiNap } = require('../lib/assert');
-const { taoHopCat } = require('../lib/load-gas');
-const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
-const { domGia } = require('../lib/dom-gia');
+const { taoCanh } = require('../lib/sidebar/canh-loi');
 
 const nghi = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** Sidebar với GAS giả: `calls` ghi lời gọi máy chủ; `ghiLog` là kết quả máy chủ trả cho lời ghi Log. */
-function taoCanh(ghiLog) {
-  const dom = domGia();
-  const hop = napTheoSidebar(['client/ram/screenState.html', 'client/util/serverCall.html', 'client/ui/dialog.html', 'client/ui/notices.html', 'client/ui/statusStrip.html', 'client/ui/actionError.html'], taoHopCat({ document: dom.document, window: dom.window, ACTIONS: {} }));
-  const calls = [], alerts = [];
-  hop.callServer = (name, args) => { calls.push([name, args]); return name === 'logClientError' ? (ghiLog instanceof Error ? Promise.reject(ghiLog) : Promise.resolve(ghiLog)) : Promise.resolve({ notices: [] }); };
-  hop.alert = (text) => alerts.push(text);
-  hop.console = { error: () => {} };
-  return { hop, calls, alerts };
-}
 const goiY = (hop) => hop.NOTICES.actionError && hop.NOTICES.actionError.blocks[0].hint;
 
 async function chay(so) {

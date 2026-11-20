@@ -101,6 +101,7 @@ const NHOM_CA = [
   require('./cases/fbmSync/SliceFailure'),
   require('./cases/fbmSync/LateReply'),
   require('./cases/unsavedChanges'),
+  require('./cases/noticeOnce'),
   require('./cases/fbmSync/AutoLoginChuKy'),
   require('./cases/fbmSync/AutoLoginGiuPhien'),
   require('./cases/fbmSync/AutoLoginProbe'),

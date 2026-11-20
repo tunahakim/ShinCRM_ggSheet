@@ -17,7 +17,7 @@ function statusStripState() {
   if (undo) { return { kind: 'undo', text: undo, tone: 'warning', buttons: [{ label: 'Hoàn tác', action: 'undoDelete' }] }; }
   var waiting = sidebarBusyTop(false);
   if (waiting) { return { kind: 'busy', text: waiting, tone: 'normal', buttons: [] }; }
-  var list = noticeList();
+  var list = noticeStripList();
   if (!list.length) { return null; }
   var top = list[0], buttons = [{ label: 'Xem', action: 'openNotices' }];
   if (top.button) { buttons.unshift({ label: top.button.label, action: top.button.action }); }

@@ -37,6 +37,7 @@ function dialogOpen(build, label, replaceable) {
   layer.setAttribute('aria-hidden', 'false');
   layer.setAttribute('aria-label', String(label || ''));
   if (typeof collapseScan === 'function') { collapseScan(); }
+  if (typeof noticePaint === 'function') { noticePaint(); } // dải chữ bỏ tin đã có hộp
   return new Promise(function (resolve) { DIALOG.resolve = resolve; });
 }
 
@@ -81,6 +82,7 @@ function dialogResolve(choice) {
   }
   if (focus && focus.focus && focus.isConnected !== false) { focus.focus(); }
   if (resolve) { resolve(choice); }
+  if (typeof noticePaint === 'function') { noticePaint(); }
 }
 
 /** Bấm một nút (hoặc nút đóng) của hộp nổi: `pick` là mã lựa chọn. Hộp chạy ngoài cổng chưa lưu vì nó chính là câu hỏi của cổng. */

@@ -13,7 +13,7 @@ async function chay(so) {
   let busyBlock = null, busyFree = null, undo = null, notices = [];
   hop.sidebarBusyTop = (block) => (block ? busyBlock : busyFree);
   hop.pendingDeleteStatus = () => undo;
-  hop.noticeList = () => notices;
+  hop.noticeStripList = () => notices;
   const kind = () => { const s = hop.statusStripState(); return s && s.kind + ':' + s.text; };
 
   check(so, 'cả ba kho rảnh thì không có dải', kind(), null);

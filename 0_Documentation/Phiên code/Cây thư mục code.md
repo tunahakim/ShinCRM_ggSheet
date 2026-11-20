@@ -353,6 +353,7 @@ tests\
 │   │   ├── doc-log.js            Đọc dòng dữ liệu của sheet Log, có thể nhả bộ đệm trước.
 │   │   └── mau-ban-ghi.js        Ghi khách hoặc giao dịch mẫu theo mã cột, nhận đối tượng chứ không nhận tham số theo vị trí.
 │   ├── sidebar\                  Mảnh nạp tệp client của Sidebar.
+│   │   ├── canh-loi.js           Cảnh Sidebar tối thiểu (hộp, thông báo, dải chữ, cửa báo lỗi) với GAS giả, dùng chung cho test lỗi thao tác và tin báo một lần.
 │   │   ├── nap-sidebar.js        Nạp tệp client theo thứ tự include() của client/Sidebar.html; tệp ngoài Sidebar thì nổ.
 │   │   ├── hop-lien-ket.js       Hộp cho tầng liên kết client/link: đồng hồ, hẹn giờ, DOM giả, callServer trả ngay.
 │   │   ├── dai-day.js            Vỏ dải chữ cho bộ kiểm không có DOM: đọc statusStripState thành banner/nút như các phép kiểm dòng báo cũ.
@@ -408,6 +409,8 @@ tests\
 │   └── gasExtensionContract.js    Hợp đồng dữ liệu GAS–Extension và cách tính mã phiên bản hợp đồng.
     └── cases\
     ├── unsavedChanges.js         Kiểm dirty guard Sidebar, modal, khóa async, scope form lõi/FBM và password.
+    ├── noticeOnce.js             Kiểm tin báo một lần: một hộp có nút Đóng, không lặp ở dải chữ, đóng hộp thì mất.
+
     ├── textNormalize.js          Hai bản sinh đôi server và client cho cùng kết quả trên một bảng ca dùng chung.
     ├── schemaCheck.js            Bảng khai cột tự nhất quán, và chiều phụ thuộc một hướng với SYNC_SCHEMA.
     ├── namespace.js              Không tên nào khai ở hai tệp. Bẫy số một của Apps Script.

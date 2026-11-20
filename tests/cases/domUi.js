@@ -19,7 +19,7 @@ function dungCanh() {
   overlay.hidden = true;
   dom.document.body.appendChild(overlay);
   const hop = napTheoSidebar(['client/ui/progress.html', 'client/ui/statusStrip.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/dispatch.html', 'client/ui/menu.html', 'client/ui/collapse.html'], taoHopCat({ document: dom.document, window: dom.window, RENDER_REGIONS: { body: 'sidebar-body' } }));
-  hop.noticeList = () => []; hop.pendingDeleteStatus = () => null;
+  hop.noticeStripList = () => []; hop.pendingDeleteStatus = () => 0;
   const notice = daiDay(() => hop).banner;
   hop._alerts = [];
   hop.alert = (message) => { hop._alerts.push(String(message)); };
@@ -198,7 +198,7 @@ async function chay(so) {
     ['fit', 1]);
 }
 
-/** Đối số của mỗi lời gọi `ten(` trong tệp; đếm ngoặc để lấy trọn lời gọi nhiều dòng. */
+/** Đối số của mỗi lời gọi `ten(` trong tệp, đếm ngoặc để lấy trọn lời gọi nhiều dòng. */
 function loiGoiTrongTep(text, ten) {
   const ketQua = [];
   const re = new RegExp('(?<![\\w.]|function )' + ten + '\\(', 'g');
@@ -215,7 +215,7 @@ function loiGoiTrongTep(text, ten) {
   return ketQua;
 }
 
-/** Mỗi chỗ gọi trạng thái bận tự quyết khóa hay không; mặc định nào cũng có lúc quyết sai thay người gọi. */
+/** Mỗi chỗ gọi trạng thái bận tự quyết khóa hay không, mặc định nào cũng sai thay người gọi. */
 function chayKhaiBaoKhoa(so) {
   section('Trạng thái bận — mọi chỗ gọi khai báo khóa');
   const clientDir = path.join(GAS_DIR, 'client');
