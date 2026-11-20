@@ -402,7 +402,7 @@ function fbmSyncInstall() {
 /** Đóng FBM về đúng màn trước; phiên GAS vẫn tiếp tục nếu người dùng chỉ rời Sidebar. */
 function syncScreenClose() {
   if (!screenStateIsSync()) { return false; }
-  screenStateCloseSync();
+  screenStateCloseSync(); fbmSyncNoticeZonesClear();
   FBM_SYNC_CLIENT.statusReady = false;
   fbmSyncRunWaitPause();
   // Màn đóng mà lượt còn chạy thì đồng hồ hỏi GAS vẫn giữ, để đèn trên icon ⟳ không đứng ở "đang chạy" khi tin relay không còn tới.
@@ -466,14 +466,15 @@ function fbmSyncDrive(command, payload, task) {
     });
   });
 }
-/** Lệnh đang gửi giữ khóa `fbmCommand` ở kho bận chung tới khi GAS trả lời và người dùng chọn xong ở popup lượt nền: status về giữa chừng không mở lại nút Chạy, không sinh popup thứ hai. Không kéo dài qua lúc chờ lượt chạy xong để nút Dừng bấm được. */
+/** Lệnh đang gửi giữ khóa `fbmCommand` tới khi GAS trả lời và người dùng chọn xong ở popup lượt nền: status về giữa chừng không mở lại nút Chạy, không sinh popup thứ hai. Không kéo dài qua lúc chờ lượt chạy xong để nút Dừng bấm được. */
 function fbmSyncCommandHold(command, send) {
+  if (sidebarBusyKeyHeld(FBM_SYNC_COMMAND_KEY)) { return SIDEBAR_BUSY.keys[FBM_SYNC_COMMAND_KEY]; }
   var sending = Promise.resolve().then(send), redraw = function () { if (FBM_SYNC_CLIENT.lastStatus) { fbmSyncDraw(); } };
   sidebarBusyKeyHold(FBM_SYNC_COMMAND_KEY, sending); sending.then(redraw, redraw); redraw(); return sending;
 }
 /** Đánh thức Extension hỏi GAS ngay; đánh thức thừa vô hại vì GAS trả lời theo ô lượt. `trigger` là lý do hỏi: `run_now` (mặc định, nhận lượt tay) hoặc `config` (cài đặt vừa đổi). */
 function fbmSyncExtensionWake(retryMs, trigger) { return fbmSyncExtensionRpc('CRM_FBM_RUN_NOW', { retryMs: retryMs, trigger: trigger || 'run_now' }, 'hỏi GAS nhận lượt'); }
-/** Tin relay không tới mà lượt còn chạy thì hỏi GAS: lượt do máy khác chở, hoặc Extension chết giữa lượt (GAS chỉ nhận ra lượt kẹt khi được hỏi). Hỏi sau mỗi `FBM_SYNC_RUN_SILENCE_MS` không có status mới, cả khi màn đồng bộ đóng vì đèn trên icon ⟳ cần biết lượt đã xong hay kẹt; mỗi lần vẽ status đặt lại đồng hồ. Thôi khi `tone` không còn là đang chạy (lượt kẹt GAS cho `tone` lỗi), hoặc khi màn mở và Sidebar chờ lượt tay của mình (chỗ chờ có đồng hồ riêng `fbmSyncRunWaitArm`). */
+/** Tin relay không tới mà lượt còn chạy thì hỏi GAS (lượt máy khác chở, hoặc Extension chết giữa lượt: GAS chỉ nhận ra lượt kẹt khi được hỏi). Hỏi sau mỗi `FBM_SYNC_RUN_SILENCE_MS` không có status mới, cả khi màn đóng vì đèn icon ⟳ cần biết lượt xong hay kẹt; mỗi lần vẽ status đặt lại đồng hồ. Thôi khi `tone` hết là đang chạy (lượt kẹt GAS cho `tone` lỗi), hoặc khi màn mở và Sidebar chờ lượt tay (đồng hồ riêng `fbmSyncRunWaitArm`). */
 function fbmSyncWatchArm(status) {
   if (FBM_SYNC_CLIENT.watchTimer) { clearTimeout(FBM_SYNC_CLIENT.watchTimer); FBM_SYNC_CLIENT.watchTimer = null; }
   if (fbmSyncWaiterTimed() || !status || status.tone !== 'running') { return; }
@@ -886,7 +887,7 @@ function fbmSyncSettingsSend(patches, confirmLow) {
   });
 }
 /**
- * Lưu một card cấu hình qua `fbmSyncSettingsSend`: ô nào GAS báo sai thì ghi vào lỗi ô của khung (`fbmSyncConfigErrorsSet`) và gộp lý do vào thông báo của card; đạt thì thoát chế độ sửa và vẽ status GAS trả kèm.
+ * Lưu một card cấu hình qua `fbmSyncSettingsSend`: ô GAS báo sai vào lỗi ô (`fbmSyncConfigErrorsSet`) và gộp lý do vào thông báo card; đạt thì thoát chế độ sửa, vẽ status GAS trả.
  * `spec.done` (tùy chọn) trả `{ kind, text }` thay lời báo thành công mặc định.
  */
 function fbmSyncSettingsSave(spec) {
@@ -907,7 +908,6 @@ function fbmSyncSettingsSave(spec) {
     spec.notify(done.kind, done.text);
     return Promise.resolve(fbmSyncStatusFromResult(result, ticket)).then(function () { return { ok: true }; });
   }).catch(function (error) {
-    spec.notify('error', spec.failText + ': ' + String(error && error.message || error));
     fbmSyncReportError(error, spec.failText + '.');
     return { ok: false, message: String(error && error.message || error) };
   });
@@ -1050,7 +1050,7 @@ function fbmSyncTestLogin() {
   return draft.then(function (credentialDraft) {
     return fbmSyncDrive('start', { kind: 'login_test', credentialDraft: credentialDraft, identity: expectedIdentity }, 'login');
   }).then(function (result) {
-    if (result && result.code === 'SYNC_BACKGROUND_SKIPPED') { return result; }
+    if (result && result.code === 'SYNC_BACKGROUND_SKIPPED') { noticeZoneClear('account.login'); return result; }
     var snapshot = result && result.status || {};
     if (!result || result.ok === false) { throw fbmSyncDriveFailure(result, 'Đăng nhập thử không thành công.'); }
     // Câu báo là `message` GAS ghi khi đóng lượt đăng nhập; thiếu là hợp đồng GAS sai, báo lỗi chứ không thay chữ.

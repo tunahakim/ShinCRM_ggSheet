@@ -77,7 +77,9 @@ function dispatchRunNow(ten, payload, el) {
   }
 
   if (ket && typeof ket.then === 'function') {
-    ket = sidebarBusyKeyHold(khoa, Promise.resolve(ket));
+    ket = Promise.resolve(ket);
+    // Hành động tự giữ khóa của nó (lưu form, lệnh FBM) thì khóa đang trỏ vào lời hứa trước các popup nối đuôi; giữ lại lần nữa là bám vào lời hứa đó và lỗi của chuỗi popup rơi khỏi `errorReport`. Chỉ giữ khi hành động chưa giữ.
+    if (!sidebarBusyKeyHeld(khoa)) { ket = sidebarBusyKeyHold(khoa, ket); }
     ket.then(function (giaTri) {
       return dispatchAfter(giaTri);
     }, function (err) {

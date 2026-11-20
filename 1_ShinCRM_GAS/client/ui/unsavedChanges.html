@@ -54,7 +54,7 @@ function unsavedChangesEqual(left, right) {
   return unsavedChangesNormalize(left) === unsavedChangesNormalize(right);
 }
 
-/** Có thay đổi chưa lưu hay không, một hàm cho mọi màn: tên các trường có trong bản nháp mà khác bản gốc. Ô chưa chạm không có trong bản nháp nên không bao giờ bị tính là đã sửa. */
+/** Có thay đổi chưa lưu hay không, một hàm cho mọi màn: tên các trường trong bản nháp khác bản gốc. Ô chưa chạm không có trong bản nháp nên không tính là đã sửa. */
 function unsavedChangesDraftChanged(base, nhap) {
   return Object.keys(nhap || {}).filter(function (ten) { return !unsavedChangesEqual(nhap[ten], (base || {})[ten]); });
 }
@@ -85,7 +85,7 @@ function unsavedChangesSetBusy(busy) {
 }
 
 /**
- * Hỏi qua hộp chung. Nút X, nền và Esc của hộp ra `cancel`, nghĩa như Tiếp tục sửa. Hộp đang bận câu hỏi khác thì `dialogChoose` trả `cancel` ngay: action bị giữ lại, không đè câu hỏi kia.
+ * Hỏi qua hộp chung. Nút X, nền và Esc ra `cancel`, nghĩa như Tiếp tục sửa. Hộp đang bận câu hỏi khác thì `dialogChoose` trả `cancel` ngay: action bị giữ lại.
  */
 function unsavedChangesOpen() {
   UNSAVED_CHANGES.dialogOpen = true;
@@ -219,8 +219,8 @@ function unsavedChangesGuard(kind, pending) {
   return true;
 }
 
-/** Hành động của hộp nổi không bao giờ bị giữ lại: hộp là nơi người dùng trả lời câu hỏi của chính cổng này. */
-var UNSAVED_CHANGES_EXEMPT_ACTIONS = ['dialogChoose'];
+/** Không bao giờ bị giữ lại: hộp trả lời câu hỏi của chính cổng này; xem hay tắt thông báo không đổi màn, không chạm bản nháp. */
+var UNSAVED_CHANGES_EXEMPT_ACTIONS = ['dialogChoose', 'openNotices', 'noticeDismiss'];
 
 function unsavedChangesGuardTransition(intent, pending) {
   if (UNSAVED_CHANGES_EXEMPT_ACTIONS.indexOf(String(intent && intent.action || '')) >= 0) { return false; }

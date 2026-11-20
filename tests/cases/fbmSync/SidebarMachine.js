@@ -71,9 +71,9 @@ async function chay(so) {
   d.hop.navigator = { userAgent: '' };
   await d.hop.fbmSyncLocalMachineLoad();
   await d.hop.fbmSyncAssignBackgroundMachine();
-  check(so, 'GAS từ chối giao máy: báo lỗi ở khối máy nền kèm chữ GAS, ghi lỗi qua cửa lỗi Sidebar, không đánh thức Extension', [
-    cuoi(d, 'zone:settings.machine').kind, cuoi(d, 'zone:settings.machine').line.indexOf('Chưa có mã máy Extension.') >= 0, d.errors.length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
-  ], ['error', true, 1, 0]);
+  check(so, 'GAS từ chối giao máy: một đường báo duy nhất qua cửa lỗi (kèm chữ GAS), không dựng thêm thông báo vùng trùng, không đánh thức Extension', [
+    d.errors.length, d.errors[0].indexOf('Chưa có mã máy Extension.') >= 0, d.notices.filter((n) => n[0] === 'zone:settings.machine').length, d.rpc.filter((item) => item[0] === 'CRM_FBM_RUN_NOW').length
+  ], [1, true, 0, 0]);
 
   const e = taoMay({ machineId: 'may-A-123456' }, () => ({ ok: true, status }));
   const hoi = [];

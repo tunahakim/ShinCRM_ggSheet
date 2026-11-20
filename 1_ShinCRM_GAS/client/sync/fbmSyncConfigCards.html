@@ -77,6 +77,12 @@ var FBM_SYNC_CONFIG_CARDS = {
 };
 var FBM_SYNC_CONFIG_KEYS = Object.keys(FBM_SYNC_CONFIG_CARDS);
 
+/** Gỡ mọi thông báo vùng của màn FBM: vùng khai ở các thẻ cộng khối máy nền (không phải thẻ). Rời màn thì gỡ hết, vì kết quả của lượt trước không còn thuộc màn lúc mở lại và dải chữ chung không được giữ chữ của màn đã đóng. */
+function fbmSyncNoticeZonesClear() {
+  FBM_SYNC_CONFIG_KEYS.forEach(function (key) { FBM_SYNC_CONFIG_CARDS[key].notices.forEach(noticeZoneClear); });
+  noticeZoneClear('settings.machine');
+}
+
 /** Dòng khai của thẻ; khóa lạ là lỗi của nơi gọi, không trả dòng rỗng để che. */
 function fbmSyncConfigCard(key) {
   var card = FBM_SYNC_CONFIG_CARDS[fbmSyncConfigCanonicalKey(key)];

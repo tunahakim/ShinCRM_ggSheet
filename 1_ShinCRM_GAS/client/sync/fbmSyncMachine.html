@@ -44,7 +44,6 @@ function fbmSyncBackgroundMachineCommand(command, payload, doneText) {
     fbmSyncStatusFromResult(result, ticket);
     return fbmSyncExtensionWakeConfig();
   }).catch(function (error) {
-    noticeZoneSet('settings.machine', 'error', schema.failed + ': ' + String(error && error.message || error));
     fbmSyncReportError(error, schema.failed + '.', 'background_machine');
   }).then(function () {
     FBM_SYNC_CLIENT.machineBusy = false;

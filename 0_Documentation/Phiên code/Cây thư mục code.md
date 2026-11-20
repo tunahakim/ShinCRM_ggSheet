@@ -486,6 +486,7 @@ tests\
     ├── fbmSync\GridSourceFields.js  Kiểm cắt lưới theo danh sách cột gốc: thiếu danh sách thì `FBM_GRID_SOURCE_FIELDS_MISSING`, không request nào rời GAS.
     ├── fbmSync\SidebarConflict.js  Kiểm màn xung đột: gom lựa chọn thành một quyết định gửi GAS và các nhánh GAS trả về.
     ├── fbmSync\SidebarReport.js  Kiểm đường báo lỗi phía trình duyệt: dòng báo, nút Bỏ, cửa báo lỗi duy nhất.
+    ├── fbmSyncZoneNotices.js    Thông báo vùng FBM: một đường báo lỗi, gỡ khi lượt bị bỏ qua và khi rời màn, lệnh đang gửi không gửi lần hai.
     ├── fbmSync\SidebarGasStatus.js  Kiểm Sidebar chỉ vẽ status GAS dựng: nút theo actions, icon header theo tone, thanh theo progress, câu kiểm liên kết và đăng nhập thử của GAS; lỗi cầu nối không vẽ status giả.
     ├── fbmSync\SidebarConnectionSave.js  Kiểm lưu kết nối tài khoản FBM: chặn nhập thiếu, hỏi khi lệch username, thứ tự xóa credential, mọi lỗi hệ thống hiện Sidebar và ghi Log.
     ├── fbmSync\UserJourneys.js  Kiểm hành trình người dùng trên màn Chạy, menu, công tắc tổng và màn Tài khoản.
@@ -616,6 +617,8 @@ tests\
     │   └── view\                  viewSheetRenderer.js (vẽ theo giao dịch sống gần nhất, cột động, lọc, sắp), viewLedger.js (lượt vẽ hỏng không tự đánh thức, mỗi lỗi một dòng Log), viewTabTint.js (tab cam khi sheet cũ).
     ├── actionError.js            Cửa báo lỗi errorReport: dải chữ thay hộp thoại, ghi Log một lần theo kênh, chống lặp theo khóa, nút ✕ bỏ tại chỗ.
     ├── statusStrip.js              Dải chữ: thứ tự ưu tiên chọn dải từ ba kho.
+    ├── dispatchKey.js              Bộ phát click với hành động tự giữ khóa: lỗi của chuỗi nối đuôi vẫn tới errorReport.
+    ├── unsavedExempt.js            Cổng chưa lưu: xem và tắt thông báo chạy được khi form đang sửa dở, hành động khác vẫn bị giữ.
     ├── pendingDelete.js          Bộ chờ xóa: hai lô xóa liên tiếp giữ mặt nạ `dangGui` riêng từng lô.
     └── domUi.js                  DOM giả tối thiểu kiểm ba đường UI: phát click, menu nổi và thu gọn nội dung.
 ```
