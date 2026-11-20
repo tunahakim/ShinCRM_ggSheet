@@ -20,7 +20,7 @@ function chay(so) {
   check(so, 'trạng thái trắng: không khách, màn view, ngăn xếp rỗng',
     [hop.ScreenState.currentCustomerId, hop.ScreenState.screen, hop.ScreenState.formStack.length], ['', 'view', 0]);
 
-  check(so, 'năm màn đúng như tài liệu khai', hop.SCREEN_NAMES, ['view', 'customerForm', 'activityForm', 'noteForm', 'sync']);
+  check(so, 'sáu màn đúng như tài liệu khai', hop.SCREEN_NAMES, ['view', 'customerForm', 'activityForm', 'noteForm', 'sync', 'settings']);
 
   // Bẫy `window.screen`: giữ trong một object thì gán mới ăn. Đây là lý do tệp không dùng ba biến rời.
   hop.ScreenState.screen = 'customerForm';

@@ -197,10 +197,21 @@ ACTIONS.openNoteForm = function () {
 };
 
 
+/* ─── Màn Cài đặt ─── */
+
+ACTIONS.openSettings = function () {
+  return settingsScreenOpen();
+};
+
+ACTIONS.settingsReset = function (payload) {
+  return settingsScreenReset(actionsPick(payload, 'Đặt cài đặt về mặc định'));
+};
+
+
 /* ─── Lưu và hủy ─── */
 
 ACTIONS.saveForm = function () {
-  return saveFlowSubmit();
+  return screenStateIsSettings() ? settingsScreenSave() : saveFlowSubmit();
 };
 
 ACTIONS.cancelForm = function () {

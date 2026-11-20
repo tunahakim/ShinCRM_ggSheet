@@ -203,9 +203,9 @@ function saveFlowUnsavedProvider() {
   if (SAVE_FLOW_UNSAVED_PROVIDER) { return SAVE_FLOW_UNSAVED_PROVIDER; }
   SAVE_FLOW_UNSAVED_PROVIDER = {
     read: function () {
-      // Màn đồng bộ ở đỉnh thì form lõi không phải vùng đang sửa: kho của khung đồng bộ thuộc provider FBM, bỏ nhầm nó ở đây là vẽ form đè màn đồng bộ.
+      // Màn đồng bộ hay màn Cài đặt ở đỉnh thì form lõi không phải vùng đang sửa: kho của khung đó thuộc provider của màn đó (FBM, `settingsScreenUnsavedProvider`), bỏ nhầm nó ở đây là vẽ form đè màn đồng bộ.
       var top = screenStateTop();
-      if (!top || screenStateIsSync()) { return { editing: false, dirty: false, fieldIds: [] }; }
+      if (!top || screenStateIsSync() || screenStateIsSettings()) { return { editing: false, dirty: false, fieldIds: [] }; }
       var changed = unsavedChangesDraftChanged(top.record, screenStateDraftScope(top, top.entity));
       var fieldIds = changed.map(function (name) { return renderFieldId({ entity: top.entity, name: name }); });
       return { editing: true, dirty: changed.length > 0, fields: changed, fieldIds: fieldIds, top: top };

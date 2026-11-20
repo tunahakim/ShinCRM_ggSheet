@@ -16,7 +16,7 @@ function dungKhungForm() {
     'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
     'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
     'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
+    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/settingsScreen.html', 'client/screen/settingsScreenFlow.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   khungGia(hop);

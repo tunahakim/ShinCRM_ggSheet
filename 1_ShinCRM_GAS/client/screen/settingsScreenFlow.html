@@ -1,0 +1,114 @@
+<script>
+/*
+ * Luồng của màn Cài đặt: mở và đọc, lưu cả gói, đặt phần hỏng về mặc định, và provider của cổng "thay đổi chưa lưu". Tách khỏi `settingsScreen.html` (chỉ dựng cây và vẽ) vì đây là phần gọi GAS và ghi kho.
+ *
+ * Quyết định đúng sai ở lại GAS (`sidebarSettingsSave`); đây chỉ gom chữ đã gõ thành gói, gửi, rồi nhận kết quả vào kho.
+ */
+
+/** Mở màn Cài đặt rồi đọc giá trị đang lưu của GAS. Đang mở rồi thì chỉ nạp lại (nút "Nạp lại" khi đọc hỏng). Câu trả lời về muộn khi khung đã đóng thì bỏ, không phải lỗi. */
+function settingsScreenOpen() {
+  var frame = screenStateOpenSettings();
+  screenStateFrameUiSet(frame, 'state', 'loading');
+  var html = settingsScreenRender();
+  return callServer('sidebarSettingsRead', []).then(function (res) {
+    Object.keys(res.values).forEach(function (name) { screenStateFrameRecordSet(frame, name, res.values[name]); });
+    screenStateFrameUiSet(frame, 'corrupt', res.corrupt);
+    screenStateFrameUiSet(frame, 'state', 'ready');
+  }).catch(function (err) {
+    screenStateFrameUiSet(frame, 'failure', 'Không đọc được cài đặt: ' + (err && err.message ? err.message : String(err)));
+    screenStateFrameUiSet(frame, 'state', 'failed');
+    errorReport(err);
+  }).then(function () {
+    if (screenStateTop() === frame) { settingsScreenRender(); }
+    return html;
+  });
+}
+
+/** Giá trị cả phần đang sửa để gửi lên: bản đang lưu đè chữ đã gõ. Gửi cả phần chứ không chỉ ô đổi, vì cổng lưu thay cả phần và trường vắng sẽ về rỗng. */
+function settingsScreenSectionValues(top, name) {
+  var values = JSON.parse(JSON.stringify(top.record[name]));
+  settingsScreenChanged(top).forEach(function (path) {
+    var parts = path.split('.').slice(1);
+    if (parts[0] !== name) { return; }
+    var holder = parts.slice(1, -1).reduce(function (node, key) { if (typeof node[key] !== 'object' || node[key] === null) { node[key] = {}; } return node[key]; }, values);
+    holder[parts[parts.length - 1]] = top.draft[path];
+  });
+  return values;
+}
+
+/** Lỗi GAS trả về thành lỗi ô, khóa tương đối so với màn: lỗi chung của trường ở `<phần>.<trường>`, lỗi từng ô ngầm định thêm đuôi `<thực thể>.<trường>`. */
+function settingsScreenProblemErrors(problems) {
+  var errors = {};
+  problems.forEach(function (p) {
+    errors[p.section + '.' + p.field] = p.reason;
+    (p.cells || []).forEach(function (cell) { errors[p.section + '.' + p.field + '.' + cell.entity + '.' + cell.field] = cell.reason; });
+  });
+  return errors;
+}
+
+/** Bấm Lưu: gửi mọi phần có thay đổi trong một lời gọi (GAS ghi nguyên gói hoặc không ghi gì). Không có gì đổi thì đóng màn. Đạt thì nhận giá trị GAS trả về làm bản lưu mới rồi đóng; hỏng thì giữ màn và tô ô sai. */
+function settingsScreenSave() {
+  if (sidebarBusyKeyHeld(SAVE_FLOW_KEY)) { return null; }
+  var top = screenStateTop();
+  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không có gì để lưu.'); }
+  var names = [];
+  settingsScreenChanged(top).forEach(function (path) { var name = path.split('.')[1]; if (names.indexOf(name) < 0) { names.push(name); } });
+  if (!names.length) { return Promise.resolve(screenFormClose()); }
+  var patches = {};
+  names.forEach(function (name) { patches[name] = settingsScreenSectionValues(top, name); });
+  screenStateErrorsSet({});
+  var run = sidebarBusyRun('Đang lưu cài đặt…', function () {
+    return callServer('sidebarSettingsSave', [patches]).then(function (res) {
+      if (!res.ok) { screenStateErrorsSet(settingsScreenProblemErrors(res.problems), SCREEN_SETTINGS); return { invalid: true }; }
+      Object.keys(res.values).forEach(function (name) { screenStateRecordSet(name, res.values[name]); screenStateScopeDrop(SCREEN_SETTINGS + '.' + name); });
+      return { saved: true };
+    });
+  }, { block: true });
+  sidebarBusyKeyHold(SAVE_FLOW_KEY, run);
+  return run.then(function (outcome) { return outcome.saved ? screenFormClose() : settingsScreenRender(); });
+}
+
+/** Đặt một phần có khóa hỏng về mặc định rồi nạp lại giá trị phần đó. Bản nháp của phần đó bỏ, vì nó gõ trên giá trị không đọc được. */
+function settingsScreenReset(name) {
+  var top = screenStateTop();
+  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không đặt lại phần "' + name + '".'); }
+  return callServer('sidebarSettingsReset', [name]).then(function (res) {
+    screenStateRecordSet(res.section, res.values);
+    screenStateScopeDrop(SCREEN_SETTINGS + '.' + res.section);
+    var corrupt = Object.assign({}, top.ui.corrupt);
+    delete corrupt[res.section];
+    screenStateUiSet('corrupt', corrupt);
+    return settingsScreenRender();
+  });
+}
+
+/** Provider của cổng "thay đổi chưa lưu" cho màn Cài đặt: đọc kho của khung, không quét DOM. Cùng luật chạy với form: Lưu luôn chạy, Hủy chỉ chạy khi không có gì đổi. */
+var SETTINGS_SCREEN_UNSAVED_PROVIDER = null;
+function settingsScreenUnsavedProvider() {
+  if (SETTINGS_SCREEN_UNSAVED_PROVIDER) { return SETTINGS_SCREEN_UNSAVED_PROVIDER; }
+  SETTINGS_SCREEN_UNSAVED_PROVIDER = {
+    read: function () {
+      var top = screenStateTop();
+      if (!top || top.screen !== SCREEN_SETTINGS) { return { editing: false, dirty: false, fieldIds: [] }; }
+      var changed = settingsScreenChanged(top);
+      return { editing: true, dirty: changed.length > 0, fields: changed, fieldIds: changed.map(settingsScreenId), top: top };
+    },
+    canRun: function (intent, state) {
+      if (!state || !state.editing) { return true; }
+      var action = String(intent && intent.action || '');
+      return action === 'saveForm' || (action === 'cancelForm' && !state.dirty);
+    },
+    save: function () {
+      var top = screenStateTop(), result = settingsScreenSave();
+      if (!result || typeof result.then !== 'function') { return { ok: false }; }
+      return result.then(function () { return { ok: screenStateTop() !== top }; });
+    },
+    discard: function () {
+      screenStateDraftDrop([], SCREEN_SETTINGS);
+      settingsScreenRender();
+      return { ok: true };
+    }
+  };
+  return SETTINGS_SCREEN_UNSAVED_PROVIDER;
+}
+</script>

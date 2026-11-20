@@ -251,7 +251,9 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── statusScreen.html     Điều phối dữ liệu cho màn tóm tắt nạp và màn thông báo dùng chung; không ghép HTML và không chạm DOM.
 │   │   ├── viewScreen.html       Màn xem khách — màn mặc định. Biết KHI NÀO vẽ lại cái gì, không biết vẽ ra sao. Chỗ duy nhất nối ScreenState.currentCustomerId với Store.
 │   │   ├── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
-│   │   └── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
+│   │   ├── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
+│   │   ├── settingsScreen.html       Màn Cài đặt (phần vẽ): dựng cây Block từ bảng khai GAS gửi lúc dựng khung, một ô theo kind, ngầm định của kênh nhập dựng bằng đúng bộ dựng ô của form
+│   │   └── settingsScreenFlow.html   Màn Cài đặt (phần luồng): mở và đọc, lưu cả gói, đặt phần hỏng khóa về mặc định, provider cổng chưa lưu
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
 │   │   ├── formCollect.html      Bộ nghe chung: input/change của ô mang data-field ghi thẳng vào kho của khung form (chỗ duy nhất đọc giá trị nhập từ DOM); dựng giá trị gửi lên từ kho. Bỏ qua ô data-readonly, cố ý không ép kiểu số — cửa ghi là bộ phân tích duy nhất.
 │   │   ├── saveFlow.html         Đường bấm Lưu: gửi đúng những trường đang có mặt trên form, tô đỏ chỗ cửa ghi trả về, lưu xong thì đóng một lớp form chứ không đóng cả ngăn xếp.
@@ -426,6 +428,7 @@ tests\
     ├── devProbes.js              Bảng tài liệu Hàm dò DEV khớp DEV_RUNNER_ALLOWED (thiếu dòng hoặc dòng trỏ hàm không có là đỏ); danh sách bọc của FbmPerfProbe chỉ chứa tên còn trong code.
     ├── sourceEncoding.js         Mã GAS và Sidebar không chứa chữ mojibake (UTF-8 bị đọc nhầm bảng mã).
     ├── settingsScreen.js         Kênh Sidebar của cổng cài đặt: khai tĩnh, đọc giá trị dạng ô nhập, lưu gói chữ, lỗi từng ô, khóa hỏng một phần, đặt về mặc định.
+    ├── settingsScreenClient.js   Màn Cài đặt phía Sidebar: vẽ từ bảng khai, gõ vào kho, lưu cả gói, lỗi theo ô, phần hỏng khóa, cổng chưa lưu
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.
     ├── logMask.js                Luật che bí mật. Sai một lần là bí mật ra sheet, không thu lại được.
     ├── logGate.js                Kỷ luật bộ đệm, "cả lượt một lệnh ghi", và hai trần cắt log.

@@ -89,7 +89,7 @@ function chay(so) {
     return ghiLoiNap(so, 'nạp bảng hành động cùng bộ máy vẽ, bốn màn và kho RAM thật', err);
   }
 
-  check(so, 'đủ mười lăm tên và đúng thứ tự bảng tài liệu 04 Phần 7 — bảng này là chỗ nhìn một phát thấy hết việc sidebar làm được',
+  check(so, 'đủ các tên và đúng thứ tự bảng tài liệu 04 Phần 7 — bảng này là chỗ nhìn một phát thấy hết việc sidebar làm được',
     Object.keys(hop.ACTIONS), TEN_HANH_DONG);
 
   check(so, 'mọi ô trong bảng là hàm — một tên trỏ vào `undefined` hiện ra đúng dạng "bấm nút không có gì xảy ra"',

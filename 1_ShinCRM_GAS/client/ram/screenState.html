@@ -9,10 +9,11 @@
  * Tệp này không chạm DOM và không gọi máy chủ: nó chỉ giữ số. Bộ nghe chung (`client/save/formCollect.html`) là đường duy nhất ghi chữ gõ vào kho; vẽ là của `renderEngine`.
  */
 
-/** Năm màn của hệ, tài liệu 04 Phần 8. Ba màn form và màn đồng bộ FBM đẩy được vào ngăn xếp; `view` thì không, nó là đáy. */
-var SCREEN_NAMES = ['view', 'customerForm', 'activityForm', 'noteForm', 'sync'];
+/** Sáu màn của hệ, tài liệu 04 Phần 8. Ba màn form, màn đồng bộ FBM và màn Cài đặt đẩy được vào ngăn xếp; `view` thì không, nó là đáy. */
+var SCREEN_NAMES = ['view', 'customerForm', 'activityForm', 'noteForm', 'sync', 'settings'];
 var SCREEN_VIEW = 'view';
 var SCREEN_SYNC = 'sync';
+var SCREEN_SETTINGS = 'settings';
 
 /** `formStack` giữ **mọi** form đang mở, đỉnh là form đang hiện. Nhờ vậy bản ghi gốc của form đang gõ có chỗ ở, và lúc đóng form lồng thì bỏ đỉnh đi là đỉnh mới thành form cần vẽ lại. `screen` vẫn là một trường thật chứ không suy ra từ đỉnh ngăn xếp, vì tài liệu khai nó là một trong ba thứ của trạng thái — push và pop có nhiệm vụ giữ hai bên khớp nhau. */
 var ScreenState = {
@@ -56,6 +57,7 @@ function screenStatePushForm(man, entity, record, carried, themMoi) {
   if (SCREEN_NAMES.indexOf(man) === -1) { throw new Error('Không có màn "' + man + '". Các màn: ' + SCREEN_NAMES.join(', ') + '.'); }
   if (man === SCREEN_VIEW) { throw new Error('`view` không phải form nên không đẩy vào ngăn xếp được. Muốn về màn xem thì gọi `screenStateGoView`.'); }
   if (man === SCREEN_SYNC && entity !== 'fbm') { throw new Error('Màn đồng bộ chỉ mở qua `screenStateOpenSync`.'); }
+  if (man === SCREEN_SETTINGS && entity !== 'settings') { throw new Error('Màn Cài đặt chỉ mở qua `screenStateOpenSettings`.'); }
   if (typeof entity !== 'string' || !entity) { throw new Error('Mở màn "' + man + '" mà thiếu tên thực thể — thực thể quyết định form này ghi vào sheet nào.'); }
   ScreenState.formStack.push({
     screen: man, entity: entity, record: record || {}, draft: {}, errors: {}, ui: {},
@@ -92,11 +94,20 @@ function screenStateCloseSync() {
   return screenStateCloseForm();
 }
 
+/** Mở màn Cài đặt: một khung trên đỉnh ngăn xếp, cùng bộ `record`/`draft`/`errors` như form để cổng "thay đổi chưa lưu" đọc chung. Đang mở rồi thì trả khung cũ, không chồng hai khung; `record` giữ giá trị đang lưu theo `phần → trường`, `ui` giữ trạng thái đọc. */
+function screenStateOpenSettings() {
+  var top = screenStateTop();
+  return top && top.screen === SCREEN_SETTINGS ? top : screenStatePushForm(SCREEN_SETTINGS, 'settings', {}, [], false);
+}
+
+/** Màn Cài đặt đang ở đỉnh. */
+function screenStateIsSettings() { return ScreenState.screen === SCREEN_SETTINGS; }
+
 /** Các khung form **sửa** (mọi tầng ngăn xếp, kể cả tầng đang bị màn đồng bộ đè) có bản gốc nằm trong `ids`: bên gọi vừa biết những bản ghi đó đổi trên Sheet và cần khung làm mới phần nằm ngoài RAM. */
 function screenStateEditFramesOf(ids) {
   var wanted = (ids || []).map(function (id) { return String(id || '').trim(); });
   return ScreenState.formStack.filter(function (frame) {
-    return !frame.themMoi && frame.screen !== SCREEN_SYNC && !!frame.record && wanted.indexOf(String(frame.record.id || '').trim()) >= 0;
+    return !frame.themMoi && frame.screen !== SCREEN_SYNC && frame.screen !== SCREEN_SETTINGS && !!frame.record && wanted.indexOf(String(frame.record.id || '').trim()) >= 0;
   });
 }
 
@@ -152,10 +163,23 @@ function screenStateFrameUiSet(frame, khoa, giaTri) {
   return true;
 }
 
+/** Ghi bản gốc của một phần vào đúng khung `frame` dù nó không còn ở đỉnh, như `screenStateFrameUiSet`: khung đã đóng thì không ghi và trả `false`. */
+function screenStateFrameRecordSet(frame, phan, giaTri) {
+  if (ScreenState.formStack.indexOf(frame) === -1) { return false; }
+  frame.record[phan] = giaTri;
+  return true;
+}
+
 /** Bỏ bản gốc của một phần cùng mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện. */
 function screenStateRecordDrop(phan, phamVi) {
-  var top = screenStateTopOrThrow('bỏ bản gốc'), dau = phamVi + '.';
+  var top = screenStateScopeDrop(phamVi);
   delete top.record[phan];
+  return top;
+}
+
+/** Bỏ mọi bản nháp và lỗi ô dưới phạm vi `phamVi` của khung đang hiện, ô về lại bản gốc; bản gốc giữ nguyên. */
+function screenStateScopeDrop(phamVi) {
+  var top = screenStateTopOrThrow('bỏ bản nháp của một phạm vi'), dau = phamVi + '.';
   [top.draft, top.errors].forEach(function (kho) { Object.keys(kho).forEach(function (duong) { if (duong.indexOf(dau) === 0) { delete kho[duong]; } }); });
   return top;
 }

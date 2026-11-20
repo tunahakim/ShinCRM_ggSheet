@@ -26,13 +26,13 @@ function formCollectValue(node, khai) {
   return text;
 }
 
-/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. Ô thẻ FBM mang `fbm.<thẻ>.<trường>`, trường có thể nhiều đoạn. */
+/** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. Ô thẻ FBM mang `fbm.<thẻ>.<trường>` và ô màn Cài đặt mang `settings.<phần>.<trường>`, trường có thể nhiều đoạn. */
 function formCollectPath(node) {
   if (!node || typeof node.getAttribute !== 'function') { return null; }
   if (node.getAttribute('data-readonly') === '1') { return null; }
 
   var duong = String(node.getAttribute('data-field') || '').split('.');
-  if (duong[0] === 'fbm' && duong.length > 2) { return { entity: 'fbm', name: duong.slice(1).join('.') }; }
+  if ((duong[0] === 'fbm' || duong[0] === SCREEN_SETTINGS) && duong.length > 2) { return { entity: duong[0], name: duong.slice(1).join('.') }; }
   if (duong.length !== 2 || !duong[0] || !duong[1]) { return null; }
 
   return { entity: duong[0], name: duong[1] };
@@ -40,6 +40,8 @@ function formCollectPath(node) {
 
 /**
  * Một sự kiện `input`/`change` thành một lần ghi kho. Ô vừa gõ đang có dấu lỗi thì vẽ lại form để dấu mất; còn lại không vẽ, vì màn hình đã đúng bằng kho. Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
+ *
+ * Ô màn Cài đặt cũng không có trong bảng khai trường (bảng khai của nó do GAS gửi): ghi nguyên chuỗi vào khung `settings`, vẽ lại khi ô vừa gõ đang có dấu lỗi.
  *
  * Ô thẻ FBM không có trong bảng khai trường (`Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung `sync`; chỉ vẽ lại màn FBM khi ô vừa gõ đang có dấu lỗi.
  *
@@ -51,6 +53,7 @@ function formCollectListen(e) {
 
   try {
     if (duong.entity === 'fbm') { if (fbmSyncFieldNeedsDraw(duong.name, screenStateDraftSet('fbm.' + duong.name, formCollectValue(e.target, null)))) { fbmSyncDraw(); } return true; }
+    if (duong.entity === SCREEN_SETTINGS) { if (screenStateDraftSet('settings.' + duong.name, formCollectValue(e.target, null))) { screenFormRender(); dispatchAfter(null); } return true; }
     var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
     if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
     if (screenStateDraftSet(duong.entity + '.' + duong.name, formCollectValue(e.target, khai))) {

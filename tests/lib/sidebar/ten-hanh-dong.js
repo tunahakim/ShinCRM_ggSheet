@@ -2,7 +2,7 @@
 const TEN_HANH_DONG = [
   'toggleFollowSelection', 'toggleAutoRenderView', 'toggleSearchPanel', 'toggleSyncPanel', 'showFbmAutoSyncComingSoon', 'setActivityView', 'toggleFormGroup',
   'renderActiveViewSheet', 'openNotices', 'fbmPushApprove', 'noticeDismiss', 'reloadAll', 'reloadCurrentSheet', 'reloadCustomerSheet', 'reloadActivitySheet', 'reloadCategorySheet', 'openCustomerForm', 'openCustomerFormBlank',
-  'openActivityForm', 'openNoteForm', 'saveForm', 'cancelForm',
+  'openActivityForm', 'openNoteForm', 'openSettings', 'settingsReset', 'saveForm', 'cancelForm',
   'deleteActivity', 'undoDelete', 'setCurrentCustomer'
 ];
 

@@ -1,0 +1,121 @@
+<script>
+/*
+ * Màn Cài đặt: vẽ từ bảng khai của GAS (`SIDEBAR_SERVER_DATA.settings`), không viết tay từng ô. Tài liệu 01 Phần 2.8, tài liệu 04 Phần 8.
+ *
+ * Là một khung trong ngăn xếp màn (`screen: 'settings'`) nên dùng chung kho với form: `record` là giá trị đang lưu theo `phần → trường`, `draft` là chữ đang gõ theo đường `settings.<phần>.<trường>` (ngầm định của kênh nhập thêm `.<thực thể>.<trường>`), `errors` theo cùng đường, `ui` giữ trạng thái đọc. Bộ nghe chung `formCollectListen` ghi chữ gõ vào kho, cổng chưa lưu đọc kho này qua `settingsScreenUnsavedProvider`.
+ *
+ * Mọi quyết định đúng sai ở lại GAS: tệp này chỉ chọn ô theo `kind` rồi gửi cả phần đang sửa lên `sidebarSettingsSave`; lỗi từng ô GAS trả về được tô đúng ô. Thêm một phần hay một kênh nhập mới là thêm bảng khai phía GAS, màn tự có thẻ; `kind` chưa có ô vẽ thì ném lỗi chứ không bỏ qua trường.
+ */
+
+/** Tên hiện của thực thể ở thẻ ngầm định. Thực thể mới của `DATA_SCHEMA` mà chưa có tên ở đây thì ném lỗi lúc vẽ, không hiện tên kỹ thuật. */
+var SETTINGS_SCREEN_ENTITY_TITLES = { customer: 'Khách hàng', activity: 'Giao dịch' };
+
+/** Bảng khai GAS gửi lúc dựng khung. Thiếu là lỗi nạp, không vẽ màn rỗng. */
+function settingsScreenSpec() {
+  var spec = typeof SIDEBAR_SERVER_DATA !== 'undefined' && SIDEBAR_SERVER_DATA ? SIDEBAR_SERVER_DATA.settings : null;
+  if (!spec || !Array.isArray(spec.sections)) { throw new Error('GAS không gửi bảng khai màn Cài đặt (`SIDEBAR_SERVER_DATA.settings`).'); }
+  return spec;
+}
+
+/** Đường nháp của một ô: `settings.<phần>.<trường>` cộng các đoạn đuôi (ngầm định: thực thể, trường). */
+function settingsScreenPath(section, field, tail) {
+  return [SCREEN_SETTINGS, section, field].concat(tail || []).join('.');
+}
+
+/** Id ô theo đường nháp, một công thức cho ô lẫn lúc tô ô chưa lưu. */
+function settingsScreenId(path) { return 'shin-f-' + String(path).replace(/\./g, '-'); }
+
+/** Giá trị đang lưu tại một đường nháp (đi theo các đoạn của đường trong `record`), chuỗi rỗng khi chưa đặt. */
+function settingsScreenSaved(top, path) {
+  var found = path.split('.').slice(1).reduce(function (node, key) { return node === null || node === undefined ? undefined : node[key]; }, top.record);
+  return found === null || found === undefined ? '' : found;
+}
+
+/** Giá trị đang hiện của một ô: chữ đã gõ nếu người dùng chạm ô, không thì giá trị đang lưu. */
+function settingsScreenCurrent(top, path) {
+  return Object.prototype.hasOwnProperty.call(top.draft, path) ? top.draft[path] : settingsScreenSaved(top, path);
+}
+
+/** Đường nháp đã gõ khác giá trị đang lưu, theo thứ tự gõ. Gõ rồi gõ lại đúng như cũ thì không tính là thay đổi. */
+function settingsScreenChanged(top) {
+  return Object.keys(top.draft).filter(function (path) { return String(top.draft[path]) !== String(settingsScreenSaved(top, path)); });
+}
+
+/** Lựa chọn của ô chọn: bảng khai chỉ có giá trị, nhãn hiện chính giá trị đó. */
+function settingsScreenOptions(list) {
+  return list.map(function (option) { return { value: option, label: option }; });
+}
+
+/** Ô nhập theo `kind` của bảng khai; mỗi kind một dòng, kind chưa có dòng thì ném. */
+var SETTINGS_SCREEN_CONTROLS = {
+  select: function (base, field) { return Choice(Object.assign(base, { options: settingsScreenOptions(field.options) })); },
+  number: function (base) { return Input(Object.assign(base, { inputType: 'numeric' })); },
+  text: function (base) { return Input(Object.assign(base, { inputType: 'text' })); },
+  columnTypes: function (base) { return Textarea(base); },
+  sortLevels: function (base) { return Textarea(base); }
+};
+
+/** Một ô cài đặt thường: nhãn, hướng dẫn, ô theo `kind`; lỗi GAS trả về hiện dưới ô theo `bind`. */
+function settingsScreenField(section, field, top) {
+  var make = SETTINGS_SCREEN_CONTROLS[field.kind];
+  if (!make) { throw new Error('Màn Cài đặt chưa có ô cho kiểu "' + field.kind + '" của trường ' + section + '.' + field.name + '.'); }
+  var path = settingsScreenPath(section, field.name);
+  var input = make({ bind: path, id: settingsScreenId(path), label: field.label, value: settingsScreenCurrent(top, path) }, field);
+  return Field({ label: field.label, hint: field.hint, input: input });
+}
+
+/** Ngầm định của một kênh nhập: mỗi thực thể một nhóm, mỗi trường được mời một ô dựng bằng đúng bộ dựng ô của form (`screenFormInputField`). Lỗi chung của bảng (không gắn vào ô nào) hiện ngay dưới tiêu đề. */
+function settingsScreenDefaults(section, field, top) {
+  var blocks = [], general = top.errors[settingsScreenPath(section, field.name)];
+  if (field.hint) { blocks.push(Text({ text: field.hint, tone: 'muted' })); }
+  if (general) { blocks.push(Text({ text: general, tone: 'error' })); }
+  Object.keys(field.allowed).forEach(function (entity) {
+    if (!SETTINGS_SCREEN_ENTITY_TITLES[entity]) { throw new Error('Thực thể "' + entity + '" chưa có tên hiện ở màn Cài đặt (`SETTINGS_SCREEN_ENTITY_TITLES`).'); }
+    blocks.push(RowGroup({ elements: [HeaderRow({ title: SETTINGS_SCREEN_ENTITY_TITLES[entity], level: 2 })] }));
+    var rows = field.allowed[entity].map(function (name) {
+      var path = settingsScreenPath(section, field.name, [entity, name]);
+      var khai = Object.assign({}, Schema[entity][name], { required: false });
+      return Row([screenFormInputField({ path: { entity: entity, name: name }, khai: khai, item: {}, bind: path, id: settingsScreenId(path), value: settingsScreenCurrent(top, path) }, { entity: SCREEN_SETTINGS, records: {}, carried: null })]);
+    });
+    blocks.push(RowGroup({ elements: rows }));
+  });
+  return blocks;
+}
+
+/** Thẻ của một phần: khóa kho hỏng thì chỉ hiện lời báo và nút đặt về mặc định (lối thoát duy nhất, không đoán giá trị), còn lại vẽ từng trường theo bảng khai. */
+function settingsScreenCard(section, top) {
+  var corrupt = top.ui.corrupt && top.ui.corrupt[section.name];
+  var elements = [];
+  if (corrupt) {
+    elements.push(Notice({ text: corrupt, level: 'error' }));
+    elements.push(Button({ label: 'Đặt về mặc định', action: 'settingsReset', pick: section.name, variant: 'danger' }));
+  } else {
+    section.fields.forEach(function (field) {
+      var blocks = field.kind === 'fieldDefaults' ? settingsScreenDefaults(section.name, field, top) : [RowGroup({ elements: [Row([settingsScreenField(section.name, field, top)])] })];
+      elements = elements.concat(blocks);
+    });
+  }
+  return Card({ id: 'shin-card-settings-' + section.name, title: section.label, elements: elements });
+}
+
+/** Thân màn theo trạng thái đọc của khung: đang nạp, nạp hỏng (kèm lối nạp lại), hoặc một thẻ mỗi phần. */
+function settingsScreenBody(top) {
+  if (top.ui.state === 'failed') { return [Card({ elements: [Notice({ text: top.ui.failure, level: 'error' }), Button({ label: 'Nạp lại', action: 'openSettings' })] })]; }
+  if (top.ui.state !== 'ready') { return [Card({ elements: [Text({ text: 'Đang nạp cài đặt…', tone: 'empty' })] })]; }
+  return settingsScreenSpec().sections.map(function (section) { return settingsScreenCard(section, top); });
+}
+
+/** Cây Block cả màn, cùng hình với cây của form để `renderScreen` vẽ một cách. */
+function settingsScreenTree(top) {
+  return { entity: SCREEN_SETTINGS, title: 'Cài đặt', infoBar: false, header: screenFormHeader(UI_FORM_HEADER, 'Cài đặt'), body: settingsScreenBody(top), footer: [] };
+}
+
+/** Vẽ màn Cài đặt đang ở đỉnh ngăn xếp từ kho của khung. */
+function settingsScreenRender() {
+  var top = screenStateTop();
+  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không vẽ được; màn hiện tại là "' + ScreenState.screen + '".'); }
+  var html = renderScreen(settingsScreenTree(top), { records: {}, errors: top.errors });
+  html.focusId = null;
+  return html;
+}
+</script>

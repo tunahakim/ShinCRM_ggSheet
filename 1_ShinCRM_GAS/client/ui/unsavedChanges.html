@@ -24,6 +24,9 @@ function unsavedChangesEnsureDefaultSurfaces() {
   if (!UNSAVED_CHANGES.surfaces.fbm) {
     unsavedChangesRegisterSurface('fbm', function () { return unsavedChangesReadProvider('fbm'); });
   }
+  if (!UNSAVED_CHANGES.surfaces.settings) {
+    unsavedChangesRegisterSurface('settings', function () { return unsavedChangesReadProvider('settings'); });
+  }
 }
 
 function unsavedChangesSurfaceCanRun(surface, intent, state) {
@@ -119,6 +122,7 @@ function unsavedChangesNotifyFailure(error) { return errorReport(error || 'Khôn
 function unsavedChangesReadProvider(kind) {
   if (kind === 'fbm' && typeof FBM_SYNC_CLIENT !== 'undefined' && typeof fbmSyncConfigUnsavedProvider === 'function') { return fbmSyncConfigUnsavedProvider(); }
   if (kind === 'core' && typeof saveFlowUnsavedProvider === 'function') { return saveFlowUnsavedProvider(); }
+  if (kind === 'settings' && typeof settingsScreenUnsavedProvider === 'function') { return settingsScreenUnsavedProvider(); }
   return null;
 }
 

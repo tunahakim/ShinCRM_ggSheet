@@ -130,13 +130,13 @@ function screenFormValue(ctx, duong) {
   return ban && ban[duong.name] !== undefined && ban[duong.name] !== null ? ban[duong.name] : '';
 }
 
-/** Một ô nhập của hàng: nhãn, dấu bắt buộc, ô theo kiểu trường, độ rộng tỉ lệ. Ô đang mang giá trị kế tục thì có tông `carried`. */
+/** Một ô nhập của hàng: nhãn, dấu bắt buộc, ô theo kiểu trường, độ rộng tỉ lệ. Ô đang mang giá trị kế tục thì có tông `carried`. Ô của màn Cài đặt (ngầm định theo kênh nhập) dùng chính bộ dựng này nhưng tự mang `bind`, `id` và `value`, vì cùng một trường có mặt ở nhiều kênh và giá trị nằm ở kho cài đặt chứ không ở bản ghi. */
 function screenFormInputField(cell, ctx) {
   var duong = cell.path, khai = cell.khai, item = cell.item;
   var base = {
-    bind: duong.entity + '.' + duong.name,
-    id: renderFieldId(duong),
-    value: screenFormValue(ctx, duong),
+    bind: cell.bind || duong.entity + '.' + duong.name,
+    id: cell.id || renderFieldId(duong),
+    value: cell.bind ? cell.value : screenFormValue(ctx, duong),
     tone: duong.entity === ctx.entity && ctx.carried && ctx.carried.indexOf(duong.name) !== -1 ? 'carried' : 'normal'
   };
   var input;
@@ -256,11 +256,12 @@ function screenFormRecords(decl, top) {
   return recs;
 }
 
-/** Vẽ form đang ở đỉnh ngăn xếp từ kho của khung đó (bản gốc, bản nháp, lỗi ô, thông tin đồng bộ). Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ. */
+/** Vẽ form đang ở đỉnh ngăn xếp từ kho của khung đó; đỉnh là màn Cài đặt thì giao cho bộ vẽ của màn đó, để mọi nơi "vẽ lại màn đang mở" chỉ gọi một hàm. (bản gốc, bản nháp, lỗi ô, thông tin đồng bộ). Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ. */
 function screenFormRender() {
   var top = screenStateTop();
   if (!top) { throw new Error('Không có form nào đang mở để vẽ. Màn hiện tại là "' + ScreenState.screen + '".'); }
 
+  if (top.screen === SCREEN_SETTINGS) { return settingsScreenRender(); }
   var decl = screenFormDecl(top.screen);
   var records = screenFormRecords(decl, top);
   var ctx = { entity: decl.entity, records: records, carried: top.carried, errors: top.errors, sync: top.ui.syncInfo || null, prefs: Prefs };
