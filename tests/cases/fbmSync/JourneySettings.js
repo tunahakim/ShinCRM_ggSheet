@@ -128,6 +128,7 @@ async function chay(so) {
   hop.fbmSyncSaveExtensionSettings = () => { settingsActions.push('extension'); return Promise.resolve(null); };
   hop.fbmSyncSaveBackgroundSettings = () => { settingsActions.push('background'); return Promise.resolve(null); };
   hop.fbmSyncSaveLoginPolicy = () => { settingsActions.push('login-policy'); return Promise.resolve(null); };
+  const keepRotate = hop.fbmSyncRotateRelay;
   hop.fbmSyncRotateRelay = () => { settingsActions.push('rotate-relay'); return Promise.resolve(null); };
   const toggles = ['fbm-sync-run-on-startup', 'fbm-sync-process-heartbeat', 'fbm-sync-process-customerFull', 'fbm-sync-process-activityFull', 'fbm-sync-process-detail', 'fbm-sync-policy-auto-login', 'fbm-sync-policy-auto-open', 'fbm-sync-policy-retry'];
   bamNut(dom, dom.document.getElementById('fbm-sync-save-extension'));
@@ -162,6 +163,18 @@ async function chay(so) {
   check(so, 'cai dat phien doi dung tung cong tac va gui tung lenh luu theo nut bam',
     settingsActions,
     ['extension', 'background', 'login-policy', 'rotate-relay']);
+  // Đổi khóa relay thật (không giả hàm): đổi xong thẻ phải thoát chế độ sửa; nạp lại toàn bộ bỏ khung FBM thì lượt vẽ muộn của GAS không vẽ lên màn khác.
+  hop.fbmSyncRotateRelay = keepRotate; hop.dialogConfirm = () => Promise.resolve(true);
+  hop.fbmSyncCommand = () => Promise.resolve({ relayUrl: 'https://script.test/exec' });
+  hop.fbmSyncConfigStartEdit('relay'); hop.fbmSyncDraw();
+  const relayDangSua = hop.fbmSyncConfigIsEditing('relay');
+  await hop.fbmSyncRotateRelay();
+  check(so, 'đổi khóa relay xong thì thẻ relay thoát chế độ sửa', [relayDangSua, hop.fbmSyncConfigIsEditing('relay')], [true, false]);
+  hop.fbmSyncCommand = keepCall; hop.dialogConfirm = keepDecision; hop.FBM_SYNC_CLIENT.statusReady = true;
+  const sanSangKhiMo = hop.fbmSyncStatusReady(); hop.screenStateGoView();
+  check(so, 'nạp lại toàn bộ bỏ khung FBM thì màn FBM không còn sẵn sàng', [sanSangKhiMo, hop.fbmSyncStatusReady()], [true, false]);
+  hop.screenStateOpenSync(); hop.screenStateUiSet('subscreen', 'settings');
+  hop.fbmSyncPaint(statusNghi());
   const background = dom.document.getElementById('fbm-sync-background-switch');
   const callsTruocNen = calls.length;
   bamNut(dom, background);

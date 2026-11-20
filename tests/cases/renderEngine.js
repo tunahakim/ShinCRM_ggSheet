@@ -26,6 +26,18 @@ function chay(so) {
   // Lớp vỏ và bố cục lấy từ bảng đăng ký; giá trị của bảng kiểm ở uiBuilder.js, ở đây chỉ kiểm bộ vẽ dùng đúng bảng.
   const L = (ten) => hop.uiCatalogLayoutClasses(ten).join(' ');
 
+  // Cửa ghi DOM so khớp: ba thứ phải được giữ nguyên qua lượt vẽ lại.
+  const goiLai = hop.RENDER_MORPH_CALLBACKS;
+  const nutMo = { hasAttribute: () => false, classList: { contains: () => false } };
+  const oNgoaiKho = { hasAttribute: (ten) => ten === 'data-outside-store', classList: { contains: () => false } };
+  const danhSach = { classList: { contains: (ten) => ten === 'shin-popup-list' } };
+  check(so, 'so khớp DOM: danh sách thả xuống đang mở, aria-expanded và chữ gõ của ô ngoài kho không bị ghi đè',
+    [goiLai.beforeNodeMorphed(danhSach), goiLai.beforeNodeMorphed(nutMo), goiLai.beforeAttributeUpdated('aria-expanded', nutMo), goiLai.beforeAttributeUpdated('value', oNgoaiKho), goiLai.beforeAttributeUpdated('value', nutMo), goiLai.beforeAttributeUpdated('placeholder', oNgoaiKho)],
+    [false, true, false, false, true, true]);
+  check(so, 'ô mật khẩu đang mở mang dấu ngoài kho, ô mật khẩu khóa và ô chữ thường thì không',
+    [hop.renderNode(hop.Input({ id: 'p', inputType: 'password' }), {}), hop.renderNode(hop.Input({ id: 'p', inputType: 'password', disabled: true }), {}), hop.renderNode(hop.Input({ id: 't', inputType: 'text' }), {})].map((html) => html.indexOf('data-outside-store') >= 0),
+    [true, false, false]);
+
   check(so, 'năm ký tự phá HTML đều bị thoát',
     hop.renderEscape('Cty "A" & <b>\'x\'</b>'), 'Cty &quot;A&quot; &amp; &lt;b&gt;&#39;x&#39;&lt;/b&gt;');
 

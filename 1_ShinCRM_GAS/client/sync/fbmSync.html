@@ -57,7 +57,7 @@ function fbmSyncLoadIdentityStatus() {
 }
 function fbmSyncApplyIdentityStatus(identity) {
   FBM_SYNC_CLIENT.identityStatus = identity || {};
-  if (FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.statusReady) { fbmSyncDraw(); }
+  if (FBM_SYNC_CLIENT.lastStatus && fbmSyncStatusReady()) { fbmSyncDraw(); }
   return identity;
 }
 /** Bốn trường liên kết đã lưu ở GAS, dạng chuỗi: bản gốc của thẻ kết nối khi bấm sửa và giá trị ô khi thẻ không sửa. */
@@ -94,7 +94,7 @@ function fbmSyncApplyLoginStatus(login) {
   return Promise.resolve(login).then(function (login) {
     FBM_SYNC_CLIENT.loginStatus = login || {};
     FBM_SYNC_CLIENT.loginPasswordMode = FBM_SYNC_CLIENT.loginStatus.configured === true ? 'saved' : 'draft';
-    if (FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.statusReady) { fbmSyncDraw(); }
+    if (FBM_SYNC_CLIENT.lastStatus && fbmSyncStatusReady()) { fbmSyncDraw(); }
     return FBM_SYNC_CLIENT.loginStatus;
   });
 }
@@ -177,7 +177,7 @@ function fbmSyncBlurLoginPassword(input) {
 }
 function fbmSyncApplySettings(settings) {
   FBM_SYNC_CLIENT.syncSettings = settings || {};
-  if (FBM_SYNC_CLIENT.lastStatus && FBM_SYNC_CLIENT.statusReady) { fbmSyncDraw(); }
+  if (FBM_SYNC_CLIENT.lastStatus && fbmSyncStatusReady()) { fbmSyncDraw(); }
   return FBM_SYNC_CLIENT.syncSettings;
 }
 /** Đưa cấu hình Web App/khóa sang Extension; không gửi cookie hay payload FBM. */
@@ -374,20 +374,6 @@ function fbmSyncInstall() {
       return;
     }
     fbmSyncExtensionRpcReply(data);
-  });
-  document.addEventListener('change', function (event) {
-    var target = event.target;
-    if (!target) { return; }
-    var standaloneKind = target.getAttribute && (target.getAttribute('data-standalone-select') === '1' || target.getAttribute('data-standalone-menu') === '1');
-    if (standaloneKind) {
-      var rawValue = target.getAttribute('data-standalone-menu') === '1' ? (target.value || target.getAttribute('data-value') || '') : target.value;
-      var standaloneOptions = typeof renderStandaloneOptions === 'function' ? renderStandaloneOptions(target) : [];
-      if (!standaloneOptions.some(function (option) { return option && String(option.value) === String(rawValue); })) {
-        var byLabel = standaloneOptions.filter(function (option) { return option && String(option.label) === String(rawValue); })[0];
-        rawValue = byLabel ? byLabel.value : (target.getAttribute('data-value') || rawValue);
-      }
-      target.setAttribute('data-value', rawValue === null || rawValue === undefined ? '' : String(rawValue));
-    }
   });
   document.addEventListener('input', function (event) {
     var target = event.target, id = String(target && target.id || '');
@@ -1052,7 +1038,9 @@ function fbmSyncRotateRelay() {
       return fbmSyncPostRelayConfigConfirmed(config).then(function () {
         FBM_SYNC_CLIENT.relayConfigured = true;
         FBM_SYNC_CLIENT.relayConfig = config;
+        fbmSyncConfigFinishEdit('relay');
         noticeZoneSet('settings.relay', 'success', 'Đã đổi cấu hình kết nối và Extension đã xác nhận lưu khóa mới.');
+        fbmSyncDraw();
         return config;
       });
     });

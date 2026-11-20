@@ -7,7 +7,8 @@
 .shin-sync-active .shin-card { background:var(--shin-bg); }
 </style>
 <script>
-function fbmSyncStatusReady() { return FBM_SYNC_CLIENT.statusReady === true; }
+/** Màn FBM đã có status để vẽ. Phải còn khung FBM ở đỉnh kho: nạp lại toàn bộ hay về màn xem bỏ khung mà không qua `syncScreenClose`, cờ còn đó thì lượt vẽ muộn của GAS sẽ vẽ FBM lên màn khác. */
+function fbmSyncStatusReady() { return FBM_SYNC_CLIENT.statusReady === true && screenStateIsSync(); }
 function fbmSyncShellEnabled(status) { return !(status && status.enabled === false); }
 /** Lượt tay đang chạy theo `actions.busy` của GAS: mọi nút sửa và chạy khác khóa theo nó. Không có tham số thì đọc status đang hiện. */
 function fbmSyncBusy(status) { var value = status || FBM_SYNC_CLIENT.lastStatus || {}; return !!(value.actions && value.actions.busy === true); }

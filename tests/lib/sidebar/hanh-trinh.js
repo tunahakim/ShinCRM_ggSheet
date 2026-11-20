@@ -15,9 +15,9 @@ function bamNut(dom, target) {
   listener({ target, preventDefault() {} });
 }
 
-/** Đổi ô: sự kiện `change` nổi bọt từ ô qua bộ nghe chung ở gốc lên listener của tài liệu, như trình duyệt. */
+/** Đổi ô: sự kiện `change` nổi bọt từ ô lên bộ nghe chung ở gốc (`formCollectListen`), như trình duyệt. */
 function doiChon(dom, target) {
-  if (!dom.document.listeners.change) throw new Error('Sidebar chưa đăng ký listener change.');
+  if (!dom.root.listeners.change) throw new Error('Sidebar chưa đăng ký bộ nghe change chung.');
   target.dispatchEvent({ type: 'change' });
 }
 

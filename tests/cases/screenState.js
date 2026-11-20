@@ -85,6 +85,20 @@ function chay(so) {
   check(so, 'không có form nào mở thì không có dữ liệu form để vẽ',
     [hop.screenStateFormRecord(), hop.screenStateFormCarried()], [null, null]);
 
+  // Thẻ đang sửa của khung FBM: bỏ bản gốc thì bản nháp và lỗi cùng phạm vi đi theo, phạm vi khác còn nguyên.
+  hop.screenStateOpenSync();
+  hop.screenStateRecordSet('extension', { pollMinutes: 5 });
+  hop.screenStateRecordSet('background', { enabled: true });
+  hop.screenStateDraftSet('fbm.extension.pollMinutes', '9');
+  hop.screenStateDraftSet('fbm.background.enabled', false);
+  hop.screenStateErrorsSet({ 'fbm.extension.pollMinutes': 'Sai' });
+  hop.screenStateRecordDrop('extension', 'fbm.extension');
+  check(so, 'bỏ bản gốc của một thẻ: bản gốc, bản nháp và lỗi của thẻ đó mất, thẻ khác giữ nguyên',
+    [Object.keys(hop.screenStateTop().record), Object.keys(hop.screenStateTop().draft), Object.keys(hop.screenStateTop().errors)], [['background'], ['fbm.background.enabled'], []]);
+  hop.screenStateGoView();
+  checkThrows(so, 'bỏ bản gốc khi không có khung nào mở thì nói rõ, không im lặng',
+    () => hop.screenStateRecordDrop('extension', 'fbm.extension'), 'Không có form nào đang mở');
+
   // Hai cửa mở form khác nhau ở hai thứ: cờ thêm-mới và danh sách ô kế tục. Cờ phải là một trường riêng vì bản ghi mới đã mang mã xem trước, nên `record.id` không phân biệt được thêm với sửa.
   hop.screenStateOpenFormNew('activityForm', 'activity', { id: 'ACT-000035', priority: 'Cao' }, ['priority']);
   check(so, 'mở form thêm mới: cờ themMoi bật và danh sách ô kế tục vào ngăn xếp để sống qua form lồng',
