@@ -59,3 +59,7 @@ Bốn lỗi hiển thị form (chat điều phối giao): mũi tên ▾ nay hi�
 ## Refactor UI 6c: màn Cài đặt là một màn cuộn, mỗi phần một thẻ (lựa chọn tạm của phiên con)
 
 Chọn một màn cuộn có một Card cho mỗi phần (Vận hành, Dữ liệu, ngầm định Sidebar, ngầm định FBM) thay vì mỗi phần một màn con, vì mọi phần dùng chung một khung, một bộ lưu cả gói và một cổng chưa lưu; thêm phần mới chỉ là thêm một dòng khai phía GAS. Nếu chủ dự án muốn chia tab thì đổi ở `settingsScreenBody`, không đụng GAS.
+
+## Refactor UI 6d: nâng trần hai tệp danh mục (chat điều phối duyệt)
+
+Nâng trần `uiCatalog.html` lên 19843 byte và `uiComponents.html` lên 214 dòng / 13864 byte vì ListItem ba tầng, tông Text và biến thể danger của IconButton thuộc danh mục đã duyệt ở thiết kế đích mục 9; đổi lại đã xóa `client/style/slots.html`, ba hàm cũ của Field và hai ngoại lệ `loi:view:slot-khach`. Xóa mục này khi chủ dự án đã xem.

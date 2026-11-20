@@ -214,7 +214,6 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── tokens.html           Khối biến CSS: màu, cỡ chữ, khoảng cách. Đổi diện mạo thì vào đây.
 │   │   ├── frame.html            Bố cục năm vùng: thanh trên, vạch tiến trình, khối thông tin, thân cuộn, chân trang.
 │   │   ├── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút, danh sách nổi của họ popup. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
-│   │   ├── slots.html            Hình thức riêng của ba vùng do SLOTS sinh ra: dòng lịch sử, hộp gợi ý tìm khách, khối thông tin chung. Tách khỏi components.html vì các lớp này chỉ một tệp sinh ra.
 │   │   └── status.html           Hình thức của các màn trạng thái; schema chỉ chọn lớp, tệp này chỉ giữ CSS.
 │   ├── vendor\                   Thư viện ngoài chép nguyên văn, bọc trong <script>; dòng đầu ghi tên, phiên bản, giấy phép, nguồn. Không sửa ruột.
 │   │   └── idiomorph.html        idiomorph 0.8.0 (0BSD): so khớp cây mới vào DOM đang hiện, phần của bộ vẽ; giữ nguyên nút, chữ và con trỏ của ô đang gõ.
@@ -226,7 +225,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── uiBuilder.html        Hình dạng MỘT node Block, dựng theo bảng đăng ký. Khóa ngoài bảng bị ném lỗi — đó là cách luật "không có style tự do" thành thật.
 │   │   ├── uiComponents.html     Hàm dựng các component của bảng đăng ký mà màn gọi (Title, Notice, Badge, Input, Toggle, Check, HeaderRow, ActionBar, KeyValue, ListItem, Steps, Tabs, Table, Collapse, LogCard...). Chỉ ghép dòng bảng thành cây, không vẽ, không tự chọn lớp.
 │   │   ├── screenBuild.html      Lối viết tắt của UI_SCHEMA thành cây Block: mảng lồng mảng, chuỗi trần thay cho object, cụm group/rows. Không chạm DOM nên kiểm được offline.
-│   │   ├── slots.html            Ba vùng nội dung mà UI_SCHEMA không khai trước được: danh sách giao dịch, hộp gợi ý tìm khách, khối thông tin chung. Trả về cây Block chứ không trả chuỗi HTML.
+│   │   ├── slots.html            Ba vùng nội dung tùy lúc chạy: danh sách giao dịch (mỗi dòng một ListItem), khối thông tin chung (bốn hàng Row), khối ghi chú (một Text bấm được). Trả về cây Block chứ không trả chuỗi HTML.
 │   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
 │   │   ├── actions.html          Các hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mọi thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
@@ -252,6 +251,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── viewScreen.html       Màn xem khách — màn mặc định. Biết KHI NÀO vẽ lại cái gì, không biết vẽ ra sao. Chỗ duy nhất nối ScreenState.currentCustomerId với Store.
 │   │   ├── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
 │   │   ├── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
+│   │   ├── viewSyncInfo.html     Nhãn đồng bộ và mã khách FBM của màn xem khách: một lời gọi `record_sync_labels` cho khách và các giao dịch đang hiện, một quy tắc đọc duy nhất, đánh dấu cũ khi bản ghi đổi (cửa `screenSyncStale` chung với form).
 │   │   ├── settingsScreen.html       Màn Cài đặt (phần vẽ): dựng cây Block từ bảng khai GAS gửi lúc dựng khung, một ô theo kind, ngầm định của kênh nhập dựng bằng đúng bộ dựng ô của form
 │   │   └── settingsScreenFlow.html   Màn Cài đặt (phần luồng): mở và đọc, lưu cả gói, đặt phần hỏng khóa về mặc định, provider cổng chưa lưu
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
@@ -288,6 +288,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
     ├── transport\ActivityBatch.js Lô giao dịch nhiều khách một lần gọi GAS: kế hoạch lô trong cursor, vị trí trang ở khóa riêng, lỗi từng khách.
     ├── transport\EntryPoints.js Web App relay (doPost/doGet): kiểm khóa, Sheet, mã giao thức, lệnh relay rồi chuyển vào cửa lệnh; khóa relay và địa chỉ Web App.
     ├── read\RecordSyncInfo.js Đọc thông tin đồng bộ của một bản ghi (FBM ID, dấu vân, tình trạng, lần đồng bộ cuối) cho nhóm "Đồng bộ FBM" của form; chỉ đọc, đi qua lệnh `record_sync_info`, không thuộc DATA_SCHEMA.
+    ├── read\RecordSyncLabels.js Đọc nhãn đồng bộ (chữ và tông do bảng `FbmSync.SYNC_LABELS` quyết) và mã khách FBM cho màn xem khách và các giao dịch đang hiện; chỉ đọc, đi qua lệnh `record_sync_labels`.
     ├── control\ControlPort.js  Cửa lệnh duy nhất `controlDispatch`: bảng lệnh đóng (lệnh lạ trả COMMAND_UNKNOWN), khóa, danh sách lệnh relay, lọc kết quả theo danh sách trường.
     ├── control\ConflictCommands.js  Hai lệnh xung đột (`open_conflict`, `confirm_conflict`): người điều phối gọi công cụ của Conflict.js.
     ├── control\PushCommands.js  Lệnh mở lại nhóm bản ghi lỗi đẩy (`retry_push_failures`), không mở lượt.
