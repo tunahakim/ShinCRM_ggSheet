@@ -12,6 +12,8 @@
  * Hai bộ kiểm cần mạng nằm riêng, cố ý không gọi từ đây: `node tests/check-sheet.js` đối chiếu hàng 1 của sheet thật, `node tests/gas.js <tên hàm>` chạy một hàm thật trên Google. Trộn vào đây thì mất mạng là bộ kiểm đỏ, và một bộ kiểm đỏ vì lý do không liên quan tới code là bộ kiểm người ta sẽ thôi đọc.
  */
 
+// Mốc bắt đầu đặt trước mọi require để thời gian in ra gồm cả lúc nạp tệp test.
+const startedAt = Date.now();
 const { taoSo, section } = require('./lib/assert');
 
 const NHOM_CA = [
@@ -142,6 +144,7 @@ async function main() {
 
   section('Tổng kết');
   console.log('  Đạt: ' + so.passed + '   Không đạt: ' + so.failed);
+  console.log('  Thời gian chạy: ' + ((Date.now() - startedAt) / 1000).toFixed(1) + ' giây');
 
   // Không có phép kiểm nào chạy cũng là hỏng. Nếu không chặn ở đây, một lỗi nạp tệp sẽ cho ra "đạt" trong khi thực tế chẳng kiểm gì — một cái phanh giả nguy hơn không có phanh.
   if (so.passed === 0 && so.failed === 0) {
