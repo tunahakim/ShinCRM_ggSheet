@@ -128,9 +128,11 @@ function KeyValue(spec) {
 function ListItem(spec) {
   var s = spec || {};
   var head = s.lead ? [uiNode('Text', { text: s.lead, tone: 'accent', spatialConfig: { width: 'fit' } })] : [];
-  head.push(uiNode('Text', { text: s.title || '', tone: 'strong' }));
   var actions = uiComponentList('ListItem', 'actions', s.actions);
-  var rows = [uiNode('Row', { elements: head.concat(uiComponentList('ListItem', 'badges', s.badges), actions.length ? [ActionBar({ actions: actions })] : []) })];
+  var badges = uiComponentList('ListItem', 'badges', s.badges);
+  // Chữ tiêu đề lấp đầy hàng nên cũng là thứ đẩy chip và nút sát phải: chỉ bỏ nó khi vừa không có chữ vừa không có gì để đẩy.
+  if (s.title || badges.length || actions.length) { head.push(uiNode('Text', { text: s.title || '', tone: 'strong' })); }
+  var rows = [uiNode('Row', { elements: head.concat(badges, actions.length ? [ActionBar({ actions: actions })] : []) })];
   if (s.body) { rows.push(uiNode('Text', { text: s.body, spatialConfig: s.lines ? { overflow: 'collapse', collapsedLines: s.lines } : undefined })); }
   var foot = uiComponentList('ListItem', 'foot', s.foot);
   if (foot.length) { rows.push(uiNode('Row', { elements: foot })); }

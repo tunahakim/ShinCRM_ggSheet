@@ -46,17 +46,22 @@ function screenViewSyncActivityLabel() {
 }
 
 /**
- * Vẽ cả màn xem, trả về bốn chuỗi engine vừa dựng.
+ * Chỉ vẽ cả màn xem, trả về bốn chuỗi engine vừa dựng; không đọc nhãn đồng bộ. Đường nhận nhãn về vẽ lại bằng hàm này để khỏi tự gọi lại việc đọc.
  *
  * Đổi khách thì vẽ cả màn chứ không chỉ vẽ lại card lịch sử: khối thông tin chung và card ghi chú cũng đổi theo khách, vẽ lại một trong ba thì hai cái kia đứng ở dữ liệu của khách cũ.
  */
-function screenViewRender() {
+function screenViewDraw() {
   screenViewSyncActivityLabel();
   var records = screenViewRecords();
   var man = screenBuild(UI_SCHEMA.view, 'view');
   // Card ghi chú và lịch sử chỉ có nghĩa khi có khách; không có khách thì câu báo ở khối thông tin chung là nội dung duy nhất.
   if (!records.customer) { man = Object.assign({}, man, { body: [] }); }
-  var drawn = renderScreen(man, { records: records });
+  return renderScreen(man, { records: records });
+}
+
+/** Người điều phối của màn xem: vẽ rồi đảm bảo đã có nhãn đồng bộ (đọc nếu chìa chưa có kết quả). Mọi nơi ngoài đường nhận nhãn gọi hàm này. */
+function screenViewRender() {
+  var drawn = screenViewDraw();
   screenViewSyncEnsure();
   return drawn;
 }

@@ -33,6 +33,7 @@ function screenViewSyncEnsure() {
   held.loading = key;
   held.stale = false;
   var ids = Store.getActivities(customerId).map(function (a) { return a.id; });
+  var stored = false;
   return fbmSyncCommand('record_sync_labels', { customerId: customerId, activityIds: ids }).then(function (res) {
     if (held.loading !== key) { return null; }
     if (!res || typeof res.activities !== 'object' || res.activities === null) { throw new Error('Lệnh record_sync_labels trả về sai dạng (thiếu bảng nhãn của giao dịch).'); }
@@ -41,11 +42,17 @@ function screenViewSyncEnsure() {
     held.customerId = customerId;
     held.data = res;
     held.failed = '';
-    if (ScreenState.screen === SCREEN_VIEW && ScreenState.currentCustomerId === customerId) { screenViewRender(); }
+    stored = true;
     return res;
   }).catch(function (err) {
     if (held.loading === key) { held.loading = ''; held.failed = key; }
     return errorReport(err, { key: 'viewSyncInfo', action: 'view_sync_info' });
+  }).then(function (res) {
+    // Vẽ nằm ngoài chuỗi đọc: lỗi vẽ không bị gán nhầm là lỗi đọc nhãn và không đánh dấu `failed` cho chìa.
+    if (stored && ScreenState.screen === SCREEN_VIEW && ScreenState.currentCustomerId === customerId) { screenViewDraw(); }
+    return res;
+  }).catch(function (err) {
+    return errorReport(err, { key: 'actionError', action: 'view_render' });
   });
 }
 
