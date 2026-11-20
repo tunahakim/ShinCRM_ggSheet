@@ -171,6 +171,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── fbmSyncSettingsScreen.html Block nhận diện tài khoản được màn Tài khoản FBM tái sử dụng; không còn checkbox ghi.
 │   │   └── fbmSyncAuditScreen.html Block preview, audit và chi tiết lỗi/xung đột.
 │   ├── link\                     Cầu nối ô đang chọn: ưu tiên postMessage an toàn từ Extension, khi vắng mới mở đường dò máy chủ có nhịp và luật dừng.
+│   │   ├── extensionContext.html Cửa kiểm tin CRM_CONTEXT: `wake` bắt buộc, cờ gridRootFound báo bộ lọc click lưới của Extension lỗi thời.
+│   │   ├── cellFollow.html       Bảng quyết định kéo khách về ô đang chọn theo wake, đổi vị trí và ô đổi khách ngầm.
 │   │   ├── sheetLink.html        Tai nghe CRM_CONTEXT thô từ Extension: đối chiếu reads với Store rồi bật followSelection. Bắt tay có tiếng đáp, đèn sống chết suy từ ACK chứ không suy từ im lặng.
 │   │   ├── selectionPoll.html    Máy trạng thái dự phòng khi vắng Extension: nhịp dò 2/6 giây, bốn luật dừng, đèn sét bốn trạng thái và băng cảnh báo sau ba giây ân hạn.
 │   │   └── changeSignal.html     Khi nào hỏi GAS sau tín hiệu kênh /bind, tab hiện lại, mạng nối lại; watchdog kênh im quá ngưỡng.
