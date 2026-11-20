@@ -15,6 +15,7 @@ const TEP_DONG_BO = [
   'client/sync/fbmSyncStatusScreen.html',
   'client/sync/fbmSyncSettingsScreen.html',
   'client/sync/fbmSyncAuditScreen.html',
+  'client/ui/slots.html',
   'client/sync/fbmSync.html',
   'client/sync/screens/account.html',
   'client/sync/screens/run.html',

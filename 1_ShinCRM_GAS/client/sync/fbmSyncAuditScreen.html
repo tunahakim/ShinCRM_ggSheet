@@ -20,7 +20,16 @@ function fbmSyncConflictContentBlocks(status) {
   var head = Text({ tone: 'error', text: schema.remaining.replace('{count}', Number(item ? item.remaining : metadata.conflictCount) || 0) });
   // Số đếm còn mà RAM chưa có bản ghi nghĩa là chưa mở được (đang chờ nền, người dùng đóng popup, lỗi mở): nói đúng lý do, không báo "không có xung đột".
   var pending = Number(metadata.conflictCount || 0) > 0;
-  if (!item) { return [Card({ title: schema.title, elements: [head, Text({ tone: 'empty', text: !pending ? schema.empty : FBM_SYNC_CLIENT.conflictNote || schema.opening })] })]; }
+  return slotByState({
+    loading: pending, loadingText: FBM_SYNC_CLIENT.conflictNote || schema.opening, items: item ? [item] : [], emptyText: schema.empty,
+    build: function (rows) { return fbmSyncConflictDataBlocks(rows[0], head); },
+    wrap: function (blocks) { return [Card({ title: schema.title, elements: [head].concat(blocks) })]; }
+  });
+}
+
+/** Thẻ của bản ghi xung đột đang mở: từng trường hai ô (FBM, Shin) với nút chọn bên thắng, rồi cảnh báo thiếu lựa chọn và nút lưu. */
+function fbmSyncConflictDataBlocks(item, head) {
+  var schema = FBM_SYNC_CONFLICT_SCHEMA;
   var marks = fbmSyncConflictMarks(), missingCount = Object.keys(marks).filter(function (field) { return marks[field] === 'missing'; }).length;
   var bulk = Field({ label: schema.labels.pick, input: Choice({ id: schema.ids.bulk, bind: 'fbm.conflict.bulk', value: schema.bulk.none, label: schema.labels.pick, options: [{ value: schema.bulk.none, label: schema.labels.pick }].concat([schema.bulk.fbm, schema.bulk.shin, schema.bulk.clear].map(function (value) { return { value: value, label: schema.bulkLabels[value] }; })) }) });
   var fields = (item.fields || []).map(function (field, index) {

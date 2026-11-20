@@ -12,7 +12,7 @@ const { GAS_DIR } = require('../lib/load-gas');
 const { section, check, ghiLoiNap } = require('../lib/assert');
 
 /** Tệp client được phép dựng chữ trạng thái (`tone: 'empty'`) và gọi `scrollIntoView`, kèm số lần. Mục ngoại lệ chỉ được co. */
-const EMPTY_TONE_ALLOWED = { 'client/sync/fbmSyncAuditScreen.html': 1, 'client/ui/slots.html': 1 };
+const EMPTY_TONE_ALLOWED = { 'client/ui/slots.html': 1 };
 const SCROLL_ALLOWED = { 'client/ui/dispatch.html': 1, 'client/ui/popupList.html': 1 };
 
 function count(files, pattern) {

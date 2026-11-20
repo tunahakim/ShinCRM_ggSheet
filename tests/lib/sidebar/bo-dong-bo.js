@@ -52,7 +52,7 @@ function taoSidebarDongBo() {
     'client/sync/screens/account.html',
     'client/sync/screens/run.html', 'client/sync/screens/results.html',
     'client/sync/screens/settings.html', 'client/sync/fbmSyncSettingsScreen.html',
-    'client/sync/fbmSyncStatusScreen.html', 'client/sync/fbmSyncAuditScreen.html', 'client/sync/fbmSyncShell.html', 'client/sync/fbmSyncMachine.html', 'client/ui/popupList.html', 'client/ui/uiComponents.html', 'client/ui/recordDecision.html', 'client/sync/fbmSync.html', 'client/ui/actions.html', 'client/ui/dialog.html', 'client/sync/fbmSyncActions.html', 'client/ui/actionError.html', 'client/ui/dispatch.html', 'client/save/formCollect.html'], hop);
+    'client/sync/fbmSyncStatusScreen.html', 'client/sync/fbmSyncAuditScreen.html', 'client/ui/slots.html', 'client/sync/fbmSyncShell.html', 'client/sync/fbmSyncMachine.html', 'client/ui/popupList.html', 'client/ui/uiComponents.html', 'client/ui/recordDecision.html', 'client/sync/fbmSync.html', 'client/ui/actions.html', 'client/ui/dialog.html', 'client/sync/fbmSyncActions.html', 'client/ui/actionError.html', 'client/ui/dispatch.html', 'client/save/formCollect.html'], hop);
   // Bộ nghe chung ở gốc khung như `sidebarBoot` thật: chữ gõ vào ô thẻ FBM (`data-field`) nổi bọt qua gốc vào kho trước khi tới bộ nghe của FBM ở `document`.
   hop.DISPATCH_ROOT_ID = 'sidebar-root'; hop.formCollectInstall(); hop.dispatchInstall();
   // Màn đồng bộ mở sẵn trên đỉnh ngăn xếp màn; fbmSync.html khai lại FBM_SYNC_CLIENT khi nạp nên Sidebar dựng sẵn coi như đã nhận status đầu tiên, ca cần trạng thái chưa nhận thì tự đặt `statusReady = false`.

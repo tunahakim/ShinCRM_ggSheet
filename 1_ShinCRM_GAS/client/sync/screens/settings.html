@@ -73,9 +73,10 @@ function fbmSyncSettingsMachineBlocks(status) {
   var notice = fbmSyncSettingsNoticeBlocks('machine');
   if (machine && machine.notice) { notice.push(Notice({ level: machine.notice.level, text: machine.notice.text })); }
   if (local.error) { notice.push(Notice({ level: FBM_SYNC_SETTINGS_SCHEMA.notice.errorKind, text: schema.noExtension + local.error })); }
-  var state = !machine ? [Text({ tone: 'muted', text: schema.loading })]
-    : !machine.assigned ? [Text({ text: schema.none })]
-    : [Text({ text: schema.nameLabel + machine.name + (mine ? schema.thisMachine : '') }), Text({ tone: 'muted', text: schema.lastAskLabel + (machine.lastAskAt ? fieldLogicNow(new Date(machine.lastAskAt)) : schema.lastAskNever) })];
+  var state = slotByState({
+    loading: !machine, loadingText: schema.loading, items: machine && machine.assigned ? [machine] : [], emptyText: schema.none,
+    build: function (rows) { return [Text({ text: schema.nameLabel + rows[0].name + (mine ? schema.thisMachine : '') }), Text({ tone: 'muted', text: schema.lastAskLabel + (rows[0].lastAskAt ? fieldLogicNow(new Date(rows[0].lastAskAt)) : schema.lastAskNever) })]; }
+  });
   return notice.concat(state, [
     Text({ tone: 'muted', text: schema.help }),
     ActionBar({ vertical: true, actions: [
