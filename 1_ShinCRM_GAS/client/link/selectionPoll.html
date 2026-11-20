@@ -174,7 +174,7 @@ function selectionPollPaint() {
   selectionPollNotice(readerDown ? 'readerDown' : gridStale ? 'gridStale' : channelDead ? 'channelDead' : missing ? 'missing' : '');
   if (!bolt) { return; }
 
-  bolt.classList.toggle('shin-extension-missing', missing || readerDown);
+  renderClassSet(bolt, 'shin-extension-missing', missing || readerDown);
   bolt.setAttribute('data-extension-state', state);
   bolt.setAttribute('aria-pressed', on ? 'true' : 'false');
 

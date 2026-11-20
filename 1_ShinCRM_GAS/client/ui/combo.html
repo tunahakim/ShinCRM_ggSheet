@@ -22,7 +22,7 @@ var COMBO_ESCAPE = {};
 
 /** Vỏ `.shin-combo` của một ô nhập, `null` nếu thẻ không phải ô của một combo (dòng danh sách không mang `shin-input` nên không lọt). */
 function comboWrap(el) {
-  if (!el || !el.closest || !el.classList || !el.classList.contains('shin-input')) { return null; }
+  if (!el || !el.closest || !el.matches || !el.matches('.shin-input')) { return null; }
   return el.closest('.shin-combo');
 }
 
@@ -97,8 +97,8 @@ function comboOpen(inp) {
 /** Dòng không mở đối tượng thì điền: giá trị vào `data-value`, nhãn vào ô, phát `change` để bộ ghi kho nghe, rồi nhảy ô kế. */
 function comboPick(inp, row) {
   var value = row.getAttribute('data-value');
-  inp.value = value;
-  inp.classList.remove('is-filled');
+  renderValueSet(inp, value);
+  renderClassSet(inp, 'is-filled', false);
   PopupList.commit(inp, value);
   inputsFocusNext(inp);
   return value;

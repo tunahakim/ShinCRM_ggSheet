@@ -26,7 +26,7 @@ function collapseKeepStyle(el) {
 
 /** Về trạng thái bị ghim trần: đặt lại đúng `style` của engine. Cũng là trạng thái để đo, vì phải có trần mới biết nội dung tràn hay không. */
 function collapseShut(el) {
-  el.setAttribute('style', collapseKeepStyle(el));
+  renderStyleSet(el, collapseKeepStyle(el));
   el.removeAttribute(COLLAPSE_OPEN_MARK);
   return el;
 }
@@ -34,8 +34,7 @@ function collapseShut(el) {
 /** Bỏ trần: cao hết nội dung và không cuộn. Dùng cho cả ca đang mở và ca nội dung không tràn. */
 function collapseFree(el, moRa) {
   collapseKeepStyle(el);
-  el.style.maxHeight = 'none';
-  el.style.overflow = 'visible';
+  renderStyleSet(el, { maxHeight: 'none', overflow: 'visible' });
   if (moRa) { el.setAttribute(COLLAPSE_OPEN_MARK, '1'); } else { el.removeAttribute(COLLAPSE_OPEN_MARK); }
   return el;
 }

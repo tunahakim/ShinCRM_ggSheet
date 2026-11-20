@@ -69,7 +69,7 @@ function unsavedChangesApplyFields(fieldIds) {
     if (!control) { return; }
     var field = control.closest && control.closest('.shin-form-field');
     field = field || control;
-    if (field.classList) { field.classList.add('shin-field-changed'); }
+    renderClassSet(field, 'shin-field-changed', true);
     control.setAttribute('data-unsaved-changed', '1');
   });
   UNSAVED_CHANGES.highlighted = !!(fieldIds && fieldIds.length);
@@ -77,7 +77,7 @@ function unsavedChangesApplyFields(fieldIds) {
 
 function unsavedChangesClearFields() {
   if (typeof document === 'undefined' || !document.querySelectorAll) { return; }
-  document.querySelectorAll('.shin-field-changed').forEach(function (field) { if (field.classList) { field.classList.remove('shin-field-changed'); } });
+  document.querySelectorAll('.shin-field-changed').forEach(function (field) { renderClassSet(field, 'shin-field-changed', false); });
   document.querySelectorAll('[data-unsaved-changed]').forEach(function (control) { control.removeAttribute('data-unsaved-changed'); });
   UNSAVED_CHANGES.highlighted = false;
 }

@@ -41,9 +41,9 @@ var PopupList = (function () {
   }
 
   function clearGeometry(box) {
-    if (!box || !box.style) { return; }
-    ['position', 'top', 'left', 'width', 'minWidth', 'maxWidth', 'maxHeight'].forEach(function (key) { box.style[key] = ''; });
-    box.classList.remove('is-body-popup');
+    if (!box) { return; }
+    renderStyleSet(box, { position: '', top: '', left: '', width: '', minWidth: '', maxWidth: '', maxHeight: '' });
+    renderClassSet(box, 'is-body-popup', false);
   }
 
   function rows(box) {
@@ -233,23 +233,21 @@ var PopupList = (function () {
     var minWidth = Math.min(maxWidth, Math.max(anchorWidth, Number(opts.minWidth) || 0));
     var widthMode = opts.width || 'content', width;
 
-    box.style.position = inBody ? 'absolute' : 'fixed';
-    box.classList.toggle('is-body-popup', inBody);
-    box.style.maxWidth = maxWidth + 'px';
-    box.style.minWidth = minWidth + 'px';
+    renderStyleSet(box, { position: inBody ? 'absolute' : 'fixed', maxWidth: maxWidth + 'px', minWidth: minWidth + 'px' });
+    renderClassSet(box, 'is-body-popup', inBody);
     if (widthMode === 'region') {
       width = maxWidth;
     } else if (widthMode === 'anchor') {
       width = anchorWidth;
     } else {
-      box.style.width = 'max-content';
+      renderStyleSet(box, { width: 'max-content' });
       var measuredRect = rectOf(box, { left: 0, right: anchorWidth });
       var measured = Number(measuredRect.right) - Number(measuredRect.left);
       if (!Number.isFinite(measured) || measured <= 0) { measured = Number(box.offsetWidth) || anchorWidth; }
       width = Math.min(maxWidth, Math.max(minWidth, measured));
     }
     width = Math.min(maxWidth, Math.max(anchorWidth, Number(width) || anchorWidth));
-    box.style.width = width + 'px';
+    renderStyleSet(box, { width: width + 'px' });
 
     var minHeight = Number(opts.minHeight);
     if (!Number.isFinite(minHeight) || minHeight < 0) { minHeight = DEFAULT_MIN_HEIGHT; }
@@ -259,7 +257,7 @@ var PopupList = (function () {
     var above = Number(anchorRect.top) - Number(regionRect.top) - gap;
     var up = opts.placement === 'up' || (opts.placement !== 'down' && below < minHeight && above > below);
     var heightLimit = Math.min(maxHeight, Math.max(MIN_USABLE_HEIGHT, up ? above : below));
-    box.style.maxHeight = heightLimit + 'px';
+    renderStyleSet(box, { maxHeight: heightLimit + 'px' });
 
     var measuredHeight = Number(box.offsetHeight) || Number(box.scrollHeight) || 0;
     if (!measuredHeight) {
@@ -276,8 +274,7 @@ var PopupList = (function () {
       left = leftViewport - Number(containing.rect.left) + containing.scrollLeft - containing.clientLeft;
       top = topViewport - Number(containing.rect.top) + containing.scrollTop - containing.clientTop;
     }
-    box.style.left = left + 'px';
-    box.style.top = top + 'px';
+    renderStyleSet(box, { left: left + 'px', top: top + 'px' });
     return { left: left, top: top, viewportLeft: leftViewport, viewportTop: topViewport, width: width, height: height, up: up, maxHeight: heightLimit, body: inBody };
   }
 

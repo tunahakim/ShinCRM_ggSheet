@@ -42,7 +42,15 @@ function tepSidebar() {
 /** Tệp không chạy được nếu thiếu tệp đi kèm, như trên Sidebar thật: bộ vẽ cần thư viện so khớp và bảng lá; bộ dựng cần hàm dựng component (`Notice`, `Field` dạng ô). Tệp ca nêu tệp chính là có luôn tệp kèm. */
 const TEP_KEM = {
   'client/ui/renderEngine.html': ['client/vendor/idiomorph.html', 'client/ui/renderControls.html', 'client/ui/progress.html'],
-  'client/ui/uiBuilder.html': ['client/ui/uiComponents.html']
+  'client/ui/uiBuilder.html': ['client/ui/uiComponents.html'],
+  // Các tệp đổi lớp, style, giá trị qua cửa của bộ vẽ (`renderClassSet`, `renderStyleSet`, `renderValueSet`).
+  'client/ui/progress.html': ['client/ui/renderEngine.html'],
+  'client/ui/popupList.html': ['client/ui/renderEngine.html'],
+  'client/ui/combo.html': ['client/ui/renderEngine.html'],
+  'client/ui/inputs.html': ['client/ui/renderEngine.html'],
+  'client/ui/collapse.html': ['client/ui/renderEngine.html'],
+  'client/ui/unsavedChanges.html': ['client/ui/renderEngine.html'],
+  'client/link/selectionPoll.html': ['client/ui/renderEngine.html']
 };
 const coDuoi = (tep) => (tep.endsWith('.html') ? tep : tep + '.html');
 

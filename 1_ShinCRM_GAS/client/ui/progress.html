@@ -22,7 +22,7 @@ function progressPaint() {
   var strip = document.getElementById('sidebar-progress');
   if (!strip) { return; }
 
-  if (progressPending > 0) { strip.classList.add('is-running'); } else { strip.classList.remove('is-running'); }
+  renderClassSet(strip, 'is-running', progressPending > 0);
 }
 
 /** Ghi nhận một lời gọi máy chủ vừa bắt đầu. */
@@ -104,7 +104,7 @@ function sidebarBusyOverlayPlace() {
   var strip = document.getElementById('sidebar-status');
   var anchor = strip && !strip.hidden ? strip : document.getElementById('sidebar-progress');
   var edge = anchor && typeof anchor.getBoundingClientRect === 'function' ? anchor.getBoundingClientRect().bottom : 0;
-  overlay.style.top = Math.max(0, Math.ceil(edge)) + 'px';
+  renderStyleSet(overlay, { top: Math.max(0, Math.ceil(edge)) + 'px' });
 }
 
 /**

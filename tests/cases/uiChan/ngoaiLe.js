@@ -10,19 +10,8 @@ module.exports = {
   'px': {},
   'margin': {},
   'lop-ten-man': {},
-  'dom-cham': {
-    'classList link/selectionPoll.html': 1,
-    'classList ui/combo.html': 3,
-    'classList ui/inputs.html': 3,
-    'classList ui/progress.html': 2,
-    'classList ui/unsavedChanges.html': 4,
-    'style ui/collapse.html': 3,
-    'style ui/popupList.html': 6
-  },
-  'gia-tri-o': {
-    'ui/combo.html': 1,
-    'ui/inputs.html': 1
-  },
+  'dom-cham': {},
+  'gia-tri-o': {},
   'class-name': {
     'ui/collapse.html': 2,
     'ui/menu.html': 1

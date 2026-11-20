@@ -401,6 +401,30 @@ function renderOutsideInputSet(input, state) {
   if (state.placeholder !== undefined) { input.placeholder = state.placeholder; }
 }
 
+/**
+ * Cửa duy nhất đổi lớp trạng thái tạm của một phần tử đã vẽ (dấu ô vừa điền, dấu ô khác bản gốc, đèn dải chạy, đèn Extension): lớp này do trạng thái sống của trang sinh ra chứ không có trong schema, nên lượt vẽ lại không giữ hộ; module chỉ gọi cửa này, không tự `classList`.
+ */
+function renderClassSet(el, name, on) {
+  if (!el) { return null; }
+  el.classList.toggle(name, !!on);
+  return el;
+}
+
+/** Cửa duy nhất ghi số đo thật lên `style` của phần tử: vị trí và cỡ danh sách nổi, độ cao ô tự giãn, trần co gập, vị trí lớp bận. `props` là bảng thuộc tính → chuỗi, hoặc một chuỗi `style` nguyên để trả về nguyên trạng đã lưu. */
+function renderStyleSet(el, props) {
+  if (!el) { return null; }
+  if (typeof props === 'string') { el.setAttribute('style', props); return el; }
+  Object.keys(props).forEach(function (key) { el.style[key] = props[key]; });
+  return el;
+}
+
+/** Cửa duy nhất ghi chữ vào ô nhập đã vẽ khi giá trị đến từ thao tác (chọn dòng, điền tự động), không từ lượt vẽ lại. */
+function renderValueSet(el, value) {
+  if (!el) { return null; }
+  el.value = value;
+  return el;
+}
+
 /** Cửa ghi DOM duy nhất của bộ vẽ: so khớp vào ruột `el`, nút không đổi giữ nguyên. `ignoreActiveValue` giữ chữ và vùng bôi đen của ô có con trỏ mà thuộc tính vẫn cập nhật (`ignoreActive` bỏ qua cả nút). Danh sách thả xuống đang mở thuộc bộ menu, không thuộc kho, nên lượt vẽ không đóng; ô `data-outside-store` (mật khẩu FBM) giữ chữ gõ vì chữ đó không vào kho. */
 var RENDER_MORPH_CALLBACKS = {
   beforeNodeMorphed: function (cu) { return !(cu.classList && cu.classList.contains('shin-popup-list')); },

@@ -100,15 +100,15 @@ function inputsFill(duong, giaTri) {
   var el = document.querySelector('[data-field="' + duong + '"]');
   if (!el || el.readOnly || el.disabled) { return null; }
 
-  el.value = giaTri;
+  renderValueSet(el, giaTri);
   el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.classList.add('is-filled');
+  renderClassSet(el, 'is-filled', true);
   return el;
 }
 
 /** Ô nào người dùng đã gõ hoặc đã bấm vào thì bỏ màu vàng: đã soi rồi thì không cần dấu nhắc soi nữa. */
 function inputsUnfill(e) {
-  if (e.target && e.target.classList) { e.target.classList.remove('is-filled'); }
+  renderClassSet(e.target, 'is-filled', false);
 }
 
 /**
@@ -155,8 +155,8 @@ function inputsPaste(e) {
 function inputsGrow(el) {
   if (!el || el.tagName !== 'TEXTAREA') { return null; }
 
-  el.style.height = 'auto';
-  el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px';
+  renderStyleSet(el, { height: 'auto' });
+  renderStyleSet(el, { height: (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px' });
   return el;
 }
 
