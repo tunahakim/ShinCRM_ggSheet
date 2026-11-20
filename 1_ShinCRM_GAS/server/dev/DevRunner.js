@@ -27,7 +27,8 @@ var DEV_RUNNER_ALLOWED = [
   'probeNoticeGate', 'probeTriggerErrorPending', 'probeEntryPoint', 'probeLoadAll', 'probeSidebarTemplate', 'probeClientTiming', 'probeClientError',
   'probeSaveGate', 'probeHardDeleteGuards', 'probeIdGate', 'viewProbeSelection', 'viewProbeRenderCurrent', 'devSeedFreeSheets', 'devBuildKanbanHelper',
   'probeTriggerState', 'triggersEnsure', 'probePropertiesBehavior', 'reloadMatrixProbe', 'reloadPayloadProbe',
-  'fbmDevStatus', 'fbmDevCancel', 'fbmDevTrace', 'fbmSyncStateProbe'
+  'fbmDevStatus', 'fbmDevCancel', 'fbmDevTrace', 'fbmSyncStateProbe',
+  'devFormulaProbeSetup', 'devFormulaProbeRemove'
 ];
 
 /**

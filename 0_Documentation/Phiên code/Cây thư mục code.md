@@ -128,6 +128,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │       ├── DevToken.js           Thẻ bí mật của cửa trên. Không vào git, nhưng CÓ đẩy lên Google.
 │       ├── Smoke.js              Phép thử nhanh: mở được tệp Sheet không, đọc được gì.
 │       ├── FreeSheetFixture.js   Dựng hai sheet xem tự do (Kanban ba danh sách, một cột mã nằm giữa) để nghiệm thu luật cột mã bằng tay.
+│       ├── FormulaProbeSheet.js  Dựng và xóa sheet `Dò công thức` (ô công thức đổi theo giây, ngẫu nhiên) để đo live model có thấy công thức tự tính lại không.
 │       ├── KanbanHelperSheet.js  Dựng sheet tự do Bảng phụ KH (giao dịch cuối, chuỗi chăm sóc của tôi) bằng một công thức mảng và tự đối chiếu bằng JS.
 │       ├── DumpGrid.js           Đo lưới từng sheet: bao nhiêu hàng, bao nhiêu cột, còn chỗ ghi thêm bao nhiêu hàng.
 │       ├── SheetIoProbe.js        Cố tình làm hỏng rồi khôi phục một mã hàng 1 để nghiệm thu readColumnMap; chỉ ghi trên DEV.
