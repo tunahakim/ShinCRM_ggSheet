@@ -92,9 +92,6 @@ function renderSpatialAttrs(kg) {
 var RENDER_INDEX = { nodes: {}, menus: {}, ctx: null, dem: 0 };
 
 
-/** Control suy từ `type` khi `UI_SCHEMA` không khai. Tài liệu 03 Phần 7. */
-var RENDER_CONTROL_BY_TYPE = { TEXT: 'text', NUMBER: 'number', DATE: 'date', SELECT: 'select' };
-
 /** Lớp CSS của một node: lớp vỏ, bố cục và lớp theo giá trị (`tone`, `variant`...) lấy từ bảng đăng ký, lớp độ rộng ô, lớp cũ của schema (tới chặng 6), lớp trạng thái, và lớp lỗi khi kho có lỗi ở `bind`. */
 function renderClassList(node, ctx) {
   var name = uiCatalogNameOf(node);
@@ -104,7 +101,7 @@ function renderClassList(node, ctx) {
   if (node.className) { classes.push(node.className); }
   if (node.menu) { classes.push('shin-has-menu'); }
   if (node.role === 'icon' && node.toggle) { classes.push('shin-toggle'); }
-  if (node.bind && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
+  if (node.bind && node.role !== 'combo' && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
   return classes.join(' ');
 }
 
@@ -129,11 +126,11 @@ function renderActionAttrs(node) {
   return ra;
 }
 
-/** Thuộc tính thẻ ngoài theo vai: `card` nhường style không gian cho thẻ ruột để tiêu đề không cuộn mất; `field` không nhận `data-action` (việc của trường là bút chì cạnh nhãn); `standaloneControl` để thuộc tính cho ô bên trong; nút cần `type="button"`. */
+/** Thuộc tính thẻ ngoài theo vai: `combo` nhường `id` cho ô gõ bên trong (nhãn trỏ vào ô, không vào vỏ); `card` nhường style không gian cho thẻ ruột để tiêu đề không cuộn mất; `field` không nhận `data-action` (việc của trường là bút chì cạnh nhãn); `standaloneControl` để thuộc tính cho ô bên trong; nút cần `type="button"`. */
 function renderNodeAttrs(node, ctx) {
   var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : renderAttr('id', node.id) + renderAttr('class', renderClassList(node, ctx)));
+  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : (node.role === 'combo' ? '' : renderAttr('id', node.id)) + renderAttr('class', renderClassList(node, ctx)));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
   if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
@@ -215,15 +212,9 @@ function renderFieldValue(ctx, duong) {
   return v === null || v === undefined ? '' : v;
 }
 
-/** Lớp màu của `badge`, suy theo danh mục chứ không theo giá trị: `@CAT_CONG_VIEC` ra `shin-badge-cong-viec`. Trường khai bằng `options` không có danh mục nên chip xám. */
-function renderBadgeClass(khai) {
-  if (!khai.source) { return ''; }
-  return ' shin-badge-' + String(khai.source).replace(/^@CAT_/, '').toLowerCase().replace(/_/g, '-');
-}
-
 /** Thuộc tính chung của mọi ô: id để nhãn trỏ tới, `data-field` mang đường dẫn đầy đủ, và dấu chỉ-đọc cho bộ thu thập. */
 function renderControlAttrs(o, lop) {
-  return renderAttr('class', lop + (o.carried ? ' shin-carried' : '') + (o.error ? ' ' + RENDER_FIELD_ERROR_CLASS : '')) + renderAttr('id', o.id)
+  return renderAttr('class', lop + (o.error ? ' ' + RENDER_FIELD_ERROR_CLASS : '')) + renderAttr('id', o.id)
     + renderAttr('data-field', o.path) + (o.readonly ? ' data-readonly="1"' : '');
 }
 
@@ -239,62 +230,19 @@ function renderInputGuard() {
 }
 
 /**
- * Khung chung của hai control gõ-để-lọc: ô nhập và một hộp danh sách rỗng để phần bàn phím đổ nội dung vào sau. Không mũi tên — bù lại bằng phép tự bung lúc ô nhận con trỏ, xem `client/ui/inputs.html`.
+ * Ô chữ chỉ đọc của vai `field` kiểu cũ — thứ duy nhất mà vai này còn vẽ, cho khối ghi chú của màn xem. Ô nhập của form đi qua Block danh mục (`Input`, `Combo`, `Textarea`).
  *
- * `goi` là chữ mờ lúc ô rỗng và là **thứ duy nhất nói cho người dùng biết ô này có danh sách**: `--Chọn--` (chỉ chọn trong danh sách) khác `--Chọn hoặc nhập--` (được gõ giá trị mới) vì hai luật khác nhau.
+ * Cao theo nội dung: card GHI CHÚ khai `overflow: 'collapse'` mà ô nhập cao cố định thì phép thu gọn không chạm tới, nút "Xem thêm" không bao giờ hiện.
+ *
+ * Luôn chỉ đọc: nó vẽ ra `div` nên không có đường gõ, và để bộ thu thập lúc lưu chắc chắn bỏ qua thay vì đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
+ *
+ * Mang `data-action` trên chính thẻ ô: bấm cả khối chữ dễ hơn nhắm cây bút chì 20 pixel.
  */
-function renderCombo(o, placeholder, extraAttrs) {
-  return '<div class="shin-combo">'
-    + '<input type="text" role="combobox" aria-expanded="false"'
-    + renderControlAttrs(o, 'shin-input') + renderAttr('value', o.value) + renderAttr('placeholder', placeholder)
-    + renderInputGuard() + extraAttrs
-    + (o.readonly ? ' readonly' : '') + '>'
-    + '<div class="shin-popup-list" hidden></div>'
-    + '</div>';
+function renderReadText(o) {
+  return '<div' + renderControlAttrs(o, 'shin-readtext')
+    + (o.action ? renderAttr('data-action', o.action) + ' title="Sửa"' : '')
+    + '>' + renderEscape(o.value) + '</div>';
 }
-
-/** Tám control của tài liệu 03 Phần 7. Ô nào cũng mang `data-field`, kể cả ô chỉ đọc, vì bộ thu thập lọc theo `data-readonly` chứ không theo việc có hay không có `data-field`. */
-var RENDER_CONTROLS = {
-  text: function (o) {
-    return '<input type="text"' + renderControlAttrs(o, 'shin-input') + renderAttr('value', o.value)
-      + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>';
-  },
-  textarea: function (o) {
-    return '<textarea rows="3"' + renderControlAttrs(o, 'shin-input shin-textarea')
-      + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>' + renderEscape(o.value) + '</textarea>';
-  },
-  /**
-   * Chữ chỉ đọc, cao theo nội dung: card GHI CHÚ khai `overflow: 'collapse'` mà ô nhập cao cố định thì phép thu gọn không chạm tới, nút "Xem thêm" không bao giờ hiện.
-   *
-   * Luôn chỉ đọc, không phải theo cờ ở bản khai: nó vẽ ra `div` nên không có đường gõ, và để bộ thu thập lúc lưu chắc chắn bỏ qua thay vì đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
-   *
-   * Đây là control **duy nhất** được mang `data-action` trên chính thẻ ô, vì nó là control duy nhất vẽ ra một thẻ không bấm được sẵn: bấm cả khối chữ dễ hơn nhắm cây bút chì 20 pixel. Ô nhập thì không — bấm vào ô để gõ mà nhảy sang màn khác là bẫy.
-   */
-  readText: function (o) {
-    o.readonly = true;
-    return '<div' + renderControlAttrs(o, 'shin-readtext')
-      + (o.action ? renderAttr('data-action', o.action) + ' title="Sửa"' : '')
-      + '>' + renderEscape(o.value) + '</div>';
-  },
-  number: function (o) {
-    return '<input type="text" inputmode="numeric"' + renderControlAttrs(o, 'shin-input shin-number')
-      + renderAttr('value', valueTextNumber(o.value)) + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>';
-  },
-  date: function (o) {
-    return '<input' + renderAttr('type', o.khai.precision === 'minute' ? 'datetime-local' : 'date')
-      + renderControlAttrs(o, 'shin-input') + renderAttr('value', valueTextDateInput(o.value))
-      + renderInputGuard() + (o.readonly ? ' readonly' : '') + '>';
-  },
-  select: function (o) {
-    return renderCombo(o, '--Chọn--', renderAttr('data-source', o.khai.source));
-  },
-  customerPicker: function (o) {
-    return renderCombo(o, '--Chọn hoặc nhập--', ' data-picker="customer"');
-  },
-  badge: function (o) {
-    return '<span' + renderControlAttrs(o, 'shin-badge' + renderBadgeClass(o.khai)) + '>' + renderEscape(o.value) + '</span>';
-  }
-};
 
 /** Bảng khai của một trường. Tên thực thể hay tên trường sai thì chính `Schema` ném lỗi kèm gợi ý, nên ở đây chỉ canh ca schema chưa nạp. */
 function renderFieldSchema(duong) {
@@ -314,45 +262,26 @@ function renderFieldReadonly(node, khai) {
   return khai.readonly === true || node.readonly === true;
 }
 
-/** Ô này có đang mang giá trị kế tục từ bản ghi trước không. `ctx.carried` là danh sách tên trường của chính thực thể màn đang mở, nên phải so cả `entity`: `customer.note` nằm trên màn giao dịch không được ăn dấu vì `activity` tình cờ cũng có trường tên `note`. */
-function renderFieldCarried(ctx, duong) {
-  if (!ctx.carried || duong.entity !== ctx.entity) { return false; }
-  return ctx.carried.indexOf(duong.name) !== -1;
-}
-
-
-/** Ruột một trường: hàng nhãn, kèm nút bút chì khi trường khai `action`, rồi tới ô. Ô loại `readText` thì tự nhận việc lên chính nó và hàng nhãn thôi mọc bút chì — xem bên dưới. */
+/** Ruột một trường kiểu cũ: hàng nhãn rồi ô `readText`. */
 function renderFieldInner(node, ctx) {
   var duong = renderFieldPath(node, ctx);
   var khai = renderFieldSchema(duong);
-  var control = node.control || RENDER_CONTROL_BY_TYPE[khai.type];
-
-  if (!Object.prototype.hasOwnProperty.call(RENDER_CONTROLS, control)) {
-    throw new Error('Trường "' + duong.name + '" khai control "' + control + '" không có. Các control: ' + Object.keys(RENDER_CONTROLS).join(', ') + '.');
-  }
-
   var o = {
     path: duong.entity + '.' + duong.name,
     id: renderFieldId(duong),
     value: renderFieldValue(ctx, duong),
-    readonly: renderFieldReadonly(node, khai),
-    carried: renderFieldCarried(ctx, duong),
+    readonly: true,
     error: !!(ctx.errors && Object.prototype.hasOwnProperty.call(ctx.errors, duong.entity + '.' + duong.name)),
     khai: khai
   };
-  // `readText` vẽ ra một khối chữ, nên nó tự nhận `action` lên chính thẻ mình: cả khối là chỗ bấm, và hàng nhãn không mọc thêm bút chì để cùng một việc có hai cửa cạnh nhau. Mọi control còn lại là ô nhập nên việc phải nằm ở một nút riêng.
-  var tuNhanViec = control === 'readText' && !!node.action;
-  if (tuNhanViec) { o.action = node.action; }
-
-  var but = node.action && !tuNhanViec
-    ? '<button type="button" class="shin-field-edit" title="Sửa"' + renderAttr('data-action', node.action) + '>' + iconSvg('pencil') + '</button>'
-    : '';
+  // `readText` vẽ ra một khối chữ nên tự nhận `action` lên chính thẻ mình: cả khối là chỗ bấm, không có nút bút chì riêng.
+  if (node.action) { o.action = node.action; }
 
   return '<div class="shin-field-head"><label class="shin-label"' + renderAttr('for', o.id) + '>'
     + renderEscape(node.label === null ? khai.label : node.label)
     + (khai.required ? '<span class="shin-label-req" aria-hidden="true"> *</span>' : '')
-    + '</label>' + but + '</div>'
-    + RENDER_CONTROLS[control](o);
+    + '</label></div>'
+    + renderReadText(o);
 }
 
 /** `data.field` là đường nháp trong khung (thẻ FBM), không phải trường nghiệp vụ; có lỗi ở đường đó trong `ctx.errors` thì tô đỏ. Công tắc có `action` thì bấm gửi `data-value` là giá trị sau khi bấm. */
@@ -487,7 +416,6 @@ function renderScreen(man, boiCanh) {
   var nen = {
     entity: man.entity,
     records: (boiCanh && boiCanh.records) || {},
-    carried: (boiCanh && boiCanh.carried) || null,
     errors: (boiCanh && boiCanh.errors) || null,
     screen: man
   };

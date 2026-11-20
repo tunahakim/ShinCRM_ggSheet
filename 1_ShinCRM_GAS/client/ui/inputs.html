@@ -40,7 +40,7 @@ var INPUTS_CODE_LINE = /^[A-Z]{2,4}-\d{3,}$/;
  * Chặng cuối là **nút LƯU DỮ LIỆU** ở chân màn: nhập tới ô cuối rồi bấm Enter thì con trỏ đứng trên nút lưu, bấm Enter lần nữa là lưu. Không cần rời tay khỏi bàn phím lần nào.
  */
 function inputsChain() {
-  var tat = document.querySelectorAll('#' + RENDER_REGIONS.body + ' [data-field], #' + RENDER_REGIONS.footer + ' .shin-save-wide');
+  var tat = document.querySelectorAll('#' + RENDER_REGIONS.body + ' [data-field], #' + RENDER_REGIONS.footer + ' button');
   var ra = [];
 
   for (var i = 0; i < tat.length; i += 1) {

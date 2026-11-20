@@ -67,7 +67,7 @@ function actionsActivity(id) {
 }
 
 
-/* ─── Bốn núm đổi cách xem ─── */
+/* ─── Núm đổi cách xem ─── */
 
 ACTIONS.toggleFollowSelection = function () {
   var kq = prefsToggle('followSelection');
@@ -103,6 +103,15 @@ ACTIONS.showFbmAutoSyncComingSoon = function () {
 ACTIONS.setActivityView = function (payload) {
   var kq = prefsSet('activityView', actionsValue(payload, 'Nấc xem lịch sử'));
   screenViewActivityCard();
+  return actionsPrefSend(kq);
+};
+
+/** Mở hoặc đóng một nhóm thu gọn của form; `pick` là khóa núm `Prefs` nhớ nhóm đó. Vẽ lại form trước rồi mới gửi, như mọi núm khác. */
+ACTIONS.toggleFormGroup = function (payload) {
+  var ten = actionsPick(payload, 'Mở/đóng nhóm của form');
+  if (PREFS_FORM_GROUPS.indexOf(ten) === -1) { throw new Error('"' + ten + '" không phải núm nhóm của form. Các núm: ' + PREFS_FORM_GROUPS.join(', ') + '.'); }
+  var kq = prefsToggle(ten);
+  screenFormRender();
   return actionsPrefSend(kq);
 };
 

@@ -5,10 +5,18 @@
  * Không chạm DOM; ô nhập mang `data-field` là hình DOM của `bind`, nên bộ nghe chung ghi mỗi phím gõ vào kho mà không cần bảng tra mã ô.
  */
 
-/** Ba kiểu ô một dòng; kiểu khác thì ném lỗi chứ không lặng lẽ thành ô chữ. */
-var RENDER_INPUT_TYPES = ['text', 'password', 'number'];
+/** Kiểu thẻ `<input type>` của từng `inputType` trong bảng đăng ký; `numeric` là chữ có phân nghìn nên thẻ là `text`. Kiểu lạ đã bị bảng chặn lúc dựng node. */
+var RENDER_INPUT_TAG_TYPE = { numeric: 'text' };
 
 function renderTextValue(v) { return v === null || v === undefined ? '' : v; }
+
+/** Giá trị hiện trên ô theo kiểu: số có phân nghìn, ngày theo khuôn của ô `date`/`datetime-local`, còn lại nguyên chữ. */
+function renderInputValue(node, type) {
+  if (type === 'numeric') { return valueTextNumber(node.value); }
+  if (type === 'date') { return valueTextDateInput(node.value); }
+  if (type === 'datetime-local') { return valueTextDateInput(node.value); }
+  return renderTextValue(node.value);
+}
 
 /** Thuộc tính chung của mọi ô gắn kho: trường kho, nhãn đọc màn hình, khóa. */
 function renderBindAttrs(node, ctx) {
@@ -31,8 +39,7 @@ var RENDER_LEAVES = {
   input: {
     attrs: function (node, ctx) {
       var type = String(node.inputType || 'text');
-      if (RENDER_INPUT_TYPES.indexOf(type) < 0) { throw new Error('Input chỉ nhận inputType ' + RENDER_INPUT_TYPES.join(', ') + ', đang nhận "' + type + '".'); }
-      return renderAttr('type', type) + ' value="' + renderEscape(renderTextValue(node.value)) + '"' + renderAttr('placeholder', node.placeholder)
+      return renderAttr('type', RENDER_INPUT_TAG_TYPE[type] || type) + (type === 'numeric' ? ' inputmode="numeric"' : '') + ' value="' + renderEscape(renderInputValue(node, type)) + '"' + renderAttr('placeholder', node.placeholder)
         + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '');
     },
     inner: function () { return ''; }
@@ -40,6 +47,17 @@ var RENDER_LEAVES = {
   textarea: {
     attrs: function (node, ctx) { return ' rows="1"' + renderAttr('placeholder', node.placeholder) + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : ''); },
     inner: function (node) { return renderEscape(renderTextValue(node.value)); }
+  },
+  combo: {
+    attrs: function () { return ''; },
+    inner: function (node, ctx) {
+      var error = node.bind && ctx && ctx.errors && ctx.errors[node.bind];
+      var classes = ['shin-input'].concat(uiCatalogValueClasses('Combo', node), error ? [RENDER_FIELD_ERROR_CLASS] : []).filter(Boolean).join(' ');
+      return '<input type="text" role="combobox" aria-expanded="false"' + renderAttr('class', classes) + renderAttr('id', node.id) + ' value="' + renderEscape(renderTextValue(node.value)) + '"'
+        + renderAttr('placeholder', node.placeholder) + (node.kind === 'customer' ? ' data-picker="customer"' : renderAttr('data-source', node.source))
+        + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '') + '>'
+        + '<div class="shin-popup-list" hidden></div>';
+    }
   },
   toggle: {
     attrs: function (node, ctx) { return ' type="button"' + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + renderBindAttrs(node, ctx); },
@@ -62,7 +80,7 @@ var RENDER_LEAVES = {
 function renderFieldControl(node, ctx) {
   var input = node.elements[0];
   var error = input.bind && ctx && ctx.errors ? ctx.errors[input.bind] : null;
-  var label = node.label === null ? '' : '<label' + renderAttr('class', uiCatalogLayoutClasses('Label').join(' ')) + renderAttr('for', input.id) + '>' + renderEscape(node.label) + '</label>';
+  var label = node.label === null ? '' : '<label' + renderAttr('class', uiCatalogLayoutClasses('Label').join(' ')) + renderAttr('for', input.id) + '>' + renderEscape(node.label) + (node.required ? '<span class="shin-label-req" aria-hidden="true"> *</span>' : '') + '</label>';
   return label + renderNodes(node.elements, ctx)
     + (node.hint ? renderNode(uiNode('Text', { text: node.hint, tone: 'muted' }), ctx) : '')
     + (error ? renderNode(uiNode('Text', { text: typeof error === 'string' ? error : 'Giá trị không hợp lệ.', tone: 'error' }), ctx) : '');

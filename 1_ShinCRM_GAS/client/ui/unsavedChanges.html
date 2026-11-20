@@ -219,7 +219,7 @@ function unsavedChangesGuard(kind, pending) {
 }
 
 /** Không bao giờ bị giữ lại: hộp trả lời câu hỏi của chính cổng này; xem hay tắt thông báo không đổi màn, không chạm bản nháp. */
-var UNSAVED_CHANGES_EXEMPT_ACTIONS = ['dialogChoose', 'openNotices', 'noticeDismiss'];
+var UNSAVED_CHANGES_EXEMPT_ACTIONS = ['dialogChoose', 'openNotices', 'noticeDismiss', 'toggleFormGroup'];
 
 function unsavedChangesGuardTransition(intent, pending) {
   if (UNSAVED_CHANGES_EXEMPT_ACTIONS.indexOf(String(intent && intent.action || '')) >= 0) { return false; }

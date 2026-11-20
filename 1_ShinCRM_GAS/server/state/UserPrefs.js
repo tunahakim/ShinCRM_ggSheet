@@ -1,16 +1,18 @@
 /**
- * Ba núm chọn của sidebar, nhớ ở `PropertiesService.getUserProperties()`. Tài liệu 07 Phần 6, tài liệu 04 Phần 2, tài liệu 03 Phần 8.
+ * Năm núm chọn của sidebar, nhớ ở `PropertiesService.getUserProperties()`. Tài liệu 07 Phần 6, tài liệu 04 Phần 2, tài liệu 03 Phần 8.
  *
  * **`[RÀNG BUỘC CỨNG]`** tài liệu 07:125: đúng một chỗ nhớ, đọc một lần lúc mở sidebar trong lượt nạp vốn đã có, ghi một lần lúc bấm. Không khai ngầm định ở sheet `Config` — giá trị đã nhớ chính là ngầm định.
  *
  * `UserProperties` chứ không `DocumentProperties`: đây là thói dùng của một người, không phải trạng thái của tệp. Cùng tệp mở bằng hai tài khoản thì mỗi bên giữ núm riêng.
  */
 
-/** Bảng khai ba núm: khóa lưu, kiểu, ngầm định, và với núm nhiều nấc thì cả tập giá trị hợp lệ. Thêm một núm là thêm một dòng ở đây. */
+/** Bảng khai các núm: khóa lưu, kiểu, ngầm định, và với núm nhiều nấc thì cả tập giá trị hợp lệ. Thêm một núm là thêm một dòng ở đây. */
 var USER_PREFS = {
   followSelection: { key: 'prefFollowSelection', type: 'bool', fallback: true },
   autoRenderView: { key: 'prefAutoRenderView', type: 'bool', fallback: true },
-  activityView: { key: 'prefActivityView', type: 'enum', fallback: 'active', values: ['all', 'active', 'deleted'] }
+  activityView: { key: 'prefActivityView', type: 'enum', fallback: 'active', values: ['all', 'active', 'deleted'] },
+  formSystemOpen: { key: 'prefFormSystemOpen', type: 'bool', fallback: false },
+  formSyncOpen: { key: 'prefFormSyncOpen', type: 'bool', fallback: false }
 };
 
 /**
@@ -32,9 +34,9 @@ function userPrefsOne(values, name) {
 }
 
 /**
- * Cả ba núm. Trả về `{ followSelection, autoRenderView, activityView }`.
+ * Cả các núm. Trả về `{ followSelection, autoRenderView, activityView, formSystemOpen, formSyncOpen }`.
  *
- * **Không bao giờ ném lỗi**, vì: hàm này nằm trên đường nạp lõi, nên nó hỏng là cả lượt mở sidebar hỏng. Không đọc được thì trả về ba ngầm định, và ba ngầm định là chiều an toàn — chúng chỉ đổi *khi nào vẽ* và *xem phần nào*, không đổi dữ liệu nào.
+ * **Không bao giờ ném lỗi**, vì: hàm này nằm trên đường nạp lõi, nên nó hỏng là cả lượt mở sidebar hỏng. Không đọc được thì trả về các ngầm định, và các ngầm định là chiều an toàn — chúng chỉ đổi *khi nào vẽ* và *xem phần nào*, không đổi dữ liệu nào.
  */
 function userPrefsRead() {
   var values;
@@ -46,7 +48,7 @@ function userPrefsRead() {
   return userPrefsFromValues(values);
 }
 
-/** Cả ba núm từ bảng khóa–giá trị đã đọc một lần (`getProperties`), để đọc và ghi dùng chung một lần đọc kho. */
+/** Cả các núm từ bảng khóa–giá trị đã đọc một lần (`getProperties`), để đọc và ghi dùng chung một lần đọc kho. */
 function userPrefsFromValues(values) {
   var out = {};
   Object.keys(USER_PREFS).forEach(function (name) { out[name] = userPrefsOne(values, name); });
@@ -98,7 +100,7 @@ function userPrefsWrite(name, value) {
 /** Phép nghiệm thu chạy được trên Google: đọc khối, ghi thử một núm nhiều nấc, đọc lại, rồi trả về giá trị ban đầu. */
 function probeUserPrefs() {
   var truoc = userPrefsRead();
-  var report = ['probeUserPrefs — ba núm chọn của sidebar', '  khối ban đầu: ' + JSON.stringify(truoc)];
+  var report = ['probeUserPrefs — năm núm chọn của sidebar', '  khối ban đầu: ' + JSON.stringify(truoc)];
 
   var thu = truoc.activityView === 'all' ? 'deleted' : 'all';
   var sau = userPrefsWrite('activityView', thu).prefs;

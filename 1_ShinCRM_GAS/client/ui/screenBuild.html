@@ -51,16 +51,6 @@ function screenRejectPresentationKeys(value, viTri, daDuyet) {
   });
 }
 
-/** Một phần tử trong hàng: chuỗi trần là dạng viết tắt của object chỉ có `field` — tài liệu 03 Phần 8. */
-function screenFieldSpec(phanTu, viTri) {
-  if (typeof phanTu === 'string') { return { field: phanTu }; }
-  if (phanTu && typeof phanTu === 'object' && typeof phanTu.field === 'string') {
-    screenRejectPresentationKeys(phanTu, viTri);
-    return phanTu;
-  }
-  throw new Error('Phần tử ở ' + viTri + ' phải là tên trường, hoặc object có khóa `field`.');
-}
-
 /**
  * Một mục của `header`, `titleActions` hay `footer` thành Block.
  *
@@ -138,46 +128,17 @@ function screenHeader(header, viTri) {
 }
 
 /**
- * Thân màn thành mảng Block. Hai lối khai, nhận diện theo nội dung chứ không theo tên màn.
- *
- * Màn `view` khai thẳng bằng cây Block vì nó không lặp theo trường. Ba màn form khai bằng cụm `{ group, rows }` vì chúng lặp theo trường: thêm một trường là thêm một chuỗi vào một mảng.
- *
- * Trộn hai lối trong cùng một thân thì chặn. Không phải vì khó làm, mà vì một thân nửa cây nửa cụm là thứ không ai đọc ra được thứ tự hiện trên màn.
+ * Thân màn thành mảng Block. Chỉ nhận cây Block: màn `view` không lặp theo trường nên khai thẳng bằng cây. Ba màn form khai bằng cụm `{ rows }` và đi qua bộ dựng riêng của chúng (`screenFormTree`), không qua đây — khai cụm vào màn này là nhầm bộ dựng nên ném lỗi thay vì dựng ra một thân sai.
  */
-function screenBody(body, screenName) {
+function screenBody(body) {
   if (body === undefined || body === null) { return []; }
   if (!Array.isArray(body)) { throw new Error('`body` phải là mảng.'); }
-
-  var laBlock = body.map(function (phan) {
-    return !!(phan && typeof phan === 'object' && BLOCK_ROLES.indexOf(phan.role) !== -1);
-  });
-  if (laBlock.indexOf(true) !== -1 && laBlock.indexOf(false) !== -1) {
-    throw new Error('`body` trộn cây Block với cụm { group, rows }. Chọn một lối cho cả thân màn.');
-  }
-  if (laBlock[0] === true) { return body; }
-
-  return body.map(function (cum, i) {
-    if (!cum || typeof cum !== 'object' || !Array.isArray(cum.rows)) {
-      throw new Error('Cụm thứ ' + (i + 1) + ' của `body` phải có khóa `rows` là mảng các hàng.');
+  body.forEach(function (phan, i) {
+    if (!phan || typeof phan !== 'object' || BLOCK_ROLES.indexOf(phan.role) === -1) {
+      throw new Error('Phần tử thứ ' + (i + 1) + ' của `body` không phải Block. Màn form khai cụm `{ rows }` thì dựng bằng `screenFormTree`.');
     }
-    screenRejectPresentationKeys(cum, 'body cụm ' + (i + 1));
-    Object.keys(cum).forEach(function (key) {
-      if (key !== 'group' && key !== 'rows') {
-        throw new Error('Cụm thứ ' + (i + 1) + ' của `body` không có khóa `' + key + '`; chỉ dùng `group` và `rows`.');
-      }
-    });
-    return Card({
-      title: cum.group === undefined ? null : cum.group,
-      elements: [RowGroup({ elements: cum.rows.map(function (hang, h) {
-        if (!Array.isArray(hang)) { throw new Error('Hàng ' + (h + 1) + ' của cụm ' + (i + 1) + ' phải là mảng, vì cùng một mảng là cùng một hàng.'); }
-        return Row(hang.map(function (phanTu, c) {
-          var fieldSpec = screenFieldSpec(phanTu, 'cụm ' + (i + 1) + ' hàng ' + (h + 1) + ' ô ' + (c + 1));
-          fieldSpec = Object.assign({}, fieldSpec, { surface: screenName });
-          return Field(fieldSpec);
-        }));
-      }) })]
-    });
   });
+  return body;
 }
 
 /**
@@ -200,7 +161,7 @@ function screenBuild(decl, ten) {
     title: decl.title === undefined ? null : decl.title,
     infoBar: decl.infoBar === true,
     header: screenHeader(decl.header, nhan + '.header'),
-    body: screenBody(decl.body, nhan),
+    body: screenBody(decl.body),
     footer: screenBar(decl.footer, nhan + '.footer')
   };
 }

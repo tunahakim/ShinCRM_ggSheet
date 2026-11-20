@@ -172,6 +172,19 @@
 
 .shin-card-head .shin-icon .shin-glyph { width: 14px; height: 14px; }
 
+/* Nhóm thu gọn của form: nút tiêu đề là dòng chữ có mũi tên, rộng theo chữ chứ không ghim cỡ nút tròn. */
+.shin-disclosure .shin-icon {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  padding: var(--shin-gap-1) 0;
+  border-radius: 0;
+  color: var(--shin-text);
+  font-weight: 600;
+}
+
+.shin-disclosure .shin-icon:hover { background: none; text-decoration: underline; }
+
 /* Action cua card cau hinh: nut sua la secondary trung tinh, khong nham voi nut luu primary. */
 .shin-button.shin-config-edit { border-color: var(--shin-bg-hover); background: var(--shin-bg-hover); color: var(--shin-text); }
 .shin-button.shin-config-edit:hover { border-color: var(--shin-bg-hover-strong); background: var(--shin-bg-hover-strong); }
@@ -219,22 +232,6 @@
 .shin-label-req {
   color: var(--shin-danger);
 }
-
-/* Nút bút chì cạnh nhãn: bé, mờ, chỉ đậm lên khi trỏ tới — nó là lối phụ, không phải việc chính của trường. */
-.shin-field-edit {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--shin-text-faint);
-  cursor: pointer;
-}
-
-.shin-field-edit:hover { color: var(--shin-primary); }
-
-.shin-field-edit .shin-glyph { width: 13px; height: 13px; }
 
 /* --- Ô nhập ------------------------------------------------------ */
 
@@ -287,6 +284,15 @@
   max-height: calc(var(--shin-textarea-lines) * var(--shin-line-height) * var(--shin-text-md) + 2 * var(--shin-gap-1) + 2px);
   overflow-y: auto;
 }
+
+/* Ô đang mang giá trị kế tục từ lần làm việc trước: nền vàng nhạt chứ không viền, vì viền dễ bị nhầm với ô đang lỗi. Ô chọn (Combo) mang lớp ở vỏ nên phủ cả ô nhập bên trong. */
+.is-carried,
+.is-carried .shin-input { background: var(--shin-warn-soft); }
+.is-carried:focus,
+.is-carried .shin-input:focus { background: var(--shin-bg); }
+
+/* Ô ghi chú của màn chỉ có một trường: cao hẳn thay vì ba dòng như ô nhiều dòng thường. */
+.shin-textarea.is-tall { min-height: calc(var(--shin-textarea-tall-lines) * var(--shin-line-height) * var(--shin-text-md)); }
 
 /* Chữ chỉ đọc: không viền, không nền, cao theo nội dung để phép thu gọn của card đo được đúng chiều cao thật. `pre-wrap` giữ các lần xuống dòng người dùng đã gõ, `break-word` chặn một địa chỉ web dài đẩy ngang cả sidebar 300 pixel. */
 .shin-readtext {
@@ -437,6 +443,9 @@
 .shin-icon .shin-glyph { width: 20px; height: 20px; }
 
 .shin-icon:hover { background: var(--shin-bg-hover); color: var(--shin-text); }
+/* Nút glyph nhấn mạnh (✓ Lưu của form): chữ xanh trên nền xám nhạt để phân biệt với nút trung tính (✕ Hủy). */
+.shin-icon.is-primary { background: var(--shin-bg-hover); color: var(--shin-primary); }
+.shin-icon.is-primary:hover { background: var(--shin-primary-soft); color: var(--shin-primary-dark); }
 
 /* Nút đang bật. Đánh dấu bằng `aria-pressed` để trình đọc màn hình cũng nghe được trạng thái đó. */
 .shin-icon[aria-pressed="true"] { background: var(--shin-primary-soft); color: var(--shin-primary); }
@@ -475,7 +484,6 @@
 
 .shin-button:focus-visible,
 .shin-icon:focus-visible,
-.shin-field-edit:focus-visible,
 .shin-toggle-control:focus-visible { outline: 2px solid var(--shin-primary); outline-offset: 1px; }
 
 .shin-text { min-width: 0; overflow-wrap: break-word; }

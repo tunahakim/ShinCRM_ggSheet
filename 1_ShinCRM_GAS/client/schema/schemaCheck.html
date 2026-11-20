@@ -201,6 +201,28 @@ function schemaCheckFieldPath(node, cho, moi) {
   }
 }
 
+/** Màn form khai thân bằng cụm `{ rows }` chứ không bằng cây Block (màn `view`): hai lối viết đi qua hai bộ dựng khác nhau nên phải kiểm theo đúng bộ dựng của mình. */
+function schemaCheckIsForm(decl) {
+  return !!decl && Array.isArray(decl.body) && decl.body.length > 0 && decl.body.every(function (cum) { return !!cum && Array.isArray(cum.rows); });
+}
+
+/**
+ * Một màn form: nút header, nút footer và từng ô của các hàng, đi qua `screenFormItem` (đúng bộ kiểm khóa của bộ dựng form) rồi thành node giả để dùng chung phép kiểm hành động và đường dẫn trường. Không dựng cây thật vì cây cần `Schema` và bản ghi mà lúc kiểm chưa có.
+ */
+function schemaCheckForm(decl, man, moi) {
+  if (typeof decl.entity !== 'string') { throw new Error('Màn ' + man + ' thiếu khóa `entity` — thực thể mà màn này ghi vào.'); }
+  (decl.header || []).forEach(function (nut) { schemaCheckNode({ role: 'icon', icon: nut.icon, tooltip: nut.tooltip, action: nut.action }, moi); });
+  (decl.footer || []).forEach(function (nut) { schemaCheckNode({ role: 'button', label: nut.button, action: nut.action }, moi); });
+  decl.body.forEach(function (cum, c) {
+    cum.rows.forEach(function (hang, h) {
+      hang.forEach(function (phanTu, i) {
+        var item = screenFormItem(phanTu, 'cụm ' + (c + 1) + ' hàng ' + (h + 1) + ' ô ' + (i + 1));
+        if (typeof item.field === 'string') { schemaCheckNode({ role: 'field', field: item.field, action: item.action }, moi); }
+      });
+    });
+  });
+}
+
 /**
  * Duyệt cả `UI_SCHEMA` qua đúng bộ dịch mà engine dùng, nên không có bản sao thứ hai của lối viết tắt.
  *
@@ -211,15 +233,13 @@ function schemaCheckUi(input, problems) {
     var decl = input.uiSchema[man];
     var moi = { man: man, entity: decl && decl.entity, dataSchema: input.dataSchema, actions: input.actions, slots: input.slots, problems: problems };
 
-    var dung;
     try {
-      dung = screenBuild(decl, man);
+      if (schemaCheckIsForm(decl)) { schemaCheckForm(decl, man, moi); return; }
+      var dung = screenBuild(decl, man);
+      dung.header.concat(dung.body, dung.footer).forEach(function (node) { schemaCheckNode(node, moi); });
     } catch (err) {
       problems.push('màn "' + man + '" không dịch được: ' + err.message);
-      return;
     }
-
-    dung.header.concat(dung.body, dung.footer).forEach(function (node) { schemaCheckNode(node, moi); });
   });
 }
 </script>

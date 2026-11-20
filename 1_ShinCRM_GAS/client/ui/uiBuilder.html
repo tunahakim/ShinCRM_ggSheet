@@ -118,7 +118,6 @@ function uiNode(name, spec) {
     titleActions: y.titleActions || null,
     text: y.text === undefined ? null : y.text,
     field: y.field || null,
-    control: y.control || null,
     readonly: y.readonly === true,
     icon: y.icon || null,
     tooltip: y.tooltip || null,
@@ -138,6 +137,8 @@ function uiNode(name, spec) {
     variant: y.variant || null,
     level: y.level === undefined ? null : y.level,
     hint: y.hint || null,
+    source: y.source || null,
+    required: y.required === true,
     hidden: y.hidden === true
   };
 }
@@ -178,7 +179,7 @@ function Field(spec) {
   if (spec && spec.input) { return uiFieldControl(spec); }
   var o = Object.assign({}, spec || {});
   if (!o.className && typeof uiResolveFieldClass === 'function') {
-    o.className = uiResolveFieldClass(o.field, o.control, o.surface, o.action);
+    o.className = uiResolveFieldClass(o.field, o.surface, o.action);
   }
   delete o.surface;
   return Block(o, 'field');

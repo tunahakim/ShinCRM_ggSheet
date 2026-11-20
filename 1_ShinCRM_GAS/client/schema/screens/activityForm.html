@@ -4,15 +4,24 @@ var UI_SCHEMA_ACTIVITY_FORM = {
   title: { add: 'Thêm Giao Dịch', edit: 'Sửa Giao Dịch' },
   infoBar: true,
   header: UI_FORM_HEADER,
-  body: [{ group: '', rows: [
-    ['customerId'],
-    ['workDate', 'product'],
-    ['taskType', 'priority'],
-    [{ field: 'content', control: 'textarea' }],
-    ['contractValue', 'dueAt'],
-    ['fbmSyncPermission', 'enteredBy'],
-    [{ field: 'customer.note', control: 'textarea', readonly: true, action: 'openNoteForm' }]
-  ] }],
+  body: [
+    { rows: [
+      ['workDate', 'product'],
+      ['taskType', 'priority'],
+      [{ field: 'content', control: 'textarea' }],
+      ['contractValue', 'dueAt'],
+      [{ field: 'customer.note', readonly: true, action: 'openNoteForm' }]
+    ] },
+    { group: 'Trường hệ thống', fold: 'formSystemOpen', rows: [['id'], ['customerId'], ['createdAt'], ['recordStatus']] },
+    { group: 'Đồng bộ FBM', fold: 'formSyncOpen', rows: [
+      ['fbmSyncPermission'],
+      ['enteredBy'],
+      [{ sync: 'syncStatus' }],
+      [{ sync: 'syncedAt' }],
+      [{ sync: 'fbmId', tail: true }],
+      [{ sync: 'fbmHash', tail: true }]
+    ] }
+  ],
   footer: [{ button: 'LƯU GIAO DỊCH', action: 'saveForm' }]
 };
 </script>

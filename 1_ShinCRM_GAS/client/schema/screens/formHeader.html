@@ -1,10 +1,7 @@
 <script>
-/* Header dùng chung của các schema form. Đây là mảnh schema, không phải logic dựng giao diện. */
-var UI_FORM_HEADER = {
-  start: [],
-  end: [
-    { icon: 'close', tooltip: 'Hủy', action: 'cancelForm' },
-    { icon: 'check', tooltip: 'Lưu', action: 'saveForm' }
-  ]
-};
+/* Nút header dùng chung của các schema form (Hủy rồi Lưu). Đây là mảnh schema, không phải logic dựng giao diện; `primary` là nút nhấn. */
+var UI_FORM_HEADER = [
+  { icon: 'close', tooltip: 'Hủy', action: 'cancelForm' },
+  { icon: 'check', tooltip: 'Lưu', action: 'saveForm', primary: true }
+];
 </script>

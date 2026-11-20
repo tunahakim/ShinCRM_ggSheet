@@ -7,7 +7,6 @@
 var UI_PRESENTATION_CLASSES = {
   action: {
     button: {
-      saveForm: 'shin-primary shin-save-wide',
       save: 'shin-primary',
       edit: 'shin-config-edit',
       start: 'shin-primary',
@@ -18,19 +17,15 @@ var UI_PRESENTATION_CLASSES = {
       deleteActivity: 'shin-danger'
     },
     icon: {
-      saveForm: 'shin-form-save',
       save: 'shin-config-save',
       edit: 'shin-config-edit-icon',
       cancel: 'shin-config-cancel',
-      cancelForm: 'shin-form-cancel',
       deleteActivity: 'shin-danger'
     }
   },
   component: {
-    formTitle: 'shin-header-title shin-form-title',
     shellSolo: 'shin-shell-solo',
-    noteViewField: 'shin-note',
-    noteFormField: 'shin-note-tall'
+    noteViewField: 'shin-note'
   },
   status: {
     text: {
@@ -90,11 +85,8 @@ function uiResolveComponentClass(name) {
   return UI_PRESENTATION_CLASSES.component[name] || '';
 }
 
-function uiResolveFieldClass(field, control, surface, action) {
-  if (surface === 'noteForm' && String(field || '') === 'note' && String(control || '') === 'textarea') {
-    return uiResolveComponentClass('noteFormField');
-  }
-  if (String(control || '') === 'readText' && action === 'openNoteForm') {
+function uiResolveFieldClass(field, surface, action) {
+  if (action === 'openNoteForm') {
     return uiResolveComponentClass('noteViewField');
   }
   return '';

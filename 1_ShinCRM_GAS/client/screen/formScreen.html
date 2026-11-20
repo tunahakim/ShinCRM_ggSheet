@@ -1,66 +1,25 @@
-<style>
-/* Ba lớp mà `UI_SCHEMA` gọi tên ở riêng ba màn form, cộng dấu ô kế tục do engine đánh. Ở đây chứ không ở `components.html` vì chúng chết cùng form — tài liệu 03 Phần 8. */
-
-/* Tiêu đề form dùng cùng kích thước/căn hàng với shell Đồng bộ; form chỉ chọn màu nhấn riêng. */
-.shin-form-title {
-  color: var(--shin-primary);
-  font-size: 16px;
-}
-
-/* Hai action của form bám cùng mép phải như bản cũ: X trung tính, tick có nền xám nhạt. */
-.shin-shell-header .shin-form-cancel,
-.shin-shell-header .shin-form-save {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-}
-
-.shin-shell-header .shin-form-cancel {
-  color: var(--shin-border-strong);
-}
-
-.shin-shell-header .shin-form-cancel:hover {
-  color: var(--shin-text-soft);
-  background: var(--shin-bg-hover);
-}
-
-.shin-shell-header .shin-form-save {
-  background: var(--shin-bg-hover);
-  color: var(--shin-primary);
-}
-
-.shin-shell-header .shin-form-save:hover {
-  background: #d2e3fc;
-  color: #174ea6;
-}
-
-.shin-shell-header .shin-form-save .shin-glyph {
-  width: 18px;
-  height: 18px;
-}
-
-/* Nút lưu ở vùng footer: rộng hết dải, cao hơn nút thường vì đây là nút bấm nhiều nhất cả ngày. */
-.shin-save-wide {
-  width: 100%;
-  padding: var(--shin-gap-2) var(--shin-gap-3);
-  font-weight: 600;
-}
-
-/* Ô ghi chú của màn `noteForm` là màn chỉ có một trường, nên cho nó cao hẳn thay vì ba dòng như textarea thường. */
-.shin-note-tall { min-height: 160px; }
-
-/* Ô đang mang giá trị kế tục từ lần làm việc trước — tài liệu 03 Phần 4. Nền vàng nhạt chứ không viền: viền dễ bị nhầm với ô đang lỗi. */
-.shin-carried { background: var(--shin-warn-soft); }
-.shin-carried:focus { background: var(--shin-bg); }
-</style>
 <script>
 /*
  * Ba màn form — thêm, sửa, và ghi chú. Tài liệu 04 Phần 8, tài liệu 03 Phần 9.
  *
- * Cùng vai với `viewScreen`: biết **khi nào vẽ cái gì**, không biết vẽ ra sao. Một tệp lo cả ba màn vì ba màn chỉ khác nhau ở bản khai trong `UI_SCHEMA`, còn trình tự mở, đóng, lồng và suy tiêu đề thì y hệt nhau.
+ * Cùng vai với `viewScreen`: biết **khi nào vẽ cái gì**. Cây Block của form dựng lại mỗi lượt vẽ từ bản khai trong `UI_SCHEMA` cộng kho của khung đang mở (bản gốc, bản nháp, lỗi ô, ô kế tục, thông tin đồng bộ); hình thức do bảng `UI_CATALOG` quyết, tệp này không chứa CSS hay tên lớp.
+ *
+ * Mỗi ô của bản khai thuộc đúng một trong bốn loại, suy từ `Schema` chứ không từ chỗ nó đứng: **ô nhập** (có `bind`, vào bộ thu thập), **ô hiển thị** (chỉ-đọc, không `bind`, không bao giờ vào bộ thu thập), **khối ghi chú** (trường chỉ-đọc có hành động mở form khác), **ô đồng bộ** (`sync`, đọc từ thông tin đồng bộ GAS trả riêng vì cột đồng bộ không nằm trong `Schema`).
  */
 
-/** Bản khai của một màn form. Tên sai thì hét ngay kèm danh sách tên đúng, chứ không để `screenBuild` báo "bản khai không có". */
+/** Khóa được khai ở một ô của hàng. Khóa lạ là lỗi chính tả hoặc khai hình thức, không bỏ qua. */
+var SCREEN_FORM_ITEM_KEYS = ['field', 'control', 'readonly', 'action', 'ratio', 'size', 'sync', 'tail'];
+
+/** Chữ hiện cho giá trị `recordStatus` (giá trị lưu là `active`/`deleted`). */
+var SCREEN_FORM_STATUS_TEXT = { active: 'Đang dùng', deleted: 'Đã xóa' };
+
+/** Chữ của ô hiển thị khi chưa có giá trị. */
+var SCREEN_FORM_EMPTY_TEXT = '(chưa có)';
+
+/** Số dòng của khối ghi chú trước khi thu gọn. */
+var SCREEN_FORM_NOTE_LINES = 3;
+
+/** Bản khai của một màn form. Tên sai thì hét ngay kèm danh sách tên đúng, chứ không để lỗi hiện ra muộn ở chỗ dựng. */
 function screenFormDecl(man) {
   if (typeof UI_SCHEMA === 'undefined' || !UI_SCHEMA || !UI_SCHEMA[man]) {
     throw new Error('`UI_SCHEMA` không có màn "' + man + '". Ba màn form: customerForm, activityForm, noteForm.');
@@ -83,26 +42,210 @@ function screenFormTitle(title, themMoi) {
   return themMoi ? title.add : title.edit;
 }
 
-/**
- * Chèn tiêu đề vào nhóm start của header — ra `[tiêu đề]…[X][✓]`, đúng bố cục form mà không cần marker align.
- *
- * Chèn thay vì khai thẳng trong `UI_SCHEMA` vì tiêu đề phụ thuộc bản ghi đang mở, mà `UI_SCHEMA` là bản khai tĩnh. Nhóm end và thứ tự action do schema dùng chung sở hữu.
- */
+/** Hàng header: tiêu đề lấp đầy, nút ở `header` sát phải. Nút có id theo hành động (`header-<hành động>`) để bộ so khớp ghép đúng nút khi form Sửa và form Thêm thay nhau, không ghép theo vị trí. */
 function screenFormHeader(header, tieuDe) {
-  var source = header || {}, start = Array.isArray(source.start) ? source.start.slice() : [], end = Array.isArray(source.end) ? source.end.slice() : [];
-  start.push(Text({ text: tieuDe, className: typeof uiResolveComponentClass === 'function' ? uiResolveComponentClass('formTitle') : '' }));
-  return { start: start, end: end };
+  if (!Array.isArray(header)) { throw new Error('`header` của màn form phải là mảng nút.'); }
+  return [HeaderRow({ title: tieuDe, actions: header.map(function (nut) {
+    return IconButton({ icon: nut.icon, tooltip: nut.tooltip, action: nut.action, id: 'header-' + nut.action, variant: nut.primary === true ? 'primary' : 'normal' });
+  }) })];
+}
+
+/** Vùng footer: mỗi nút một hàng. */
+function screenFormFooter(footer) {
+  if (footer === undefined || footer === null) { return []; }
+  if (!Array.isArray(footer)) { throw new Error('`footer` của màn form phải là mảng.'); }
+  return footer.map(function (nut) { return Row([Button({ label: nut.button, action: nut.action, variant: 'primary' })]); });
+}
+
+/** Một ô của hàng khai, đã chuẩn hóa về object và kiểm khóa. */
+function screenFormItem(phanTu, viTri) {
+  var item = typeof phanTu === 'string' ? { field: phanTu } : phanTu;
+  if (!item || typeof item !== 'object') { throw new Error('Ô ở ' + viTri + ' phải là tên trường hoặc object.'); }
+  screenRejectPresentationKeys(item, viTri);
+  Object.keys(item).forEach(function (khoa) {
+    if (SCREEN_FORM_ITEM_KEYS.indexOf(khoa) === -1) { throw new Error('Ô ở ' + viTri + ' không có khóa `' + khoa + '`. Các khóa: ' + SCREEN_FORM_ITEM_KEYS.join(', ') + '.'); }
+  });
+  if (typeof item.field !== 'string' && typeof item.sync !== 'string') { throw new Error('Ô ở ' + viTri + ' phải có `field` hoặc `sync`.'); }
+  return item;
+}
+
+/** Phân loại một ô theo `Schema`: `input`, `display`, `note` hoặc `sync`. Ô nhập được của thực thể khác thì ném lỗi: một lượt lưu chỉ ghi một thực thể, chữ gõ vào ô đó sẽ không đi đâu cả. */
+function screenFormCell(item, entity) {
+  if (typeof item.sync === 'string') { return { kind: 'sync', item: item }; }
+  var duong = renderFieldPath({ field: item.field }, { entity: entity });
+  var khai = renderFieldSchema(duong);
+  if (!renderFieldReadonly(item, khai)) {
+    if (duong.entity !== entity) {
+      throw new Error('Form của "' + entity + '" đang có ô nhập được của thực thể khác: ' + duong.entity + '.' + duong.name + '. Một lượt lưu chỉ ghi được một thực thể — khai ô đó là chỉ đọc, hoặc tách sang form riêng.');
+    }
+    return { kind: 'input', item: item, path: duong, khai: khai };
+  }
+  return { kind: item.action ? 'note' : 'display', item: item, path: duong, khai: khai };
+}
+
+/** Mọi ô của một cụm khai, theo thứ tự trên màn, gom theo hàng. */
+function screenFormRowCells(cum, c, entity) {
+  return cum.rows.map(function (hang, h) {
+    return hang.map(function (phanTu, i) { return screenFormCell(screenFormItem(phanTu, 'cụm ' + (c + 1) + ' hàng ' + (h + 1) + ' ô ' + (i + 1)), entity); });
+  });
+}
+
+/** Tên trường nhập được của form, theo thứ tự trên màn: đúng tập trường lượt lưu gửi lên (tài liệu 06 Phần 4 — chỉ gửi trường đang có mặt trên form). Suy từ bản khai chứ không quét DOM. */
+function screenFormFields(decl) {
+  var ra = [];
+  decl.body.forEach(function (cum, c) {
+    screenFormRowCells(cum, c, decl.entity).forEach(function (hang) {
+      hang.forEach(function (cell) { if (cell.kind === 'input') { ra.push(cell.path.name); } });
+    });
+  });
+  return ra;
+}
+
+/** Tên trường nhập được của form đang hiện, cho lượt lưu. */
+function screenFormTopFields() {
+  var top = screenStateTop();
+  if (!top) { throw new Error('Không có form nào đang mở. Màn hiện tại là "' + ScreenState.screen + '".'); }
+  return screenFormFields(screenFormDecl(top.screen));
+}
+
+/** Id ô nhập được đầu tiên của form, hoặc `null` khi cả form chỉ-đọc. Chỉ tính ra id, việc đặt con trỏ thuộc bộ phát click. */
+function screenFormFirstCellId(decl) {
+  var ten = screenFormFields(decl)[0];
+  return ten ? renderFieldId({ entity: decl.entity, name: ten }) : null;
+}
+
+/** Chữ hiện của ô hiển thị: số có phân nghìn, ngày theo nếp người Việt, tình trạng bản ghi bằng chữ. */
+function screenFormDisplayText(khai, giaTri) {
+  if (giaTri === null || giaTri === undefined || giaTri === '') { return SCREEN_FORM_EMPTY_TEXT; }
+  if (khai.type === 'NUMBER') { return valueTextNumber(giaTri); }
+  if (khai.type === 'DATE') { return valueTextDate(giaTri); }
+  return SCREEN_FORM_STATUS_TEXT[giaTri] || String(giaTri);
+}
+
+/** Giá trị của một trường trong bản ghi của ngữ cảnh; thiếu thì chuỗi rỗng (ca form thêm mới, không phải lỗi). */
+function screenFormValue(ctx, duong) {
+  var ban = ctx.records[duong.entity];
+  return ban && ban[duong.name] !== undefined && ban[duong.name] !== null ? ban[duong.name] : '';
+}
+
+/** Một ô nhập của hàng: nhãn, dấu bắt buộc, ô theo kiểu trường, độ rộng tỉ lệ. Ô đang mang giá trị kế tục thì có tông `carried`. */
+function screenFormInputField(cell, ctx) {
+  var duong = cell.path, khai = cell.khai, item = cell.item;
+  var base = {
+    bind: duong.entity + '.' + duong.name,
+    id: renderFieldId(duong),
+    value: screenFormValue(ctx, duong),
+    tone: duong.entity === ctx.entity && ctx.carried && ctx.carried.indexOf(duong.name) !== -1 ? 'carried' : 'normal'
+  };
+  var input;
+  if (item.control === 'textarea') {
+    input = Textarea(Object.assign(base, { variant: item.size === 'tall' ? 'tall' : 'normal' }));
+  } else if (item.control === 'customerPicker') {
+    input = Combo(Object.assign(base, { kind: 'customer', placeholder: '--Chọn hoặc nhập--' }));
+  } else if (khai.type === 'SELECT') {
+    input = Combo(Object.assign(base, { kind: 'list', source: khai.source, placeholder: '--Chọn--' }));
+  } else if (khai.type === 'NUMBER') {
+    input = Input(Object.assign(base, { inputType: 'numeric' }));
+  } else if (khai.type === 'DATE') {
+    input = Input(Object.assign(base, { inputType: khai.precision === 'minute' ? 'datetime-local' : 'date' }));
+  } else {
+    input = Input(Object.assign(base, { inputType: 'text' }));
+  }
+  var spec = { label: khai.label, required: khai.required === true, input: input };
+  if (item.ratio !== undefined) { spec.width = { ratio: item.ratio }; }
+  return Field(spec);
+}
+
+/** Khối ghi chú chỉ-đọc kèm cây bút mở form riêng, trả hai Block liền nhau: hàng tiêu đề nhỏ có nút sửa, rồi chữ thu gọn còn vài dòng. */
+function screenFormNote(cell, ctx) {
+  return [
+    RowGroup({ elements: [HeaderRow({ title: cell.khai.label, level: 2, actions: [IconButton({ icon: 'pencil', tooltip: 'Sửa', action: cell.item.action })] })] }),
+    Collapse({ lines: SCREEN_FORM_NOTE_LINES, elements: [Text({ text: String(screenFormValue(ctx, cell.path)) })] })
+  ];
+}
+
+/** Nhãn và chữ của một ô hiển thị hoặc ô đồng bộ; `null` khi ô đồng bộ chưa có thông tin (form thêm, hoặc chưa đọc xong): bỏ hẳn, không vẽ ô rỗng như thể bản ghi chưa đồng bộ. */
+function screenFormShown(cell, ctx) {
+  if (cell.kind === 'display') { return { label: cell.khai.label, text: screenFormDisplayText(cell.khai, screenFormValue(ctx, cell.path)) }; }
+  if (!ctx.sync) { return null; }
+  var ten = cell.item.sync;
+  if (ctx.sync.labels[ten] === undefined) { throw new Error('Thông tin đồng bộ không có trường "' + ten + '". Các trường: ' + Object.keys(ctx.sync.labels).join(', ') + '.'); }
+  var chu = ctx.sync.values[ten];
+  return { label: ctx.sync.labels[ten], text: chu === '' ? SCREEN_FORM_EMPTY_TEXT : chu };
+}
+
+/**
+ * Các khối của một cụm, theo thứ tự khai: hàng ô nhập gom vào một `RowGroup`, ô hiển thị liền nhau gom vào một `KeyValue`, ô `sync` có `tail` là dòng chữ mờ, khối ghi chú đứng riêng. Hàng trộn ô nhập với ô khác thì ném lỗi, vì hàng ngang chỉ xếp ô nhập.
+ */
+function screenFormGroupBlocks(hangs, ctx, viTri) {
+  var blocks = [], hangNhap = [], cap = [];
+  var xaHang = function () { if (hangNhap.length) { blocks.push(RowGroup({ elements: hangNhap })); hangNhap = []; } };
+  var xaCap = function () { if (cap.length) { blocks.push(KeyValue({ items: cap })); cap = []; } };
+  hangs.forEach(function (cells, h) {
+    var nhap = cells.filter(function (cell) { return cell.kind === 'input'; });
+    if (nhap.length) {
+      if (nhap.length !== cells.length) { throw new Error(viTri + ' hàng ' + (h + 1) + ' trộn ô nhập với ô chỉ-đọc. Mỗi ô chỉ-đọc đứng một hàng riêng.'); }
+      xaCap();
+      hangNhap.push(Row(nhap.map(function (cell) { return screenFormInputField(cell, ctx); })));
+      return;
+    }
+    cells.forEach(function (cell) {
+      if (cell.kind === 'note') { xaHang(); xaCap(); blocks = blocks.concat(screenFormNote(cell, ctx)); return; }
+      var shown = screenFormShown(cell, ctx);
+      if (!shown) { return; }
+      xaHang();
+      if (cell.item.tail === true) { xaCap(); blocks.push(Text({ text: shown.label + ': ' + shown.text, tone: 'muted' })); return; }
+      cap.push({ label: shown.label, value: shown.text });
+    });
+  });
+  xaHang(); xaCap();
+  return blocks;
+}
+
+/** Cụm có ô nhập đang mang lỗi hay không: cụm thu gọn như vậy tự mở, để lỗi không nằm sau một dòng đã đóng. */
+function screenFormGroupHasError(hangs, ctx) {
+  return hangs.some(function (cells) {
+    return cells.some(function (cell) { return cell.kind === 'input' && !!(ctx.errors && ctx.errors[cell.path.entity + '.' + cell.path.name]); });
+  });
+}
+
+/** Thân form: mỗi cụm khai là một Card; cụm có `fold` là Card chứa một nhóm thu gọn, mở hay đóng theo núm `Prefs` đó. */
+function screenFormBody(decl, ctx) {
+  return decl.body.map(function (cum, c) {
+    var hangs = screenFormRowCells(cum, c, decl.entity);
+    var blocks = screenFormGroupBlocks(hangs, ctx, 'cụm ' + (c + 1));
+    if (!cum.fold) { return Card({ title: cum.group ? cum.group : null, elements: blocks }); }
+    if (PREFS_FORM_GROUPS.indexOf(cum.fold) === -1) { throw new Error('Cụm ' + (c + 1) + ' khai `fold` "' + cum.fold + '" không phải núm nhóm của form. Các núm: ' + PREFS_FORM_GROUPS.join(', ') + '.'); }
+    var mo = ctx.prefs[cum.fold] === true || screenFormGroupHasError(hangs, ctx);
+    return Card({ elements: [Collapse({ title: cum.group, prefKey: cum.fold, open: mo, elements: blocks })] });
+  });
+}
+
+/**
+ * Cây Block cả màn form từ bản khai và ngữ cảnh `{ entity, records, carried, errors, sync, prefs }`. Không chạm DOM và không đọc kho: kiểm offline gọi được đúng hàm thật.
+ *
+ * `title` là chữ đã chọn Thêm/Sửa, vì bản khai tĩnh không biết bản ghi đang mở.
+ */
+function screenFormTree(decl, ctx, title) {
+  return {
+    entity: decl.entity,
+    title: title,
+    infoBar: decl.infoBar === true,
+    header: screenFormHeader(decl.header, title),
+    body: screenFormBody(decl, ctx),
+    footer: screenFormFooter(decl.footer)
+  };
 }
 
 /**
  * Bản ghi cho lượt vẽ, theo bảng bốn màn của tài liệu 03 Phần 9.
  *
- * Form của thực thể khác `customer` vẫn được cấp bản ghi khách, vì hai chỗ cần nó: dòng tóm tắt khách ở đầu form, và ô `customer.note` chỉ-đọc ở hàng cuối form giao dịch. Khách đó là khách **của bản ghi gốc trong khung** (`top.record.customerId`), tra từ `Store`: không lấy khách đang chọn trên Sheet, vì người dùng chọn dòng khác trong lúc form còn mở thì dòng tóm tắt sẽ đổi sang khách khác hoặc biến mất; không lấy từ bản nháp, vì bản nháp là chữ đang gõ.
+ * Form của thực thể khác `customer` vẫn được cấp bản ghi khách, vì hai chỗ cần nó: dòng tóm tắt khách ở đầu form, và khối `customer.note` ở cuối form giao dịch. Khách đó là khách **của bản ghi gốc trong khung** (`top.record.customerId`), tra từ `Store`: không lấy khách đang chọn trên Sheet, vì người dùng chọn dòng khác trong lúc form còn mở thì dòng tóm tắt sẽ đổi sang khách khác hoặc biến mất; không lấy từ bản nháp, vì bản nháp là chữ đang gõ.
  */
-function screenFormRecords(man, top) {
+function screenFormRecords(decl, top) {
   var recs = {};
-  recs[man.entity] = screenStateFormRecord();
-  if (man.entity !== 'customer') {
+  recs[decl.entity] = screenStateFormRecord();
+  if (decl.entity !== 'customer') {
     var maKhach = top.record && top.record.customerId;
     if (!maKhach) { throw new Error('Form "' + top.screen + '" không có mã khách trong bản ghi gốc nên không biết đang làm cho khách nào.'); }
     recs.customer = Store.getCustomer(String(maKhach));
@@ -110,67 +253,49 @@ function screenFormRecords(man, top) {
   return recs;
 }
 
-/** Đi khắp cây Block của thân màn, gọi `fn` cho từng node. Dùng để tìm ô đầu tiên, không dùng để vẽ. */
-function screenFormWalk(nodes, fn) {
-  (nodes || []).forEach(function (node) {
-    fn(node);
-    screenFormWalk(node.elements, fn);
-  });
-}
-
-/**
- * Các trường nhập được của form, theo thứ tự trên màn: đúng tập trường lượt lưu gửi lên (tài liệu 06 Phần 4 — chỉ gửi trường đang có mặt trên form). Suy từ bản khai màn chứ không quét DOM.
- *
- * **Ném lỗi** khi có ô nhập được của thực thể khác: gõ vào ô đó rồi bấm Lưu thì chữ ấy không đi đâu cả, vì một lượt lưu chỉ ghi một thực thể. Bản khai hôm nay không có ca đó; phép này đứng canh lượt sửa bản khai sau.
- */
-function screenFormFields(man) {
-  var ra = [];
-  screenFormWalk(man.body, function (node) {
-    if (node.role !== 'field') { return; }
-    var duong = renderFieldPath(node, { entity: man.entity });
-    if (renderFieldReadonly(node, Schema[duong.entity][duong.name])) { return; }
-    if (duong.entity !== man.entity) {
-      throw new Error('Form của "' + man.entity + '" đang có ô nhập được của thực thể khác: ' + duong.entity + '.' + duong.name + '. Một lượt lưu chỉ ghi được một thực thể — khai ô đó là chỉ đọc, hoặc tách sang form riêng.');
-    }
-    ra.push(duong.name);
-  });
-  return ra;
-}
-
-/** Cây Block của form đang ở đỉnh ngăn xếp, kèm tiêu đề Thêm/Sửa. */
-function screenFormBuild(top) {
-  var decl = screenFormDecl(top.screen), title = screenFormTitle(decl.title, top.themMoi);
-  return screenBuild(Object.assign({}, decl, { header: screenFormHeader(decl.header, title) }), top.screen);
-}
-
-/** Tên trường nhập được của form đang hiện, cho lượt lưu. */
-function screenFormTopFields() {
-  var top = screenStateTop();
-  if (!top) { throw new Error('Không có form nào đang mở. Màn hiện tại là "' + ScreenState.screen + '".'); }
-  return screenFormFields(screenFormBuild(top));
-}
-
-/** Id ô nhập được đầu tiên của form, hoặc `null` khi cả form chỉ-đọc. Chỉ tính ra id, việc đặt con trỏ thuộc bộ phát click. */
-function screenFormFirstCellId(man) {
-  var ten = screenFormFields(man)[0];
-  return ten ? renderFieldId({ entity: man.entity, name: ten }) : null;
-}
-
-/** Vẽ form đang ở đỉnh ngăn xếp từ kho của khung đó (bản gốc, bản nháp, lỗi ô). Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ. */
+/** Vẽ form đang ở đỉnh ngăn xếp từ kho của khung đó (bản gốc, bản nháp, lỗi ô, thông tin đồng bộ). Trả về bốn chuỗi engine dựng, cộng `focusId` để bên gọi đặt con trỏ. */
 function screenFormRender() {
   var top = screenStateTop();
   if (!top) { throw new Error('Không có form nào đang mở để vẽ. Màn hiện tại là "' + ScreenState.screen + '".'); }
 
-  var man = screenFormBuild(top);
-  var html = renderScreen(man, { records: screenFormRecords(man, top), carried: top.carried, errors: top.errors });
-  html.focusId = screenFormFirstCellId(man);
+  var decl = screenFormDecl(top.screen);
+  var records = screenFormRecords(decl, top);
+  var ctx = { entity: decl.entity, records: records, carried: top.carried, errors: top.errors, sync: top.ui.syncInfo || null, prefs: Prefs };
+  var man = screenFormTree(decl, ctx, screenFormTitle(decl.title, top.themMoi));
+  var html = renderScreen(man, { records: records, errors: top.errors });
+  html.focusId = screenFormFirstCellId(decl);
   return html;
+}
+
+/** Bản khai có ô `sync` không: chỉ form như vậy mới cần đọc thông tin đồng bộ. */
+function screenFormHasSync(decl) {
+  return decl.body.some(function (cum, c) {
+    return screenFormRowCells(cum, c, decl.entity).some(function (hang) { return hang.some(function (cell) { return cell.kind === 'sync'; }); });
+  });
+}
+
+/**
+ * Đọc cột đồng bộ của bản ghi đang sửa từ GAS (cột đó không nằm trong `Schema` nên RAM không có) và vẽ lại form khi có. Chỉ form **sửa** có ô `sync`: form thêm chưa có dòng nào để đọc.
+ *
+ * Form có thể đã đóng hoặc bị form khác phủ lên lúc câu trả lời về; khi đó chỉ ghi vào khung của nó, không vẽ. Lỗi đi qua `errorReport`, không nuốt.
+ */
+function screenFormSyncLoad(top, decl) {
+  if (top.themMoi || !screenFormHasSync(decl)) { return null; }
+  return fbmSyncCommand('record_sync_info', { entity: top.entity, id: top.record.id }).then(function (res) {
+    if (!res || res.found !== true) { throw new Error('Không đọc được thông tin đồng bộ: bản ghi ' + top.record.id + ' không còn trên Sheet.'); }
+    top.ui.syncInfo = { labels: res.labels, values: res.values };
+    if (screenStateTop() === top) { screenFormRender(); }
+    return top.ui.syncInfo;
+  }).catch(function (err) { return errorReport(err, { key: 'formSyncInfo', action: 'form_sync_info' }); });
 }
 
 /** Mở form **sửa**: bản ghi đã có sẵn, bên gọi tra từ `Store` rồi truyền vào. */
 function screenFormOpen(man, record) {
-  screenStateOpenForm(man, screenFormDecl(man).entity, record);
-  return screenFormRender();
+  var decl = screenFormDecl(man);
+  screenStateOpenForm(man, decl.entity, record);
+  var html = screenFormRender();
+  screenFormSyncLoad(screenStateTop(), decl);
+  return html;
 }
 
 /**

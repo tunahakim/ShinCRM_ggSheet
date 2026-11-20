@@ -1,6 +1,6 @@
 <script>
 /*
- * `Prefs` — ba núm chọn của sidebar phía client. Tài liệu 07 Phần 6, tài liệu 04 Phần 2, tài liệu 03 Phần 8.
+ * `Prefs` — năm núm chọn của sidebar phía client. Tài liệu 07 Phần 6, tài liệu 04 Phần 2, tài liệu 03 Phần 8.
  *
  * Ở ngoài `Store` chứ không nằm trong, vì tài liệu 05 Phần 7 chốt hình dạng của `Store` là dữ liệu nghiệp vụ và không thêm thành viên nào. Núm chọn là thói dùng, nhớ ở `UserProperties` phía máy chủ, không phải dữ liệu của tệp.
  *
@@ -14,16 +14,23 @@ var PREFS_ACTIVITY_VIEWS = ['all', 'active', 'deleted'];
 var Prefs = {
   followSelection: true,
   autoRenderView: true,
-  activityView: 'active'
+  activityView: 'active',
+  formSystemOpen: false,
+  formSyncOpen: false
 };
 
 var PREFS_NAMES = Object.keys(Prefs);
 
-/** Về ba ngầm định. Dùng lúc nạp lại từ đầu, và trong bộ kiểm để mỗi ca chạy trên trạng thái sạch. */
+/** Hai núm nhớ nhóm thu gọn nào của form đang mở. Màn khai `fold` và hành động mở/đóng đều chỉ nhận trong danh sách này. */
+var PREFS_FORM_GROUPS = ['formSystemOpen', 'formSyncOpen'];
+
+/** Về các ngầm định. Dùng lúc nạp lại từ đầu, và trong bộ kiểm để mỗi ca chạy trên trạng thái sạch. */
 function prefsReset() {
   Prefs.followSelection = true;
   Prefs.autoRenderView = true;
   Prefs.activityView = 'active';
+  Prefs.formSystemOpen = false;
+  Prefs.formSyncOpen = false;
 }
 
 /** Nhận khối núm từ `loadCore`. Thiếu khối, hay thiếu một núm, đều giữ ngầm định — gói cũ không làm sập lượt mở. */
@@ -41,7 +48,7 @@ function prefsIngest(block) {
  */
 function prefsSet(name, value) {
   if (PREFS_NAMES.indexOf(name) === -1) {
-    throw new Error('Không có núm chọn "' + name + '". Ba núm: ' + PREFS_NAMES.join(', ') + '.');
+    throw new Error('Không có núm chọn "' + name + '". Năm núm: ' + PREFS_NAMES.join(', ') + '.');
   }
 
   if (name === 'activityView') {
