@@ -199,8 +199,9 @@ ACTIONS.openNoteForm = function () {
 
 /* ─── Màn Cài đặt ─── */
 
-ACTIONS.openSettings = function () {
-  return settingsScreenOpen();
+/** `value` (tùy chọn) là phần cần cuộn tới, nút "Mở Cài đặt" của thông báo gửi tên phần đó. */
+ACTIONS.openSettings = function (payload) {
+  return settingsScreenOpen(payload && payload.value ? payload.value : '');
 };
 
 ACTIONS.settingsReset = function (payload) {

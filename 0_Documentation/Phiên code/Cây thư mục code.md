@@ -429,6 +429,7 @@ tests\
     ├── sourceEncoding.js         Mã GAS và Sidebar không chứa chữ mojibake (UTF-8 bị đọc nhầm bảng mã).
     ├── settingsScreen.js         Kênh Sidebar của cổng cài đặt: khai tĩnh, đọc giá trị dạng ô nhập, lưu gói chữ, lỗi từng ô, khóa hỏng một phần, đặt về mặc định.
     ├── settingsScreenClient.js   Màn Cài đặt phía Sidebar: vẽ từ bảng khai, gõ vào kho, lưu cả gói, lỗi theo ô, phần hỏng khóa, cổng chưa lưu
+    ├── sharedScreenHelpers.js   Hai hàm dùng chung của màn (cuộn tới khối, chọn ba trạng thái) và phép quét chặn viết lại tại chỗ dùng
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.
     ├── logMask.js                Luật che bí mật. Sai một lần là bí mật ra sheet, không thu lại được.
     ├── logGate.js                Kỷ luật bộ đệm, "cả lượt một lệnh ghi", và hai trần cắt log.

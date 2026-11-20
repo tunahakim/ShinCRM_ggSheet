@@ -30,8 +30,7 @@ function fbmSyncGoScreen(screen, region) {
   fbmSyncUiSet('navOpen', false);
   fbmSyncSetScreen(screen);
   fbmSyncRenderShell(FBM_SYNC_CLIENT.lastStatus || {});
-  var node = region ? document.getElementById('fbm-sync-' + region + '-card-region') : null;
-  if (node) { node.scrollIntoView({ block: 'start' }); }
+  if (region) { dispatchScroll('fbm-sync-' + region + '-card-region'); }
   return null;
 }
 
@@ -41,8 +40,7 @@ function fbmSyncCardEdit(key) {
     return dialogConfirm({ title: 'Chưa có thông tin đăng nhập tự động', message: 'Hãy nhập username và mật khẩu ở khối Đăng nhập tự động trước khi sửa chính sách.', cancelLabel: 'Quay lại', confirmLabel: 'Đi tới Đăng nhập tự động' }).then(function (go) {
       if (!go) { return; }
       fbmSyncGoScreen('account');
-      var loginCard = document.getElementById('fbm-sync-login-section-region');
-      if (loginCard) { loginCard.scrollIntoView({ block: 'start' }); }
+      dispatchScroll('fbm-sync-login-section-region');
     });
   }
   if (fbmSyncConfigStartEdit(key)) { fbmSyncDraw(); }

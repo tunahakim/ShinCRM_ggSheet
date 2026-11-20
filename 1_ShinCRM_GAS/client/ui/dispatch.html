@@ -37,6 +37,17 @@ function dispatchFocus(ket) {
 }
 
 /**
+ * Cuộn tới khối có id `id` cho đầu khối chạm đầu vùng cuộn. Chỗ duy nhất cuộn tới một khối trên màn: màn nào cần dẫn người dùng tới đúng thẻ (nút "Mở Cài đặt" của thông báo, nút "Đi tới" của FBM) gọi hàm này sau khi màn đã vẽ.
+ *
+ * Khối không có trên màn thì im lặng bỏ qua, cùng lý do với `dispatchFocus`: cuộn không tới là chuyện nhỏ, còn hộp báo lỗi chặn đường sau mỗi lần chuyển màn thì khó chịu hơn nhiều. Trả khối đã cuộn tới, hoặc `null`.
+ */
+function dispatchScroll(id) {
+  var el = id ? document.getElementById(id) : null;
+  if (el && el.scrollIntoView) { el.scrollIntoView({ block: 'start' }); }
+  return el || null;
+}
+
+/**
  * Việc dọn sau mỗi hành động: đặt con trỏ, kéo lại chiều cao các ô nhiều dòng, đo lại các khối thu gọn, rồi cho hộp tìm khớp lại với màn đang mở.
  *
  * Phải đo lại vì hành động nào cũng có thể đã vẽ lại một vùng, và lượt vẽ thay sạch ruột vùng nên nút "Xem thêm" của lượt trước biến mất cùng phép đo của nó. Đo sớm hơn thì không được: chỉ sau khi hành động vẽ xong thì `scrollHeight` mới là con số thật.

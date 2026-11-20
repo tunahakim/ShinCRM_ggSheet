@@ -82,6 +82,9 @@ function settingsScreenDefaults(section, field, top) {
   return blocks;
 }
 
+/** Id thẻ của một phần, để cuộn tới (nút "Mở Cài đặt" của thông báo ngầm định lệch). */
+function settingsScreenCardId(name) { return 'shin-card-settings-' + name; }
+
 /** Thẻ của một phần: khóa kho hỏng thì chỉ hiện lời báo và nút đặt về mặc định (lối thoát duy nhất, không đoán giá trị), còn lại vẽ từng trường theo bảng khai. */
 function settingsScreenCard(section, top) {
   var corrupt = top.ui.corrupt && top.ui.corrupt[section.name];
@@ -95,14 +98,18 @@ function settingsScreenCard(section, top) {
       elements = elements.concat(blocks);
     });
   }
-  return Card({ id: 'shin-card-settings-' + section.name, title: section.label, elements: elements });
+  return Card({ id: settingsScreenCardId(section.name), title: section.label, elements: elements });
 }
 
 /** Thân màn theo trạng thái đọc của khung: đang nạp, nạp hỏng (kèm lối nạp lại), hoặc một thẻ mỗi phần. */
 function settingsScreenBody(top) {
   if (top.ui.state === 'failed') { return [Card({ elements: [Notice({ text: top.ui.failure, level: 'error' }), Button({ label: 'Nạp lại', action: 'openSettings' })] })]; }
-  if (top.ui.state !== 'ready') { return [Card({ elements: [Text({ text: 'Đang nạp cài đặt…', tone: 'empty' })] })]; }
-  return settingsScreenSpec().sections.map(function (section) { return settingsScreenCard(section, top); });
+  return slotByState({
+    loading: top.ui.state !== 'ready', loadingText: 'Đang nạp cài đặt…',
+    items: settingsScreenSpec().sections, emptyText: 'Chưa có phần cài đặt nào.',
+    build: function (sections) { return sections.map(function (section) { return settingsScreenCard(section, top); }); },
+    wrap: function (blocks) { return [Card({ elements: blocks })]; }
+  });
 }
 
 /** Cây Block cả màn, cùng hình với cây của form để `renderScreen` vẽ một cách. */

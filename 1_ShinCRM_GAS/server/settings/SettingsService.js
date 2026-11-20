@@ -60,7 +60,8 @@ function settingsDefaultsChecked(sectionName, category) {
     source: section.owner,
     title: section.label + ': có giá trị không còn hợp lệ, đã bỏ qua',
     lines: result.problems.map(function (p) { return (p.entity && p.field ? p.entity + '.' + p.field + ': ' : '') + p.reason; }),
-    hint: 'Chọn lại giá trị trong Cài đặt. Trong lúc chờ, giá trị lệch không được điền.'
+    hint: 'Chọn lại giá trị trong Cài đặt. Trong lúc chờ, giá trị lệch không được điền.',
+    actions: [{ label: 'Mở Cài đặt', action: 'openSettings', value: section.name }]
   });
   return result.values;
 }

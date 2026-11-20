@@ -91,6 +91,7 @@ const NHOM_CA = [
   require('./cases/formKho'),
   require('./cases/formSyncRefresh'),
   require('./cases/settingsScreenClient'),
+  require('./cases/sharedScreenHelpers'),
   require('./cases/actions'),
   require('./cases/extensionBridge'),
   require('./cases/link'),

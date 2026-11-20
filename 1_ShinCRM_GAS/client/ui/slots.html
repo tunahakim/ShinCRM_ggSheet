@@ -14,6 +14,18 @@ function slotEmpty(text) {
   return [Text({ tone: 'empty', text: text })];
 }
 
+/**
+ * Chọn nội dung vùng theo ba trạng thái: đang nạp, rỗng, có dữ liệu. Chỗ duy nhất quyết thứ tự (đang nạp thắng rỗng, vì danh sách chưa về không phải danh sách rỗng) và chỗ duy nhất đặt chữ trạng thái.
+ *
+ * `spec`: `loading` (đang nạp hay không), `loadingText`, `items` (mảng dữ liệu đã có), `emptyText`, `build(items)` dựng các Block khi có dữ liệu, `wrap` (tùy chọn) bọc chữ trạng thái khi vùng không nằm sẵn trong một thẻ.
+ */
+function slotByState(spec) {
+  var text = spec.loading ? spec.loadingText : (!spec.items.length ? spec.emptyText : null);
+  if (text === null) { return spec.build(spec.items); }
+  var blocks = slotEmpty(text);
+  return typeof spec.wrap === 'function' ? spec.wrap(blocks) : blocks;
+}
+
 /** Câu báo khi màn không có khách: hàng vừa nhấp có mã nhưng RAM chưa có, hàng trống mã, hoặc chưa chọn gì. Đọc `ctx.records.selectionMiss`, không đọc `ScreenState`. */
 function slotNoCustomerText(ctx) {
   var miss = ctx && ctx.records ? ctx.records.selectionMiss : null;
@@ -106,15 +118,14 @@ function slotActivityRow(a) {
 SLOTS.activityList = function (ctx) {
   var id = slotCustomerId(ctx);
   if (!id) { return slotEmpty(slotNoCustomerText(ctx)); }
-  if (Store.activityState === STORE_LOADING) { return slotEmpty('Đang nạp lịch sử làm việc…'); }
 
   var list = slotFilterActivities(Store.getActivities(id), Prefs.activityView);
   if (typeof pendingDeleteFilter === 'function') { list = pendingDeleteFilter(list); }
-  if (!list.length) {
-    return slotEmpty(Prefs.activityView === 'deleted' ? 'Khách này không có giao dịch nào đã xóa.' : 'Khách này chưa có giao dịch nào.');
-  }
-
-  return list.map(slotActivityRow);
+  return slotByState({
+    loading: Store.activityState === STORE_LOADING, loadingText: 'Đang nạp lịch sử làm việc…',
+    items: list, emptyText: Prefs.activityView === 'deleted' ? 'Khách này không có giao dịch nào đã xóa.' : 'Khách này chưa có giao dịch nào.',
+    build: function (rows) { return rows.map(slotActivityRow); }
+  });
 };
 
 /** Một hàng phụ hai cột của khối thông tin. Rỗng cả hai bên thì trả `null` để bên gọi bỏ hàng — một hàng trắng vẫn ăn chiều cao. */

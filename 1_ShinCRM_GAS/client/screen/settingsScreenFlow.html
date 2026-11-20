@@ -5,8 +5,8 @@
  * Quyết định đúng sai ở lại GAS (`sidebarSettingsSave`); đây chỉ gom chữ đã gõ thành gói, gửi, rồi nhận kết quả vào kho.
  */
 
-/** Mở màn Cài đặt rồi đọc giá trị đang lưu của GAS. Đang mở rồi thì chỉ nạp lại (nút "Nạp lại" khi đọc hỏng). Câu trả lời về muộn khi khung đã đóng thì bỏ, không phải lỗi. */
-function settingsScreenOpen() {
+/** Mở màn Cài đặt rồi đọc giá trị đang lưu của GAS; có `sectionName` thì cuộn tới thẻ của phần đó khi đã vẽ xong. Đang mở rồi thì chỉ nạp lại (nút "Nạp lại" khi đọc hỏng). Câu trả lời về muộn khi khung đã đóng thì bỏ, không phải lỗi. */
+function settingsScreenOpen(sectionName) {
   var frame = screenStateOpenSettings();
   screenStateFrameUiSet(frame, 'state', 'loading');
   var html = settingsScreenRender();
@@ -19,7 +19,7 @@ function settingsScreenOpen() {
     screenStateFrameUiSet(frame, 'state', 'failed');
     errorReport(err);
   }).then(function () {
-    if (screenStateTop() === frame) { settingsScreenRender(); }
+    if (screenStateTop() === frame) { settingsScreenRender(); if (sectionName) { dispatchScroll(settingsScreenCardId(sectionName)); } }
     return html;
   });
 }
