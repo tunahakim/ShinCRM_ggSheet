@@ -91,12 +91,10 @@ function chay(so) {
     [shell.indexOf('--shin-sync-schedule-control-width:42px;') >= 0,
       shell.indexOf('.shin-sync-schedule-row > .shin-kv-label { flex:1 1 0; }') >= 0,
       shell.indexOf('margin-left:var(--shin-sync-schedule-control-width)') >= 0,
-      shell.indexOf('.shin-sync-tab-trigger') >= 0 && shell.indexOf('text-align:center;') >= 0,
-      shell.indexOf('.shin-sync-tab-description') >= 0 && shell.indexOf('text-align:center;') >= 0,
       shell.indexOf('.shin-sync-conflict-head { justify-content:space-between; }') >= 0,
       shell.indexOf('.shin-sync-conflict-head { display:') === -1,
       components.indexOf('.shin-pagination .shin-button { width: 100%;') >= 0],
-    [true, true, true, true, true, true, true, true]);
+    [true, true, true, true, true, true]);
   check(so, 'Sync status, pipeline, results và conflict không dùng margin để cộng sibling spacing',
     [shell.indexOf('.shin-sync-phase { margin') === -1,
       shell.indexOf('.shin-sync-item, .shin-sync-message { margin') === -1,
@@ -119,10 +117,8 @@ function chay(so) {
       runUi.indexOf('identityForm, elements: slots.form }), ActionStack') >= 0,
       runUi.indexOf('loginRetryGroup: function (className, elements) { return RowGroup') >= 0,
       runUi.indexOf('loginPolicyChildren, className: FBM_SYNC_SETTINGS_UI.classes.loginChildren, elements: slots.children }), slots.actions') >= 0,
-      runUi.indexOf('RowGroup({ id: FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicyChildren') >= 0,
-      runUi.indexOf('page: function (slots) { return Card({ title: slots.title, elements: [RowGroup({ elements:') >= 0,
-      runUi.indexOf('Row({ className: FBM_SYNC_RESULTS_UI.classes.pagination') >= 0],
-    [true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
+      runUi.indexOf('RowGroup({ id: FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicyChildren') >= 0],
+    [true, true, true, true, true, true, true, true, true, true, true, true]);
   check(so, 'slot lịch sử, info bar và dialog dùng gap thay cho margin sibling',
     [slots.indexOf('.shin-act-row {\n  display: flex;') === -1,
       slots.indexOf('.shin-act-left,\n.shin-act-right {\n  display: flex;') === -1,

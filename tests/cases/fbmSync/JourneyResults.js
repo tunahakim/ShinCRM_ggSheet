@@ -10,24 +10,24 @@ async function chay(so) {
   hop.screenStateUiSet('subscreen', 'results');
   hop.screenStateUiSet('resultsTab', 'summary');
     hop.fbmSyncPaint(Object.assign(statusNghi(), { metadata: { traceTail: Array.from({ length: 21 }, (_, index) => ({ stage: String(index) })) } }));
-  const resultTabsNode = content.querySelector('.shin-sync-tab-row');
+  const resultTabsNode = content.querySelector('.shin-tab-bar');
   hop.fbmSyncPaint(Object.assign(statusNghi(), { runId: 'run-ket-qua', counts: { completed: 9, succeeded: 8 }, metadata: { traceTail: Array.from({ length: 21 }, (_, index) => ({ stage: String(index) })) } }));
   check(so, 'snapshot GAS vá Kết quả tại chỗ, giữ nguyên hàng tab',
-    [content.querySelector('.shin-sync-tab-row') === resultTabsNode, /Đọc từ FBM\s*9/.test(content.textContent)],
+    [content.querySelector('.shin-tab-bar') === resultTabsNode, /Đọc từ FBM\s*9/.test(content.textContent)],
     [true, true]);
   const resultTabs = ['summary', 'conflict', 'errors', 'log', 'audit'];
   const resultTabDescriptions = { summary: 'Tóm tắt kết quả phiên', conflict: 'Các thay đổi chờ xử lý', errors: 'Bản ghi cần xem lại', log: 'Nhật ký hoạt động', audit: 'Kết quả kiểm tra dữ liệu thử nghiệm' };
   resultTabs.forEach((tab) => {
-    bamNut(dom, nutLenh(dom, 'syncSet', 'resultsTab', tab));
+    bamNut(dom, nutLenh(dom, 'syncResultsTab', tab));
     check(so, 'kết quả chuyển đúng tab và đổi mô tả body ' + tab,
-      [hop.fbmSyncUiValue('resultsTab'), content.querySelector('#fbm-sync-results-tab-description-region').textContent, content.querySelector('.shin-sync-tab-row') === resultTabsNode],
-      [tab, resultTabDescriptions[tab], true]);
+      [hop.fbmSyncUiValue('resultsTab'), content.querySelector('#fbm-sync-results-root').textContent.indexOf(resultTabDescriptions[tab]) >= 0, content.querySelector('.shin-tab-bar') === resultTabsNode],
+      [tab, true, true]);
   });
   // Mở tab Xung đột từ hàng tab khi còn xung đột phải tự đọc bản ghi đầu, như nút "Mở xử lý xung đột"; bấm lại lúc đang đọc không gọi thêm.
   const realOpenConflict = hop.fbmSyncOpenConflict;
   let conflictOpens = 0;
   hop.fbmSyncOpenConflict = () => { conflictOpens += 1; return new Promise(() => {}); };
-  const conflictTab = nutLenh(dom, 'syncSet', 'resultsTab', 'conflict');
+  const conflictTab = nutLenh(dom, 'syncResultsTab', 'conflict');
   hop.FBM_SYNC_CLIENT.conflict = null; hop.FBM_SYNC_CLIENT.conflictOpening = false;
   hop.FBM_SYNC_CLIENT.lastStatus = Object.assign(statusNghi(), { metadata: { conflictCount: 0 } });
   bamNut(dom, conflictTab);
@@ -38,7 +38,8 @@ async function chay(so) {
     [opensWithoutConflict, conflictOpens],
     [0, 1]);
   hop.fbmSyncOpenConflict = realOpenConflict; hop.FBM_SYNC_CLIENT.conflictOpening = false;
-  bamNut(dom, nutLenh(dom, 'syncSet', 'page.log', 1));
+  hop.screenStateUiSet('resultsTab', 'log');
+  bamNut(dom, nutLenh(dom, 'syncResultsPage', 1));
   check(so, 'ket qua phan trang theo nut bam ma khong doi pipeline',
     [hop.fbmSyncUiValue('page.log'), hop.fbmSyncUiValue('subscreen')],
     [1, 'results']);

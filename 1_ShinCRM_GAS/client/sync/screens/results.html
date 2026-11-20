@@ -1,17 +1,5 @@
 <script>
 var FBM_SYNC_RESULT_TABS = FBM_SYNC_RESULTS_SCHEMA.tabs;
-function fbmSyncResultsTabBlocks() {
-  var activeTab = fbmSyncUiValue('resultsTab');
-  return FBM_SYNC_RESULT_TABS.map(function (tab) {
-    var active = tab.id === activeTab;
-    return Button({ label: tab.label, className: uiClassJoin(FBM_SYNC_RESULTS_UI.classes.tab, active ? FBM_SYNC_RESULTS_UI.classes.active : ''), action: 'syncSet', pick: 'resultsTab', data: { value: tab.id } });
-  });
-}
-function fbmSyncResultsTabDescriptionBlock() {
-  var activeTab = fbmSyncUiValue('resultsTab');
-  var tab = FBM_SYNC_RESULT_TABS.filter(function (item) { return item.id === activeTab; })[0] || FBM_SYNC_RESULT_TABS[0];
-  return FBM_SYNC_RESULTS_UI.layout.description(tab);
-}
 function fbmSyncResultsBodyBlocks(status) {
   var tab = fbmSyncUiValue('resultsTab');
   if (tab === 'conflict') { return fbmSyncConflictContentBlocks(status); }
@@ -20,8 +8,16 @@ function fbmSyncResultsBodyBlocks(status) {
   if (tab === 'log') { return fbmSyncResultPageBlocks(status, 'log'); }
   return fbmSyncStatusBlocks(status, status.counts || {}).concat(fbmSyncRecordIssueBlocks(status.metadata || {}));
 }
+/** Hàng thẻ, mô tả thẻ đang chọn và nội dung của thẻ đó; bấm thẻ gửi `syncResultsTab` với `pick` là mã thẻ. */
 function fbmSyncScreenResults(status) {
-  return FBM_SYNC_RESULTS_UI.layout.screen({ tabs: fbmSyncResultsTabBlocks(), description: fbmSyncResultsTabDescriptionBlock(), body: fbmSyncResultsBodyBlocks(status || {}) });
+  var current = fbmSyncUiValue('resultsTab');
+  var tab = FBM_SYNC_RESULT_TABS.filter(function (item) { return item.id === current; })[0] || FBM_SYNC_RESULT_TABS[0];
+  return Page({ id: FBM_SYNC_RESULTS_SCHEMA.rootId, elements: [Tabs({
+    tabs: FBM_SYNC_RESULT_TABS.map(function (item) { return { label: item.label, value: item.id }; }),
+    current: tab.id,
+    action: 'syncResultsTab',
+    elements: [Text({ tone: 'muted', text: tab.description })].concat(fbmSyncResultsBodyBlocks(status || {}))
+  })] });
 }
 function fbmSyncResultPageBlocks(status, kind) {
   var metadata = status.metadata || {}, rows = [];
@@ -30,8 +26,6 @@ function fbmSyncResultPageBlocks(status, kind) {
     (metadata.preflightIssues || []).forEach(function (item) { rows.push(FBM_SYNC_RESULTS_SCHEMA.rows.preflightPrefix + String(item.message || item.code || '')); });
     (metadata.categoryBlocks || []).forEach(function (item) { rows.push(FBM_SYNC_RESULTS_SCHEMA.rows.categoryPrefix + String(item.reason || item.code || '')); });
   } else { rows = (metadata.traceTail || []).map(function (item) { return String(item.stage || item.action || FBM_SYNC_RESULTS_SCHEMA.rows.logFallback) + FBM_SYNC_RESULTS_SCHEMA.rows.separator + String(item.operation || item.reason || ''); }); }
-  var page = Number(fbmSyncUiValue('page.' + kind)), size = FBM_SYNC_RESULTS_SCHEMA.pageSize, totalPages = Math.max(1, Math.ceil(rows.length / size)), current = Math.min(page, totalPages - 1);
-  var pageText = FBM_SYNC_RESULTS_SCHEMA.pageText.replace('{current}', current + 1).replace('{total}', totalPages).replace('{size}', size);
-  return [FBM_SYNC_RESULTS_UI.layout.page({ title: FBM_SYNC_RESULTS_SCHEMA.pageTitles[kind], pageText: pageText, rows: rows.slice(current * size, current * size + size).map(function (row) { return Text({ className: FBM_SYNC_RESULTS_UI.classes.row, text: row }); }), pagination: FBM_SYNC_RESULTS_UI.layout.pagination({ kind: kind, current: current, previousDisabled: page <= 0, nextDisabled: page >= totalPages - 1 }) })];
+  return [LogCard({ title: FBM_SYNC_RESULTS_SCHEMA.pageTitles[kind], lines: rows.map(function (row) { return { text: row }; }), limit: FBM_SYNC_RESULTS_SCHEMA.pageSize, page: Number(fbmSyncUiValue('page.' + kind)), pageAction: 'syncResultsPage' })];
 }
 </script>

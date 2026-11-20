@@ -433,8 +433,8 @@ async function testAllFbmSurfaceActionMatrix(so) {
     yDinh('syncMaster', '', outsideButton),
     yDinh('syncScreen', 'login-policy', outsideButton),
     yDinh('syncScreen', '', outsideButton),
-    yDinh('syncSet', 'resultsTab', outsideButton),
-    yDinh('syncSet', 'page.log', outsideButton)
+    yDinh('syncResultsTab', 'log', outsideButton),
+    yDinh('syncResultsPage', '1', outsideButton)
   ];
   const outsideAllowed = [];
   for (const key of keys) {

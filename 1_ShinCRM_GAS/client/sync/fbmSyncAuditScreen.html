@@ -1,14 +1,14 @@
 <script>
 function fbmSyncAuditContentBlocks(status) {
-  var schema = FBM_SYNC_AUDIT_SCHEMA, ui = FBM_SYNC_AUDIT_UI;
+  var schema = FBM_SYNC_AUDIT_SCHEMA;
   var metadata = status.metadata || {}, preview = metadata.preview || {}, audit = metadata.audit || {};
   var customers = Array.isArray(preview.customers) ? preview.customers : [], activities = Array.isArray(preview.activities) ? preview.activities : [];
   var blocks = [];
   if (customers.length || activities.length) {
-    blocks.push(ui.card(schema.titles.preview, customers.slice(0, 10).map(function (item) { return Text({ className: ui.classes.preview, text: schema.labels.customer + String(item.code || '') + schema.labels.separator + String(item.name || '') }); }).concat(activities.slice(0, 10).map(function (item) { return Text({ className: ui.classes.preview, text: schema.labels.activity + String(item.date || '') + schema.labels.separator + String(item.type || '') + schema.labels.separator + String(item.content || '') }); }), preview.truncated ? [Text({ className: ui.classes.muted, text: schema.labels.truncated })] : [])));
+    blocks.push(LogCard({ title: schema.titles.preview, lines: customers.slice(0, 10).map(function (item) { return { text: schema.labels.customer + String(item.code || '') + schema.labels.separator + String(item.name || ''), tone: 'muted' }; }).concat(activities.slice(0, 10).map(function (item) { return { text: schema.labels.activity + String(item.date || '') + schema.labels.separator + String(item.type || '') + schema.labels.separator + String(item.content || ''), tone: 'muted' }; }), preview.truncated ? [{ text: schema.labels.truncated, tone: 'muted' }] : []) }));
   }
   if (Array.isArray(audit.cases) && audit.cases.length) {
-    blocks.push(ui.card(schema.titles.scope, audit.cases.map(function (item) { return Text({ className: item.status === 'PASS' ? ui.classes.pass : ui.classes.error, text: (item.status === 'PASS' ? schema.labels.pass : schema.labels.fail) + String(item.name || '') + (item.detail ? schema.labels.separator + String(item.detail) : '') }); })));
+    blocks.push(LogCard({ title: schema.titles.scope, lines: audit.cases.map(function (item) { return { text: (item.status === 'PASS' ? schema.labels.pass : schema.labels.fail) + String(item.name || '') + (item.detail ? schema.labels.separator + String(item.detail) : ''), tone: item.status === 'PASS' ? 'ok' : 'error' }; }) }));
   }
   return blocks.concat(fbmSyncRecordIssueBlocks(metadata));
 }

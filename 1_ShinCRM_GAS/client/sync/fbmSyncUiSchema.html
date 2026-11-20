@@ -30,17 +30,6 @@ var FBM_SYNC_ACCOUNT_UI = {
   }
 };
 
-var FBM_SYNC_RESULTS_UI = {
-  rootClass: uiSyncClass('common', 'section'),
-  classes: uiSyncClasses('results'),
-  layout: {
-    description: function (tab) { return Box({ id: FBM_SYNC_RESULTS_SCHEMA.regions.description, className: uiClassJoin(FBM_SYNC_RESULTS_UI.classes.tabDescription, tab.multiline ? FBM_SYNC_RESULTS_UI.classes.multiline : ''), elements: [Text({ className: FBM_SYNC_RESULTS_UI.classes.tabText, text: tab.description })] }); },
-    screen: function (slots) { return Box({ id: FBM_SYNC_RESULTS_SCHEMA.rootId, className: FBM_SYNC_RESULTS_UI.rootClass, elements: [Box({ className: FBM_SYNC_RESULTS_UI.classes.tabRow, id: FBM_SYNC_RESULTS_SCHEMA.regions.tabs, elements: slots.tabs }), slots.description, RowGroup({ id: FBM_SYNC_RESULTS_SCHEMA.regions.body, elements: slots.body })] }); },
-    page: function (slots) { return Card({ title: slots.title, elements: [RowGroup({ elements: [Text({ className: FBM_SYNC_RESULTS_UI.classes.muted, text: slots.pageText })].concat(slots.rows || []) }), Row({ className: FBM_SYNC_RESULTS_UI.classes.pagination, elements: slots.pagination })] }); },
-    pagination: function (slots) { return [Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.previous, disabled: slots.previousDisabled, action: 'syncSet', pick: 'page.' + slots.kind, data: { value: slots.current - 1 } }), Button({ label: FBM_SYNC_RESULTS_SCHEMA.pagination.next, disabled: slots.nextDisabled, action: 'syncSet', pick: 'page.' + slots.kind, data: { value: slots.current + 1 } })]; }
-  }
-};
-
 var FBM_SYNC_SETTINGS_UI = {
   rootClass: uiSyncClass('common', 'section'),
   classes: uiSyncClasses('settings'),
@@ -65,6 +54,5 @@ var FBM_SYNC_SETTINGS_UI = {
   }
 };
 
-var FBM_SYNC_AUDIT_UI = { classes: uiSyncClasses('audit'), card: function (title, elements) { return Card({ title: title, elements: elements }); } };
 var FBM_SYNC_CONFLICT_UI = { classes: uiSyncClasses('conflict'), card: function (elements) { return Card({ title: FBM_SYNC_CONFLICT_SCHEMA.title, elements: elements }); } };
 </script>

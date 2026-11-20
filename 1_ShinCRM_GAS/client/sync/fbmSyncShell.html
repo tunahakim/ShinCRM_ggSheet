@@ -3,14 +3,6 @@
 .shin-sync-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--shin-gap-2); }
 .shin-sync-summary-item { padding:var(--shin-gap-2); border:1px solid var(--shin-border-faint); border-radius:var(--shin-radius-sm); background:var(--shin-bg); }
 .shin-sync-summary-value { color:var(--shin-text); font-weight:700; }
-.shin-sync-tab-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; border-bottom:1px solid var(--shin-border-faint); }
-.shin-sync-tab-trigger { width:100%; min-width:0; min-height:40px; padding:var(--shin-gap-1) 3px; border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--shin-text-soft); text-align:center; font:600 var(--shin-text-sm)/1.15 var(--shin-font); cursor:pointer; white-space:normal; overflow-wrap:anywhere; }
-.shin-sync-tab-trigger:hover { background:var(--shin-bg-hover); color:var(--shin-text); }
-.shin-sync-tab-trigger .shin-btn-label { display:block; white-space:normal; overflow-wrap:anywhere; }
-.shin-sync-tab-trigger.is-active { border-color:var(--shin-primary); color:var(--shin-primary-dark); font-weight:700; }
-#fbm-sync-results-root > .shin-sync-tab-description-region { padding:var(--shin-gap-2) 0 var(--shin-gap-1); border-bottom:1px solid var(--shin-border-faint); }
-.shin-sync-tab-description { color:var(--shin-text-soft); font-size:var(--shin-text-sm); line-height:1.2; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.shin-sync-tab-description-region.is-multiline .shin-sync-tab-description { white-space:normal; }
 @media (max-width:340px) { .shin-sync-summary-grid { grid-template-columns:1fr; } }
 </style>
 <style>

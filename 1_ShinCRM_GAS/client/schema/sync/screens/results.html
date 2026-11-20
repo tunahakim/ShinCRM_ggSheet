@@ -4,20 +4,15 @@ var FBM_SYNC_RESULTS_SCHEMA = {
   id: 'results',
   label: 'Kết quả & xử lý',
   rootId: 'fbm-sync-results-root',
-  regions: { tabs: 'fbm-sync-results-tabs-region', description: 'fbm-sync-results-tab-description-region', body: 'fbm-sync-results-body-region' },
   tabs: [
     { id: 'summary', label: 'Tổng quan', description: 'Tóm tắt kết quả phiên' },
     { id: 'conflict', label: 'Xung đột', description: 'Các thay đổi chờ xử lý' },
     { id: 'errors', label: 'Lỗi', description: 'Bản ghi cần xem lại' },
     { id: 'log', label: 'Log', description: 'Nhật ký hoạt động' },
-    { id: 'audit', label: 'Nghiệm thu', description: 'Kết quả kiểm tra dữ liệu thử nghiệm', multiline: true }
+    { id: 'audit', label: 'Nghiệm thu', description: 'Kết quả kiểm tra dữ liệu thử nghiệm' }
   ],
-  descriptionId: 'fbm-sync-results-tab-description-region',
-  bodyId: 'fbm-sync-results-body-region',
   pageSize: 20,
-  pageText: 'Trang {current}/{total} · tối đa {size} dòng mỗi trang.',
   pageTitles: { errors: 'Lỗi phiên', log: 'Log phiên' },
-  pagination: { previous: 'Trang trước', next: 'Trang sau' },
   rows: { separator: ' · ', failureFallback: 'Lỗi đẩy', preflightPrefix: 'Preflight · ', categoryPrefix: 'Category · ', logFallback: 'Log' }
 };
 </script>

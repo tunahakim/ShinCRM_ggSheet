@@ -18,7 +18,7 @@ module.exports = {
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
-    'css sync/fbmSyncShell.html': 12,
+    'css sync/fbmSyncShell.html': 7,
     'css sync/screens/settings.html': 1,
     'js ui/renderEngine.html': 1
   },
@@ -31,10 +31,10 @@ module.exports = {
     'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 55,
+    'css sync/fbmSyncShell.html': 46,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 55
+    'js ui/uiClassMap.html': 51
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -55,13 +55,12 @@ module.exports = {
   'class-name': {
     'schema/status/common.html': 26,
     'sync/fbmSync.html': 5,
-    'sync/fbmSyncAuditScreen.html': 52,
+    'sync/fbmSyncAuditScreen.html': 43,
     'sync/fbmSyncConfigEditor.html': 14,
     'sync/fbmSyncSettingsScreen.html': 8,
     'sync/fbmSyncShell.html': 15,
-    'sync/fbmSyncUiSchema.html': 68,
+    'sync/fbmSyncUiSchema.html': 48,
     'sync/screens/account.html': 6,
-    'sync/screens/results.html': 6,
     'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
     'ui/menu.html': 1,
@@ -69,9 +68,8 @@ module.exports = {
   },
   'layout-rieng': {
     'sync/fbmSyncSettingsScreen.html': 1,
-    'sync/fbmSyncUiSchema.html': 5,
+    'sync/fbmSyncUiSchema.html': 4,
     'sync/screens/account.html': 8,
-    'sync/screens/results.html': 4,
     'sync/screens/settings.html': 33
   },
   'han-gio-thong-bao': {},
@@ -79,16 +77,12 @@ module.exports = {
     'schema/status/common.html': 5,
     'sync/fbmSyncSettingsScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
-    'sync/fbmSyncUiSchema.html': 25,
+    'sync/fbmSyncUiSchema.html': 22,
     'sync/screens/account.html': 3,
     'sync/screens/settings.html': 3
   },
   'row-group-con-la-row': {
     'fbm:settings': 11,
-    'fbm:results-conflict': 1,
-    'fbm:results-errors': 2,
-    'fbm:results-log': 2,
-    'fbm:results-summary': 1,
     'fbm:account': 21,
     'fbm:xung-dot': 2,
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
@@ -103,8 +97,6 @@ module.exports = {
   'row-trong-khung-chua': {
     'fbm:settings': 16,
     'fbm:results-conflict': 1,
-    'fbm:results-errors': 1,
-    'fbm:results-log': 1,
     'fbm:account': 1,
     'fbm:xung-dot': 3
   },

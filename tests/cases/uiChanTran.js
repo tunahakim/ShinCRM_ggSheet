@@ -9,9 +9,9 @@ const NGOAI_LE = require('./uiChan/ngoaiLe');
 
 /** Trần đo lúc đóng băng chặng 2: `[số dòng, tổng vi phạm]`. Chỉ được hạ. */
 const TRAN = {
-  'css-tep': [2, 2], 'style-rai': [2, 3], px: [7, 97], margin: [3, 5], 'lop-ten-man': [7, 181], 'dom-cham': [8, 24],
-  'gia-tri-o': [4, 9], 'class-name': [13, 289], 'layout-rieng': [5, 51], 'han-gio-thong-bao': [0, 0], 'ten-bo': [6, 39],
-  'row-group-con-la-row': [8, 43], 'row-trong-row': [3, 8], 'row-trong-khung-chua': [6, 23], 'o-nhap-thieu-bind': [3, 31],
+  'css-tep': [2, 2], 'style-rai': [2, 3], px: [7, 92], margin: [3, 5], 'lop-ten-man': [7, 168], 'dom-cham': [8, 24],
+  'gia-tri-o': [4, 9], 'class-name': [12, 254], 'layout-rieng': [4, 46], 'han-gio-thong-bao': [0, 0], 'ten-bo': [6, 36],
+  'row-group-con-la-row': [4, 37], 'row-trong-row': [3, 8], 'row-trong-khung-chua': [4, 21], 'o-nhap-thieu-bind': [3, 31],
   'o-nhap-thieu-id': [0, 0], 'builder-nhan-class': [1, 10]
 };
 
