@@ -49,7 +49,7 @@ function testIconTheoTone(so) {
   // Tìm trên cây DOM hiện tại: chỉ mục id của DOM giả không gỡ node đã thay.
   const timIcon = () => { let ra = null; (function duyet(node) { (node.children || []).forEach((con) => { if (!ra && con.id === 'fbm-sync-menu') { ra = con; } duyet(con); }); })(dom.root); return ra; };
   const lop = (nut, ten) => String(nut.getAttribute('class') || '').split(/\s+/).indexOf(ten) >= 0;
-  const quay = hop.uiSyncClass('shell', 'statusRunning'), loi = hop.uiSyncClass('shell', 'statusError');
+  const quay = 'is-running', loi = 'is-error';
   const t = stateDangChay().updatedAt;
   hop.screenStateGoView();
   veManXem();

@@ -6,9 +6,9 @@ var FBM_SYNC_COMMAND_KEY = 'fbmCommand';
 var FBM_SYNC_EXTENSION_RPC_MS = 5000;
 /** Extension im lâu hơn mức này trong lượt tay thì Sidebar hỏi GAS một lần xem lượt còn chạy không, để lượt không treo khi Chrome tắt worker giữa chừng. */
 var FBM_SYNC_RUN_SILENCE_MS = 60000;
-/** Icon ⟳ trên thanh công cụ chính là đèn trạng thái lượt; chữ nhắc gốc lấy từ schema màn xem. Lớp màu theo `tone` GAS dựng, qua bản đồ lớp chung `uiSyncClass`. */
+/** Icon ⟳ trên thanh công cụ chính là đèn trạng thái lượt; chữ nhắc gốc lấy từ schema màn xem. `tone` của Icon theo `tone` GAS dựng. */
 var FBM_SYNC_TOOLBAR_ID = 'fbm-sync-menu';
-var FBM_SYNC_TONE_LOOK = { running: { cls: 'statusRunning', aria: ' — đang chạy' }, paused: { cls: 'statusPaused', aria: ' — tạm dừng' }, error: { cls: 'statusError', aria: ' — có lỗi' } };
+var FBM_SYNC_TONE_LOOK = { running: ' — đang chạy', paused: ' — tạm dừng', error: ' — có lỗi' };
 /** Tên việc của người dùng trong popup "Đồng bộ nền đang chạy". */
 var FBM_SYNC_BACKGROUND_TASKS = { run: 'chạy đồng bộ', identity: 'kiểm tra liên kết', conflict: 'mở xung đột', login: 'đăng nhập thử' };
 
@@ -18,8 +18,7 @@ var FBM_SYNC_BACKGROUND_TASKS = { run: 'chạy đồng bộ', identity: 'kiểm 
 function syncPanelToggle() {
   if (screenStateIsSync()) {
     // Màn đồng bộ đã ở đỉnh mà khung FBM chưa gắn (khung vừa mở chưa vẽ): vẽ lại thay vì để icon bấm không ăn.
-    var syncRoot = typeof document !== 'undefined' && document.getElementById ? document.getElementById('sidebar-root') : null;
-    var mounted = !!(syncRoot && syncRoot.classList && syncRoot.classList.contains(uiSyncClass('shell', 'active')) && document.getElementById('fbm-sync-module-title'));
+    var mounted = typeof document !== 'undefined' && !!document.getElementById('fbm-sync-module-title');
     if (mounted) { return null; }
     if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncDraw === 'function') {
       fbmSyncDraw();
@@ -116,7 +115,7 @@ function fbmSyncLoginPasswordTyped() {
 /** Ô mật khẩu về trắng khi vào hoặc thoát chế độ sửa thẻ kết nối: bộ vẽ không đặt giá trị cho ô này. */
 function fbmSyncLoginPasswordReset(mode) {
   var input = fbmSyncLoginPasswordInput();
-  if (input) { input.value = ''; }
+  if (input) { renderOutsideInputSet(input, { value: '' }); }
   FBM_SYNC_CLIENT.loginPasswordMode = mode;
   FBM_SYNC_CLIENT.loginPasswordFocused = false;
 }
@@ -131,8 +130,8 @@ function fbmSyncLoginPasswordEnterDraft(input) {
   input = input || fbmSyncLoginPasswordInput();
   if (!input || input.disabled || !fbmSyncConfigIsEditing('connection')) { return false; }
   FBM_SYNC_CLIENT.loginPasswordFocused = true;
-  if (input.value === FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) { input.value = ''; }
-  input.placeholder = FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder;
+  if (input.value === FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) { renderOutsideInputSet(input, { value: '' }); }
+  renderOutsideInputSet(input, { placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder });
   FBM_SYNC_CLIENT.loginPasswordMode = 'draft';
   noticeZoneClear('account.login');
   return true;
@@ -142,17 +141,16 @@ function fbmSyncSyncLoginPasswordState() {
   if (!input || !fbmSyncConfigIsEditing('connection')) { return false; }
   var matches = fbmSyncLoginPasswordUsernameMatchesStored(), marker = FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue;
   if (!matches) {
-    if (input.value === marker) { input.value = ''; }
-    input.placeholder = FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder;
+    if (input.value === marker) { renderOutsideInputSet(input, { value: '' }); }
+    renderOutsideInputSet(input, { placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder });
     FBM_SYNC_CLIENT.loginPasswordMode = 'draft';
     return true;
   }
   if (!input.value && FBM_SYNC_CLIENT.loginPasswordFocused !== true) {
-    input.value = marker;
-    input.placeholder = '';
+    renderOutsideInputSet(input, { value: marker, placeholder: '' });
     FBM_SYNC_CLIENT.loginPasswordMode = 'saved';
   } else if (input.value && input.value !== marker) {
-    input.placeholder = FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder;
+    renderOutsideInputSet(input, { placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder });
     FBM_SYNC_CLIENT.loginPasswordMode = 'draft';
   }
   return true;
@@ -166,11 +164,10 @@ function fbmSyncBlurLoginPassword(input) {
   FBM_SYNC_CLIENT.loginPasswordFocused = false;
   if (!input || !fbmSyncConfigIsEditing('connection')) { return false; }
   if (!input.value && fbmSyncLoginPasswordUsernameMatchesStored()) {
-    input.value = FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue;
-    input.placeholder = '';
+    renderOutsideInputSet(input, { value: FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue, placeholder: '' });
     FBM_SYNC_CLIENT.loginPasswordMode = 'saved';
   } else if (input.value !== FBM_SYNC_ACCOUNT_SCHEMA.login.password.maskedValue) {
-    input.placeholder = FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder;
+    renderOutsideInputSet(input, { placeholder: FBM_SYNC_ACCOUNT_SCHEMA.login.password.newPlaceholder });
     FBM_SYNC_CLIENT.loginPasswordMode = 'draft';
   }
   return true;
@@ -327,7 +324,7 @@ function fbmSyncDraw(status) {
   if (!screenStateIsSync() || !panel) { return; }
   status = status || FBM_SYNC_CLIENT.lastStatus || {};
   var node = fbmSyncScreenNode(screen, status);
-  fbmSyncReplaceBlocks(panel, [fbmSyncShellBodyLook(node, status)], { errors: screenStateTop().errors, locked: fbmSyncShellBodyLocked(status) });
+  fbmSyncReplaceBlocks(panel, [node], { errors: screenStateTop().errors, locked: fbmSyncShellBodyLocked(status) });
   panel.setAttribute('data-fbm-sync-screen', screen);
   fbmSyncRenderShell(status);
 }
@@ -341,9 +338,8 @@ function fbmSyncToneTake(tone, updatedAt) {
 /** Tô icon ⟳ theo ô `tone`. Thanh công cụ dựng lại cả cụm mỗi lần vẽ màn nên `renderScreen` gọi lại hàm này sau mỗi lần dựng; màn đồng bộ đang mở thì icon không có mặt và hàm không làm gì. Nút ⋮ của màn đồng bộ chỉ mở menu, không mang trạng thái. */
 function fbmSyncToolbarPaint() {
   var look = FBM_SYNC_TONE_LOOK[FBM_SYNC_CLIENT.tone.tone] || null, item = fbmSyncToolbarItem();
-  var label = String(item && item.tooltip || '') + (look ? look.aria : '');
-  var tones = Object.keys(FBM_SYNC_TONE_LOOK).map(function (tone) { return uiSyncClass('shell', FBM_SYNC_TONE_LOOK[tone].cls); });
-  renderNodeSet(FBM_SYNC_TOOLBAR_ID, function (node) { return { className: String(node.className || '').split(/\s+/).filter(function (cls) { return cls && tones.indexOf(cls) < 0; }).concat(look ? [uiSyncClass('shell', look.cls)] : []).join(' '), tooltip: label }; });
+  var label = String(item && item.tooltip || '') + (look || '');
+  renderNodeSet(FBM_SYNC_TOOLBAR_ID, function () { return { tone: look ? FBM_SYNC_CLIENT.tone.tone : 'normal', tooltip: label }; });
 }
 /** Mục icon ⟳ trong schema thanh công cụ màn xem: chữ nhắc gốc chỉ khai ở schema. */
 function fbmSyncToolbarItem() {
@@ -931,7 +927,7 @@ function fbmSyncApplyConnectionSaveResult(saved, password) {
   var binding = fbmSyncIdentityActionValues();
   FBM_SYNC_CLIENT.identityStatus = saved.identityStatus || Object.assign({}, FBM_SYNC_CLIENT.identityStatus || {}, { status: binding.spreadsheetId ? 'BOUND' : 'UNBOUND', binding: saved.binding || {} });
   if (saved.login) { FBM_SYNC_CLIENT.loginStatus = saved.login; }
-  if (password) { password.value = ''; }
+  if (password) { renderOutsideInputSet(password, { value: '' }); }
   FBM_SYNC_CLIENT.loginPasswordMode = FBM_SYNC_CLIENT.loginStatus && FBM_SYNC_CLIENT.loginStatus.configured === true ? 'saved' : 'draft';
   FBM_SYNC_CLIENT.loginPasswordFocused = false;
   FBM_SYNC_CLIENT.pendingLoginEnvelope = null;

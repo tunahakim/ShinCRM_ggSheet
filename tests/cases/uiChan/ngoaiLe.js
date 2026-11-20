@@ -8,9 +8,7 @@ module.exports = {
   'css-tep': {
     'style/status.html': 1
   },
-  'style-rai': {
-    'sync/fbmSyncShell.html': 2
-  },
+  'style-rai': {},
   'px': {
     'css style/components.html': 63,
     'css style/frame.html': 6,
@@ -22,14 +20,12 @@ module.exports = {
     'style/frame.html': 2,
   },
   'lop-ten-man': {
-    'css style/components.html': 5,
+    'css style/components.html': 1,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 3,
-    'js ui/uiClassMap.html': 22
+    'js ui/uiClassMap.html': 17
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
-    'classList sync/fbmSync.html': 2,
     'classList ui/combo.html': 3,
     'classList ui/inputs.html': 3,
     'classList ui/progress.html': 2,
@@ -39,14 +35,11 @@ module.exports = {
   },
   'gia-tri-o': {
     'schema/status/notices.html': 1,
-    'sync/fbmSync.html': 6,
     'ui/combo.html': 1,
     'ui/inputs.html': 1
   },
   'class-name': {
     'schema/status/common.html': 26,
-    'sync/fbmSync.html': 5,
-    'sync/fbmSyncShell.html': 12,
     'ui/collapse.html': 2,
     'ui/menu.html': 1
   },
@@ -55,17 +48,11 @@ module.exports = {
   'han-gio-thong-bao': {},
   'ten-bo': {
     'schema/status/common.html': 5,
-    'sync/fbmSyncShell.html': 2,
   },
   'row-group-con-la-row': {},
-  'row-trong-row': {
-    'fbm:settings': 1,
-    'fbm:account': 1
-  },
+  'row-trong-row': {},
   'row-trong-khung-chua': {},
-  'o-nhap-thieu-bind': {
-    'fbm:account': 1
-  },
+  'o-nhap-thieu-bind': {},
   'o-nhap-thieu-id': {},
   'builder-nhan-class': {
     // 8 → 10 ở chặng 4d (duyệt): đếm theo bảng đăng ký thấy cả Box, RowGroup, ActionStack (chung vai box). Màn còn truyền className cho ba component này (FBM, status, slots, unsavedChanges) đến hết chặng 6; mỗi nhóm chặng 6 bỏ `className` khỏi `legacyParams` khi hết người gọi.

@@ -45,6 +45,6 @@ function fbmSyncConnectionCard() {
   return Card({ id: FBM_SYNC_CONFIG_CARDS.connection.region, title: FBM_SYNC_ACCOUNT_SCHEMA.cards.connection, titleActions: fbmSyncConfigTitleActions('connection'), elements: fbmSyncIdentityBlock().concat(fbmSyncLoginCard()) });
 }
 function fbmSyncScreenAccount(status) {
-  return Page({ id: FBM_SYNC_ACCOUNT_SCHEMA.rootId, elements: [fbmSyncConnectionCard(), fbmSyncAccountSettingsCard()] });
+  return Page({ variant: fbmSyncShellLook(status), id: FBM_SYNC_ACCOUNT_SCHEMA.rootId, elements: [fbmSyncConnectionCard(), fbmSyncAccountSettingsCard()] });
 }
 </script>

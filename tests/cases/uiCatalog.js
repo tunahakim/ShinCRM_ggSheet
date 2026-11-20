@@ -70,7 +70,7 @@ function chay(so) {
     [card.indexOf('<section class="' + L('Card') + '">') === 0,
       card.indexOf('<div class="' + L('CardBody') + '" style="overflow: hidden; max-height: 160px" data-collapse="3">') > 0,
       card.indexOf('shin-card-title">LỊCH SỬ LÀM VIỆC') > 0,
-      card.indexOf('<div class="' + L('Row') + ' shin-card-actions">') > 0],
+      card.indexOf('<div class="' + L('ActionBar') + '">') > 0],
     [true, true, true, true]);
 }
 

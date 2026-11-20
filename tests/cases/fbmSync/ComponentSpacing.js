@@ -18,7 +18,7 @@ function chay(so) {
   check(so, 'các vùng cột chung dùng gap làm owner spacing',
     [frame.indexOf('#sidebar-body {') >= 0 && frame.indexOf('gap: var(--shin-gap-2);', frame.indexOf('#sidebar-body {')) >= 0,
       styles.indexOf('.shin-section { display: flex; flex-direction: column; gap: var(--shin-gap-2);') >= 0,
-      source['client/sync/fbmSyncShell.html'].indexOf("uiSyncClass('shell', 'navItem')") >= 0],
+      source['client/sync/fbmSyncShell.html'].indexOf("variant: item.id === fbmSyncUiValue('subscreen') ? 'menuItemCurrent' : 'menuItem'") >= 0],
     [true, true, true]);
   check(so, 'ActionStack lõi tự sở hữu nhịp, không cần fallback margin',
     [common.indexOf('function ActionStack(') >= 0, styles.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1],

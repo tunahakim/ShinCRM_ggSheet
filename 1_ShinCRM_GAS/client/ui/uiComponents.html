@@ -24,6 +24,9 @@ function uiComponentList(outer, key, value) {
 /** Khung chứa của cả màn, xếp các khối theo nhịp cấp "khối". */
 function Page(spec) { return uiBlock('Page', Array.isArray(spec) ? { elements: spec } : spec); }
 
+/** Hộp thả xuống của `PopupList`: các `Button` `variant: 'menuItem'` (hoặc `menuItemCurrent` cho mục đang chọn) là mục. */
+function Menu(spec) { return uiBlock('Menu', Array.isArray(spec) ? { elements: spec } : spec); }
+
 /** Tiêu đề; `level` 2 là tiêu đề phần con, thấp hơn tiêu đề Card. */
 function Title(spec) { return uiBlock('Title', typeof spec === 'string' ? { text: spec } : spec); }
 
@@ -99,7 +102,7 @@ function ActionBar(spec) {
 }
 
 /** Component được đứng trong `ActionBar`: chỉ nút hành động. */
-var UI_ACTION_COMPONENTS = ['Button', 'IconButton'];
+var UI_ACTION_COMPONENTS = ['Button', 'IconButton', 'Icon'];
 
 /** Các cặp nhãn – giá trị, mỗi cặp một Row: nhãn mờ một phần, giá trị hai phần. */
 function KeyValue(spec) {

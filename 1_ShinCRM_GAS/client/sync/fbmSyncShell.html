@@ -1,11 +1,3 @@
-<style>
-.shin-sync-module-title { color:var(--shin-text); }
-</style>
-<style>
-/* Module dong bo uu tien doc doc de vua sidebar hep van de doc va bam duoc. */
-.shin-sync-active .shin-card-title { color:var(--shin-text); font-size:var(--shin-text-sm); text-transform:none; letter-spacing:0; }
-.shin-sync-active .shin-card { background:var(--shin-bg); }
-</style>
 <script>
 /** Màn FBM đã có status để vẽ. Phải còn khung FBM ở đỉnh kho: nạp lại toàn bộ hay về màn xem bỏ khung mà không qua `syncScreenClose`, cờ còn đó thì lượt vẽ muộn của GAS sẽ vẽ FBM lên màn khác. */
 function fbmSyncStatusReady() { return FBM_SYNC_CLIENT.statusReady === true && screenStateIsSync(); }
@@ -22,7 +14,7 @@ function fbmSyncShellHeaderBlocks(status) {
   return [
     screenHeaderGroup('start', [
       Icon({ id: schema.ids.back, icon: 'back', tooltip: schema.tooltips.back, action: 'syncClose' }),
-      Text({ id: schema.ids.title, className: uiSyncClass('shell', 'header'), text: fbmSyncShellTitle() })
+      Title({ id: schema.ids.title, text: fbmSyncShellTitle() })
     ]),
     screenHeaderGroup('end', [
       Toggle({ id: schema.ids.master, pressed: enabled, label: schema.masterAria, action: 'syncMaster' }),
@@ -32,8 +24,8 @@ function fbmSyncShellHeaderBlocks(status) {
 }
 function fbmSyncShellNavBlock() {
   var schema = FBM_SYNC_UI_SCHEMA.shell;
-  return Box({ id: schema.ids.nav, className: uiSyncClass('shell', 'nav'), hidden: fbmSyncUiValue('navOpen') !== true, elements: (FBM_SYNC_UI_SCHEMA.screens || []).map(function (item) {
-    return Button({ label: item.label, className: uiClassJoin(uiSyncClass('shell', 'navItem'), item.id === fbmSyncUiValue('subscreen') ? uiSyncClass('shell', 'activeItem') : ''), action: 'syncScreen', data: { value: item.id } });
+  return Menu({ id: schema.ids.nav, hidden: fbmSyncUiValue('navOpen') !== true, elements: (FBM_SYNC_UI_SCHEMA.screens || []).map(function (item) {
+    return Button({ label: item.label, variant: item.id === fbmSyncUiValue('subscreen') ? 'menuItemCurrent' : 'menuItem', action: 'syncScreen', data: { value: item.id } });
   }) });
 }
 /** Vùng báo đầu mọi màn FBM: cảnh báo và vấn đề GAS dựng (`warnings`, `issues`), lệch username (`usernameMismatch`). Thông báo thao tác và lỗi đi dải chữ chung (`noticeSet`), không vẽ ở đây. */
@@ -56,7 +48,7 @@ function fbmSyncRenderShell(status) {
   // Vùng `sidebar-info` chỉ là của màn FBM khi màn này giữ khung; ngoài lúc đó nó là khối tóm tắt khách của màn chuẩn.
   var infoMount = document.getElementById(schema.ids.info), warnings = fbmSyncShellWarningBlocks(status);
   if (infoMount && screenStateIsSync()) {
-    fbmSyncReplaceBlocks(infoMount, [Box({ id: schema.ids.warning, elements: warnings })]);
+    fbmSyncReplaceBlocks(infoMount, [Page({ id: schema.ids.warning, elements: warnings })]);
     fbmSyncSetTargetState(schema.ids.info, { hidden: warnings.length === 0 });
   }
   fbmSyncSetTargetState(schema.ids.footer, { hidden: true });
@@ -66,11 +58,8 @@ function fbmSyncRenderShell(status) {
   var nav = document.getElementById(schema.ids.nav), navTrigger = document.getElementById(schema.ids.menu);
   if (fbmSyncUiValue('navOpen') === true) { PopupList.show(nav, navTrigger, { region: panel, onClose: fbmSyncShellNavClosed }); } else { PopupList.hide(nav); }
 }
-/** Công tắc tổng tắt thì khối màn con mang lớp mờ, vẽ cùng lượt với thân chứ không đổi lớp trên DOM. */
-function fbmSyncShellBodyLook(node, status) {
-  if (!fbmSyncShellEnabled(status)) { node.className = uiClassJoin(node.className, uiSyncClass('shell', 'disabled')); }
-  return node;
-}
+/** Công tắc tổng tắt thì gốc `Page` của màn con mờ (`variant`), dựng cùng lượt với thân chứ không đổi lớp trên DOM. */
+function fbmSyncShellLook(status) { return fbmSyncShellEnabled(status) ? 'normal' : 'disabled'; }
 /** Mọi điều khiển trong thân vẽ khóa khi chưa có status GAS hoặc công tắc tổng tắt; công tắc nằm ở vùng đầu nên không bị khóa theo. */
 function fbmSyncShellBodyLocked(status) { return !fbmSyncStatusReady() || !!(status && status.enabled === false); }
 /** Dựng ngay màn mặc định bằng trạng thái trung tính trong lúc chờ gói mở màn của GAS; status GAS về sẽ vẽ đè qua `fbmSyncPaint`. */

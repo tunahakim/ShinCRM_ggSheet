@@ -41,6 +41,7 @@ const DAU_DO = [
   { vai: 'title', khoa: 'level', nen: {}, gia: '2' },
   { vai: 'badge', khoa: 'text', nen: {}, gia: 'Đã xóa' },
   { vai: 'badge', khoa: 'tone', nen: {}, gia: 'error' },
+  { vai: 'icon', khoa: 'tone', nen: { icon: 'sync' }, gia: 'running' },
   { vai: 'progress', khoa: 'value', nen: {}, gia: 40 },
   { vai: 'progress', khoa: 'tone', nen: {}, gia: 'waiting' },
   { vai: 'card', khoa: 'tone', nen: {}, gia: 'warning' },

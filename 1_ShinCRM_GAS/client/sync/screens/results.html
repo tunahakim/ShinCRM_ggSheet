@@ -12,7 +12,7 @@ function fbmSyncResultsBodyBlocks(status) {
 function fbmSyncScreenResults(status) {
   var current = fbmSyncUiValue('resultsTab');
   var tab = FBM_SYNC_RESULT_TABS.filter(function (item) { return item.id === current; })[0] || FBM_SYNC_RESULT_TABS[0];
-  return Page({ id: FBM_SYNC_RESULTS_SCHEMA.rootId, elements: [Tabs({
+  return Page({ variant: fbmSyncShellLook(status), id: FBM_SYNC_RESULTS_SCHEMA.rootId, elements: [Tabs({
     tabs: FBM_SYNC_RESULT_TABS.map(function (item) { return { label: item.label, value: item.id }; }),
     current: tab.id,
     action: 'syncSet',

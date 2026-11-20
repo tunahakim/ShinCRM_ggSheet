@@ -42,7 +42,7 @@ async function testVongDoiMoDong(so) {
     [['status'], true, 'u-1', 7, false, 'draft']);
   check(so, 'mo FBM dung chung header body va an info footer cua man truoc',
     [hop.screenStateIsSync(),
-      dom.document.getElementById('sidebar-root').classList.contains('shin-sync-active'),
+      dom.document.getElementById('sidebar-root').classList.contains('shin-shell-solo'),
       !!dom.document.getElementById('fbm-sync-module-title'),
       info.hidden,
       footer.hidden,
@@ -118,9 +118,9 @@ async function testHeaderVaMenu(so) {
     [['run', 'account', 'results', 'settings'], false]);
   check(so, 'header Đồng bộ dùng hai HeaderGroup chung với header Sidebar/form',
     [shellHeader.length, shellHeader[0].className, shellHeader[0].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].className, shellHeader[1].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].elements[0].disabled, hop.fbmSyncShellTitle()],
-    [2, 'shin-header-group shin-header-group-start', 'icon:fbm-sync-back|text:fbm-sync-module-title', 'shin-header-group shin-header-group-end', 'toggle:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
+    [2, 'shin-header-group shin-header-group-start', 'icon:fbm-sync-back|title:fbm-sync-module-title', 'shin-header-group shin-header-group-end', 'toggle:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
   check(so, 'header Đồng bộ dùng cùng khung và tiêu đề với header Sidebar/form',
-    [shellHeader[0].elements[1].className.indexOf('shin-header-title') >= 0],
+    [shellHeader[0].elements[1].component === 'Title'],
     [true]);
 
   hop.screenStateUiSet('subscreen', 'run');

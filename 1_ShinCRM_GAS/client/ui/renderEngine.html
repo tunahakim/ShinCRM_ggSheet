@@ -181,7 +181,7 @@ function renderCardInner(node, ctx) {
 
   if (node.title || muc.length) {
     var headElements = [Text({ className: 'shin-card-title', text: node.title || '' })];
-    if (muc.length) { headElements.push(Row({ className: 'shin-card-actions', elements: muc })); }
+    if (muc.length) { headElements.push(ActionBar({ actions: muc })); }
     dau = renderNode(Row({ className: 'shin-card-head', elements: headElements }), ctx);
   }
 
@@ -333,7 +333,7 @@ function renderScreen(man, boiCanh) {
 function renderShellPaint() {
   var goc = document.getElementById('sidebar-root');
   if (!goc) { throw new Error('Khung sidebar thiếu vùng "sidebar-root".'); }
-  goc.setAttribute('class', screenStateIsSync() ? uiClassJoin(uiSyncClass('shell', 'active'), uiResolveComponentClass('shellSolo')) : '');
+  goc.setAttribute('class', screenStateIsSync() ? uiResolveComponentClass('shellSolo') : '');
 }
 
 /**
@@ -392,6 +392,13 @@ function renderReplaceChildren(parent, nodes, ctx) {
     });
   }
   return renderMorph(parent, renderNodes(nodes, ctx || RENDER_INDEX.ctx || {}));
+}
+
+/** Cửa ghi chữ và gợi ý của ô nằm ngoài kho (`data-outside-store`, hiện chỉ ô mật khẩu FBM): lượt vẽ không đặt giá trị cho ô này nên đổi giữa dấu che và ô trắng đi qua đây. `undefined` là giữ nguyên. */
+function renderOutsideInputSet(input, state) {
+  if (!input) { return; }
+  if (state.value !== undefined) { input.value = state.value; }
+  if (state.placeholder !== undefined) { input.placeholder = state.placeholder; }
 }
 
 /** Cửa ghi DOM duy nhất của bộ vẽ: so khớp vào ruột `el`, nút không đổi giữ nguyên. `ignoreActiveValue` giữ chữ và vùng bôi đen của ô có con trỏ mà thuộc tính vẫn cập nhật (`ignoreActive` bỏ qua cả nút). Danh sách thả xuống đang mở thuộc bộ menu, không thuộc kho, nên lượt vẽ không đóng; ô `data-outside-store` (mật khẩu FBM) giữ chữ gõ vì chữ đó không vào kho. */

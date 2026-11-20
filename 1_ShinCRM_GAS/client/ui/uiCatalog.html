@@ -56,11 +56,12 @@ var UI_CATALOG = {
   Row: { role: 'row', tag: 'div', className: 'shin-row', params: ['elements'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' }, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Text: { role: 'text', tag: 'div', className: 'shin-text', params: ['text', 'tone'], allowedValues: { tone: { normal: '', muted: 'is-muted', error: 'is-error', ok: 'is-ok', empty: 'is-empty', accent: 'is-accent', strong: 'is-strong' } }, layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
   Field: { role: 'field', tag: 'div', params: ['width', 'label', 'input', 'hint', 'horizontal', 'required'], layout: { gap: 'cluster' }, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
-  Button: { role: 'button', tag: 'button', className: 'shin-button', params: ['label', 'disabled', 'variant'], allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger' } }, layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
-  Icon: { role: 'icon', tag: 'button', className: 'shin-icon', params: ['icon', 'tooltip', 'label', 'toggle', 'disabled'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
+  Button: { role: 'button', tag: 'button', className: 'shin-button', params: ['label', 'disabled', 'variant'], allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger', menuItem: 'shin-popup-item', menuItemCurrent: 'shin-popup-item is-active' } }, layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true },
+  Icon: { role: 'icon', tag: 'button', className: 'shin-icon', params: ['icon', 'tooltip', 'label', 'toggle', 'disabled', 'tone'], layout: null, legacyParams: UI_LEGACY_KEYS, roleDefault: true, allowedValues: { tone: { normal: '', running: 'is-running', paused: 'is-paused', error: 'is-error' } } },
   Check: { role: 'check', tag: 'input', className: 'shin-check', params: ['bind', 'kind', 'group', 'value', 'pressed', 'label', 'disabled'], layout: null, cellWidth: 'fit', roleDefault: true, input: true, empty: true, allowedValues: { kind: { checkbox: '', radio: '' } } },
-  Page: { role: 'box', tag: 'div', params: ['elements'], layout: {}, container: true },
+  Page: { role: 'box', tag: 'div', params: ['elements', 'variant'], layout: {}, container: true, allowedValues: { variant: { normal: '', disabled: 'shin-content-disabled' } } },
   Stack: { role: 'box', tag: 'div', params: [], layout: { gap: 'inner' } },
+  Menu: { role: 'box', tag: 'div', className: 'shin-popup-list', params: ['elements'], layout: {} },
   Title: { role: 'title', tag: 'div', className: 'shin-title', params: ['text', 'level'], layout: null, roleDefault: true, allowedValues: { level: { '1': '', '2': 'is-level-2' } } },
   Notice: { role: 'text', tag: 'div', className: 'shin-notice', params: ['text', 'level'], layout: null, allowedValues: { level: { info: 'shin-notice-info', pending: 'shin-notice-pending', success: 'shin-notice-success', warning: 'shin-notice-warning', error: 'shin-notice-error' } } },
   Badge: { role: 'badge', tag: 'span', className: 'shin-badge', params: ['text', 'tone'], layout: null, cellWidth: 'fit', roleDefault: true, allowedValues: { tone: { neutral: '', info: 'is-info', ok: 'is-ok', warning: 'is-warning', error: 'is-error' } } },
@@ -204,7 +205,8 @@ function uiTreeViolations(nodes) {
     rowGroupNonRowChild: collect(function (n) { return !!entry(n).rowsOnly; }, function (c) { return !isRow(c); }),
     rowInRow: collect(isRow, isRow),
     rowInContainer: collect(function (n) { return !!entry(n).container; }, isRow),
-    inputMissingBind: nodes.filter(function (n) { return isInput(n) && !n.bind; }),
+    /* Ô mật khẩu không bao giờ vào kho (bộ vẽ gắn `data-outside-store`), nên là ô duy nhất được thiếu `bind`. */
+    inputMissingBind: nodes.filter(function (n) { return isInput(n) && !n.bind && n.inputType !== 'password'; }),
     inputMissingId: nodes.filter(function (n) { return isInput(n) && !n.id; })
   };
 }

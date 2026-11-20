@@ -31,15 +31,6 @@ var UI_PRESENTATION_CLASSES = {
   }
 };
 
-var UI_SYNC_CLASSES = {
-  shell: {
-    header: 'shin-header-title shin-sync-module-title', nav: 'shin-popup-list', navItem: 'shin-popup-item',
-    active: 'shin-sync-active', disabled: 'shin-content-disabled', activeItem: 'is-active',
-    toggleOn: 'is-on', toggleOff: 'is-off',
-    statusRunning: 'shin-sync-status-running', statusPaused: 'shin-sync-status-paused', statusError: 'shin-sync-status-error'
-  }
-};
-
 function uiClassJoin() {
   return Array.prototype.slice.call(arguments).filter(function (value) {
     return value !== null && value !== undefined && String(value).trim() !== '';
@@ -62,8 +53,4 @@ function uiResolveStatusClass(name) {
   return UI_PRESENTATION_CLASSES.status[name] || '';
 }
 
-function uiSyncClass(screen, key) {
-  var group = UI_SYNC_CLASSES[screen] || {};
-  return group[key] || '';
-}
 </script>

@@ -85,7 +85,7 @@ function fbmSyncScreenRun(status) {
   status = status || {};
   var schema = FBM_SYNC_RUN_SCHEMA;
   var card = Card({ title: schema.cardTitle, elements: [fbmSyncRunModeBlock(status)].concat(fbmSyncRunPackBlocks(status), [ActionBar({ vertical: true, actions: [fbmSyncRunActionBlock(status), fbmSyncRunBackgroundSettingsBlock(status)] })]) });
-  return Page({ id: schema.rootId, elements: [card].concat(fbmSyncRunDetailsBlocks(status)) });
+  return Page({ variant: fbmSyncShellLook(status), id: schema.rootId, elements: [card].concat(fbmSyncRunDetailsBlocks(status)) });
 }
 /** Khối pipeline và trạng thái lượt hiện theo `pipeline.visible` của GAS; khung dựng trước khi có status GAS không có pipeline. */
 function fbmSyncRunHasSnapshot(status) {

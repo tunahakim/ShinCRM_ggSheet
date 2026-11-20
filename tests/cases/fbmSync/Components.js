@@ -47,7 +47,6 @@ function chay(so) {
   const controls = docTep('client/ui/renderControls.html');
   const frame = docTep('client/style/frame.html');
   const styles = docTep('client/style/components.html');
-  const cardActionsCss = styles.slice(styles.indexOf('.shin-card-actions {'), styles.indexOf('/* Nút trong hàng tiêu đề card'));
   const sidebar = docTep('client/Sidebar.html');
   const popup = docTep('client/ui/popupList.html');
   const combo = docTep('client/ui/combo.html');
@@ -127,7 +126,7 @@ function chay(so) {
     [source['client/sync/fbmSyncConfigEditor.html'].indexOf('function fbmSyncConfigButtonRow(') >= 0,
       source['client/sync/screens/account.html'].indexOf("fbmSyncConfigTitleActions('connection')") >= 0,
       source['client/sync/fbmSyncSettingsScreen.html'].indexOf("fbmSyncConfigIsEditing('connection')") >= 0,
-      engine.indexOf("Row({ className: 'shin-card-actions'") >= 0 && styles.indexOf('.shin-card-actions > * { flex: 0 0 auto; }') >= 0 && (cardActionsCss.match(/}/g) || []).length === 2],
+      engine.indexOf('headElements.push(ActionBar({ actions: muc }))') >= 0 && styles.indexOf('.shin-card-actions') === -1],
     [true, true, true, true]);
   check(so, 'Sync không tạo DOM trực tiếp trong renderer component',
     [all.indexOf('document.createElement') === -1, all.indexOf('.innerHTML') === -1, all.indexOf('.appendChild') === -1],

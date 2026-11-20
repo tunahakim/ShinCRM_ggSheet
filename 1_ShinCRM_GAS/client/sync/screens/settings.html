@@ -131,7 +131,7 @@ function fbmSyncSettingsScopeLinesText(lines) {
 function fbmSyncScreenSettings(status) {
   fbmSyncLocalMachineLoad();
   var loginPolicy = fbmSyncSettingsSection('fbm_login_policy') || {}, regions = FBM_SYNC_SETTINGS_SCHEMA.regions, cards = FBM_SYNC_SETTINGS_SCHEMA.cards;
-  return Page({ id: FBM_SYNC_SETTINGS_SCHEMA.rootId, elements: [
+  return Page({ variant: fbmSyncShellLook(status), id: FBM_SYNC_SETTINGS_SCHEMA.rootId, elements: [
     Card({ id: regions.module, title: cards.module, titleActions: fbmSyncConfigTitleActions('module'), elements: fbmSyncSettingsModuleBlocks(fbmSyncModuleValues()) }),
     Card({ id: regions.relay, title: cards.relay, titleActions: fbmSyncConfigTitleActions('relay'), elements: fbmSyncSettingsNoticeBlocks('relay').concat(fbmSyncRelayStateBlocks(), [fbmSyncConfigButtonRow('relay', { edit: FBM_SYNC_SETTINGS_SCHEMA.relay.edit, save: FBM_SYNC_SETTINGS_SCHEMA.relay.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.relay.rotateId, disabled: fbmSyncBusy() })]) }),
     Card({ id: regions.extension, title: cards.extension, titleActions: fbmSyncConfigTitleActions('extension'), elements: fbmSyncSettingsExtensionBlocks() }),

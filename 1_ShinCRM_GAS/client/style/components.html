@@ -95,17 +95,6 @@
 .shin-muted { color: var(--shin-text-soft); font-size: var(--shin-text-sm); }
 
 /* Tiêu đề trong thanh header dùng chung cho màn form và shell Đồng bộ. Chỉ màu sắc là do từng màn chọn. */
-.shin-header-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--shin-text-lg);
-  font-weight: 700;
-  line-height: 1.2;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* --- Card -------------------------------------------------------- */
 
 .shin-card {
@@ -131,12 +120,6 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
-
-.shin-card-actions {
-  flex: 0 0 auto;
-}
-
-.shin-card-actions > * { flex: 0 0 auto; }
 
 /* Nút trong hàng tiêu đề card là đường dẫn chữ xanh, không phải nút: lối phụ không tranh chỗ nội dung và không nong cao hàng tiêu đề. `width/height: auto` thắng kích thước ghim của `.shin-icon`. */
 .shin-card-head .shin-icon {
@@ -381,11 +364,11 @@
 
 .shin-icon.shin-toggle.shin-extension-missing { position: relative; }
 .shin-icon.shin-toggle.shin-extension-missing[aria-pressed="true"] { color: var(--shin-warn); }
-.shin-icon.shin-sync-status-running { color: var(--shin-primary); background: var(--shin-primary-soft); }
-.shin-icon.shin-sync-status-running .shin-glyph { animation: shin-sync-icon-spin 1.2s linear infinite; }
-.shin-icon.shin-sync-status-paused { color: var(--shin-warn); background: var(--shin-warn-soft); }
-.shin-icon.shin-sync-status-error { color: var(--shin-danger); background: var(--shin-danger-soft); }
-@keyframes shin-sync-icon-spin { to { transform: rotate(360deg); } }
+.shin-icon.is-running { color: var(--shin-primary); background: var(--shin-primary-soft); }
+.shin-icon.is-running .shin-glyph { animation: shin-icon-spin 1.2s linear infinite; }
+.shin-icon.is-paused { color: var(--shin-warn); background: var(--shin-warn-soft); }
+.shin-icon.is-error { color: var(--shin-danger); background: var(--shin-danger-soft); }
+@keyframes shin-icon-spin { to { transform: rotate(360deg); } }
 .shin-icon.shin-toggle.shin-extension-missing::after {
   content: '';
   position: absolute;
