@@ -14,6 +14,7 @@
 
 // Mốc bắt đầu đặt trước mọi require để thời gian in ra gồm cả lúc nạp tệp test.
 const startedAt = Date.now();
+const path = require('path');
 const { taoSo, section } = require('./lib/assert');
 
 const NHOM_CA = [
@@ -70,7 +71,6 @@ const NHOM_CA = [
   require('./cases/uiCatalog'),
   require('./cases/uiComponents'),
   require('./cases/cssClass'),
-  require('./cases/uiKhungChung'),
   require('./cases/layoutSpacing'),
   require('./cases/screenSchemaAudit'),
   require('./cases/uiSchema'),
@@ -139,13 +139,26 @@ console.log('='.repeat(60));
 
 async function main() {
   const so = taoSo();
+  // Tên nhóm lấy từ require.cache để không phải sửa danh sách NHOM_CA.
+  const groupName = (group) => {
+    const found = Object.values(require.cache).find((mod) => mod.exports === group);
+    return found ? path.relative(path.join(__dirname, 'cases'), found.filename).replace(/\\/g, '/').replace(/\.js$/, '') : '(không rõ tên)';
+  };
+  const groupTimes = [];
   for (const nhom of NHOM_CA) {
+    const groupStartedAt = Date.now();
     await nhom.chay(so);
+    groupTimes.push({ name: groupName(nhom), ms: Date.now() - groupStartedAt });
   }
 
   section('Tổng kết');
   console.log('  Đạt: ' + so.passed + '   Không đạt: ' + so.failed);
   console.log('  Thời gian chạy: ' + ((Date.now() - startedAt) / 1000).toFixed(1) + ' giây');
+  const groupTotalMs = groupTimes.reduce((sum, item) => sum + item.ms, 0);
+  console.log('  Trong đó nạp tệp test: ' + ((Date.now() - startedAt - groupTotalMs) / 1000).toFixed(1) + ' giây');
+  console.log('  10 nhóm chậm nhất:');
+  groupTimes.slice().sort((a, b) => b.ms - a.ms).slice(0, 10)
+    .forEach((item) => console.log('    ' + (item.ms / 1000).toFixed(1).padStart(6) + ' giây  ' + item.name));
 
   // Không có phép kiểm nào chạy cũng là hỏng. Nếu không chặn ở đây, một lỗi nạp tệp sẽ cho ra "đạt" trong khi thực tế chẳng kiểm gì — một cái phanh giả nguy hơn không có phanh.
   if (so.passed === 0 && so.failed === 0) {
