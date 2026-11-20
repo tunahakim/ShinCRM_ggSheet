@@ -16,7 +16,6 @@ function chay(so) {
   const components = docTep('client/style/components.html');
   const frame = docTep('client/style/frame.html');
   const slots = docTep('client/style/slots.html');
-  const runUi = docTep('client/sync/fbmSyncUiSchema.html');
   const shell = docTep('client/sync/fbmSyncShell.html');
   const settings = docTep('client/sync/screens/settings.html');
   const builder = docTep('client/ui/uiBuilder.html');
@@ -38,9 +37,8 @@ function chay(so) {
       statusStyle.indexOf('.shin-status-table-row { display: grid;') >= 0],
     [true, true, true]);
   check(so, 'ActionStack không còn fallback margin có thể cộng với gap',
-    [components.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1,
-      runUi.indexOf('actionStack: function (elements) { return ActionStack({ elements: elements }); }') >= 0],
-    [true, true]);
+    [components.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1],
+    [true]);
   check(so, 'Page/Section và sidebar body dùng gap thay cho sibling margin',
     [sectionStyle.indexOf('gap: var(--shin-gap-2);') >= 0,
       components.indexOf('.shin-section > * + *') === -1,
@@ -77,22 +75,6 @@ function chay(so) {
       builder.indexOf("icon: ['icon', 'tooltip', 'align'") === -1,
       row.indexOf('space-between') === -1],
     [true, true, true]);
-  check(so, 'Sync layout đặc thù dùng Row/RowGroup làm owner spacing',
-    [shell.indexOf('.shin-sync-connection-section { display:grid; gap:var(--shin-gap-2);') === -1,
-      shell.indexOf('.shin-sync-schedule-row { display:grid;') === -1,
-      shell.indexOf('.shin-sync-schedule-row > .shin-standalone-control:first-child { flex:0 0 var(--shin-sync-schedule-control-width); }') >= 0,
-      shell.indexOf('.shin-sync-detail-controls { display:grid;') === -1,
-      settings.indexOf('.shin-sync-detail-field { min-width: 0; }') >= 0,
-      settings.indexOf('.shin-sync-detail-field { display:') === -1,
-      settings.indexOf('.shin-sync-detail-field { gap:') === -1,
-      settings.indexOf('.shin-sync-detail-inputs { display: grid;') === -1],
-    [true, true, true, true, true, true, true, true]);
-  check(so, 'Sync layout đặc thù có owner vị trí và token domain duy nhất',
-    [shell.indexOf('--shin-sync-schedule-control-width:42px;') >= 0,
-      shell.indexOf('.shin-sync-schedule-row > .shin-kv-label { flex:1 1 0; }') >= 0,
-      shell.indexOf('margin-left:var(--shin-sync-schedule-control-width)') >= 0,
-      components.indexOf('.shin-pagination .shin-button { width: 100%;') >= 0],
-    [true, true, true, true]);
   check(so, 'Sync status, pipeline, results và conflict không dùng margin để cộng sibling spacing',
     [shell.indexOf('.shin-sync-phase { margin') === -1,
       shell.indexOf('.shin-sync-item, .shin-sync-message { margin') === -1,
@@ -103,20 +85,6 @@ function chay(so) {
       shell.indexOf('margin-bottom:var(--shin-gap-2)') === -1,
       shell.indexOf('margin-top:3px') === -1],
     [true, true, true, true, true, true, true, true]);
-  check(so, 'Sync results và Settings để wrapper lõi sở hữu nhịp',
-    [shell.indexOf('#fbm-sync-results-root > #fbm-sync-results-body-region { margin') === -1,
-      shell.indexOf('.shin-sync-conflict-field { display:flex; flex-direction:column; gap:var(--shin-gap-1);') === -1,
-      settings.indexOf('.shin-sync-login-policy-children { margin: 0 0') === -1,
-      settings.indexOf('.shin-sync-login-policy-children { margin-left:') === -1,
-      settings.indexOf('.shin-sync-login-policy-children .shin-toggle-row') === -1,
-      settings.indexOf('.shin-sync-login-policy-retry-group .shin-form-field') === -1,
-      settings.indexOf('.shin-sync-detail-inputs > * + *') === -1,
-      runUi.indexOf('fieldHelp: function (control, help) { return RowGroup({ elements:') >= 0,
-      runUi.indexOf('identityForm, elements: slots.form }), ActionStack') >= 0,
-      runUi.indexOf('loginRetryGroup: function (className, elements) { return RowGroup') >= 0,
-      runUi.indexOf('loginPolicyChildren, className: FBM_SYNC_SETTINGS_UI.classes.loginChildren, elements: slots.children }), slots.actions') >= 0,
-      runUi.indexOf('RowGroup({ id: FBM_SYNC_SETTINGS_SCHEMA.regions.loginPolicyChildren') >= 0],
-    [true, true, true, true, true, true, true, true, true, true, true, true]);
   check(so, 'slot lịch sử, info bar và dialog dùng gap thay cho margin sibling',
     [slots.indexOf('.shin-act-row {\n  display: flex;') === -1,
       slots.indexOf('.shin-act-left,\n.shin-act-right {\n  display: flex;') === -1,

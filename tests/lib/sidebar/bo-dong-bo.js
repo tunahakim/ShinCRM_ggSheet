@@ -48,7 +48,7 @@ function taoSidebarDongBo() {
     'client/ui/progress.html', 'client/ram/screenState.html', 'client/ui/icons.html', 'client/ui/fieldInvalid.html', 'client/ui/uiClassMap.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/renderEngine.html', 'client/util/valueText.html', 'client/schema/fieldLogic.html',
     'client/schema/sync/screens/run.html', 'client/schema/sync/screens/account.html', 'client/schema/sync/screens/results.html', 'client/schema/sync/screens/settings.html', 'client/schema/sync/screens/index.html',
     'client/schema/sync/results/status.html', 'client/schema/sync/results/issues.html', 'client/schema/sync/results/audit.html', 'client/schema/sync/results/conflict.html',
-    'client/sync/fbmSyncUiSchema.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html',
+    'client/sync/fbmSyncRender.html', 'client/sync/fbmSyncConfigCards.html', 'client/sync/fbmSyncConfigEditor.html',
     'client/sync/screens/account.html',
     'client/sync/screens/run.html', 'client/sync/screens/results.html',
     'client/sync/screens/settings.html', 'client/sync/fbmSyncSettingsScreen.html',

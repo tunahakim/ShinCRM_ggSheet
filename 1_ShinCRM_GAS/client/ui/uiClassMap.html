@@ -51,16 +51,12 @@ var UI_PRESENTATION_CLASSES = {
 };
 
 var UI_SYNC_CLASSES = {
-  common: { section: 'shin-section' },
   shell: {
     header: 'shin-header-title shin-sync-module-title', nav: 'shin-popup-list', navItem: 'shin-popup-item',
     active: 'shin-sync-active', disabled: 'shin-content-disabled', activeItem: 'is-active',
     toggleOn: 'is-on', toggleOff: 'is-off',
     statusRunning: 'shin-sync-status-running', statusPaused: 'shin-sync-status-paused', statusError: 'shin-sync-status-error'
-  },
-  config: { actionRow: 'shin-single-action-row' },
-  account: { invalid: 'is-invalid', muted: 'shin-muted', singleAction: 'shin-single-action-row', actionStatus: 'shin-action-status', pass: 'shin-pass-row', error: 'shin-error-message', preview: 'shin-preview-row', connectionSection: 'shin-sync-connection-section', connectionSectionTitle: 'shin-sync-connection-section-title' },
-  settings: { section: 'shin-section', toggleRow: 'shin-toggle-row', toggleCopy: 'shin-toggle-copy', inlineFieldRow: 'shin-inline-field-row', formLabel: 'shin-form-label', kvLabel: 'shin-kv-label', muted: 'shin-muted', detailControls: 'shin-sync-detail-controls', detailField: 'shin-sync-detail-field', detailLabel: 'shin-sync-detail-label', detailInputs: 'shin-sync-detail-inputs', detailInput: 'shin-sync-detail-input', detailInputLabel: 'shin-sync-detail-input-label', scheduleRow: 'shin-sync-schedule-row', loginParent: 'shin-sync-login-policy-parent', loginChildren: 'shin-sync-login-policy-children', loginRetryGroup: 'shin-sync-login-policy-retry-group', directionRow: 'shin-sync-direction-row', toggleOn: 'is-on', toggleOff: 'is-off', relayPass: 'shin-pass-row' },
+  }
 };
 
 function uiClassJoin() {
@@ -101,16 +97,5 @@ function uiResolveStatusClass(name) {
 function uiSyncClass(screen, key) {
   var group = UI_SYNC_CLASSES[screen] || {};
   return group[key] || '';
-}
-
-function uiSyncClasses(screen) {
-  var group = UI_SYNC_CLASSES[screen] || {};
-  var copy = {};
-  Object.keys(group).forEach(function (key) { copy[key] = group[key]; });
-  return copy;
-}
-
-function uiSyncToggleClass(screen, enabled) {
-  return uiSyncClass(screen || 'settings', enabled ? 'toggleOn' : 'toggleOff');
 }
 </script>

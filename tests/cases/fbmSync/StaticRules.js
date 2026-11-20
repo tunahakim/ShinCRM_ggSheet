@@ -144,7 +144,7 @@ const EXCEPTIONS = {
   silentError: {},
   typeofFunction: {
     '1_ShinCRM_GAS/client/sync/fbmSync.html': 14,
-    '1_ShinCRM_GAS/client/sync/fbmSyncUiSchema.html': 1,
+    '1_ShinCRM_GAS/client/sync/fbmSyncRender.html': 1,
     '1_ShinCRM_GAS/fbm_sync/transport/EntryPoints.js': 1,
     '2_ShinCRM_Extension/background/service_worker.js': 11,
     '2_ShinCRM_Extension/content_scripts/fbm_sync/response_shape.js': 3

@@ -1,0 +1,15 @@
+<script>
+/* Cổng vẽ của màn Đồng bộ FBM: mọi lượt vẽ đi qua đây để ô nhiều dòng vừa vẽ lại được co giãn theo chữ. */
+/** Màn Đồng bộ vẽ ngoài `dispatch` nên không có lượt `inputsGrowAll` sau vẽ; thiếu bước này ô nhiều dòng vừa vẽ lại (ví dụ danh sách khách chỉ định sau khi lưu) đứng ở một dòng tới khi gõ phím. */
+function fbmSyncGrown(result) { if (typeof inputsGrowAll === 'function' && typeof document !== 'undefined') { inputsGrowAll(); } return result; }
+/** Mọi lượt vẽ FBM đi qua đây; nút có việc đang chạy (khóa ở kho bận chung) vẽ khóa nhờ `renderLocked`. */
+function fbmSyncReplaceBlocks(parent, nodes, ctx) { return fbmSyncGrown(renderReplaceChildren(parent, nodes || [], ctx)); }
+function fbmSyncRenderTarget(id, elements) {
+  var target = RENDER_INDEX.nodes[id];
+  if (!target) { throw new Error('Vùng Đồng bộ FBM "' + id + '" chưa được khai bằng Block.'); }
+  target.elements = Array.isArray(elements) ? elements : [];
+  return fbmSyncGrown(renderTarget(id));
+}
+function fbmSyncSetTargetState(id, state) { return renderTargetState(id, state || {}); }
+
+</script>

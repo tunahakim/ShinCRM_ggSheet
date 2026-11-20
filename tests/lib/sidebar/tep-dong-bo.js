@@ -8,7 +8,7 @@ const TEP_DONG_BO = [
   'client/schema/sync/screens/results.html',
   'client/schema/sync/screens/settings.html',
   'client/schema/sync/screens/index.html',
-  'client/sync/fbmSyncUiSchema.html',
+  'client/sync/fbmSyncRender.html',
   'client/sync/fbmSyncConfigCards.html',
   'client/sync/fbmSyncConfigEditor.html',
   'client/sync/fbmSyncShell.html',

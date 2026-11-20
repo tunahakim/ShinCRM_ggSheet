@@ -29,9 +29,8 @@ function chay(so) {
       source['client/sync/fbmSyncShell.html'].indexOf("uiSyncClass('shell', 'navItem')") >= 0],
     [true, true, true]);
   check(so, 'ActionStack lõi tự sở hữu nhịp, không cần fallback margin',
-    [common.indexOf('function ActionStack(') >= 0, styles.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1,
-      source['client/sync/fbmSyncUiSchema.html'].indexOf('actionStack: function') >= 0],
-    [true, true, true]);
+    [common.indexOf('function ActionStack(') >= 0, styles.indexOf('.shin-box > .shin-single-action-row + .shin-single-action-row') === -1],
+    [true, true]);
   check(so, 'các vùng cuộn giữ trục hai mép bằng gutter ổn định, section không cộng lề lệch',
     [frame.indexOf('.shin-scroll-region {') >= 0 && frame.indexOf('overflow-y: auto;') >= 0 && frame.indexOf('scrollbar-gutter: stable both-edges;') >= 0,
       sidebar.indexOf('id="sidebar-body" class="shin-scroll-region"') >= 0,

@@ -10,31 +10,26 @@ module.exports = {
     'style/status.html': 1
   },
   'style-rai': {
-    'sync/fbmSyncShell.html': 2,
-    'sync/screens/settings.html': 1
+    'sync/fbmSyncShell.html': 2
   },
   'px': {
     'css style/components.html': 65,
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
-    'css sync/fbmSyncShell.html': 5,
-    'css sync/screens/settings.html': 1,
     'js ui/renderEngine.html': 1
   },
   'margin': {
     'style/components.html': 1,
     'style/frame.html': 2,
-    'sync/fbmSyncShell.html': 1
   },
   'lop-ten-man': {
     'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 21,
-    'css sync/screens/settings.html': 10,
+    'css sync/fbmSyncShell.html': 3,
     'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 37
+    'js ui/uiClassMap.html': 23
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -56,25 +51,18 @@ module.exports = {
     'schema/status/common.html': 26,
     'sync/fbmSync.html': 5,
     'sync/fbmSyncShell.html': 15,
-    'sync/fbmSyncUiSchema.html': 46,
-    'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
     'ui/menu.html': 1,
     'ui/slots.html': 15
   },
   'layout-rieng': {
-    'sync/fbmSyncUiSchema.html': 4,
-    'sync/screens/settings.html': 33
   },
   'han-gio-thong-bao': {},
   'ten-bo': {
     'schema/status/common.html': 5,
     'sync/fbmSyncShell.html': 2,
-    'sync/fbmSyncUiSchema.html': 22,
-    'sync/screens/settings.html': 3
   },
   'row-group-con-la-row': {
-    'fbm:settings': 11,
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
     'loi:view:slot-khach': 3
   },
@@ -84,11 +72,9 @@ module.exports = {
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
     'loi:view:slot-khach': 6
   },
-  'row-trong-khung-chua': {
-    'fbm:settings': 11
-  },
+  'row-trong-khung-chua': {},
   'o-nhap-thieu-bind': {
-    'fbm:settings': 22,
+    'fbm:settings': 11,
     'fbm:khung': 1,
     'fbm:account': 1
   },

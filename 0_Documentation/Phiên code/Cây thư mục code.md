@@ -157,7 +157,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── Sidebar.html              Trang gốc của sidebar: nhúng mọi tệp client theo đúng thứ tự rồi gọi lượt nạp đầu tiên.
 │   ├── sync\\                    Màn hình đồng bộ FBM độc lập, tách khỏi các màn nghiệp vụ.
 │   │   ├── fbmSync.html           Điều phối phiên và bridge request thô.
-│   │   ├── fbmSyncUiSchema.html   Compatibility bridge cho renderer Sync cũ; schema màn hình nằm ở client\schema\sync\.
+│   │   ├── fbmSyncRender.html     Cổng vẽ của màn FBM: mọi lượt vẽ đi qua đây để ô nhiều dòng được co giãn theo chữ; schema màn hình nằm ở client\schema\sync\.
 │   │   ├── fbmSyncConfigCards.html Bảng khai thẻ cấu hình FBM: vùng, phần cài đặt, ô, dòng báo, bản gốc, lệnh lưu, hành động được chạy khi đang sửa.
 │   │   ├── fbmSyncConfigEditor.html Bộ sửa thẻ cấu hình FBM đọc bảng khai: xem/sửa, bản nháp, ô đã đổi, cổng chưa lưu.
 │   │   ├── fbmSyncShell.html      Shell header, menu nội bộ, công tắc tổng và kiểu bố cục module; công tắc tổng tắt thì thân mờ và khóa điều khiển qua lượt vẽ.

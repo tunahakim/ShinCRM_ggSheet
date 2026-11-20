@@ -83,9 +83,8 @@ function chay(so) {
     /function uiResolveActionClass\(/.test(catalogSource),
     /function uiResolveComponentClass\(/.test(catalogSource),
     /function uiResolveStatusClass\(/.test(catalogSource),
-    /function uiSyncClass\(/.test(catalogSource),
-    /function uiSyncClasses\(/.test(catalogSource)
-  ], [true, true, true, true, true]);
+    /function uiSyncClass\(/.test(catalogSource)
+  ], [true, true, true, true]);
   const presentationHop = napTheoSidebar(['client/ui/uiClassMap.html']);
   const requiredActions = ['save', 'edit', 'start', 'approve', 'cancel', 'reloadAll', 'retry', 'deleteActivity'];
   check(so, 'action cần presentation đều có mapping button trong catalog',
@@ -156,7 +155,7 @@ function chay(so) {
     ['client/schema/sync/results/issues', 'client/sync/fbmSyncStatusScreen'],
     ['client/schema/sync/results/audit', 'client/sync/fbmSyncAuditScreen'],
     ['client/schema/sync/results/conflict', 'client/sync/fbmSyncAuditScreen'],
-    ['client/sync/fbmSyncUiSchema', 'client/sync/fbmSyncConfigEditor']
+    ['client/sync/fbmSyncRender', 'client/sync/fbmSyncConfigEditor']
   ];
   check(so, 'schema và compatibility bridge được include trước controller sử dụng',
     includeOrder.filter((pair) => !isBefore(sidebar, pair[0], pair[1])),

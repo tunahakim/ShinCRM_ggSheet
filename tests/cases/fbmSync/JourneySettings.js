@@ -103,7 +103,7 @@ async function chay(so) {
   hop.fbmSyncPaint(statusNghi());
   const resetButton = dom.document.getElementById('fbm-sync-reset-fbm_extension');
   check(so, 'Phần cài đặt khóa hỏng: hiện lỗi kèm nút Đặt về mặc định, ô để trống và không sửa được',
-    [!!resetButton, resetButton && resetButton.textContent, dom.document.getElementById('fbm-sync-settings-extension-notice-region').textContent.indexOf('Khóa cài đặt bị hỏng.') >= 0, dom.document.getElementById('fbm-extension-poll-minutes').value, !!content.querySelector('#fbm-sync-config-extension-edit')],
+    [!!resetButton, resetButton && resetButton.textContent, content.textContent.indexOf('Khóa cài đặt bị hỏng.') >= 0, dom.document.getElementById('fbm-extension-poll-minutes').value, !!content.querySelector('#fbm-sync-config-extension-edit')],
     [true, 'Đặt về mặc định', true, '', false]);
   sent.length = 0;
   hop.fbmSyncCommand = (name, payload) => { sent.push([name, payload.section]); return Promise.resolve({ ok: true, settings: goiCaiDat(), status: statusNghi() }); };
@@ -118,11 +118,11 @@ async function chay(so) {
   pollMinutes = dom.document.getElementById('fbm-extension-poll-minutes');
   goChu(pollMinutes, '17');
   check(so, 'Cài đặt phiên không còn vùng thông báo chung trên đầu màn',
-    [dom.document.getElementById('fbm-sync-settings-message-region'), !!dom.document.getElementById('fbm-sync-settings-extension-notice-region'), !!dom.document.getElementById('fbm-sync-settings-background-notice-region'), !!dom.document.getElementById('fbm-sync-settings-login-notice-region')],
-    [null, true, true, true]);
+    [dom.document.getElementById('fbm-sync-settings-message-region')],
+    [null]);
   hop.noticeZoneSet('settings.background', 'success', 'Đã nhận lượt scheduler customer; chờ Extension chuyển request.');
   check(so, 'Kết quả thao tác của Lịch nền đi dải chữ chung, không nằm cố định trong thẻ',
-    [hop.NOTICES['zone:settings.background'].line, dom.document.getElementById('fbm-sync-settings-background-notice-region').textContent.indexOf('Đã nhận lượt scheduler') >= 0],
+    [hop.NOTICES['zone:settings.background'].line, content.textContent.indexOf('Đã nhận lượt scheduler') >= 0],
     ['Đã nhận lượt scheduler customer; chờ Extension chuyển request.', false]);
   const settingsActions = [];
   hop.fbmSyncSaveExtensionSettings = () => { settingsActions.push('extension'); return Promise.resolve(null); };
