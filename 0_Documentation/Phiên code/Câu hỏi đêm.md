@@ -8,13 +8,9 @@ Cách viết một mục: một đầu đề ngắn, rồi tối đa vài câu.
 
 ## Đang mở
 
-### Refactor UI 6b: màn xung đột mất tô đậm ô đang chọn
+### Refactor UI 6b: ba việc để lại (chat điều phối quyết 2026-11-20)
 
-Vỏ màn xung đột nay dựng bằng `Card`, `Textarea`, `Check`, `Badge`, không còn CSS riêng nên ô giá trị đang chọn không còn viền xanh và ô bên kia không còn mờ đi; người dùng vẫn thấy lựa chọn ở nút tròn và ô bên không chọn bị khóa chỉ đọc. Chọn tạm vì quy tắc không CSS riêng từng màn; nếu chủ dự án muốn giữ dấu hiệu đó thì làm thành một tông của `Textarea` dùng chung.
-
-### Refactor UI 6b: công tắc nháp của thẻ Cài đặt chưa `bind`
-
-Công tắc nháp (module, lịch nền, chính sách đăng nhập) vẫn đi `action: syncSet` + `pick` vào kho khung nên còn 11 phép `o-nhap-thieu-bind` trong ngoại lệ. Tự quyết tạm: giữ đường `syncSet` đã có test, không thêm hành vi bấm đảo mới vào lõi lúc không có chủ dự án. Đường đúng là `Toggle` có `bind` và một bộ bấm chung đảo bool trong kho khung; làm khi lõi cho phép.
+Màn xung đột lấy lại dấu hiệu ô đang chọn bằng một `tone` dùng chung của `Textarea`; công tắc nháp thẻ Cài đặt FBM chuyển sang `Toggle` có `bind` với bộ bấm chung đảo bool trong kho; `Progress` nhận trạng thái `waiting` để giữ hiệu ứng chờ. Cả ba làm ở chặng 7, ghi trong checklist.
 
 ### Refactor UI: đăng ký Choice thay StandaloneControl menu
 
