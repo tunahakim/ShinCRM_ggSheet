@@ -628,9 +628,9 @@ function sheetLinkApplyCustomerContext(ctx) {
   if (!Prefs.followSelection || ScreenState.screen !== SCREEN_VIEW) { return false; }
 
   var ma = sheetLinkCustomerIdFromContext(ctx);
-  var follow = sheetLinkCellFollowDecide(ctx, ma);
+  if (!sheetLinkCellFollowDecide(ctx, ma)) { return false; }
   if (ma) {
-    if (!follow || ma === ScreenState.currentCustomerId) { return false; }
+    if (ma === ScreenState.currentCustomerId) { return false; }
     ACTIONS.setCurrentCustomer({ pick: ma });
     return true;
   }
@@ -641,10 +641,9 @@ function sheetLinkApplyCustomerContext(ctx) {
   return true;
 }
 
-/** Giá trị ô mã khách của hàng đang chọn, một luật cho mọi sheet và hàng: chuỗi mã (rỗng: ô trống, chỗ không có cột mã, hoặc hàng tiêu đề), `null` khi chưa biết (Extension chưa thấy ô thì chờ GAS đọc thay; sheet xem tự do không chờ nên ô vắng là ô trống). */
+/** Giá trị ô mã khách của hàng đang chọn, một luật cho mọi sheet và hàng: chuỗi mã (rỗng: ô trống hoặc chỗ không có cột mã; hàng tiêu đề cũng đọc như mọi hàng), `null` khi chưa biết (Extension chưa thấy ô thì chờ GAS đọc thay; sheet xem tự do không chờ nên ô vắng là ô trống). */
 function sheetLinkSelectionCode(ctx) {
   if (!ctx) { return null; }
-  if (sheetLinkIsHeaderRow(ctx)) { return ''; }
   if (!Array.isArray(ctx.reads)) {
     if (ctx.customerCell !== 'value' && ctx.customerCell !== 'empty') { return null; }
     return ctx.customerCell === 'value' ? String(ctx.customerId || '').trim().toUpperCase() : '';
@@ -668,12 +667,6 @@ function sheetLinkSelectionCode(ctx) {
     if (cells[i].status !== 'ok' && !(absentIsEmpty && cells[i].status === 'unavailable' && !code)) { unknown = true; }
   }
   return unknown ? null : '';
-}
-
-/** Ô đang chọn ở hàng tiêu đề (cùng luật `selectionCustomerCell` của GAS): hàng đó có chữ như `@CUS_MA_KH`, không phải khách. */
-function sheetLinkIsHeaderRow(ctx) {
-  var box = sheetLinkParseNameBox(ctx.cellRef), row = box ? box.row : Number(ctx.row) || 0, first = sheetLinkSetting('FIRST_DATA_ROW');
-  return row > 0 && row < Number(sheetLinkIsFreeSheet(ctx.sheetName) ? first.free : first.store);
 }
 
 /** Mã có mà RAM chưa có: `{ kind: 'notFound', code }`; ô rỗng: `{ kind: 'empty' }`; chưa biết: `null`. */

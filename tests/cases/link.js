@@ -6,8 +6,7 @@ const NHOM = [
   require('./link/changeSignal'),
   require('./link/viewSync'),
   require('./link/followSelection'),
-  require('./link/serverData'),
-  require('./link/headerRow')
+  require('./link/serverData')
 ];
 
 async function chay(so) {

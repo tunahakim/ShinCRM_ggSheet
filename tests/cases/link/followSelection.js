@@ -55,6 +55,28 @@ async function chay(so) {
   e.sheetLinkApplyContext(cellCtx('poll', 'KH-CHUA'));
   check(so, 'mã có trong ô nhưng RAM chưa có khách: RAM nạp xong thì theo ô', [e._picked, e.SHEET_LINK_CELL_FOLLOW.drift], [['KH-CHUA'], false]);
 
+  section('Sidebar — ô trống hoặc mã sai không đè khách chọn bằng hộp tìm');
+  const m = dungHopTheoO();
+  m.Store.hasCustomer = (ma) => ma === 'KH-TIM';
+  m._misses = [];
+  m.screenViewSetSelectionMiss = (miss) => { m._misses.push(miss.kind); m.ScreenState.selectionMiss = miss; };
+  const ma = m.ACTIONS.setCurrentCustomer;
+  m.ACTIONS.setCurrentCustomer = (arg) => { ma(arg); m.ScreenState.selectionMiss = null; };
+  const gasO = (row, cell, id) => ({ spreadsheetId: 'sheet-1', sheetName: 'Customer', cellRef: 'A' + row, row, col: 1, customerCell: cell, customerId: id || '' });
+  m.sheetLinkApplyContext(gasO(99, 'empty'));
+  m.ACTIONS.setCurrentCustomer({ pick: 'KH-TIM' });
+  m.sheetLinkApplyContext(gasO(99, 'empty'));
+  check(so, 'ô trống: GAS hỏi định kỳ trả lại cùng ô thì không đè khách vừa tìm', [m._misses, m.ScreenState.currentCustomerId], [['empty'], 'KH-TIM']);
+  m.sheetLinkApplyContext(cellCtx('poll', 'SAI-1', 98));
+  m.ACTIONS.setCurrentCustomer({ pick: 'KH-TIM' });
+  m.sheetLinkApplyContext(cellCtx('poll', 'SAI-1', 98));
+  check(so, 'ô mã sai: Extension gửi lại cùng ô thì không đè khách vừa tìm', [m._misses, m.ScreenState.currentCustomerId], [['empty', 'notFound'], 'KH-TIM']);
+  m.sheetLinkApplyContext(cellCtx('canvasClick', 'SAI-1', 98));
+  check(so, 'nhấp lại ô mã sai thì báo lại không tìm thấy', m._misses, ['empty', 'notFound', 'notFound']);
+  m.sheetLinkApplyContext(gasO(97, ''));
+  m.sheetLinkApplyContext(gasO(97, 'empty'));
+  check(so, 'ô mới chưa biết kết quả, GAS đọc thay xong ở cùng ô thì báo', m._misses.slice(-1), ['empty']);
+
   section('Sidebar — tin Extension thiếu wake bị báo lỗi và bỏ');
   const w = dungHopTheoO();
   w.errorReport = (err, opts) => { w._errors.push([opts.key, String(err.message)]); return null; };

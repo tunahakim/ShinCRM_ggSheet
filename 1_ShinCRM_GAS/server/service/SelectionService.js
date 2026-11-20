@@ -276,10 +276,9 @@ function selectionCustomerId(context, snapshot) {
   return selectionCustomerCell(context, snapshot).value;
 }
 
-/** Ô mã khách của dòng đang chọn, một luật cho mọi sheet và mọi hàng: đọc ô ở cột mã của hàng đó; hàng tiêu đề hoặc chỗ không có cột mã thì rỗng. `read` false chỉ khi không có vị trí để đọc. Sidebar tra giá trị trong RAM: có thì hiện khách, không có thì báo không tìm thấy. */
+/** Ô mã khách của dòng đang chọn, một luật cho mọi sheet và mọi hàng (kể cả hàng tiêu đề, vì sheet tự do có thể có mã từ hàng 2): đọc ô ở cột mã của hàng đó; chỗ không có cột mã thì rỗng. `read` false chỉ khi không có vị trí để đọc. Sidebar tra giá trị trong RAM: có thì hiện khách, không có thì báo không tìm thấy, rỗng thì báo rỗng. */
 function selectionCustomerCell(context, snapshot) {
   if (!snapshot.sheetName || snapshot.row < 1 || !context.sheet) { return { read: false, value: '' }; }
-  if (snapshot.row < (selectionIsFreeSheet(snapshot.sheetName) ? SHEET_FREE_FIRST_DATA_ROW : SHEET_FIRST_DATA_ROW)) { return { read: true, value: '' }; }
 
   var column = 0;
   if (snapshot.sheetName === ENTITY_SHEETS.customer || snapshot.sheetName.charAt(0) === '!') {
@@ -323,6 +322,5 @@ SIDEBAR_SERVER_DATA_PROVIDERS.link = function () {
     if (SETTINGS[key] === undefined) { throw new Error('SETTINGS thiếu khóa ' + key + ' mà tầng liên kết Sidebar cần.'); }
     out[key] = SETTINGS[key];
   });
-  out.FIRST_DATA_ROW = { store: SHEET_FIRST_DATA_ROW, free: SHEET_FREE_FIRST_DATA_ROW };
   return out;
 };

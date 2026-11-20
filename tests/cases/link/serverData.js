@@ -9,10 +9,10 @@ const TEP_DOC = ['client/link/sheetLink.html', 'client/link/selectionPoll.html',
 
 function chay(so) {
   section('Tầng liên kết — số nhịp GAS gửi lúc dựng trang');
-  const hop = napServer(taoHopCat({}), 'server/config/Settings.js', 'server/service/SelectionService.js', 'server/data/SheetLayout.js');
+  const hop = napServer(taoHopCat({}), 'server/config/Settings.js', 'server/service/SelectionService.js');
   const gui = hop.SIDEBAR_SERVER_DATA_PROVIDERS.link();
-  const khoa = Array.from(hop.SHEET_LINK_SETTING_KEYS).concat('FIRST_DATA_ROW');
-  check(so, 'GAS gửi đúng các khóa đã khai, giá trị lấy từ SETTINGS', [Object.keys(gui).sort(), khoa.every((k) => k === 'FIRST_DATA_ROW' || gui[k] === hop.SETTINGS[k])], [khoa.slice().sort(), true]);
+  const khoa = Array.from(hop.SHEET_LINK_SETTING_KEYS);
+  check(so, 'GAS gửi đúng các khóa đã khai, giá trị lấy từ SETTINGS', [Object.keys(gui).sort(), khoa.every((k) => gui[k] === hop.SETTINGS[k])], [khoa.slice().sort(), true]);
   const doc = new Set();
   TEP_DOC.forEach((tep) => { const src = docTep(tep); let m; const re = /sheetLink(?:Setting|Ms)\('([A-Z_]+)'\)/g; while ((m = re.exec(src)) !== null) { doc.add(m[1]); } });
   check(so, 'mọi khóa Sidebar đọc đều có trong bảng khóa GAS gửi, và không khóa nào gửi thừa', [Array.from(doc).filter((k) => khoa.indexOf(k) < 0), khoa.filter((k) => !doc.has(k))], [[], []]);

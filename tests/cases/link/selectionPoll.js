@@ -317,9 +317,9 @@ async function chay(so) {
 
   const header = missHop('Customer');
   header.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', cellRef: 'A1', row: 1, col: 1, reads: [codeRead('ok', '@CUS_MA_KH')] });
-  check(so, 'hàng tiêu đề (hàng 1) không phải khách: báo hàng không có khách, không lộ mã cột',
+  check(so, 'hàng tiêu đề đọc như mọi hàng: báo không tìm thấy chữ đó',
     [header._misses, header._picked],
-    [[{ kind: 'empty' }], []]);
+    [[{ kind: 'notFound', code: '@CUS_MA_KH' }], []]);
   const viewHeader = missHop('!lead');
   viewHeader.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: '!lead', cellRef: 'I3', row: 3, col: 9, readStatus: 'ok', reads: [codeRead('ok', '')] });
   check(so, 'ô mã của hàng đang chọn rỗng (hàng lọc sheet quản trị) thì báo rỗng',
