@@ -39,3 +39,9 @@ Gộp ba bộ dựng dòng popup (listPicker, choiceMenu, customerPicker, đã x
 ## Refactor UI: hai ngoại lệ cây cho slot lịch sử khách ở chặng 4d (chat điều phối quyết 2026-11-19)
 
 Đưa cây do `SLOTS` sinh vào test luật cây làm lộ vi phạm có sẵn của `slotActivityRow` (RowGroup chứa Text: 3; Row trong Row: 6, ở kịch bản khách có 3 giao dịch). Sửa gốc là chuyển dòng lịch sử sang `ListItem`, việc của chặng 6d. Chọn ghi đúng 2 dòng ngoại lệ kèm lý do và trỏ ở checklist 6d, thay vì bỏ slot khỏi kịch bản (test sẽ không thấy vi phạm).
+
+## Refactor UI 6a: ba quyết định của form (chat điều phối đã duyệt)
+
+Chat điều phối duyệt cả ba, kèm điều kiện đã làm. (1) `Combo` (kind list/customer) vẽ khung popup chung và đi qua họ popup có sẵn (`PopupList`, `popupKeys`, `popupSource`, `popupFilter`); không có bàn phím hay lọc riêng; `renderCombo` cũ đã xóa. (2) Tham số mới của `Field`/`Input`/`Textarea`: `inputType` (`numeric` dùng lại `valueTextNumber`, giá trị gửi GAS là số thô), `tone` (`carried` là một giá trị trong bảng tone, không cờ riêng), `variant: tall`, `required` lấy từ schema. (3) `Collapse` dạng nhóm có `title`: `prefKey` chỉ nhận núm đã khai ở `PREFS_FORM_GROUPS` (test chặn khóa lạ); nhóm có ô lỗi tự mở chỉ đổi hiển thị của lần vẽ đó, không ghi đè núm đã lưu.
+
+Điều rà soát lớp 2 chưa làm, để chủ dự án quyết: (a) bấm tiêu đề nhóm đang bị ép mở vì có ô lỗi thì núm đổi mà màn không đổi; (b) `syncStatus` và `syncedAt` hiện chuỗi thô từ GAS, chưa qua bảng chữ chung và định dạng ngày của form; (c) `top.ui.syncInfo` ghi thẳng vào khung, chưa có cổng ghi theo khung chỉ định; (d) thông tin đồng bộ là ảnh chụp lúc mở form, không làm mới theo payload reload; (e) `schemaCheckForm` chưa kiểm tên `sync` và `fold` lúc nạp; (f) bảng chữ `SCREEN_FORM_STATUS_TEXT` áp cho mọi ô chữ chứ chưa gắn theo trường.

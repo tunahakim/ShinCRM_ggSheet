@@ -181,7 +181,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── ingest.html           Chỗ DUY NHẤT biết hình dạng đường truyền { fields, rows }. Bung thành object đúng một lần ở đây.
 │   │   ├── screenState.html      Kho trạng thái màn: màn nào đang hiện, khách nào đang xem, ngăn xếp khung (form và sync) với bản ghi, bản nháp, lỗi ô theo phạm vi và trạng thái giao diện. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
 │   │   ├── refresh.html          Làm mới đúng các mã do trạng thái bẩn trả về; không tự đọc sheet hay đổi Store ngoài hai cửa của Store.
-│   │   ├── prefs.html            Bản sao ba núm chọn trong RAM. Ngầm định ở đây phải khớp từng núm với bảng khai máy chủ; việc gửi lên máy chủ là của ACTIONS, tệp này không gọi google.script.run.
+│   │   ├── prefs.html            Bản sao năm núm chọn trong RAM. Ngầm định ở đây phải khớp từng núm với bảng khai máy chủ; việc gửi lên máy chủ là của ACTIONS, tệp này không gọi google.script.run.
 │   │   ├── bootstrap.html        Trình tự khởi động: nạp lõi, nạp giao dịch nền song song với việc vẽ màn xem, nhả khóa khung khi danh sách khách đã dùng được.
 │   │   └── bootGate.html         Cửa một lượt nạp tại một thời điểm: yêu cầu đến lúc đang nạp xếp thành đúng một lượt kế, lỗi báo sau khi cửa mở lại.
 │   ├── schema\
@@ -227,7 +227,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── slots.html            Ba vùng nội dung mà UI_SCHEMA không khai trước được: danh sách giao dịch, hộp gợi ý tìm khách, khối thông tin chung. Trả về cây Block chứ không trả chuỗi HTML.
 │   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
-│   │   ├── actions.html          Mười lăm hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mười lăm thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
+│   │   ├── actions.html          Các hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mọi thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
 │   │   ├── actionError.html      Cửa báo lỗi duy nhất `errorReport(err, { key, action, fallback })`: bảng ERROR_KINDS quyết tiêu đề, kênh Log (sheet hoặc fbm) và chống lặp; lỗi thành thông báo ở dải chữ, ghi Log đúng một lần. Không hộp thoại bật lên.
 │   │   ├── dispatch.html         Một tai nghe click duy nhất đặt ở khung. Chỗ DUY NHẤT đọc data-* thành payload, đặt con trỏ theo focusId, và chuyển lỗi cho actionError.html — nhờ vậy actions.html không chạm DOM.
 │   │   ├── fieldInvalid.html     Câu báo cho kết quả kiểm ô của GAS (gộp lý do mỗi ô một dòng); tô đỏ ô thuộc kho của khung, tệp này không tự kiểm gì.
@@ -282,6 +282,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
     ├── transport\ActivityScan.js Lấy toàn bộ giao dịch bằng việc quét giữ id đã biết: chia khoảng ngày khi quá lớn, đọc lại theo id trước khi gắn cờ "không thấy".
     ├── transport\ActivityBatch.js Lô giao dịch nhiều khách một lần gọi GAS: kế hoạch lô trong cursor, vị trí trang ở khóa riêng, lỗi từng khách.
     ├── transport\EntryPoints.js Web App relay (doPost/doGet): kiểm khóa, Sheet, mã giao thức, lệnh relay rồi chuyển vào cửa lệnh; khóa relay và địa chỉ Web App.
+    ├── read\RecordSyncInfo.js Đọc thông tin đồng bộ của một bản ghi (FBM ID, dấu vân, tình trạng, lần đồng bộ cuối) cho nhóm "Đồng bộ FBM" của form; chỉ đọc, đi qua lệnh `record_sync_info`, không thuộc DATA_SCHEMA.
     ├── control\ControlPort.js  Cửa lệnh duy nhất `controlDispatch`: bảng lệnh đóng (lệnh lạ trả COMMAND_UNKNOWN), khóa, danh sách lệnh relay, lọc kết quả theo danh sách trường.
     ├── control\ConflictCommands.js  Hai lệnh xung đột (`open_conflict`, `confirm_conflict`): người điều phối gọi công cụ của Conflict.js.
     ├── control\PushCommands.js  Lệnh mở lại nhóm bản ghi lỗi đẩy (`retry_push_failures`), không mở lượt.
@@ -467,7 +468,7 @@ tests\
     ├── viewScreen.js             Bốn cái hỏng-trong-im-lặng của màn xem: mã card lệch giữa hai tệp, đổi khách mà chỉ vẽ lại một vùng, đổi khách lúc đang gõ dở, và tệp màn tự chạm DOM.
     ├── formScreen.js             Bốn cái hỏng-trong-im-lặng của ba màn form: tiêu đề suy sai vì bản ghi mới đã có mã xem trước, ô kế tục không có dấu, form giao dịch thiếu bản ghi khách, và đóng form lồng thì rơi thẳng về màn xem.
     ├── formKho.js                Kho trạng thái của khung form: chữ gõ qua bộ nghe chung vào kho, vẽ lại và lưu đọc kho, lỗi ô trong kho, chữ máy điền cũng vào kho, dòng tóm tắt khách không đổi theo dòng đang chọn (lỗi 4).
-    ├── actions.js                Bảng mười lăm hành động: một tên rơi khỏi bảng là nút bấm không làm gì, ba cửa mở form phải khóa khi khách đã xóa mềm, và việc chặng sau phải ném lỗi đọc được chứ không im.
+    ├── actions.js                Bảng hành động: một tên rơi khỏi bảng là nút bấm không làm gì, ba cửa mở form phải khóa khi khách đã xóa mềm, và việc chặng sau phải ném lỗi đọc được chứ không im.
     ├── extensionBridge.js        Nonce của cầu nối Extension phải đi trọn từ bắt tay tới CRM_CONTEXT; origin lạ không được chiếm kênh đang dùng.
     ├── link.js                   Điều phối ba tệp kiểm tầng liên kết của Sidebar.
     ├── link\                     selectionPoll.js (luật ACK, bốn điều kiện dừng, chống vòng chồng, thang nhịp 2/6 giây), changeSignal.js (lịch hỏi sau tín hiệu kênh, watchdog kênh im), viewSync.js (đồng bộ sheet quản trị từ Sidebar), followSelection.js (đi theo ô không đè khách chọn bằng hộp tìm), probeError.js, freeSheetColumn.js (sheet tự do nhiều danh sách: một bảng ca chạy qua luật cột mã của cả GAS và Sidebar), serverData.js (số nhịp tầng liên kết GAS gửi lúc dựng trang khớp khóa Sidebar đọc).
