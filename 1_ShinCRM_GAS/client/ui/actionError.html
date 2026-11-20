@@ -23,6 +23,7 @@ var ERROR_KINDS = {
   actionError: { title: 'Thao tác vừa rồi bị lỗi', lead: 'Lỗi: ', action: 'sidebar_action', log: 'sheet' },
   selectionProbe: { title: 'Không hỏi được máy chủ ô đang chọn và dữ liệu mới', lead: 'Lỗi: ', log: 'sheet', dedupe: true, note: 'Sidebar vẫn tự thử lại; thông báo tự mất khi lần thử sau thành công.' },
   selectionPoll: { title: 'Nhịp tự dò ô đang chọn bị lỗi', lead: 'Lỗi: ', log: 'sheet', dedupe: true, note: 'Sidebar vẫn tự thử lại; thông báo tự mất khi lần thử sau thành công.' },
+  extensionContext: { title: 'Extension gửi tin vị trí không đúng định dạng', lead: 'Lỗi: ', log: 'sheet', dedupe: true, note: 'Sidebar bỏ tin này nên chưa bám được ô đang chọn; thông báo tự mất khi Extension gửi tin đúng.' },
   bootError: { title: 'Không nạp được dữ liệu', lead: 'Không nạp được dữ liệu: ', action: 'boot_failed', log: 'sheet', button: { label: 'Thử lại', action: 'reloadAll' }, note: 'Bấm Thử lại, hoặc đóng rồi mở lại bảng làm việc nếu bấm mấy lần vẫn vỡ.' },
   fbmClient: { title: 'Đồng bộ FBM', lead: '', log: 'fbm' }
 };

@@ -1,0 +1,39 @@
+<script>
+/**
+ * Cửa kiểm tin `CRM_CONTEXT` của Extension: `wake` bắt buộc, và cờ `gridRootFound` cho biết bộ lọc click lưới của Extension còn khớp trang Sheets không.
+ */
+
+/** Lý do Extension đánh thức lượt đọc: nhịp, hoặc nhấp vào lưới. */
+var SHEET_LINK_WAKES = ['poll', 'canvasClick'];
+/** Extension báo không thấy khối lưới: bộ lọc click lưới đã lỗi thời. `since` là lúc bắt đầu thấy `false`. */
+var SHEET_LINK_GRID_ROOT = { found: true, since: 0 };
+var SHEET_LINK_GRID_STALE_LOGGED = false;
+
+/** `wake` bắt buộc trong mọi `CRM_CONTEXT`. Thiếu hay sai thường là Extension cũ chưa tải lại sau khi cập nhật. */
+function sheetLinkContextShapeOk(data) {
+  if (SHEET_LINK_WAKES.indexOf(data.wake) >= 0) { errorReportClear('extensionContext'); return true; }
+  errorReport(new Error('Tin vị trí từ Extension thiếu hoặc sai trường wake (nhận "' + String(data.wake) + '", phiên bản tin ' + String(data.v) + '). Hãy tải lại Extension rồi tải lại trang Sheet.'), { key: 'extensionContext', action: 'extension_context' });
+  return false;
+}
+
+/** Ghi lại việc Extension có thấy khối lưới không; chỉ nhớ lúc bắt đầu mất để `sheetLinkExtensionGridStale` có thời gian ân hạn lúc trang mới nạp. */
+function sheetLinkRecordGridRoot(data) {
+  var found = data.gridRootFound !== false;
+  if (found === SHEET_LINK_GRID_ROOT.found) { return; }
+  SHEET_LINK_GRID_ROOT = { found: found, since: found ? 0 : Date.now() };
+  if (typeof selectionPollPaint === 'function') { selectionPollPaint(); }
+}
+
+/** Extension sống nhưng không thấy khối lưới quá ân hạn: bộ lọc click lưới không còn khớp trang Sheets. Việc đổi sang ô khác vẫn chạy, chỉ nhấp lại đúng ô đang chọn không còn đưa Sidebar về khách của ô. */
+function sheetLinkExtensionGridStale(now) {
+  var luc = now === undefined ? Date.now() : now;
+  return sheetLinkExtensionAlive(luc) && !SHEET_LINK_GRID_ROOT.found && luc - SHEET_LINK_GRID_ROOT.since >= sheetLinkMs('EXTENSION_ACK_TIMEOUT_MS');
+}
+
+/** Ghi Log một lần mỗi phiên Sidebar; thông báo tự hiện ở dải chữ cùng chỗ với "mất Extension". */
+function sheetLinkGridStaleLogOnce() {
+  if (SHEET_LINK_GRID_STALE_LOGGED) { return null; }
+  SHEET_LINK_GRID_STALE_LOGGED = true;
+  return callServerErrorLog(new Error('Extension không thấy khối lưới của Sheets, bộ lọc click lưới đã lỗi thời.'), 'extension_grid_filter');
+}
+</script>

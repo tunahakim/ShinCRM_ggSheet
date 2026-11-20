@@ -13,42 +13,52 @@
 
 console.log("🚀 CRM Extension V21.2: sheet_scout Loaded");
 
-var CONTEXT_VERSION = 1;
-var lastContextKey = "";   // dấu vết ảnh chụp cuối đã bắn (không gồm at/seq)
+var CONTEXT_VERSION = 2;
+var lastContextKey = "";   // dấu vết ảnh chụp cuối đã bắn (không gồm wake/at/seq)
 var seqCounter = 0;
 var cachedNameBox = null;
 var liveRequestCounter = 0;
 var livePendingRequest = null;
 var LIVE_MODEL_TIMEOUT_MS = 800;
 var liveRetryAt = 0;
-var pendingInteractionHint = '';
-var lastPositionKey = '';
+var pendingWake = '';
+/**
+ * Khối chứa lưới ô. Click rơi vào trong khối này (trừ thanh cuộn) là nhấp lưới. Google từng đổi lớp thành id nên khai cả hai; mỗi context mang `gridRootFound` để Sidebar báo khi cả hai đều hết đúng.
+ */
+var GRID_ROOT_SELECTOR = '#waffle-grid-container, .waffle-grid-container';
+var GRID_SCROLLBAR_SELECTOR = '.native-scrollbar';
 
-function sendResolvedContext(base, result, fallbackReason, hint) {
+/**
+ * `wake` là nguyên nhân cơ học khiến lượt đọc này chạy: `poll` (nhịp 200 ms) hoặc `canvasClick` (có click vào lưới). Extension không biết nó có nghĩa gì với khách; ý nghĩa do Sidebar quyết.
+ */
+function sendResolvedContext(base, result, fallbackReason, wake) {
   var context = Object.assign({}, base);
   context.readStatus = result && result.status ? String(result.status) : 'unavailable';
   context.readReason = result && result.reason ? result.reason : (fallbackReason || '');
   context.rawHeaderRow = result && Array.isArray(result.rawHeaderRow) ? result.rawHeaderRow : [];
   context.headerComplete = result ? result.complete === true : false;
   context.reads = result && Array.isArray(result.reads) ? result.reads : [];
-  if (hint) { context.hint = hint; }
+  // Nhịp đọc mỗi tick, nhưng chỉ bắn khi ảnh chụp (vị trí, ô đọc được) đổi hoặc có click lưới.
+  var key = JSON.stringify(context);
+  if (wake !== 'canvasClick' && key === lastContextKey) { return; }
+  lastContextKey = key;
+  context.wake = wake;
   seqCounter += 1;
   context.at = Date.now();
   context.seq = seqCounter;
   sendContextToSidebar(context);
 }
 
-function requestLiveReads(base, coordinates, hint) {
+function requestLiveReads(base, coordinates, wake) {
   var requestId = 'live-' + Date.now().toString(36) + '-' + (++liveRequestCounter);
   if (livePendingRequest && livePendingRequest.timer) { clearTimeout(livePendingRequest.timer); }
-  livePendingRequest = { requestId: requestId, context: base, hint: hint || '' };
+  livePendingRequest = { requestId: requestId, context: base, wake: wake };
   livePendingRequest.timer = setTimeout(function () {
     if (!livePendingRequest || livePendingRequest.requestId !== requestId) { return; }
     var pending = livePendingRequest;
     livePendingRequest = null;
-    lastContextKey = '';
     liveRetryAt = Date.now() + 1000;
-    sendResolvedContext(pending.context, null, 'LIVE_MODEL_TIMEOUT', pending.hint);
+    sendResolvedContext(pending.context, null, 'LIVE_MODEL_TIMEOUT', pending.wake);
   }, LIVE_MODEL_TIMEOUT_MS);
   window.postMessage({
     action: 'CRM_LIVE_MODEL_READ_REQUEST',
@@ -71,7 +81,7 @@ window.addEventListener('message', function (event) {
   var pending = livePendingRequest;
   livePendingRequest = null;
   if (pending.timer) { clearTimeout(pending.timer); }
-  sendResolvedContext(pending.context, data, '', pending.hint);
+  sendResolvedContext(pending.context, data, '', pending.wake);
 });
 
 /*
@@ -81,7 +91,7 @@ window.addEventListener('message', function (event) {
  *   - Không đọc được hàng mã cột ở hàng 1, điều kiện lọc ở hàng 3, định dạng ô, ghi chú ô.
  *   - Không đọc được gid của tab chưa kích hoạt: gid chỉ hiện ở location.hash của tab đang mở.
  *   - Extension không kết luận ô vừa được sửa; việc này thuộc trigger onEdit của GAS.
- * Sidebar hỏi máy chủ (SelectionService) sau hint để quyết định reload, không dựa vào DOM.
+ * Sidebar hỏi máy chủ (SelectionService) để quyết định reload, không dựa vào DOM.
  */
 
 function colLettersToNumber(colStr) {
@@ -169,60 +179,41 @@ function readActiveSheetName() {
   return tabNameEl ? String(tabNameEl.innerText || tabNameEl.textContent || "").trim() : "";
 }
 
+/** Khối lưới có mặt và chứa canvas không. `false` nghĩa là bộ lọc click lưới không còn khớp trang Sheets (Google đổi tên). */
+function readGridRootFound() {
+  var root = document.querySelector(GRID_ROOT_SELECTOR);
+  return !!(root && root.querySelector('canvas'));
+}
+
 /** Dựng ảnh chụp selection. Không đọc nội dung ô hay trạng thái edit từ DOM. */
 function buildContext() {
-  var cellRef = readCellRef();
-  var toaDo = parseRangeRef(cellRef);
-
   return {
     v: CONTEXT_VERSION,
     spreadsheetId: readSpreadsheetId(),
     gid: readGid(),
     sheetName: readActiveSheetName(),
-    cellRef: cellRef,
-    sheetTabs: readSheetTabs()
+    cellRef: readCellRef(),
+    sheetTabs: readSheetTabs(),
+    gridRootFound: readGridRootFound()
   };
 }
 
-function markInputHint(kind) {
-  pendingInteractionHint = kind || 'keyboardHint';
-}
-
-document.addEventListener('keydown', function () { markInputHint('keyboardHint'); }, true);
-document.addEventListener('beforeinput', function () { markInputHint('keyboardHint'); }, true);
-document.addEventListener('keyup', function (event) {
-  markInputHint('keyboardHint');
-}, true);
-
 document.addEventListener('click', function (event) {
   var target = event && event.target;
-  if (!target || !target.closest) { return; }
-  if (target.closest('canvas, .waffle-grid-container, .waffle-grid, [role="grid"]')) {
-    markInputHint('canvasClick');
-  }
+  if (!target || !target.closest || target.closest(GRID_SCROLLBAR_SELECTOR)) { return; }
+  if (target.closest(GRID_ROOT_SELECTOR)) { pendingWake = 'canvasClick'; }
 }, true);
 
-function contextPositionKey(context) {
-  return [context.sheetName || '', context.cellRef || ''].join('|');
-}
-
+/**
+ * Mỗi nhịp đọc lại ô đang chọn qua live model (rẻ: chừng 1 ms) rồi chỉ bắn khi ảnh chụp đổi hoặc có click lưới. Không nghe bàn phím: phím gõ không nói gì về việc người dùng đổi ô.
+ */
 setInterval(function () {
-  if (document.hidden || !sidebarWindow) { return; }
+  if (document.hidden) { return; }
+  if (!sidebarWindow) { pendingWake = ''; return; }
+  if (livePendingRequest || Date.now() < liveRetryAt) { return; }
 
   var context = buildContext();
-
-  // Chỉ bắn khi selection đổi hoặc có phím gõ. Phím gõ ở cùng một ô chỉ là
-  // hint cho Sidebar, không khởi động live-model đọc mã khách lần nữa.
-  var key = JSON.stringify(context);
-  var interactionHint = pendingInteractionHint;
-  if (key === lastContextKey && !interactionHint) { return; }
-  if (Date.now() < liveRetryAt) { return; }
-  var positionKey = contextPositionKey(context);
-  var positionChanged = positionKey !== lastPositionKey;
-  pendingInteractionHint = '';
-  lastContextKey = key;
-  lastPositionKey = positionKey;
-
-  var coordinates = parseRangeRef(context.cellRef);
-  requestLiveReads(context, coordinates, interactionHint || (positionChanged ? 'position' : ''));
+  var wake = pendingWake || 'poll';
+  pendingWake = '';
+  requestLiveReads(context, parseRangeRef(context.cellRef), wake);
 }, 200);

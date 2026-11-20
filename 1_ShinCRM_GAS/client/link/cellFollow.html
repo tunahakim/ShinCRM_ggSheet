@@ -1,0 +1,35 @@
+<script>
+/**
+ * Quyết khi nào Sidebar kéo khách về ô đang chọn. Chỉ ý định của người dùng (đổi ô, nhấp lưới) mới được kéo; ô đổi khách ngầm chỉ bật trạng thái.
+ */
+
+/**
+ * Trí nhớ về ô đang chọn, để quyết có kéo khách theo ô hay không (`sheetLinkCellFollowDecide`).
+ * `resolved`: đã có khách của ô này; `drift`: ô đổi khách ngầm (công thức, sắp xếp) trong lúc người dùng không đổi ô; chỗ vẽ thông báo "khách đang xem khác khách đang chọn" đọc cờ này.
+ */
+var SHEET_LINK_CELL_FOLLOW = { position: '', code: null, resolved: false, drift: false };
+
+/**
+ * Quyết một context có kéo Sidebar về khách của ô đang chọn không, và ghi nhớ ô cho lần sau. Khách đang xem có thể do hộp tìm chọn, khác khách của ô; chỉ ý định của người dùng mới được kéo về:
+ *   - đổi vị trí hoặc đổi sheet, hoặc `wake = canvasClick` (nhấp lưới): kéo theo;
+ *   - cùng vị trí, `wake = poll`, ô vừa có khách (RAM nạp xong, vừa gõ mã vào ô trống): kéo theo;
+ *   - cùng vị trí, `wake = poll`, ô đã có khách mà mã đổi (công thức, sắp xếp): không kéo, chỉ bật `drift`; các gói đổi tiếp theo không làm gì thêm (không nháy màn).
+ * Không đọc được mã (`null`) thì không coi là đổi.
+ */
+function sheetLinkCellFollowDecide(ctx, ma) {
+  var state = SHEET_LINK_CELL_FOLLOW;
+  var position = sheetLinkPositionKey(ctx);
+  var code = sheetLinkSelectionCode(ctx);
+  var moved = position !== state.position || ctx.wake === 'canvasClick';
+  var learned = !moved && !state.resolved && !!ma;
+  var follow = moved || learned;
+  var drifted = !follow && state.resolved && code !== null && code !== state.code;
+  SHEET_LINK_CELL_FOLLOW = {
+    position: position,
+    code: code === null ? state.code : code,
+    resolved: follow ? !!ma : state.resolved,
+    drift: follow ? false : (drifted || state.drift)
+  };
+  return follow;
+}
+</script>
