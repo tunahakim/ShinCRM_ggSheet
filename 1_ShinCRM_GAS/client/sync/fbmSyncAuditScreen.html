@@ -14,38 +14,40 @@ function fbmSyncAuditContentBlocks(status) {
 }
 
 function fbmSyncConflictContentBlocks(status) {
-  var schema = FBM_SYNC_CONFLICT_SCHEMA, ui = FBM_SYNC_CONFLICT_UI, classes = ui.classes;
+  var schema = FBM_SYNC_CONFLICT_SCHEMA;
   // Bản ghi đang mở là DTO GAS trả khi mở chế độ xung đột, giữ trong RAM Sidebar; status chỉ mang số đếm.
   var metadata = status.metadata || {}, item = FBM_SYNC_CLIENT.conflict;
-  var head = Row({ className: classes.head, elements: [Text({ className: classes.count, text: schema.remaining.replace('{count}', Number(item ? item.remaining : metadata.conflictCount) || 0) })] });
+  var head = Text({ tone: 'error', text: schema.remaining.replace('{count}', Number(item ? item.remaining : metadata.conflictCount) || 0) });
   // Số đếm còn mà RAM chưa có bản ghi nghĩa là chưa mở được (đang chờ nền, người dùng đóng popup, lỗi mở): nói đúng lý do, không báo "không có xung đột".
   var pending = Number(metadata.conflictCount || 0) > 0;
-  if (!item) { return [ui.card([head, Text({ tone: 'empty', text: !pending ? schema.empty : FBM_SYNC_CLIENT.conflictNote || schema.opening })])]; }
+  if (!item) { return [Card({ title: schema.title, elements: [head, Text({ tone: 'empty', text: !pending ? schema.empty : FBM_SYNC_CLIENT.conflictNote || schema.opening })] })]; }
   var marks = fbmSyncConflictMarks(), missingCount = Object.keys(marks).filter(function (field) { return marks[field] === 'missing'; }).length;
-  var bulk = Choice({ id: schema.ids.bulk, bind: 'fbm.conflict.bulk', value: schema.bulk.none, label: schema.labels.pick, options: [{ value: schema.bulk.none, label: schema.labels.pick }].concat([schema.bulk.fbm, schema.bulk.shin, schema.bulk.clear].map(function (value) { return { value: value, label: schema.bulkLabels[value] }; })) });
+  var bulk = Field({ label: schema.labels.pick, input: Choice({ id: schema.ids.bulk, bind: 'fbm.conflict.bulk', value: schema.bulk.none, label: schema.labels.pick, options: [{ value: schema.bulk.none, label: schema.labels.pick }].concat([schema.bulk.fbm, schema.bulk.shin, schema.bulk.clear].map(function (value) { return { value: value, label: schema.bulkLabels[value] }; })) }) });
   var fields = (item.fields || []).map(function (field, index) {
     var label = String(field.label || field.field || '');
     var sides = schema.sides.map(function (side) {
       var view = fbmSyncConflictSide(field, side), key = index + '-' + side, sideLabel = side === 'fbm' ? schema.labels.fbmValue : schema.labels.shinValue;
       var fill = function (text) { return text.replace('{side}', sideLabel).replace('{field}', label); };
       return RowGroup({ elements: [
-        Row({ className: classes.sideHead, elements: [Text({ className: classes.sideLabel, text: sideLabel }), Text({ id: schema.ids.editedPrefix + key, className: classes.edited, text: schema.labels.edited, hidden: !view.edited })] }),
-        Row({ className: classes.sideRow, elements: [
-          StandaloneControl({ id: schema.ids.valuePrefix + key, kind: 'textarea', value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, className: uiClassJoin(classes.value, view.selected ? classes.selected : '', view.dimmed ? classes.dimmed : ''), bind: fbmSyncConflictEditPath(side, field.field), ariaLabel: fill(schema.labels.valueAria) }),
-          StandaloneControl({ id: schema.ids.radioPrefix + key, kind: 'radio', group: schema.ids.radioPrefix + index, value: side, pressed: view.selected, className: classes.radio, bind: fbmSyncConflictPickPath(field.field), ariaLabel: fill(schema.labels.choiceAria) })
+        Row({ elements: [Text({ tone: 'muted', text: sideLabel }), Badge({ id: schema.ids.editedPrefix + key, text: schema.labels.edited, tone: 'warning', hidden: !view.edited })] }),
+        Row({ elements: [
+          Textarea({ id: schema.ids.valuePrefix + key, bind: fbmSyncConflictEditPath(side, field.field), value: view.value, placeholder: schema.labels.empty, readonly: !view.editable, label: fill(schema.labels.valueAria) }),
+          Check({ id: schema.ids.radioPrefix + key, kind: 'radio', group: schema.ids.radioPrefix + index, value: side, pressed: view.selected, bind: fbmSyncConflictPickPath(field.field), label: fill(schema.labels.choiceAria) })
         ] })
       ] });
     });
-    return RowGroup({ id: schema.ids.fieldPrefix + index, className: uiClassJoin(classes.field, fbmSyncConflictMarked(field) ? classes.invalid : ''), elements: [Row({ className: classes.fieldHead, elements: [Text({ className: classes.fieldName, text: label }), Text({ className: classes.pickLabel, text: schema.labels.pick })] })].concat(sides) });
+    return Card({ id: schema.ids.fieldPrefix + index, title: label, tone: fbmSyncConflictMarked(field) ? 'error' : 'normal', elements: sides });
   });
   var footer = [
-    Text({ id: schema.ids.missing, className: classes.missing, text: schema.labels.missing.replace('{count}', missingCount), hidden: !missingCount }),
-    Text({ id: schema.ids.pushNote, className: classes.note, text: schema.labels.pushNote, hidden: !fbmSyncConflictDecision(item).pushes }),
-    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.save, label: schema.labels.save, className: uiResolveActionClass('save', 'button'), action: 'syncConflictSave' })] }),
-    Row({ className: classes.singleAction, elements: [Button({ id: schema.ids.back, label: schema.labels.back, action: 'syncSet', pick: 'resultsTab', data: { value: 'summary' } })] })
+    Text({ id: schema.ids.missing, tone: 'error', text: schema.labels.missing.replace('{count}', missingCount), hidden: !missingCount }),
+    Notice({ id: schema.ids.pushNote, level: 'warning', text: schema.labels.pushNote, hidden: !fbmSyncConflictDecision(item).pushes }),
+    ActionBar({ vertical: true, actions: [
+      Button({ id: schema.ids.save, label: schema.labels.save, variant: 'primary', action: 'syncConflictSave' }),
+      Button({ id: schema.ids.back, label: schema.labels.back, action: 'syncSet', pick: 'resultsTab', data: { value: 'summary' } })
+    ] })
   ];
   var meta = [item.code || item.id, item.name].filter(function (part) { return !!part; }).join(schema.separators.meta);
-  return [ui.card([head, Text({ className: classes.meta, text: meta }), bulk].concat(fields, footer))];
+  return [Card({ title: schema.title, elements: [head, Text({ tone: 'muted', text: meta }), bulk].concat(fields, footer) })];
 }
 
 </script>

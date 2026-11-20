@@ -8,6 +8,10 @@ Cách viết một mục: một đầu đề ngắn, rồi tối đa vài câu.
 
 ## Đang mở
 
+### Refactor UI 6b: màn xung đột mất tô đậm ô đang chọn
+
+Vỏ màn xung đột nay dựng bằng `Card`, `Textarea`, `Check`, `Badge`, không còn CSS riêng nên ô giá trị đang chọn không còn viền xanh và ô bên kia không còn mờ đi; người dùng vẫn thấy lựa chọn ở nút tròn và ô bên không chọn bị khóa chỉ đọc. Chọn tạm vì quy tắc không CSS riêng từng màn; nếu chủ dự án muốn giữ dấu hiệu đó thì làm thành một tông của `Textarea` dùng chung.
+
 ### Refactor UI: đăng ký Choice thay StandaloneControl menu
 
 Chat điều phối duyệt 2026-11-20: `Choice` có sẵn trong bảng component đã duyệt ở thiết kế đích mục 4 nên đăng ký vào `UI_CATALOG` không tính là component mới. Đã làm ở chặng 6b: bốn chỗ dùng (Loại đồng bộ, Mức quét, chọn tất cả của màn xung đột, hướng nền) chuyển sang `Choice`, xóa kiểu menu của `StandaloneControl` cùng đầu dò của nó. Nâng trần cỡ tệp `uiCatalog.html` +1 dòng và `uiComponents.html` +3 dòng chỉ vì dòng đăng ký và hàm dựng của `Choice`.

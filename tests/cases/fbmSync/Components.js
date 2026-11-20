@@ -124,9 +124,8 @@ function chay(so) {
     [true, true, true]);
   check(so, 'các hàng thao tác dùng Row chung để tự chia đều',
     [source['client/sync/fbmSyncUiSchema.html'].indexOf('singleAction: function') >= 0,
-      source['client/sync/fbmSyncUiSchema.html'].indexOf('FBM_SYNC_ACCOUNT_UI') >= 0,
-      source['client/sync/fbmSyncAuditScreen.html'].indexOf('Row({ className: classes.singleAction') >= 0],
-    [true, true, true]);
+      source['client/sync/fbmSyncUiSchema.html'].indexOf('FBM_SYNC_ACCOUNT_UI') >= 0],
+    [true, true]);
   check(so, 'card cấu hình dùng hàng action và style sửa chung, không tự đặt kích thước từng màn',
     [source['client/sync/fbmSyncConfigEditor.html'].indexOf('function fbmSyncConfigButtonRow(') >= 0,
       source['client/sync/screens/account.html'].indexOf("fbmSyncConfigTitleActions('connection')") >= 0,

@@ -18,23 +18,23 @@ module.exports = {
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
-    'css sync/fbmSyncShell.html': 7,
+    'css sync/fbmSyncShell.html': 5,
     'css sync/screens/settings.html': 1,
     'js ui/renderEngine.html': 1
   },
   'margin': {
     'style/components.html': 1,
     'style/frame.html': 2,
-    'sync/fbmSyncShell.html': 2
+    'sync/fbmSyncShell.html': 1
   },
   'lop-ten-man': {
     'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 46,
+    'css sync/fbmSyncShell.html': 21,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 51
+    'js ui/uiClassMap.html': 37
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -55,11 +55,10 @@ module.exports = {
   'class-name': {
     'schema/status/common.html': 26,
     'sync/fbmSync.html': 5,
-    'sync/fbmSyncAuditScreen.html': 43,
     'sync/fbmSyncConfigEditor.html': 14,
     'sync/fbmSyncSettingsScreen.html': 8,
     'sync/fbmSyncShell.html': 15,
-    'sync/fbmSyncUiSchema.html': 48,
+    'sync/fbmSyncUiSchema.html': 46,
     'sync/screens/account.html': 6,
     'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
@@ -84,7 +83,6 @@ module.exports = {
   'row-group-con-la-row': {
     'fbm:settings': 11,
     'fbm:account': 21,
-    'fbm:xung-dot': 2,
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
     'loi:view:slot-khach': 3
   },
@@ -96,9 +94,7 @@ module.exports = {
   },
   'row-trong-khung-chua': {
     'fbm:settings': 16,
-    'fbm:results-conflict': 1,
-    'fbm:account': 1,
-    'fbm:xung-dot': 3
+    'fbm:account': 1
   },
   'o-nhap-thieu-bind': {
     'fbm:settings': 22,

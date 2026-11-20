@@ -91,10 +91,8 @@ function chay(so) {
     [shell.indexOf('--shin-sync-schedule-control-width:42px;') >= 0,
       shell.indexOf('.shin-sync-schedule-row > .shin-kv-label { flex:1 1 0; }') >= 0,
       shell.indexOf('margin-left:var(--shin-sync-schedule-control-width)') >= 0,
-      shell.indexOf('.shin-sync-conflict-head { justify-content:space-between; }') >= 0,
-      shell.indexOf('.shin-sync-conflict-head { display:') === -1,
       components.indexOf('.shin-pagination .shin-button { width: 100%;') >= 0],
-    [true, true, true, true, true, true]);
+    [true, true, true, true]);
   check(so, 'Sync status, pipeline, results và conflict không dùng margin để cộng sibling spacing',
     [shell.indexOf('.shin-sync-phase { margin') === -1,
       shell.indexOf('.shin-sync-item, .shin-sync-message { margin') === -1,
