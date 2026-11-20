@@ -16,6 +16,10 @@
 const startedAt = Date.now();
 const path = require('path');
 const { taoSo, section } = require('./lib/assert');
+const VERBOSE = process.argv.includes('--verbose');
+// Nhóm chạy lâu hơn ngưỡng này thì được kể tên trong tổng kết, tối đa SLOW_GROUP_MAX nhóm.
+const SLOW_GROUP_SECONDS = 5;
+const SLOW_GROUP_MAX = 10;
 
 const NHOM_CA = [
   require('./cases/textNormalize'),
@@ -146,10 +150,17 @@ async function main() {
     return found ? path.relative(path.join(__dirname, 'cases'), found.filename).replace(/\\/g, '/').replace(/\.js$/, '') : '(không rõ tên)';
   };
   const groupTimes = [];
-  for (const nhom of NHOM_CA) {
-    const groupStartedAt = Date.now();
-    await nhom.chay(so);
-    groupTimes.push({ name: groupName(nhom), ms: Date.now() - groupStartedAt });
+  // Mặc định im mọi dòng in của các nhóm để phiên AI đọc kết quả tốn ít token; phép kiểm không đạt vẫn được liệt kê đủ chi tiết ở phần tổng kết. Cần xem từng nhóm thì chạy với --verbose.
+  const consoleOriginal = { log: console.log, info: console.info, warn: console.warn, error: console.error };
+  if (!VERBOSE) { console.log = console.info = console.warn = console.error = () => {}; }
+  try {
+    for (const nhom of NHOM_CA) {
+      const groupStartedAt = Date.now();
+      await nhom.chay(so);
+      groupTimes.push({ name: groupName(nhom), ms: Date.now() - groupStartedAt });
+    }
+  } finally {
+    Object.assign(console, consoleOriginal);
   }
 
   section('Tổng kết');
@@ -157,9 +168,11 @@ async function main() {
   console.log('  Thời gian chạy: ' + ((Date.now() - startedAt) / 1000).toFixed(1) + ' giây');
   const groupTotalMs = groupTimes.reduce((sum, item) => sum + item.ms, 0);
   console.log('  Trong đó nạp tệp test: ' + ((Date.now() - startedAt - groupTotalMs) / 1000).toFixed(1) + ' giây');
-  console.log('  10 nhóm chậm nhất:');
-  groupTimes.slice().sort((a, b) => b.ms - a.ms).slice(0, 10)
-    .forEach((item) => console.log('    ' + (item.ms / 1000).toFixed(1).padStart(6) + ' giây  ' + item.name));
+  const slowGroups = groupTimes.filter((item) => item.ms >= SLOW_GROUP_SECONDS * 1000).sort((a, b) => b.ms - a.ms).slice(0, SLOW_GROUP_MAX);
+  if (slowGroups.length) {
+    console.log('  Nhóm chạy từ ' + SLOW_GROUP_SECONDS + ' giây trở lên:');
+    slowGroups.forEach((item) => console.log('    ' + (item.ms / 1000).toFixed(1).padStart(6) + ' giây  ' + item.name));
+  }
 
   // Không có phép kiểm nào chạy cũng là hỏng. Nếu không chặn ở đây, một lỗi nạp tệp sẽ cho ra "đạt" trong khi thực tế chẳng kiểm gì — một cái phanh giả nguy hơn không có phanh.
   if (so.passed === 0 && so.failed === 0) {
