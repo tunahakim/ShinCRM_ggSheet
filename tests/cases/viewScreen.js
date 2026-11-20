@@ -29,7 +29,7 @@ function dungCanh() {
     'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
     'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
     'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/screen/viewScreen.html']);
+    'client/screen/viewSyncInfo.html', 'client/screen/viewScreen.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   khungGia(hop);
@@ -58,8 +58,8 @@ function chay(so) {
   const viewTree = hop.screenBuild(hop.UI_SCHEMA.view, 'view');
   check(so, 'view dùng Page body gồm các Card, titleActions tách khỏi CardBody',
     [viewTree.body.length, viewTree.body.every((card) => card.role === 'card'),
-      Array.isArray(viewTree.body[0].titleActions), viewTree.body[0].elements[0].role],
-    [2, true, true, 'field']);
+      Array.isArray(viewTree.body[0].titleActions), viewTree.body[0].elements],
+    [2, true, true, 'noteContent']);
 
   check(so, 'chưa chọn khách thì không có bản ghi và không có ai bị coi là đã xóa',
     [hop.screenViewCustomer(), hop.screenViewDeleted()], [null, false]);
@@ -80,7 +80,7 @@ function chay(so) {
   const banGhi = hop.screenViewRecords();
   check(so, 'bản ghi cho lượt vẽ có cả khóa search dù rỗng, để hộp gợi ý có đúng một chỗ đổ kết quả vào',
     [Object.keys(banGhi).sort(), Array.isArray(banGhi.search), banGhi.search.length],
-    [['customer', 'search', 'selectionMiss'], true, 0]);
+    [['customer', 'search', 'selectionMiss', 'sync'], true, 0]);
   section('viewScreen — vẽ cả màn, vẽ lại một card, và đổi khách');
 
   const els = hop.document._els;
@@ -93,10 +93,10 @@ function chay(so) {
       els['sidebar-info'].hidden, els['sidebar-footer'].hidden],
     [true, true, true, true, false, true]);
 
-  check(so, 'card ghi chú lấy đúng ghi chú của khách đang xem, và ô đó mang dấu chỉ đọc cho bộ thu thập lúc lưu',
+  check(so, 'card ghi chú lấy đúng ghi chú của khách đang xem, là khối chữ bấm được (không có ô nhập nào để bộ thu thập lúc lưu đọc)',
     [els['sidebar-body'].innerHTML.indexOf('Khách quen, gọi buổi sáng') > 0,
-      els['sidebar-body'].innerHTML.indexOf('data-field="customer.note"') > 0,
-      els['sidebar-body'].innerHTML.indexOf('data-readonly="1"') > 0],
+      els['sidebar-body'].innerHTML.indexOf('data-field="customer.note"') === -1,
+      els['sidebar-body'].innerHTML.indexOf('data-action="openNoteForm"') > 0],
     [true, true, true]);
 
   // Hai đường vẽ ghi vào hai chỗ khác nhau trong khung giả: vẽ cả màn thì chuỗi card nằm trong `sidebar-body`, còn vẽ lại một card thì engine ghi thẳng vào phần tử mang id của card. Khung giả phẳng nên không có chuyện phần tử con bị cha thay nội dung — vì vậy mỗi phép kiểm phải đọc đúng bề mặt mà đường vẽ của nó ghi vào.
@@ -122,7 +122,7 @@ function chay(so) {
     [true, true, true, true, true]);
 
   check(so, 'khách đang xem đã xóa mềm thì khối thông tin chung mang thêm chip "Đã xóa"',
-    els['sidebar-info'].innerHTML.indexOf('shin-badge-deleted') > 0, true);
+    els['sidebar-info'].innerHTML.indexOf('Đã xóa') > 0, true);
 
   section('viewScreen — đang mở form thì không giật màn dưới chân người đang gõ');
 

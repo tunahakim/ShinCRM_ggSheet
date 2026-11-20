@@ -32,12 +32,12 @@ function chay(so) {
     return ghiLoiNap(so, 'nạp slots cùng kho và bộ dựng Block', err);
   }
 
-  check(so, 'đúng hai slot như tài liệu 04 Phần 7 khai (dòng gợi ý khách do PopupList dựng)',
-    Object.keys(hop.SLOTS).sort(), ['activityList', 'infoBarContent']);
+  check(so, 'đúng ba slot như tài liệu 04 Phần 7 khai (dòng gợi ý khách do PopupList dựng)',
+    Object.keys(hop.SLOTS).sort(), ['activityList', 'infoBarContent', 'noteContent']);
 
-  check(so, 'cả hai slot đều trả về mảng Block, không trả chuỗi HTML',
+  check(so, 'cả ba slot đều trả về mảng Block, không trả chuỗi HTML',
     Object.keys(hop.SLOTS).map((ten) => Array.isArray(hop.SLOTS[ten](ctxCua(hop, 'CUS-000001', { search: [] })))),
-    [true, true]);
+    [true, true, true]);
 
   const rong = hop.SLOTS.activityList(ctxCua(hop, ''))[0];
   check(so, 'trạng thái rỗng của slot là Text tone empty của bảng đăng ký, không tự đặt lớp', [rong.component, rong.tone, rong.className], ['Text', 'empty', '']);
@@ -76,78 +76,80 @@ function chay(so) {
     [moiNode(tatCa, []).filter((n) => n.role === 'check').length, tatCa.filter((n) => n.role === 'button').length],
     [0, 0]);
 
-  // Hàng đầu chia **hai nhóm ghim hai mép**, đúng bố cục `.tx-meta` của bản cũ. Bản trước xếp một hàng phẳng rồi đẩy nút
-  // bằng `margin-left: auto`, nên tổng bề ngang vượt lòng card là cái thùng rác lòi ra ngoài mép — chủ dự án chụp ảnh chỉ ra.
-  check(so, 'hàng đầu chia hai nhóm ghim hai mép, không phải một hàng phẳng',
-    moiNode([tatCa[0]], []).filter((n) => n.role === 'box' || n.role === 'row').map((n) => n.className),
-    ['shin-act-row', 'shin-act-head', 'shin-act-left', 'shin-act-right']);
-  check(so, 'activity slot dÃ¹ng RowGroup cho dÃ²ng vÃ  Row cho hai nhÃ³m ngang',
-    [tatCa[0].role, moiNode([tatCa[0]], []).filter((n) => n.className === 'shin-act-left')[0].role, moiNode([tatCa[0]], []).filter((n) => n.className === 'shin-act-right')[0].role],
-    ['box', 'row', 'row']);
+
+  // Mỗi dòng là một ListItem của danh mục: không node nào mang lớp riêng, và cây không có Row trong Row (lý do dòng này từng nằm trong danh sách ngoại lệ `loi:view:slot-khach`).
+  check(so, 'dòng lịch sử là một ListItem của danh mục, không node nào trong cây mang lớp riêng',
+    [tatCa[0].component, moiNode([tatCa[0]], []).filter((n) => n.className).length], ['ListItem', 0]);
+  check(so, 'không Row nào nằm trong Row nào trong dòng lịch sử',
+    moiNode([tatCa[0]], []).filter((n) => n.role === 'row').filter((n) => (n.elements || []).some((c) => c && c.role === 'row')).length, 0);
 
   // Chủ dự án bỏ cột tiền khỏi dòng lịch sử ngày 06/09/2026: một dòng lịch sử là để nhớ đã nói gì với khách, tiền thì tra ở form.
-  check(so, 'dòng đầy đủ: ngày kiểu Việt, sản phẩm, chip loại việc, rồi nội dung ở dòng riêng',
-    chuCua([tatCa[0]]), ['03/09/2026', 'Thép hộp', 'Chốt đơn', 'Khách đồng ý giá']);
+  check(so, 'dòng đầy đủ: ngày kiểu Việt, sản phẩm, chip loại việc, nội dung, rồi người nhập liệu',
+    chuCua([tatCa[0]]), ['03/09/2026', 'Thép hộp', 'Chốt đơn', 'Khách đồng ý giá', 'Người nhập: —']);
   check(so, 'không dòng nào vẽ giá trị hợp đồng nữa, dù bản ghi vẫn có số tiền',
     chuCua(tatCa).filter((t) => t.indexOf('1.200.000') !== -1), []);
-  check(so, 'giao dịch chưa ghi sản phẩm thì không sinh node sản phẩm, không để lại chỗ trống',
-    chuCua([tatCa[2]]), ['01/09/2026', 'Gọi điện', 'Chào hàng lần đầu']);
-
-  check(so, 'ba mẩu chữ đầu dòng mang ba lớp riêng — gộp chúng thành một chuỗi là mất luôn ba màu',
-    moiNode([tatCa[0]], []).filter((n) => n.role === 'text').map((n) => n.className),
-    ['shin-act-date', 'shin-act-prod', 'shin-act-type', 'shin-act-content']);
+  check(so, 'giao dịch chưa ghi sản phẩm thì không sinh chữ sản phẩm',
+    chuCua([tatCa[2]]).filter(Boolean), ['01/09/2026', 'Gọi điện', 'Chào hàng lần đầu', 'Người nhập: —']);
 
   // Chủ dự án chốt trần mười tới mười lăm dòng cho mỗi giao dịch ngày 06/09/2026. Không có trần thì một giao dịch dài đẩy cả danh sách xuống dưới màn hình.
   check(so, 'nội dung mỗi giao dịch có trần chiều cao nên giao dịch dài tự sinh nút "Xem thêm" của riêng nó',
-    (() => { const t = moiNode([tatCa[1]], []).filter((n) => n.className === 'shin-act-content')[0]; return [t.spatialConfig.overflow, t.spatialConfig.collapsedLines]; })(),
+    (() => { const t = moiNode([tatCa[1]], []).filter((n) => n.text === 'Gửi bản chào\nkèm chiết khấu')[0]; return [t.spatialConfig.overflow, t.spatialConfig.collapsedLines]; })(),
     ['collapse', 12]);
 
-  check(so, 'nội dung giao dịch nằm ở dòng riêng, giữ nguyên dấu xuống dòng người dùng gõ',
-    chuCua([tatCa[1]]).slice(-1)[0], 'Gửi bản chào\nkèm chiết khấu');
-
-  check(so, 'dòng đã xóa mềm mang class gạch ngang, và có chip "Đã xóa"',
-    [tatCa[1].className, chuCua([tatCa[1]])[1]], ['shin-act-row shin-act-deleted', 'Đã xóa']);
-  check(so, 'dòng còn dùng không mang class gạch ngang và không có chip',
-    [tatCa[0].className, chuCua([tatCa[0]]).indexOf('Đã xóa')], ['shin-act-row', -1]);
+  check(so, 'dòng đã xóa mềm mang tông mờ và chip "Đã xóa"; dòng còn dùng thì không',
+    [tatCa[1].tone, chuCua([tatCa[1]]).indexOf('Đã xóa') > 0, tatCa[0].tone, chuCua([tatCa[0]]).indexOf('Đã xóa')], ['muted', true, 'normal', -1]);
 
   // Chủ dự án chốt ngày 06/09/2026: bút sửa ra ngoài cùng. Sửa là việc làm mười lần thì xóa mới một lần, nên cái hay bấm phải gần mép nhất.
-  check(so, 'bút sửa là nút ngoài cùng bên phải, mang mã giao dịch của chính dòng đó',
-    (() => { const ic = moiNode([tatCa[0]], []).filter((n) => n.role === 'icon'); const b = ic[ic.length - 1]; return [b.icon, b.action, b.pick, b.className]; })(),
-    ['pencil', 'openActivityForm', 'ACT-000002', 'shin-act-edit']);
+  check(so, 'thùng rác đứng trước bút sửa; cả hai mang mã giao dịch của chính dòng đó và biến thể màu của danh mục',
+    (() => { const ic = moiNode([tatCa[0]], []).filter((n) => n.role === 'icon'); return ic.map((n) => [n.icon, n.action, n.pick, n.variant].join('|')); })(),
+    ['trash|deleteActivity|ACT-000002|danger', 'pencil|openActivityForm|ACT-000002|primary']);
 
-  check(so, 'thùng rác đứng trước bút sửa, và mang lớp màu riêng chứ không nhờ CSS đếm thứ tự',
-    (() => { const ic = moiNode([tatCa[0]], []).filter((n) => n.role === 'icon'); return [ic.map((n) => n.icon), ic[0].action, ic[0].pick, ic[0].className]; })(),
-    [['trash', 'pencil'], 'deleteActivity', 'ACT-000002', 'shin-act-del']);
-
-  // Luật cứng của danh sách: không node nào mang `field`, vì engine tra một bản ghi cho một thực thể.
   check(so, 'không dòng nào mang field — bộ thu thập lúc lưu không bao giờ thấy danh sách này',
     moiNode(tatCa, []).filter((n) => n.field).length, 0);
 
-  // Khối thông tin chung: tên công ty một hàng, rồi hai hàng hai cột. Cột phải giữ mã số thuế và điện thoại — hai thứ hay phải chép ra nhất.
+  // Nhãn đồng bộ GAS đã quyết, slot chỉ vẽ: có nhãn thì thành chip ở hàng cuối, chưa về thì hàng cuối chỉ có người nhập.
+  const coNhan = hop.SLOTS.activityList(ctxCua(hop, 'CUS-000001', { sync: { customer: null, activities: { 'ACT-000002': { text: 'Xung đột', tone: 'warning' } } } }));
+  check(so, 'giao dịch có nhãn đồng bộ thì hàng cuối có chip nhãn đứng trước người nhập; giao dịch không có nhãn thì không',
+    [chuCua([coNhan[0]]).slice(-2), chuCua([coNhan[1]]).slice(-1)], [['Xung đột', 'Người nhập: —'], ['Người nhập: —']]);
+
+  // Khối thông tin chung: bốn hàng Row (tên | mã + MST | người liên hệ + điện thoại | mã FBM + nhãn).
   check(so, 'chưa chọn khách thì khối thông tin chung cũng nói chưa chọn khách',
     chuCua(hop.SLOTS.infoBarContent(ctxCua(hop, ''))), ['Chưa chọn khách hàng nào.']);
 
-  check(so, 'khối thông tin chung: tên công ty, rồi hàng mã khách với mã số thuế, rồi hàng người liên hệ với điện thoại',
+  check(so, 'khối thông tin chung: tên công ty, rồi mã khách với mã số thuế, rồi người liên hệ với điện thoại',
     chuCua(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001'))),
     ['Công ty Thép Hòa Phát', 'CUS-000001', '0900123456', 'Anh Tuấn', '0912345678']);
 
-  check(so, 'mã số thuế và điện thoại nằm ở cột phải, nhận đúng lớp ghim mép phải',
-    moiNode(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001')), [])
-      .filter((n) => n.className === 'shin-info-right').map((n) => n.text),
-    ['0900123456', '0912345678']);
+  check(so, 'mọi hàng của khối thông tin là Row, ô là Text/Badge của danh mục, không lớp riêng',
+    [hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001')).every((n) => n.role === 'row'),
+      moiNode(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001')), []).filter((n) => n.className).length], [true, 0]);
+
+  const dongBo = { customer: { fbmCustomerCode: 'ALT001', label: { text: 'Đã đồng bộ', tone: 'ok' } }, activities: {} };
+  check(so, 'có kết quả đọc đồng bộ thì thêm hàng mã khách FBM với nhãn đồng bộ',
+    chuCua(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001', { sync: dongBo }))).slice(-2), ['ALT001', 'Đã đồng bộ']);
 
   check(so, 'khách đã xóa mềm thì khối thông tin chung có chip "Đã xóa"',
     chuCua(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000002'))),
     ['Thép Việt Đức', 'Đã xóa', 'CUS-000002', '0900999888', '0987654321']);
 
-  // Rỗng cả hai cột thì bỏ hẳn hàng: một hàng trắng vẫn ăn chiều cao của khối, mà khối này ghim trên đầu mọi màn.
-  check(so, 'hàng nào rỗng cả hai cột thì không sinh ra — khách chưa có người liên hệ và điện thoại chỉ còn hai hàng',
+  // Rỗng cả hai ô thì bỏ hẳn hàng: một hàng trắng vẫn ăn chiều cao của khối, mà khối này ghim trên đầu mọi màn.
+  check(so, 'hàng nào rỗng mọi ô thì không sinh ra — khách chưa có người liên hệ và điện thoại chỉ còn hai hàng',
     [hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000003')).length,
       chuCua(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000003')))],
     [2, ['(chưa có tên)', 'CUS-000003']]);
 
   check(so, 'khối thông tin chung cũng không mang field nào',
     moiNode(hop.SLOTS.infoBarContent(ctxCua(hop, 'CUS-000001')), []).filter((n) => n.field).length, 0);
+
+  // Ghi chú: cả khối là một Text bấm được để mở form ghi chú.
+  const ghiChu = hop.SLOTS.noteContent(ctxCua(hop, 'CUS-000001', {}));
+  check(so, 'chưa có ghi chú thì khối chữ rỗng mờ, vẫn bấm được để mở form ghi chú',
+    [ghiChu.length, ghiChu[0].text, ghiChu[0].tone, ghiChu[0].action], [1, '(chưa có)', 'empty', 'openNoteForm']);
+  const coGhiChu = dungCanh();
+  coGhiChu.Store.upsertRecord('customer', { id: 'CUS-000009', companyName: 'X', note: 'Nợ cũ 5 triệu', recordStatus: 'active' });
+  const g2 = coGhiChu.SLOTS.noteContent(ctxCua(coGhiChu, 'CUS-000009', {}))[0];
+  check(so, 'có ghi chú thì hiện đúng chữ với tông cảnh báo, không có field nào để bộ thu thập đọc',
+    [g2.text, g2.tone, g2.field], ['Nợ cũ 5 triệu', 'error', undefined]);
 }
 
 module.exports = { chay };

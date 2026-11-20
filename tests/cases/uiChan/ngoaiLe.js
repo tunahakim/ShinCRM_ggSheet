@@ -6,7 +6,6 @@
 
 module.exports = {
   'css-tep': {
-    'style/slots.html': 1,
     'style/status.html': 1
   },
   'style-rai': {
@@ -15,7 +14,6 @@ module.exports = {
   'px': {
     'css style/components.html': 63,
     'css style/frame.html': 6,
-    'css style/slots.html': 10,
     'css style/status.html': 2,
     'js ui/renderEngine.html': 1
   },
@@ -25,11 +23,9 @@ module.exports = {
   },
   'lop-ten-man': {
     'css style/components.html': 5,
-    'css style/slots.html': 28,
     'css style/status.html': 16,
     'css sync/fbmSyncShell.html': 3,
-    'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 23
+    'js ui/uiClassMap.html': 22
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -52,8 +48,7 @@ module.exports = {
     'sync/fbmSync.html': 5,
     'sync/fbmSyncShell.html': 15,
     'ui/collapse.html': 2,
-    'ui/menu.html': 1,
-    'ui/slots.html': 15
+    'ui/menu.html': 1
   },
   'layout-rieng': {
   },
@@ -62,15 +57,10 @@ module.exports = {
     'schema/status/common.html': 5,
     'sync/fbmSyncShell.html': 2,
   },
-  'row-group-con-la-row': {
-    // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
-    'loi:view:slot-khach': 3
-  },
+  'row-group-con-la-row': {},
   'row-trong-row': {
     'fbm:settings': 1,
-    'fbm:account': 1,
-    // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.
-    'loi:view:slot-khach': 6
+    'fbm:account': 1
   },
   'row-trong-khung-chua': {},
   'o-nhap-thieu-bind': {

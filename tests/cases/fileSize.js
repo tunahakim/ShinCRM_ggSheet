@@ -20,8 +20,8 @@ const GOC = path.join(__dirname, '..', '..');
 const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/ram/screenState.html', 237, 16310, 'UI', 'kho trạng thái các khung màn; thêm cổng ghi giao diện theo khung chỉ định, khung màn Cài đặt và cổng bỏ nháp theo phạm vi'],
   ['1_ShinCRM_GAS/client/screen/formScreen.html', 329, 20497, 'UI', 'màn form: header, thân, nhóm thu gọn, thông tin đồng bộ, ghi chú; một màn một tệp'],
-  ['1_ShinCRM_GAS/client/ui/uiCatalog.html', 209, 19738, 'UI', 'bảng đăng ký component, nguồn chuẩn duy nhất; nâng trần +1 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4)'],
-  ['1_ShinCRM_GAS/client/ui/uiComponents.html', 212, 13328, 'UI', 'hàm dựng component từ bảng đăng ký; nâng trần +3 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4)'],
+  ['1_ShinCRM_GAS/client/ui/uiCatalog.html', 209, 19843, 'UI', 'bảng đăng ký component, nguồn chuẩn duy nhất; nâng trần +1 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4); +byte cho ListItem ba tầng, tông Text, danger (điều phối duyệt, mục 9)'],
+  ['1_ShinCRM_GAS/client/ui/uiComponents.html', 214, 13864, 'UI', 'hàm dựng component từ bảng đăng ký; nâng trần +3 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4); +2 dòng cho ListItem ba tầng (điều phối duyệt, mục 9)'],
   ['tests/cases/formScreen.js', 278, 23463, 'UI', 'một module test màn form'],
   ['1_ShinCRM_GAS/client/link/selectionPoll.html', 252, 11534, 'giữ', 'bộ thăm dò chọn; thêm lý do thứ tư của thông báo Extension (không nhận ra lưới) cùng chỗ với mất kết nối'],
   ['1_ShinCRM_GAS/client/link/sheetLink.html', 737, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],

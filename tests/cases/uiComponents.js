@@ -46,7 +46,7 @@ function chay(so) {
     HeaderRow: hop.HeaderRow({ title: 'Kết nối', actions: [nut()] }),
     ActionBar: hop.ActionBar([nut(), nut()]),
     KeyValue: hop.KeyValue({ items: [{ label: 'Máy', value: 'A' }, { label: 'Lần chạy', value: 3 }] }),
-    ListItem: hop.ListItem({ title: 'Công ty A', subtitle: 'CUS-1', badges: [hop.Badge({ text: 'Đã xóa', tone: 'error' })], actions: [nut()] }),
+    ListItem: hop.ListItem({ lead: '01/02', title: 'Công ty A', body: 'Nội dung dài', lines: 3, foot: [hop.Text({ text: 'Người nhập: A', tone: 'muted' })], tone: 'muted', badges: [hop.Badge({ text: 'Đã xóa', tone: 'error' })], actions: [nut()] }),
     Steps: hop.Steps({ steps: [{ label: 'Đọc', tone: 'done' }, { label: 'Ghi', tone: 'running' }] }),
     Tabs: hop.Tabs({ tabs: [{ label: 'Chạy', value: 'run' }, { label: 'Cài đặt', value: 'settings' }], current: 'run', action: 'setTab', elements: [hop.Text('nội dung')] }),
     Table: hop.Table({ columns: [{ label: 'Tên' }, { label: 'Số', number: true }], rows: [['A', 1], ['B', 2]] }),

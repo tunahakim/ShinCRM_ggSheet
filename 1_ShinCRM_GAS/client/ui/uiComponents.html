@@ -106,15 +106,17 @@ function KeyValue(spec) {
   return uiCompose('KeyValue', s, 'KeyValue', { elements: rows });
 }
 
-/** Một dòng danh sách: phần chính (chữ chính, chữ phụ mờ) lấp đầy, rồi các nhãn nhỏ (mỗi nhãn một ô `fit`), hành động sát phải. Nhãn là dữ liệu nên không vào `ActionBar`. */
+/** Dòng danh sách ba tầng, mọi tầng tùy chọn trừ `title`: hàng đầu (`lead` ôm chữ, `title` lấp đầy, `badges` ôm chữ, `actions` sát phải), `body` (cắt ở `lines` dòng, nút "Xem thêm" do `client/ui/collapse.html` gắn), hàng cuối `foot`. Hành động chỉ hiện khi trỏ chuột hoặc Tab tới; `tone: 'muted'` mờ và gạch ngang cả dòng. Nhãn là dữ liệu nên không vào `ActionBar`. */
 function ListItem(spec) {
   var s = spec || {};
-  var main = [uiNode('Text', { text: s.title || '' })];
-  if (s.subtitle) { main.push(uiNode('Text', { text: s.subtitle, tone: 'muted' })); }
-  var cells = [uiNode('Stack', { elements: main })].concat(uiComponentList('ListItem', 'badges', s.badges));
+  var head = s.lead ? [uiNode('Text', { text: s.lead, tone: 'accent', spatialConfig: { width: 'fit' } })] : [];
+  head.push(uiNode('Text', { text: s.title || '', tone: 'strong' }));
   var actions = uiComponentList('ListItem', 'actions', s.actions);
-  if (actions.length) { cells.push(ActionBar({ actions: actions })); }
-  return uiCompose('ListItem', s, 'ListItem', { elements: cells });
+  var rows = [uiNode('Row', { elements: head.concat(uiComponentList('ListItem', 'badges', s.badges), actions.length ? [ActionBar({ actions: actions })] : []) })];
+  if (s.body) { rows.push(uiNode('Text', { text: s.body, spatialConfig: s.lines ? { overflow: 'collapse', collapsedLines: s.lines } : undefined })); }
+  var foot = uiComponentList('ListItem', 'foot', s.foot);
+  if (foot.length) { rows.push(uiNode('Row', { elements: foot })); }
+  return uiCompose('ListItem', s, 'ListItem', { tone: s.tone, elements: rows });
 }
 
 /** Dấu của từng trạng thái bước. */

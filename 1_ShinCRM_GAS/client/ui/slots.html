@@ -1,10 +1,10 @@
 <script>
 /*
- * `SLOTS` — ba vùng nội dung mà `UI_SCHEMA` không khai được bằng dòng dữ liệu. Tài liệu 04 Phần 7.
+ * `SLOTS` — các vùng nội dung mà `UI_SCHEMA` không khai được bằng dòng dữ liệu. Tài liệu 04 Phần 7.
  *
- * Chữ ký là `(ctx) => mảng Block`, với `ctx` là `{entity, records, screen}` do engine truyền vào. Slot **không** dựng chuỗi HTML: nó dựng Block rồi engine vẽ, nên mọi luật thoát ký tự và mọi lớp CSS vẫn có đúng một chỗ.
+ * Chữ ký là `(ctx) => mảng Block`, với `ctx` là `{entity, records, screen}` do engine truyền vào. Slot **không** dựng chuỗi HTML và không có CSS riêng: nó chỉ ghép các thành phần của `UI_CATALOG` (Row, Text, ListItem...) rồi engine vẽ, nên mọi luật thoát ký tự và mọi lớp CSS vẫn có đúng một chỗ.
  *
- * Vì sao ba vùng này không khai được: danh sách giao dịch dài bao nhiêu là do dữ liệu, hộp gợi ý phụ thuộc chữ đang gõ, và khối thông tin chung đổi theo trạng thái khách. Cả ba đều là "tùy lúc chạy", còn schema là "biết trước".
+ * Vì sao các vùng này không khai được: danh sách giao dịch dài bao nhiêu là do dữ liệu, hộp gợi ý phụ thuộc chữ đang gõ, khối thông tin chung và ghi chú đổi theo trạng thái khách. Đều là "tùy lúc chạy", còn schema là "biết trước".
  */
 
 var SLOTS = {};
@@ -53,58 +53,36 @@ function slotFilterActivities(list, nac) {
   return list.filter(function (a) { return (a.recordStatus || STORE_ACTIVE) === muon; });
 }
 
-/** Số dòng nội dung một giao dịch hiện ra trước khi thu gọn. Chủ dự án chốt khoảng mười tới mười lăm ngày 06/09/2026, mười hai là giữa thang. */
+/** Số dòng nội dung một giao dịch hiện ra trước khi thu gọn. Mười hai là giữa khoảng mười tới mười lăm dòng. */
 var SLOT_ACTIVITY_LINES = 12;
 
 /**
- * Nhóm bên trái của hàng đầu: ngày, chip "Đã xóa" nếu có, rồi tên sản phẩm.
+ * Một dòng lịch sử bằng `ListItem`: hàng đầu (ngày, sản phẩm, loại việc, chip "Đã xóa", hai nút), nội dung có trần chiều cao, hàng cuối (nhãn đồng bộ, người nhập liệu).
  *
- * Ngày xanh đậm là mốc để mắt nhảy dọc, sản phẩm đỏ đậm là thứ để phân loại nhanh — đúng cặp `.tx-date` với `.tx-prod` của bản cũ. **Không có cột giá trị hợp đồng**: chủ dự án bỏ nó ngày 06/09/2026, vì một dòng lịch sử là để nhớ đã nói gì với khách, còn tiền thì tra ở form.
+ * **Không có cột giá trị hợp đồng**: một dòng lịch sử là để nhớ đã nói gì với khách, còn tiền thì tra ở form. Nút sửa đứng ngoài cùng, nút xóa trong một nhịp (sửa làm mười lần thì xóa mới một lần); hai nút chỉ hiện khi trỏ chuột vào dòng, không có ô đánh dấu hay xóa hàng loạt (chủ dự án chốt 06/09/2026).
+ *
+ * `label` là nhãn đồng bộ GAS đã quyết (`ctx.records.sync`); chưa về thì hàng cuối chỉ có người nhập liệu. Nhãn xung đột chỉ hiển thị vì chưa có màn giải xung đột mở theo mã bản ghi.
  */
-function slotActivityLeft(a, daXoa) {
-  var phan = [Text({ text: valueTextDate(a.workDate), className: 'shin-act-date' })];
-  if (daXoa) { phan.push(Text({ text: 'Đã xóa', className: 'shin-badge shin-badge-deleted' })); }
-  if (a.product) { phan.push(Text({ text: a.product, className: 'shin-act-prod' })); }
-  return Row({ className: 'shin-act-left', elements: phan });
-}
-
-/**
- * Nhóm bên phải của hàng đầu: chip loại việc, rồi thùng rác, rồi **bút chì ngoài cùng**.
- *
- * Bút chì ngoài cùng là chỗ chủ dự án chỉ ra ngày 06/09/2026, và nó đúng: sửa là việc làm mười lần thì xóa mới một lần, nên cái hay bấm phải là cái gần mép nhất, còn cái xóa được thì phải nằm sâu hơn một nhịp.
- *
- * Hai nút mang `className` riêng thay vì để CSS đếm thứ tự bằng `.shin-icon + .shin-icon`. Đếm thứ tự thì hôm nay đổi chỗ hai nút là mai màu đỏ nhảy sang cái bút chì.
- */
-function slotActivityRight(a) {
-  var phan = [];
-  if (a.taskType) { phan.push(Text({ text: a.taskType, className: 'shin-act-type' })); }
-  phan.push(Icon({ icon: 'trash', tooltip: 'Xóa giao dịch', action: 'deleteActivity', pick: a.id, className: 'shin-act-del' }));
-  phan.push(Icon({ icon: 'pencil', tooltip: 'Sửa giao dịch', action: 'openActivityForm', pick: a.id, className: 'shin-act-edit' }));
-  return Row({ className: 'shin-act-right', elements: phan });
-}
-
-/**
- * Một dòng lịch sử: hàng đầu chia **hai nhóm ghim hai mép**, hàng dưới là nội dung có trần chiều cao.
- *
- * Hai nhóm chứ không phải một hàng phẳng, đúng cặp `.tx-meta-left` với nhóm phải của bản cũ. Một hàng phẳng thì mọi mẩu chữ cùng đứng cạnh nhau và hai cái nút bị đẩy tràn khỏi mép card — chính cái chủ dự án chụp ảnh chỉ ra. Hai nhóm thì nhóm phải luôn ghim mép phải, và lúc trỏ chuột vào thì hai nút hiện ra **đẩy chip loại việc co vào**, đúng nếp bản cũ.
- *
- * **Hai nút bút chì và thùng rác, chỉ hiện khi trỏ chuột vào dòng** — không có ô đánh dấu và không có nút xóa hàng loạt. Chủ dự án chốt vậy 06/09/2026: ô đánh dấu ăn chỗ ở mọi dòng để phục vụ một việc hiếm, còn xóa hàng loạt thì bắt người dùng làm hai bước (tích rồi bấm) cho việc mà chín phần mười lần chỉ xóa một dòng. Nút nằm ngay trên dòng cần xóa nên không có đường nhấn sai dòng.
- *
- * Nội dung khai `overflow: 'collapse'` nên một giao dịch dài bị cắt ở `SLOT_ACTIVITY_LINES` dòng và `client/ui/collapse.html` gắn nút "Xem thêm" cho riêng dòng đó. Thu gọn chứ không cuộn nội bộ: một khung cuộn lồng trong khung cuộn của vùng thân sẽ ăn mất cú lăn chuột đang muốn cuộn cả danh sách.
- */
-function slotActivityRow(a) {
-  var daXoa = (a.recordStatus || STORE_ACTIVE) === STORE_DELETED;
-
-  return RowGroup({
-    className: 'shin-act-row' + (daXoa ? ' shin-act-deleted' : ''),
-    elements: [
-      Row({ className: 'shin-act-head', elements: [slotActivityLeft(a, daXoa), slotActivityRight(a)] }),
-      Text({
-        text: a.content || '',
-        className: 'shin-act-content',
-        spatialConfig: { overflow: 'collapse', collapsedLines: SLOT_ACTIVITY_LINES }
-      })
-    ]
+function slotActivityRow(a, label) {
+  var deleted = (a.recordStatus || STORE_ACTIVE) === STORE_DELETED;
+  var badges = [];
+  if (a.taskType) { badges.push(Badge({ text: a.taskType, tone: 'ok' })); }
+  if (deleted) { badges.push(Badge({ text: 'Đã xóa', tone: 'error' })); }
+  var foot = [];
+  if (label) { foot.push(Badge({ text: label.text, tone: label.tone })); }
+  foot.push(Text({ text: a.enteredBy ? 'Người nhập: ' + a.enteredBy : 'Người nhập: —', tone: 'muted' }));
+  return ListItem({
+    lead: valueTextDate(a.workDate),
+    title: a.product || '',
+    badges: badges,
+    actions: [
+      IconButton({ icon: 'trash', tooltip: 'Xóa giao dịch', action: 'deleteActivity', pick: a.id, variant: 'danger' }),
+      IconButton({ icon: 'pencil', tooltip: 'Sửa giao dịch', action: 'openActivityForm', pick: a.id, variant: 'primary' })
+    ],
+    body: a.content || '',
+    lines: SLOT_ACTIVITY_LINES,
+    foot: foot,
+    tone: deleted ? 'muted' : 'normal'
   });
 }
 
@@ -124,40 +102,49 @@ SLOTS.activityList = function (ctx) {
   return slotByState({
     loading: Store.activityState === STORE_LOADING, loadingText: 'Đang nạp lịch sử làm việc…',
     items: list, emptyText: Prefs.activityView === 'deleted' ? 'Khách này không có giao dịch nào đã xóa.' : 'Khách này chưa có giao dịch nào.',
-    build: function (rows) { return rows.map(slotActivityRow); }
+    build: function (rows) {
+      var sync = ctx.records.sync;
+      return rows.map(function (a) { return slotActivityRow(a, sync && sync.activities[a.id] ? sync.activities[a.id] : null); });
+    }
   });
 };
 
-/** Một hàng phụ hai cột của khối thông tin. Rỗng cả hai bên thì trả `null` để bên gọi bỏ hàng — một hàng trắng vẫn ăn chiều cao. */
-function slotInfoRow(trai, phai) {
-  if (!trai && !phai) { return null; }
-  return Row([
-    Text({ text: trai || '', className: 'shin-info-left' }),
-    Text({ text: phai || '', className: 'shin-info-right' })
-  ]);
+/**
+ * Ghi chú của khách: một khối chữ, cả khối bấm được để mở form ghi chú (nhắm cả khối dễ hơn nhắm cây bút 20 pixel). Có chữ thì tông cảnh báo, vì ghi chú là chỗ ghi "đừng quên" (nợ cũ, điều đã hứa); chưa có thì chữ rỗng mờ chứ không phải một hộp đỏ không nội dung.
+ * Chỉ đọc: khối là `Text`, không có đường gõ, nên bộ thu thập lúc lưu không thể đọc ra chuỗi rỗng rồi xóa mất ghi chú cũ.
+ */
+SLOTS.noteContent = function (ctx) {
+  var customer = ctx && ctx.records ? ctx.records.customer : null;
+  var note = customer && customer.note ? String(customer.note) : '';
+  return [Text({ text: note || '(chưa có)', tone: note ? 'error' : 'empty', action: 'openNoteForm' })];
+};
+
+/** Một hàng của khối thông tin: các ô chữ chia đều (`Row`), bỏ ô rỗng; không còn ô nào thì trả `null` để bên gọi bỏ hàng, vì một hàng trắng vẫn ăn chiều cao. */
+function slotInfoRow(cells) {
+  var kept = cells.filter(function (c) { return c; });
+  return kept.length ? Row({ elements: kept }) : null;
 }
 
+/** Ô chữ của khối thông tin; rỗng thì không có ô (trả `null`). */
+function slotInfoText(text, tone) { return text ? Text({ text: text, tone: tone || 'normal' }) : null; }
+
 /**
- * Khối thông tin chung: đang làm việc cho khách nào. Tài liệu 03 Phần 8 — bật ở ba màn để người dùng luôn thấy.
- *
- * **Đây là khối chữ to nhất của sidebar, không phải một dải phụ.** Chủ dự án nhìn bản trước liền nói "phần thông tin chung khách hàng: quá nhỏ, tôi cần nó như code gốc" — bản trước nhồi mã khách, người liên hệ và điện thoại vào một dòng chữ 11 pixel màu nhạt. Bản cũ làm ngược: tên công ty 15 pixel xanh đậm, rồi hai hàng chữ 13 pixel màu đen chia hai cột.
- *
- * Hai hàng phụ chia **hai cột** để tiết kiệm chiều cao, và cột phải giữ đúng hai thứ hay phải chép ra nhất: mã số thuế với số điện thoại. Chỗ cố định thì mắt tìm được mà không phải đọc hết dòng.
- *
- * Khách đã xóa mềm thì thêm chip "Đã xóa". Việc khóa ba cửa mở form là của `ACTIONS`, không phải của slot này — slot chỉ hiện, không chặn.
+ * Khối thông tin chung (thiết kế đích mục 9): đang làm việc cho khách nào, bốn dòng `Row` các ô `Text` và `Badge`: tên; mã ShinCRM | mã số thuế; người liên hệ | điện thoại; mã khách FBM | nhãn đồng bộ.
+ * Khách đã xóa mềm thì thêm chip "Đã xóa" cạnh tên. Việc khóa ba cửa mở form là của `ACTIONS`, không phải của slot này. Mã FBM và nhãn đến từ lời đọc riêng của GAS (`ctx.records.sync`), chưa về thì hai ô không có.
  */
 SLOTS.infoBarContent = function (ctx) {
   var ban = ctx && ctx.records ? ctx.records.customer : null;
   if (!ban || !ban.id) { return slotNoCustomerNotice(ctx); }
 
-  var dong = [Text({ text: ban.companyName || '(chưa có tên)', className: 'shin-info-name' })];
-  if ((ban.recordStatus || STORE_ACTIVE) === STORE_DELETED) {
-    dong.push(Text({ text: 'Đã xóa', className: 'shin-badge shin-badge-deleted' }));
-  }
-
-  var ra = [Row(dong)];
-  var hang = [slotInfoRow(ban.id, ban.taxNumber), slotInfoRow(ban.contactPerson, ban.phone)];
-  hang.forEach(function (h) { if (h) { ra.push(h); } });
-  return ra;
+  var nameRow = [Text({ text: ban.companyName || '(chưa có tên)', tone: 'strong' })];
+  if ((ban.recordStatus || STORE_ACTIVE) === STORE_DELETED) { nameRow.push(Badge({ text: 'Đã xóa', tone: 'error' })); }
+  var sync = ctx.records.sync && ctx.records.sync.customer ? ctx.records.sync.customer : null;
+  var rows = [
+    Row({ elements: nameRow }),
+    slotInfoRow([slotInfoText(ban.id), slotInfoText(ban.taxNumber)]),
+    slotInfoRow([slotInfoText(ban.contactPerson), slotInfoText(ban.phone)]),
+    slotInfoRow([slotInfoText(sync ? sync.fbmCustomerCode : ''), sync ? Badge({ text: sync.label.text, tone: sync.label.tone }) : null])
+  ];
+  return rows.filter(function (r) { return r; });
 };
 </script>

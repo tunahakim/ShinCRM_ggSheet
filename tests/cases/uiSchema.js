@@ -174,8 +174,8 @@ function chay(so) {
   check(so, 'card ghi chú cuộn nội bộ theo trần chiều cao, không sinh nút thu gọn',
     [cards[0].spatialConfig.maxHeight, cards[0].spatialConfig.overflow, cards[0].spatialConfig.collapsedLines],
     ['var(--shin-read-max-height)', 'scroll', undefined]);
-  check(so, 'ghi chú trên màn view là Field kiểu cũ, chỉ vẽ ra chữ — sửa nó phải đi qua noteForm',
-    moiNode(cards[0].elements, []).map((n) => n.field + ':' + n.role), ['customer.note:field']);
+  check(so, 'card ghi chú lấy nội dung từ slot noteContent (khối chữ, không phải ô nhập) — sửa phải đi qua noteForm',
+    cards[0].elements, 'noteContent');
 
   check(so, 'titleActions luôn là mảng, kể cả khi chỉ có một mục',
     cards.map((c) => Array.isArray(c.titleActions)), [true, true]);

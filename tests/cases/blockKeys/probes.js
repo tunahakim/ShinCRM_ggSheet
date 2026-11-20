@@ -20,7 +20,6 @@ const DAU_DO = [
 
   // Ba ngoại lệ của `renderNodeAttrs`: khóa không lên thẻ ngoài, nhưng phải lên thẻ trong — bỏ hẳn thì mới là lỗi.
   { vai: 'card', khoa: 'spatialConfig', nen: {}, gia: { maxHeight: 120 } },
-  { vai: 'field', khoa: 'action', nen: { field: 'customer.note' }, gia: 'openNoteForm' },
 
   // Khóa riêng của từng vai. Ba vai chứa con nhận `elements`, bốn vai có chữ nhận `label`.
   { vai: 'box', khoa: 'elements', nen: {}, gia: [{ role: 'text', text: 'con' }] },
@@ -29,9 +28,8 @@ const DAU_DO = [
   { vai: 'card', khoa: 'title', nen: {}, gia: 'GHI CHÚ' },
   { vai: 'card', khoa: 'titleActions', nen: {}, gia: [{ icon: 'pencil', label: 'Sửa', action: 'openNoteForm' }] },
   { vai: 'text', khoa: 'text', nen: {}, gia: 'một dòng chữ' },
-  { vai: 'field', khoa: 'field', nen: { field: 'customer.note' }, gia: 'customer.phone' },
-  { vai: 'field', khoa: 'width', nen: { field: 'customer.note' }, gia: '65%' },
-  { vai: 'field', khoa: 'label', nen: { field: 'customer.note' }, gia: 'Ghi chú riêng' },
+  { vai: 'field', khoa: 'width', nen: { input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: '65%' },
+  { vai: 'field', khoa: 'label', nen: { input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: 'Ghi chú riêng' },
   { vai: 'icon', khoa: 'icon', nen: { icon: 'pencil' }, gia: 'trash' },
   { vai: 'icon', khoa: 'tooltip', nen: { icon: 'pencil' }, gia: 'Sửa khách' },
   { vai: 'icon', khoa: 'label', nen: { icon: 'pencil' }, gia: 'Sửa' },
@@ -48,7 +46,7 @@ const DAU_DO = [
   { vai: 'text', khoa: 'tone', nen: { text: 'x' }, gia: 'muted' },
   { vai: 'button', khoa: 'variant', nen: { label: 'LƯU' }, gia: 'primary' },
   // Ba khóa của Field dạng ô dựng sẵn: giá trị là hàm vì `input` phải là node do `Input` dựng; `ve` gọi `Field` khi có `input`.
-  { vai: 'field', khoa: 'input', nen: { field: 'customer.note' }, gia: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) },
+  { vai: 'field', khoa: 'input', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: (hop) => hop.Input({ id: 'probe-p', bind: 'probe.b' }) },
   { vai: 'field', khoa: 'hint', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: 'Lời giải thích' },
   { vai: 'field', khoa: 'horizontal', nen: { label: 'Nhãn', input: (hop) => hop.Input({ id: 'probe-o', bind: 'probe.a' }) }, gia: true }
   ,{ vai: 'standaloneControl', khoa: 'kind', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'toggle' }
