@@ -69,14 +69,12 @@ function screenBarItem(muc, viTri) {
     ['action', 'id', 'menu', 'disabled'].forEach(function (k) {
       if (muc[k] !== undefined) { nut[k] = muc[k]; }
     });
-    nut.className = typeof uiResolveActionClass === 'function' ? uiResolveActionClass(nut.action, 'button', surface) : '';
     return Button(nut);
   }
   var icon = {};
   ['icon', 'tooltip', 'label', 'action', 'id', 'menu', 'toggle', 'disabled'].forEach(function (k) {
     if (muc[k] !== undefined) { icon[k] = muc[k]; }
   });
-  icon.className = typeof uiResolveActionClass === 'function' ? uiResolveActionClass(icon.action, 'icon', surface) : '';
   if (surface === 'header' && icon.action && icon.id === undefined) { icon.id = 'header-' + icon.action; } // so khớp ghép nút theo id, không theo vị trí: nút Sửa không thành nút Hủy
   return Icon(icon);
 }

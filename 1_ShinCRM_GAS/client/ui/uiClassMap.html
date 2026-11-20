@@ -5,24 +5,6 @@
  * Class vẫn là chi tiết renderer nên không được truyền ngược từ schema màn hình.
  */
 var UI_PRESENTATION_CLASSES = {
-  action: {
-    button: {
-      save: 'shin-primary',
-      edit: 'shin-config-edit',
-      start: 'shin-primary',
-      approve: 'shin-primary',
-      cancel: 'shin-primary',
-      reloadAll: 'shin-primary',
-      retry: 'shin-primary',
-      deleteActivity: 'shin-danger'
-    },
-    icon: {
-      save: 'shin-config-save',
-      edit: 'shin-config-edit-icon',
-      cancel: 'shin-config-cancel',
-      deleteActivity: 'shin-danger'
-    }
-  },
   component: {
     shellSolo: 'shin-shell-solo',
     noteViewField: 'shin-note'
@@ -63,12 +45,6 @@ function uiClassJoin() {
   return Array.prototype.slice.call(arguments).filter(function (value) {
     return value !== null && value !== undefined && String(value).trim() !== '';
   }).join(' ').replace(/\s+/g, ' ').trim();
-}
-
-function uiResolveActionClass(action, component, surface) {
-  var byComponent = UI_PRESENTATION_CLASSES.action[component] || {};
-  var exact = surface && UI_PRESENTATION_CLASSES.action[surface] ? UI_PRESENTATION_CLASSES.action[surface][action] : '';
-  return exact || byComponent[action] || '';
 }
 
 function uiResolveComponentClass(name) {

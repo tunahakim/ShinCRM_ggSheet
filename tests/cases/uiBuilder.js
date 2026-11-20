@@ -40,10 +40,6 @@ function chay(so) {
   check(so, 'Text, Button, Icon nhận thẳng chuỗi cho gọn',
     [hop.Text('chữ').text, hop.Button('LƯU').label, hop.Icon('pencil').icon], ['chữ', 'LƯU', 'pencil']);
 
-  check(so, 'catalog chọn class theo action thay vì schema truyền class',
-    [hop.Button({ label: 'Lưu', action: 'save' }).className, hop.Icon({ icon: 'check', action: 'save' }).className],
-    ['shin-primary', 'shin-config-save']);
-
   const notice = hop.Notice({ level: 'success', text: 'Đã xong' });
   check(so, 'Notice: vai text, lớp sắc thái do bảng quyết theo `level`', [notice.role, notice.component, hop.uiCatalogValueClasses('Notice', notice)], ['text', 'Notice', ['shin-notice-success']]);
   checkThrows(so, 'Notice nhận `level` lạ thì nổ lúc dựng', () => hop.Notice({ level: 'lạ', text: 'x' }), 'level = "lạ" không hợp lệ');

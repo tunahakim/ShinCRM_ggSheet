@@ -79,18 +79,11 @@ function chay(so) {
   check(so, 'mọi class catalog presentation có luật CSS tương ứng',
     catalogClasses.filter((name) => !cssClasses.has(name)),
     []);
-  check(so, 'catalog presentation có resolver cấu trúc cho action/component/status/Sync', [
-    /function uiResolveActionClass\(/.test(catalogSource),
+  check(so, 'catalog presentation có resolver cấu trúc cho component/status/Sync', [
     /function uiResolveComponentClass\(/.test(catalogSource),
     /function uiResolveStatusClass\(/.test(catalogSource),
     /function uiSyncClass\(/.test(catalogSource)
-  ], [true, true, true, true]);
-  const presentationHop = napTheoSidebar(['client/ui/uiClassMap.html']);
-  const requiredActions = ['save', 'edit', 'start', 'approve', 'cancel', 'reloadAll', 'retry', 'deleteActivity'];
-  check(so, 'action cần presentation đều có mapping button trong catalog',
-    requiredActions.filter((action) => !presentationHop.uiResolveActionClass(action, 'button')),
-    []);
-
+  ], [true, true, true]);
   const schemaNames = schemaFiles.map((file) => path.basename(file));
   check(so, 'registry không có tên schema màn hình trùng nhau', new Set(schemaNames).size, schemaNames.length);
 

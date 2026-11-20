@@ -185,15 +185,6 @@
 
 .shin-disclosure .shin-icon:hover { background: none; text-decoration: underline; }
 
-/* Action cua card cau hinh: nut sua la secondary trung tinh, khong nham voi nut luu primary. */
-.shin-button.shin-config-edit { border-color: var(--shin-bg-hover); background: var(--shin-bg-hover); color: var(--shin-text); }
-.shin-button.shin-config-edit:hover { border-color: var(--shin-bg-hover-strong); background: var(--shin-bg-hover-strong); }
-.shin-card-head .shin-icon.shin-config-edit-icon { color: var(--shin-primary); }
-.shin-card-head .shin-icon.shin-config-save { color: var(--shin-ok); }
-.shin-card-head .shin-icon.shin-config-cancel { color: var(--shin-error); }
-.shin-card-head .shin-icon.shin-config-save:hover { color: var(--shin-ok); }
-.shin-card-head .shin-icon.shin-config-cancel:hover { color: var(--shin-error); }
-
 /* Không đổi nền — bản cũ để nguyên. Gạch chân là dấu duy nhất, đúng nếp một đường dẫn chữ. */
 .shin-card-head .shin-icon:hover { background: none; text-decoration: underline; }
 
@@ -385,19 +376,6 @@
 
 .shin-button:hover { background: var(--shin-bg-hover); }
 
-/* Hai lớp trang trí mà schema gọi tên qua `className`. */
-.shin-button.shin-primary { border-color: var(--shin-primary); background: var(--shin-primary); color: #ffffff; }
-.shin-button.shin-primary:hover { background: var(--shin-primary-dark); border-color: var(--shin-primary-dark); }
-.shin-button.shin-danger { color: var(--shin-error); }
-
-/*
- * Nút đang chờ máy chủ. `progress.html` khóa nút theo kho bận (`data-busy-lock`), nên trạng thái này phải nhìn ra được là "đang chạy" chứ không phải "hỏng".
- *
- * Khai sau `.shin-primary` nên nó thắng mà không cần `!important`: hai luật cùng độ mạnh, luật viết sau ăn. Nút Thử lại là nút primary, mà một nút xanh đậm đang tắt thì không ai tin là nó đã tắt.
- */
-.shin-button:disabled { border-color: var(--shin-border); background: var(--shin-bg-sunken); color: var(--shin-text-faint); cursor: progress; }
-.shin-button:disabled:hover { background: var(--shin-bg-sunken); }
-
 /*
  * Nút glyph tròn của header. **32 pixel, bo tròn hẳn, glyph 20 pixel** — đúng `.icon-btn` của bản cũ.
  *
@@ -485,6 +463,14 @@
 .shin-button.is-primary { border-color: var(--shin-primary); background: var(--shin-primary); color: var(--shin-bg); }
 .shin-button.is-primary:hover { border-color: var(--shin-primary-dark); background: var(--shin-primary-dark); }
 .shin-button.is-danger { color: var(--shin-error); }
+
+/*
+ * Nút đang chờ máy chủ. `progress.html` khóa nút theo kho bận (`data-busy-lock`), nên trạng thái này phải nhìn ra được là "đang chạy" chứ không phải "hỏng".
+ *
+ * Khai sau `.is-primary` và `.is-danger` nên nó thắng mà không cần `!important`: hai luật cùng độ mạnh, luật viết sau ăn. Nút Thử lại là nút primary, mà một nút xanh đậm đang tắt thì không ai tin là nó đã tắt.
+ */
+.shin-button:disabled { border-color: var(--shin-border); background: var(--shin-bg-sunken); color: var(--shin-text-faint); cursor: progress; }
+.shin-button:disabled:hover { background: var(--shin-bg-sunken); }
 .shin-card.is-muted { background: var(--shin-bg-sunken); }
 .shin-card.is-info { border-color: var(--shin-primary); background: var(--shin-primary-soft); }
 .shin-card.is-ok { border-color: var(--shin-ok); background: var(--shin-ok-soft); }
