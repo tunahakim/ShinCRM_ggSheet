@@ -18,7 +18,7 @@ module.exports = {
     'css style/frame.html': 6,
     'css style/slots.html': 10,
     'css style/status.html': 2,
-    'css sync/fbmSyncShell.html': 15,
+    'css sync/fbmSyncShell.html': 12,
     'css sync/screens/settings.html': 1,
     'js ui/renderEngine.html': 1
   },
@@ -31,10 +31,10 @@ module.exports = {
     'css style/components.html': 6,
     'css style/slots.html': 28,
     'css style/status.html': 16,
-    'css sync/fbmSyncShell.html': 63,
+    'css sync/fbmSyncShell.html': 55,
     'css sync/screens/settings.html': 10,
     'js ui/slots.html': 11,
-    'js ui/uiClassMap.html': 60
+    'js ui/uiClassMap.html': 55
   },
   'dom-cham': {
     'classList link/selectionPoll.html': 1,
@@ -59,10 +59,9 @@ module.exports = {
     'sync/fbmSyncConfigEditor.html': 14,
     'sync/fbmSyncSettingsScreen.html': 8,
     'sync/fbmSyncShell.html': 15,
-    'sync/fbmSyncUiSchema.html': 87,
+    'sync/fbmSyncUiSchema.html': 68,
     'sync/screens/account.html': 6,
     'sync/screens/results.html': 6,
-    'sync/screens/run.html': 23,
     'sync/screens/settings.html': 71,
     'ui/collapse.html': 2,
     'ui/menu.html': 1,
@@ -70,10 +69,9 @@ module.exports = {
   },
   'layout-rieng': {
     'sync/fbmSyncSettingsScreen.html': 1,
-    'sync/fbmSyncUiSchema.html': 7,
+    'sync/fbmSyncUiSchema.html': 5,
     'sync/screens/account.html': 8,
     'sync/screens/results.html': 4,
-    'sync/screens/run.html': 10,
     'sync/screens/settings.html': 33
   },
   'han-gio-thong-bao': {},
@@ -81,7 +79,7 @@ module.exports = {
     'schema/status/common.html': 5,
     'sync/fbmSyncSettingsScreen.html': 1,
     'sync/fbmSyncShell.html': 2,
-    'sync/fbmSyncUiSchema.html': 28,
+    'sync/fbmSyncUiSchema.html': 25,
     'sync/screens/account.html': 3,
     'sync/screens/settings.html': 3
   },
@@ -91,8 +89,6 @@ module.exports = {
     'fbm:results-errors': 2,
     'fbm:results-log': 2,
     'fbm:results-summary': 1,
-    'fbm:run-dang-chay': 5,
-    'fbm:run': 5,
     'fbm:account': 21,
     'fbm:xung-dot': 2,
     // Thêm ở chặng 4d (duyệt): vi phạm có sẵn của slotActivityRow, chặng 6d chuyển dòng lịch sử sang ListItem thì xóa.

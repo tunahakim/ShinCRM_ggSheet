@@ -13,24 +13,6 @@ function fbmSyncRenderTarget(id, elements) {
 function fbmSyncSetTargetState(id, state) { return renderTargetState(id, state || {}); }
 
 /* Layout Sync thuộc lớp UI; screen schema chỉ giữ dữ liệu, ID vùng và nhãn. */
-var FBM_SYNC_RUN_UI = {
-  rootClass: uiSyncClass('common', 'section'),
-  classes: uiSyncClasses('run'),
-  layout: {
-    actionRow: function (action) { return Row({ className: FBM_SYNC_RUN_UI.classes.actionRow, elements: [action] }); },
-    actionStack: function (elements) { return ActionStack({ elements: elements }); },
-    pipeline: function (id, title, steps) { return RowGroup({ id: id || null, className: FBM_SYNC_RUN_UI.classes.pipeline, elements: [Text({ className: FBM_SYNC_RUN_UI.classes.pipelineTitle, text: title })].concat(steps || []) }); },
-    pipelineStep: function (className, marker, label) { return Row({ className: className, elements: [Text({ className: FBM_SYNC_RUN_UI.classes.marker, text: marker }), Text({ className: FBM_SYNC_RUN_UI.classes.stepLabel, text: label })] }); },
-    liveStatus: function (id, elements) { return RowGroup({ id: id, elements: elements }); },
-    screen: function (slots) {
-      return Box({ id: FBM_SYNC_RUN_SCHEMA.rootId, className: FBM_SYNC_RUN_UI.rootClass, elements: [
-        Card({ title: FBM_SYNC_RUN_SCHEMA.cardTitle, elements: [slots.mode, Box({ id: FBM_SYNC_RUN_SCHEMA.regions.pack, elements: slots.pack }), Box({ id: FBM_SYNC_RUN_SCHEMA.regions.action, elements: [FBM_SYNC_RUN_UI.layout.actionStack([slots.action, slots.settings])] })] }),
-        RowGroup({ id: FBM_SYNC_RUN_SCHEMA.regions.details, elements: slots.details })
-      ] });
-    }
-  }
-};
-
 var FBM_SYNC_ACCOUNT_UI = {
   rootClass: uiSyncClass('common', 'section'),
   classes: uiSyncClasses('account'),

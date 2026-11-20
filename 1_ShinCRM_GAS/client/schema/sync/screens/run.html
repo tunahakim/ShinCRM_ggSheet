@@ -19,7 +19,6 @@ var FBM_SYNC_RUN_SCHEMA = {
   id: 'run',
   label: 'Chạy đồng bộ',
   rootId: 'fbm-sync-run-root',
-  regions: { pack: 'fbm-sync-run-pack-region', action: 'fbm-sync-run-action-region', details: 'fbm-sync-run-details-region', pipeline: 'fbm-sync-pipeline-region', liveStatus: 'fbm-sync-live-status-region' },
   mode: { id: 'fbm-sync-mode', label: 'Loại đồng bộ' },
   // Gói phát hiện thay đổi bên FBM; chiều đẩy không đọc FBM để phát hiện thay đổi nên không có mức quét. Mã, tên và gói mặc định do GAS khai (`RUN_PLANS`), ở đây chỉ có lời giải thích theo mã.
   pack: fbmSyncPackSchema({
@@ -55,7 +54,6 @@ var FBM_SYNC_RUN_SCHEMA = {
     failed: 'Không hủy được phiên cũ để đăng nhập.'
   },
   machine: { settings: 'Mở cài đặt máy chạy nền', settingsId: 'fbm-sync-open-machine-settings' },
-  approval: { id: 'fbm-sync-approve', label: 'Chấp thuận', text: function (count) { return count + ' bản ghi ShinCRM chờ chấp thuận trước khi đẩy lên FBM. Chấp thuận thì đồng bộ chiều Đẩy chạy ngay và đẩy đúng các bản ghi này; có người sửa thêm trên Sheet thì không đẩy gì và hỏi lại.'; } },
-  pipeline: { marker: { done: '✓', error: '!', current: '●', pending: '○' } }
+  approval: { id: 'fbm-sync-approve', label: 'Chấp thuận', text: function (count) { return count + ' bản ghi ShinCRM chờ chấp thuận trước khi đẩy lên FBM. Chấp thuận thì đồng bộ chiều Đẩy chạy ngay và đẩy đúng các bản ghi này; có người sửa thêm trên Sheet thì không đẩy gì và hỏi lại.'; } }
 };
 </script>

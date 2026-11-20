@@ -11,36 +11,36 @@ function fbmSyncRunChoice(name) {
 }
 function fbmSyncRunChoiceSet(name, value) { screenStateDraftSet(fbmSyncRunChoicePath(name), String(value)); }
 function fbmSyncRunChoiceReset() { if (fbmSyncConfigFrame()) { screenStateRecordDrop('run', 'fbm.run'); } }
-function fbmSyncPipelineBlock(status, id) {
+/** Tông bước của `Steps` theo trạng thái GAS; tạm dừng vẫn là bước đang chạy dở. */
+var FBM_SYNC_PIPELINE_TONES = { done: 'done', current: 'running', paused: 'running', error: 'error' };
+function fbmSyncPipelineBlock(status) {
   var pipeline = status.pipeline;
-  var classes = FBM_SYNC_RUN_UI.classes;
-  return FBM_SYNC_RUN_UI.layout.pipeline(id, String(pipeline.title), (pipeline.steps || []).map(function (item) {
-    var state = String(item && item.state || 'pending'), marker = FBM_SYNC_RUN_SCHEMA.pipeline.marker[state === 'paused' ? 'current' : state] || FBM_SYNC_RUN_SCHEMA.pipeline.marker.pending;
-    return FBM_SYNC_RUN_UI.layout.pipelineStep(uiClassJoin(classes.pipelineStep, state === 'done' ? classes.stateDone : '', state === 'current' || state === 'paused' ? classes.stateCurrent : '', state === 'error' ? classes.stateError : ''), marker, String(item && item.label || ''));
-  }));
+  return Card({ title: String(pipeline.title), elements: [Steps({ steps: (pipeline.steps || []).map(function (item) {
+    return { label: String(item && item.label || ''), tone: FBM_SYNC_PIPELINE_TONES[String(item && item.state || 'pending')] || 'pending' };
+  }) })] });
 }
 /** Nút chạy theo `actions.run` GAS dựng: Bắt đầu, Dừng (lượt tay đang chạy), Đang dừng (cờ dừng đã ghi). Lượt nền đang chạy vẫn là nút Bắt đầu: bấm vào thì GAS trả mã để Sidebar hỏi dừng nền hay để chạy, không có đường hủy nền mà không hỏi. */
 function fbmSyncRunActionBlock(status) {
   status = status || {};
   var schema = FBM_SYNC_RUN_SCHEMA.action, actions = status.actions || {}, run = String(actions.run || 'start'), statusReady = fbmSyncStatusReady();
   var pending = sidebarBusyKeyHeld(FBM_SYNC_COMMAND_KEY);
-  return Button({ id: run === 'start' ? schema.ids.start : schema.ids.cancel, label: !statusReady ? schema.loading : pending ? schema.sending : schema.labels[run], className: uiResolveActionClass(run === 'start' ? 'start' : 'cancel', 'button'), disabled: !statusReady || pending || actions.runDisabled === true, action: run === 'start' ? 'syncRun' : 'syncCancel' });
+  return Button({ id: run === 'start' ? schema.ids.start : schema.ids.cancel, label: !statusReady ? schema.loading : pending ? schema.sending : schema.labels[run], variant: 'primary', disabled: !statusReady || pending || actions.runDisabled === true, action: run === 'start' ? 'syncRun' : 'syncCancel' });
 }
 function fbmSyncRunBackgroundSettingsBlock(status) {
   var schema = FBM_SYNC_RUN_SCHEMA.action;
-  return FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.backgroundSettingsId, label: schema.backgroundSettings, className: uiResolveActionClass('edit', 'button'), disabled: fbmSyncBusy(status) || fbmSyncConfigIsEditing('connection'), action: 'syncScreen', pick: 'background', data: { value: 'settings' } }));
+  return Button({ id: schema.backgroundSettingsId, label: schema.backgroundSettings, disabled: fbmSyncBusy(status) || fbmSyncConfigIsEditing('connection'), action: 'syncScreen', pick: 'background', data: { value: 'settings' } });
 }
 /** Lối thoát khi GAS báo kho state hỏng (FBM-044): hiện lý do, lời giải thích và nút đặt lại; GAS quyết có mở hay không qua `actions.reset`. */
 function fbmSyncRunResetBlocks(status) {
   if (!status || !status.actions || status.actions.reset !== true) { return []; }
   var schema = FBM_SYNC_RUN_SCHEMA.reset;
-  return [Text({ text: String(status.message || status.lastError || '') }), Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: schema.explain }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button'), action: 'syncResetState' }))];
+  return [Text({ text: String(status.message || status.lastError || '') }), Text({ tone: 'muted', text: schema.explain }), ActionBar([Button({ id: schema.id, label: schema.label, variant: 'primary', action: 'syncResetState' })])];
 }
 /** Nút hủy phiên cũ chỉ hiện khi GAS mở qua `actions.forceLogin` (FBM vừa từ chối đăng nhập, không có lượt đang chạy). */
 function fbmSyncRunForceLoginBlocks(status) {
   if (!status || !status.actions || status.actions.forceLogin !== true) { return []; }
   var schema = FBM_SYNC_RUN_SCHEMA.forceLogin;
-  return [FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('cancel', 'button'), action: 'syncForceLogin' }))];
+  return [ActionBar([Button({ id: schema.id, label: schema.label, variant: 'primary', action: 'syncForceLogin' })])];
 }
 /** Mức quét chỉ hiện với chiều có đọc FBM; dòng mô tả theo lựa chọn để người dùng biết gói đó bắt được gì và bỏ sót gì. */
 function fbmSyncRunPackBlocks(status) {
@@ -49,7 +49,7 @@ function fbmSyncRunPackBlocks(status) {
   var chosen = schema.options.filter(function (option) { return option.value === fbmSyncRunChoice('pack'); })[0] || schema.options[0];
   return [
     Field({ label: schema.label, input: Choice({ id: schema.id, bind: fbmSyncRunChoicePath('pack'), options: schema.options.map(function (option) { return { value: option.value, label: option.label }; }), value: chosen.value, disabled: fbmSyncBusy(status), label: schema.label }) }),
-    Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: chosen.hint })
+    Text({ tone: 'muted', text: chosen.hint })
   ];
 }
 /** Gói gửi kèm lệnh chạy; chiều không có mức quét gửi rỗng để GAS dùng gói mặc định. */
@@ -68,28 +68,24 @@ function fbmSyncRunScopeBlocks(status) {
 function fbmSyncRunMachineBlocks(status) {
   var notice = status && status.backgroundMachine && status.backgroundMachine.notice, schema = FBM_SYNC_RUN_SCHEMA.machine;
   if (!notice) { return []; }
-  return [Notice({ level: notice.level, text: notice.text }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.settingsId, label: schema.settings, className: uiResolveActionClass('edit', 'button'), action: 'syncScreen', pick: 'machine', data: { value: 'settings' } }))];
+  return [Notice({ level: notice.level, text: notice.text }), ActionBar([Button({ id: schema.settingsId, label: schema.settings, action: 'syncScreen', pick: 'machine', data: { value: 'settings' } })])];
 }
 /** Tập bản ghi chờ chấp thuận theo cổng chặng đẩy GAS (`status.pendingApproval`); nút Chấp thuận mang dấu tập đang hiện, GAS chỉ nhận khi dấu còn khớp. */
 function fbmSyncRunApprovalBlocks(status) {
   var pending = status && status.pendingApproval, schema = FBM_SYNC_RUN_SCHEMA.approval;
   if (!pending) { return []; }
-  return [Notice({ level: 'warning', text: schema.text(pending.count) }), FBM_SYNC_RUN_UI.layout.actionRow(Button({ id: schema.id, label: schema.label, className: uiResolveActionClass('approve', 'button'), action: 'fbmPushApprove', data: { value: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) }))];
+  return [Notice({ level: 'warning', text: schema.text(pending.count) }), ActionBar([Button({ id: schema.id, label: schema.label, variant: 'primary', action: 'fbmPushApprove', data: { value: pending.fingerprint }, disabled: !(status.actions && status.actions.approve === true) })])];
 }
 function fbmSyncRunDetailsBlocks(status) {
   var reset = fbmSyncRunScopeBlocks(status).concat(fbmSyncRunMachineBlocks(status), fbmSyncRunApprovalBlocks(status), fbmSyncRunResetBlocks(status), fbmSyncRunForceLoginBlocks(status));
   if (!fbmSyncRunHasSnapshot(status)) { return reset; }
-  return reset.concat([fbmSyncPipelineBlock(status, FBM_SYNC_RUN_SCHEMA.regions.pipeline), FBM_SYNC_RUN_UI.layout.liveStatus(FBM_SYNC_RUN_SCHEMA.regions.liveStatus, fbmSyncStatusBlocks(status, status.counts || {}))]);
+  return reset.concat([fbmSyncPipelineBlock(status)], fbmSyncStatusBlocks(status, status.counts || {}));
 }
 function fbmSyncScreenRun(status) {
   status = status || {};
-  return FBM_SYNC_RUN_UI.layout.screen({
-    mode: fbmSyncRunModeBlock(status),
-    pack: fbmSyncRunPackBlocks(status),
-    action: FBM_SYNC_RUN_UI.layout.actionRow(fbmSyncRunActionBlock(status)),
-    settings: fbmSyncRunBackgroundSettingsBlock(status),
-    details: fbmSyncRunDetailsBlocks(status)
-  });
+  var schema = FBM_SYNC_RUN_SCHEMA;
+  var card = Card({ title: schema.cardTitle, elements: [fbmSyncRunModeBlock(status)].concat(fbmSyncRunPackBlocks(status), [ActionBar({ vertical: true, actions: [fbmSyncRunActionBlock(status), fbmSyncRunBackgroundSettingsBlock(status)] })]) });
+  return Page({ id: schema.rootId, elements: [card].concat(fbmSyncRunDetailsBlocks(status)) });
 }
 /** Khối pipeline và trạng thái lượt hiện theo `pipeline.visible` của GAS; khung dựng trước khi có status GAS không có pipeline. */
 function fbmSyncRunHasSnapshot(status) {

@@ -34,8 +34,8 @@ function testNutChay(so) {
 
 function testPipelineVaTienDo(so) {
   const { hop, content } = taoBoGoc();
-  const pipeline = (status) => { const dom = ve(hop, content, hop.fbmSyncScreenRun, status); const goc = dom.querySelector('.shin-sync-pipeline'); return goc ? [dom.querySelector('.shin-sync-pipeline-title').textContent, Array.from(dom.querySelectorAll('.shin-sync-pipeline-marker')).map((node) => node.textContent).join('')] : null; };
-  const m = hop.FBM_SYNC_RUN_SCHEMA.pipeline.marker;
+  const pipeline = (status) => { const dom = ve(hop, content, hop.fbmSyncScreenRun, status); const buoc = Array.from(dom.querySelectorAll('.shin-step')); return buoc.length ? [Array.from(dom.querySelectorAll('.shin-card-title')).map((node) => node.textContent).filter((chu) => chu.indexOf('Pipeline') === 0)[0], buoc.map((node) => node.classList.contains('is-done') ? 'd' : node.classList.contains('is-running') ? 'r' : node.classList.contains('is-error') ? 'e' : 'p').join('')] : null; };
+  const m = { pending: 'p'.repeat(1), current: 'r' };
   check(so, 'pipeline luôn có trên màn Chạy kể cả khi rảnh (GAS dựng `pipeline.visible`), mọi chặng chờ',
     pipeline(statusGas({ phase: 'idle' })),
     ['Pipeline sẽ chạy', m.pending.repeat(6)]);
