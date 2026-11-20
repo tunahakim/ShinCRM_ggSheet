@@ -1,16 +1,13 @@
 <script>
 /**
- * `sheetLink` — tai nghe tin context thô từ Extension, đối chiếu reads trong Sidebar,
- * rồi gọi `ACTIONS.setCurrentCustomer`.
+ * `sheetLink` — tai nghe tin context thô từ Extension, đối chiếu reads trong Sidebar, rồi gọi `ACTIONS.setCurrentCustomer`.
  *
  * Ba tầng lọc trước khi dùng tin:
  *   1. nonce — chỉ nhận tin mang đúng nonce mà sidebar vừa sinh, bỏ mọi tin lạ.
  *   2. origin — chỉ nhận từ `docs.google.com`, bỏ tin từ iframe khác.
  *   3. seq — bỏ tin cũ (seq nhỏ hơn seq đã dùng), tránh tin đến muộn đè tin mới.
  *
- * Extension chỉ gửi Name Box, hàng 1 thô và kết quả đọc theo địa chỉ. Sidebar mới
- * đối chiếu reads với Store; GAS vẫn là nơi quyết định reload và scope nghiệp vụ.
- *
+ * Extension chỉ gửi Name Box, hàng 1 thô và kết quả đọc theo địa chỉ. Sidebar mới đối chiếu reads với Store; GAS vẫn là nơi quyết định reload và scope nghiệp vụ.
  * Chỉ gọi `setCurrentCustomer` khi `Prefs.followSelection` bật và đang ở màn `view` (không giật màn khi đang mở form).
  *
  * Tình trạng sống của Extension suy từ `CRM_HANDSHAKE_ACK`, **không** suy từ việc `CRM_CONTEXT` im lặng: sheet ngồi im thì Extension sống cũng không bắn tin nào, nên im lặng không phải bằng chứng vắng mặt.
@@ -359,7 +356,7 @@ function sheetLinkReloadIsNewer(state) {
 }
 
 /**
- * Rời sheet kho chỉ đáng một lời hỏi ngay khi còn việc chờ: tín hiệu chưa hỏi hoặc lời hỏi đang bay. Không có gì chờ mà kênh sống thì thay đổi nào chưa tới sẽ tự đến qua kênh; hỏi thêm chỉ tốn một lượt GAS. Kênh chết hoặc vắng Extension thì không biết có việc chờ hay không nên vẫn hỏi.
+ * Rời sheet kho chỉ hỏi ngay khi còn việc chờ (tín hiệu chưa hỏi hoặc lời hỏi đang bay); kênh sống mà không có gì chờ thì thay đổi sẽ tự đến, hỏi thêm chỉ tốn một lượt GAS. Kênh chết hoặc vắng Extension thì không biết nên vẫn hỏi.
  */
 function sheetLinkLeaveNeedsFlush() {
   if (SHEET_LINK_SELECTION_PENDING || SHEET_LINK_DATA_PENDING) { return true; }
@@ -405,7 +402,7 @@ function sheetLinkApplyDecisionResult(result) {
 var SHEET_LINK_DEFERRED = false;
 
 /**
- * Dòng báo đáy khi GAS hoãn nạp vì form đang mở, lấy từ chính kết quả lời hỏi nên không thêm lời gọi GAS; lời hỏi không hoãn nữa thì bỏ dòng báo. Hoãn theo mã thì khách đang sửa vừa đổi trên Sheet và lần lưu sẽ hỏi lại qua kiểm xung đột; hoãn nạp trọn (cấu hình, cả thực thể) thì chỉ chờ đóng form.
+ * Dòng báo đáy khi GAS hoãn nạp vì form đang mở, lấy từ kết quả lời hỏi, không thêm lời gọi GAS; hết hoãn thì bỏ dòng báo. Hoãn theo mã thì lần lưu sẽ hỏi lại qua kiểm xung đột; hoãn nạp trọn thì chờ đóng form.
  */
 function sheetLinkDeferredNotice(result) {
   var ram = result && result.decision && result.decision.ram;
@@ -640,13 +637,10 @@ function sheetLinkApplyCustomerContext(ctx) {
   return true;
 }
 
-/**
- * Giá trị ô mã khách của hàng đang chọn, một luật cho mọi sheet và mọi hàng: chuỗi mã (rỗng là ô trống hoặc chỗ không có cột mã), hoặc `null` khi chưa biết.
- *
- * "Chưa biết" không phải ngoại lệ nghiệp vụ mà là chưa có giá trị để tra: Extension không thấy ô (lưới chưa nạp tới, xung đột lưới) thì chờ GAS đọc thay, vì hàng có khách mà lưới chưa nạp cũng trông như ô trống. Sheet xem tự do không đánh thức GAS khi Extension đọc hụt, nên ô vắng khỏi lưới ở đó là ô trống.
- */
+/** Giá trị ô mã khách của hàng đang chọn, một luật cho mọi sheet và hàng: chuỗi mã (rỗng: ô trống, chỗ không có cột mã, hoặc hàng tiêu đề), `null` khi chưa biết (Extension chưa thấy ô thì chờ GAS đọc thay; sheet xem tự do không chờ nên ô vắng là ô trống). */
 function sheetLinkSelectionCode(ctx) {
   if (!ctx) { return null; }
+  if (sheetLinkIsHeaderRow(ctx)) { return ''; }
   if (!Array.isArray(ctx.reads)) {
     if (ctx.customerCell !== 'value' && ctx.customerCell !== 'empty') { return null; }
     return ctx.customerCell === 'value' ? String(ctx.customerId || '').trim().toUpperCase() : '';
@@ -670,6 +664,12 @@ function sheetLinkSelectionCode(ctx) {
     if (cells[i].status !== 'ok' && !(absentIsEmpty && cells[i].status === 'unavailable' && !code)) { unknown = true; }
   }
   return unknown ? null : '';
+}
+
+/** Ô đang chọn ở hàng tiêu đề (cùng luật `selectionCustomerCell` của GAS): hàng đó có chữ như `@CUS_MA_KH`, không phải khách. */
+function sheetLinkIsHeaderRow(ctx) {
+  var box = sheetLinkParseNameBox(ctx.cellRef), row = box ? box.row : Number(ctx.row) || 0, first = sheetLinkSetting('FIRST_DATA_ROW');
+  return row > 0 && row < Number(sheetLinkIsFreeSheet(ctx.sheetName) ? first.free : first.store);
 }
 
 /** Mã có mà RAM chưa có: `{ kind: 'notFound', code }`; ô rỗng: `{ kind: 'empty' }`; chưa biết: `null`. */

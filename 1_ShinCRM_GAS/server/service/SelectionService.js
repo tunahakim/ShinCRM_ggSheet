@@ -157,10 +157,7 @@ function selectionIsFreeSheet(sheetName) {
   return !!name && name.charAt(0) !== '!' && [ENTITY_SHEETS.customer, ENTITY_SHEETS.activity, 'Category'].indexOf(name) < 0;
 }
 
-/**
- * Cột mã khách cho ô đang chọn trên sheet xem tự do, từ đúng một lần đọc hàng 1. Sheet tự do được chứa nhiều danh sách cạnh nhau, mỗi danh sách mở đầu bằng một cột mã.
- * Luật quyết bằng vị trí: chỉ một cột mã thì mọi ô dùng cột đó; từ hai cột mã thì dùng cột mã gần nhất bên trái ô (kể cả chính nó), bên trái không có thì không có cột. Sidebar áp cùng luật ở `sheetLinkFreeSheetCodeColumn`; test giữ hai nơi cho cùng kết quả. Chỉ dùng khi không có Extension đọc.
- */
+/** Cột mã khách cho ô đang chọn trên sheet xem tự do, từ một lần đọc hàng 1: chỉ một cột mã thì mọi ô dùng cột đó; từ hai cột mã thì dùng cột mã gần nhất bên trái ô (kể cả chính nó), không có thì không có cột. Cùng luật với `sheetLinkFreeSheetCodeColumn` (test giữ hai nơi khớp); chỉ dùng khi Extension không đọc được. */
 function selectionFreeSheetColumn(sheet, column) {
   var header = sheetReadHeader(sheet);
   var codes = [DATA_SCHEMA.customer.id.code, DATA_SCHEMA.activity.customerId.code];
@@ -203,10 +200,7 @@ function selectionReadPlan() {
   return plan;
 }
 
-/**
- * Sidebar chỉ báo mã lỗi một lần mỗi phiên; client không được ghi sheet nên GAS ghi hộ trong lượt selection sẵn có.
- * Chỉ nhận mã dạng hằng để chuỗi lạ từ client không đi thẳng vào `Log`.
- */
+/** Sidebar chỉ báo mã lỗi một lần mỗi phiên; client không được ghi sheet nên GAS ghi hộ trong lượt selection sẵn có. Chỉ nhận mã dạng hằng để chuỗi lạ không đi thẳng vào `Log`. */
 function selectionLogReaderFailure(code) {
   var value = String(code || '').trim();
   if (!/^[A-Z_]{1,40}$/.test(value)) { return; }
@@ -229,11 +223,7 @@ function selectionLogChannelSilence(silent) {
   });
 }
 
-/**
- * Một request bên ngoài cho cả selection và reload. GAS là nơi duy nhất quyết
- * định có cần đọc cột mã khách và có cần nạp RAM hay không; Sidebar chỉ truyền
- * context lần trước rồi thực thi output.
- */
+/** Một request bên ngoài cho cả selection và reload. GAS là nơi duy nhất quyết định có cần đọc cột mã khách và nạp RAM hay không; Sidebar chỉ truyền context lần trước rồi thực thi output. */
 function probeSelectionAndReload(input) {
   return runEntryPoint('probeSelectionAndReload', 'sidebar', function () {
     var started = Date.now();
@@ -286,9 +276,10 @@ function selectionCustomerId(context, snapshot) {
   return selectionCustomerCell(context, snapshot).value;
 }
 
-/** Ô mã khách của dòng đang chọn, một luật cho mọi sheet và mọi hàng: đọc đúng ô ở cột mã của hàng đó; chỗ không có cột mã thì giá trị rỗng. `read` false chỉ khi không có vị trí để đọc. Sidebar tra giá trị trong RAM: có thì hiện khách, không có thì báo không tìm thấy, rỗng thì báo rỗng. */
+/** Ô mã khách của dòng đang chọn, một luật cho mọi sheet và mọi hàng: đọc ô ở cột mã của hàng đó; hàng tiêu đề hoặc chỗ không có cột mã thì rỗng. `read` false chỉ khi không có vị trí để đọc. Sidebar tra giá trị trong RAM: có thì hiện khách, không có thì báo không tìm thấy. */
 function selectionCustomerCell(context, snapshot) {
   if (!snapshot.sheetName || snapshot.row < 1 || !context.sheet) { return { read: false, value: '' }; }
+  if (snapshot.row < (selectionIsFreeSheet(snapshot.sheetName) ? SHEET_FREE_FIRST_DATA_ROW : SHEET_FIRST_DATA_ROW)) { return { read: true, value: '' }; }
 
   var column = 0;
   if (snapshot.sheetName === ENTITY_SHEETS.customer || snapshot.sheetName.charAt(0) === '!') {
@@ -332,5 +323,6 @@ SIDEBAR_SERVER_DATA_PROVIDERS.link = function () {
     if (SETTINGS[key] === undefined) { throw new Error('SETTINGS thiếu khóa ' + key + ' mà tầng liên kết Sidebar cần.'); }
     out[key] = SETTINGS[key];
   });
+  out.FIRST_DATA_ROW = { store: SHEET_FIRST_DATA_ROW, free: SHEET_FREE_FIRST_DATA_ROW };
   return out;
 };

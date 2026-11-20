@@ -12,6 +12,8 @@
 /** Số hàng tiêu đề mặc định và hàng dữ liệu đầu tiên. `Log` là ngoại lệ duy nhất, khai riêng bên dưới. */
 var SHEET_HEADER_ROWS = 3;
 var SHEET_FIRST_DATA_ROW = 4;
+/** Sheet xem tự do chỉ có hàng 1 làm tiêu đề nên dữ liệu bắt đầu ở hàng 2. Hàng nhỏ hơn hàng dữ liệu đầu là tiêu đề, không phải bản ghi. */
+var SHEET_FREE_FIRST_DATA_ROW = 2;
 
 /** Hàng điều khiển của sheet kho theo tên. Nơi gọi nói bằng tên, `sheetControlRow` dịch ra số hàng. */
 var SHEET_CONTROL_ROWS = { header: 1, label: 2 };

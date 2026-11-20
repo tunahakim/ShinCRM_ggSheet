@@ -317,9 +317,9 @@ async function chay(so) {
 
   const header = missHop('Customer');
   header.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', cellRef: 'A1', row: 1, col: 1, reads: [codeRead('ok', '@CUS_MA_KH')] });
-  check(so, 'một luật cho mọi hàng: hàng tiêu đề mang giá trị không phải mã có trong RAM thì báo không tìm thấy đúng giá trị đó, không giữ khách cũ',
+  check(so, 'hàng tiêu đề (hàng 1) không phải khách: báo hàng không có khách, không lộ mã cột',
     [header._misses, header._picked],
-    [[{ kind: 'notFound', code: '@CUS_MA_KH' }], []]);
+    [[{ kind: 'empty' }], []]);
   const viewHeader = missHop('!lead');
   viewHeader.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: '!lead', cellRef: 'I3', row: 3, col: 9, readStatus: 'ok', reads: [codeRead('ok', '')] });
   check(so, 'ô mã của hàng đang chọn rỗng (hàng lọc sheet quản trị) thì báo rỗng',
@@ -331,7 +331,7 @@ async function chay(so) {
     categoryHeader._misses,
     [{ kind: 'empty' }]);
   const unread = missHop('Category');
-  unread.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Category', cellRef: 'A1', row: 1, col: 1, readStatus: 'unavailable', reads: [] });
+  unread.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Category', cellRef: 'A5', row: 5, col: 1, readStatus: 'unavailable', reads: [] });
   check(so, 'Extension chưa đọc được hàng thì chưa báo gì, chờ GAS đọc thay', unread._misses, []);
 
   const dataEmpty = missHop('Customer');
@@ -341,7 +341,7 @@ async function chay(so) {
   check(so, 'GAS đọc thay thấy ô mã trống thì báo hàng không có khách', dataEmpty._misses, [{ kind: 'empty' }]);
 
   const gasMiss = missHop('Customer');
-  gasMiss.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', gid: '1', sheetName: 'Customer', row: 2, col: 1, rowEnd: 2, colEnd: 1, customerId: '', customerIdChanged: true, customerCell: '' }, { fromProbe: true });
+  gasMiss.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', gid: '1', sheetName: 'Customer', row: 5, col: 1, rowEnd: 5, colEnd: 1, customerId: '', customerIdChanged: true, customerCell: '' }, { fromProbe: true });
   check(so, 'GAS không đọc ô mã (customerCell rỗng) thì chưa báo gì', gasMiss._misses, []);
   gasMiss._misses = []; gasMiss.ScreenState.selectionMiss = null;
   gasMiss.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', gid: '1', sheetName: 'Customer', row: 9, col: 1, rowEnd: 9, colEnd: 1, customerId: 'CUS-777777', customerIdChanged: true, customerCell: 'value' }, { fromProbe: true });

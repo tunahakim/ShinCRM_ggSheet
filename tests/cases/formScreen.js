@@ -72,6 +72,11 @@ function chay(so) {
     [headerHtml.indexOf('Sửa Khách Hàng') < headerHtml.indexOf('shin-form-cancel'),
       headerHtml.indexOf('shin-form-cancel') < headerHtml.indexOf('shin-form-save')], [true, true]);
 
+  const nhomCuoi = headerHtml.slice(headerHtml.indexOf('shin-header-group-end'));
+  const netVe = (ten) => /d="([^"]+)"/.exec(hop.ICON_PATHS[ten])[1];
+  check(so, 'đi từ màn xem sang form sửa, nhóm cuối header chỉ còn dấu ✕ (Hủy) và dấu ✓ (Lưu), không còn netVe bút của nút Sửa',
+    [nhomCuoi.indexOf(netVe('close')) > 0, nhomCuoi.indexOf(netVe('check')) > 0, nhomCuoi.indexOf(netVe('pencil')) < 0, nhomCuoi.indexOf('data-action="cancelForm"') > 0], [true, true, true, true]);
+
   check(so, 'ô nhập đầu tiên bỏ qua trường mà DATA_SCHEMA khóa: mã khách chỉ-đọc nên con trỏ về tên khách',
     raSua.focusId, 'shin-f-customer-companyName');
 
