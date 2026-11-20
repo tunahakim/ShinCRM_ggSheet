@@ -57,12 +57,12 @@ async function chay(so) {
   const cayKhach = hop.screenFormTree(hop.UI_SCHEMA.customerForm, ngCanh(hop, 'customer', { customer: khach }), 'Sửa Khách Hàng');
   const [dau, cuoi] = cayKhach.header;
   check(so, 'header là hai nhóm: nhóm đầu giữ tiêu đề, nhóm cuối giữ hai nút Hủy, Lưu; nút có id theo hành động và chỉ nút Lưu là nút nhấn',
-    [cayKhach.header.length, dau.className, dau.elements[0].text, cuoi.className, cuoi.elements.map((n) => [n.icon, n.tooltip, n.action, n.id, n.variant])],
-    [2, hop.uiLayoutClass('headerGroupStart'), 'Sửa Khách Hàng', hop.uiLayoutClass('headerGroupEnd'), [['close', 'Hủy', 'cancelForm', 'header-cancelForm', 'normal'], ['check', 'Lưu', 'saveForm', 'header-saveForm', 'primary']]]);
+    [cayKhach.header.length, [dau.component, dau.variant], dau.elements[0].text, [cuoi.component, cuoi.variant], cuoi.elements.map((n) => [n.icon, n.tooltip, n.action, n.id, n.variant])],
+    [2, ['HeaderGroup', 'start'], 'Sửa Khách Hàng', ['HeaderGroup', 'end'], [['close', 'Hủy', 'cancelForm', 'header-cancelForm', 'normal'], ['check', 'Lưu', 'saveForm', 'header-saveForm', 'primary']]]);
 
   check(so, 'footer là một thanh đáy chung chứa nút chữ nhấn; thân là ba Card (thân, Trường hệ thống, Đồng bộ FBM)',
-    [cayKhach.footer[0].className, cayKhach.footer[0].elements[0].label, cayKhach.footer[0].elements[0].variant, cayKhach.body.map((c) => c.role)],
-    [hop.uiLayoutClass('footerBar'), 'LƯU DỮ LIỆU', 'primary', ['card', 'card', 'card']]);
+    [cayKhach.footer[0].component, cayKhach.footer[0].elements[0].label, cayKhach.footer[0].elements[0].variant, cayKhach.body.map((c) => c.role)],
+    ['FooterBar', 'LƯU DỮ LIỆU', 'primary', ['card', 'card', 'card']]);
 
   const nhapDuoc = mocCay(cayKhach).filter((n) => n.bind).map((n) => n.bind);
   check(so, 'chỉ ô nhập được mang `bind`: mã khách, ngày nhập liệu và tình trạng bản ghi là chỉ-đọc nên không có ô gắn kho',

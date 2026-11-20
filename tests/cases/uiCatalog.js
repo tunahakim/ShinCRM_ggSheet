@@ -35,8 +35,7 @@ function chay(so) {
   checkThrows(so, 'tên component lạ bị chặn kèm danh sách tên', () => hop.uiBlock('Hop', {}), 'Danh mục không có component "Hop"');
 
   check(so, 'builder từ chối `style` và khóa lạ ở mọi component', ten.filter((t) => nhan(hop, t, 'style') || nhan(hop, t, 'khoaLa')), []);
-  check(so, 'chỉ component còn khai tham số cũ mới nhận `className`',
-    ten.filter((t) => nhan(hop, t, 'className')), ten.filter((t) => (hop.UI_CATALOG[t].legacyParams || []).indexOf('className') >= 0));
+  check(so, 'không component nào nhận `className`', ten.filter((t) => nhan(hop, t, 'className')), []);
   check(so, 'mỗi vai có đúng một component gốc, và Block(spec, vai) dựng đúng nó',
     hop.BLOCK_ROLES.map((v) => hop.Block({}, v).component), hop.BLOCK_ROLES.map((v) => hop.BLOCK_ROLE_COMPONENTS[v]));
 

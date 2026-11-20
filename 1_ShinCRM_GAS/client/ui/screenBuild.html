@@ -90,15 +90,13 @@ function screenBar(items, viTri) {
 function screenHeaderGroup(side, elements) {
   if (side !== 'start' && side !== 'end') { throw new Error('HeaderGroup chỉ nhận phía "start" hoặc "end".'); }
   if (!elements.length) { return null; }
-  return side === 'start'
-    ? Row({ className: uiLayoutClass('headerGroupStart'), elements: elements })
-    : Row({ className: uiLayoutClass('headerGroupEnd'), elements: elements });
+  return HeaderGroup({ variant: side, elements: elements });
 }
 
 /** Thanh nút đáy của màn: căn giữa là mặc định của chính thanh này (`footerBar`), màn không khai căn lề. Không có nút thì không có thanh, để vùng footer ẩn hẳn. */
 function screenFooterBar(elements) {
   if (!elements.length) { return []; }
-  return [Row({ className: uiLayoutClass('footerBar'), elements: elements })];
+  return [FooterBar({ elements: elements })];
 }
 
 function screenHeader(header, viTri) {

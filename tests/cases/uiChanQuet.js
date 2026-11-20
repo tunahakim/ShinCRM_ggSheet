@@ -24,7 +24,7 @@ const BO_TIEN_TO = (ra) => {
 const LUAT_CHU = [
   ['css-tep', LUAT.cssTep], ['style-rai', LUAT.styleRai], ['px', LUAT.px], ['margin', LUAT.margin], ['lop-ten-man', LUAT.lopTenMan],
   ['dom-cham', LUAT.domCham], ['gia-tri-o', LUAT.giaTriO], ['class-name', LUAT.classNameNgoai], ['layout-rieng', LUAT.layoutRieng],
-  ['han-gio-thong-bao', LUAT.hanGioThongBao], ['ten-bo', LUAT.tenBo]
+  ['han-gio-thong-bao', LUAT.hanGioThongBao]
 ];
 /** [mã luật, tên luật cây]. */
 const DS_LUAT_CAY = [

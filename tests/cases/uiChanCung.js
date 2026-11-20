@@ -5,11 +5,10 @@
  * - `id-trung`: `id` trùng trong một màn (trên cây Block hiện tại).
  * - khóa thông báo: mọi `noticeSet('khóa', …)` viết tay phải có trong `NOTICE_PRIORITY`.
  * - lớp bộ vẽ: mọi lớp bộ vẽ tự sinh khi vẽ các kịch bản cây (bỏ `className` màn truyền, nợ đó đếm ở `class-name`) có luật CSS trong client; lớp không luật là lớp chết hoặc gõ sai.
- * - builder từ chối `style` và khóa lạ ở mọi vai; `className` chỉ còn nhận ở component bảng đăng ký khai là tham số cũ (`legacyParams`), đếm theo bảng ở ngoại lệ `builder-nhan-class`, chặng 6 bỏ theo từng màn chuyển.
+ * - builder từ chối `style` và khóa lạ ở mọi vai; không component nào nhận `className`.
  */
 
 const { section, check } = require('../lib/assert');
-const { compareExceptions } = require('../lib/quet/ngoai-le');
 const { nguonClient, moiTepClient, quetVanUi: quet, jsKhongChuoi, js, cssTepUi: css } = require('../lib/quet/ui-nguon');
 const { LUAT, TEP_SO_DO, TEP_LOP_TAM } = require('../lib/quet/ui-luat');
 const { LUAT_CAY, quetCay } = require('../lib/quet/ui-cay');
@@ -17,7 +16,6 @@ const { thuCay } = require('../lib/sidebar/cay-man');
 const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
 const { gieoKho } = require('../lib/sidebar/kho-mau');
 const { lopCoLuat } = require('../lib/quet/lop-css');
-const NGOAI_LE = require('./uiChan/ngoaiLe');
 
 const TIEN_TO = '1_ShinCRM_GAS/client/';
 
@@ -74,7 +72,6 @@ function lopTamThieuCss(c) {
 function chayMauQuet(so) {
   const nguon = '<script>\n/* Box( chú thích */\nvar a = "Sheet (";\nBox({});\nfoo.Bar(1);\nvar x = obj.className;\n</script>\n<style>\n.shin-sync-x { margin: 4px; width: 10px; }\n</style>';
   const c = { tep: [TIEN_TO + 'x.html'], nguon: { [TIEN_TO + 'x.html']: nguon } };
-  check(so, 'bộ quét tên bỏ: bắt Box( thật, bỏ chữ trong chú thích và chuỗi', (LUAT.tenBo(c)[c.tep[0]] || []).map((v) => v.line), [4]);
   check(so, 'bộ quét tên lạ: không bắt tên có chấm trước hay chữ trong chuỗi', Object.keys(LUAT.tenLa(c)), []);
   check(so, 'bộ quét className: bắt .className ngoài lõi UI', (LUAT.classNameNgoai(c)[c.tep[0]] || []).length, 1);
   check(so, 'bộ quét px: bắt số px trong CSS ngoài tokens', Object.keys(LUAT.px(c)), ['css ' + c.tep[0]]);
@@ -115,10 +112,7 @@ async function chay(so) {
   const vai = Object.keys(hop.BLOCK_KEYS_BY_ROLE);
   const nhan = (khoa) => vai.filter((r) => { try { hop.Block({ [khoa]: 'x' }, r); return true; } catch (e) { return false; } });
   check(so, 'builder từ chối khóa style và khóa lạ ở mọi vai', [nhan('style'), nhan('khoaLa')], [[], []]);
-  const cu = Object.keys(hop.UI_CATALOG).filter((ten) => (hop.UI_CATALOG[ten].legacyParams || []).indexOf('className') >= 0);
-  const loi = compareExceptions('builder-nhan-class', (cu.length ? { 'ui/uiCatalog.html': cu } : {}), NGOAI_LE['builder-nhan-class']);
-  check(so, 'builder-nhan-class: số component của bảng đăng ký còn khai className là tham số cũ khớp danh sách ngoại lệ', loi, []);
-  check(so, 'component không khai className là tham số cũ thì builder từ chối className', Object.keys(hop.UI_CATALOG).filter((ten) => cu.indexOf(ten) < 0 && (() => { try { hop.uiBlock(ten, { className: 'x' }); return true; } catch (e) { return false; } })()), []);
+  check(so, 'không component nào của bảng đăng ký nhận `className` từ màn: lớp vỏ chỉ đến từ bảng', Object.keys(hop.UI_CATALOG).filter((ten) => { try { hop.uiBlock(ten, { className: 'x' }); return true; } catch (e) { return false; } }), []);
   const lopVe = lopVeThieuCss(c);
   check(so, 'lớp bộ vẽ: mọi lớp bộ vẽ tự sinh trên các kịch bản cây có luật CSS', lopVe.thieu, {});
   check(so, 'lớp bộ vẽ: bộ quét thấy lớp thật trên các kịch bản (quá 30 lớp khác nhau)', lopVe.thay > 30, true);

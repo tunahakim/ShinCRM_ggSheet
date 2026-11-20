@@ -206,8 +206,8 @@ function chay(so) {
   check(so, 'màn view khai bằng cây Block nên screenBuild trả nguyên cây, không bọc thêm Card',
     view.body === hop.UI_SCHEMA.view.body, true);
   check(so, 'header view dựng thành nhóm start/end, giữ thứ tự icon và menu',
-    [view.header.map((n) => n.className).join('|'), view.header[0].elements.map((n) => n.icon).join('|'), view.header[0].elements[1].toggle, view.header[0].elements[3].menu.length, view.header[0].elements[4].menu.length, view.header[1].elements.map((n) => n.icon).join('|')],
-    ['shin-header-group shin-header-group-start|shin-header-group shin-header-group-end', 'search|bolt|table|refresh|sync|more', 'followSelection', 5, 2, 'pencil|addUser']);
+    [view.header.map((n) => n.component + ':' + n.variant).join('|'), view.header[0].elements.map((n) => n.icon).join('|'), view.header[0].elements[1].toggle, view.header[0].elements[3].menu.length, view.header[0].elements[4].menu.length, view.header[1].elements.map((n) => n.icon).join('|')],
+    ['HeaderGroup:start|HeaderGroup:end', 'search|bolt|table|refresh|sync|more', 'followSelection', 5, 2, 'pencil|addUser']);
 }
 
 // `TEN_HANH_DONG` xuất ra ngoài để `cases/actions.js` soi cùng một danh sách. Hai bản chép tay thì lệch được mà không ai đỏ.

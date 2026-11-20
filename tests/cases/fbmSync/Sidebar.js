@@ -117,8 +117,8 @@ async function testHeaderVaMenu(so) {
     [hop.FBM_SYNC_UI_SCHEMA.screens.map((item) => item.id), hop.FBM_SYNC_UI_SCHEMA.screens.some((item) => item.id === 'overview')],
     [['run', 'account', 'results', 'settings'], false]);
   check(so, 'header Đồng bộ dùng hai HeaderGroup chung với header Sidebar/form',
-    [shellHeader.length, shellHeader[0].className, shellHeader[0].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].className, shellHeader[1].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].elements[0].disabled, hop.fbmSyncShellTitle()],
-    [2, 'shin-header-group shin-header-group-start', 'icon:fbm-sync-back|title:fbm-sync-module-title', 'shin-header-group shin-header-group-end', 'toggle:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
+    [shellHeader.length, [shellHeader[0].component, shellHeader[0].variant], shellHeader[0].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), [shellHeader[1].component, shellHeader[1].variant], shellHeader[1].elements.map((node) => node.role + ':' + (node.id || '')).join('|'), shellHeader[1].elements[0].disabled, hop.fbmSyncShellTitle()],
+    [2, ['HeaderGroup', 'start'], 'icon:fbm-sync-back|title:fbm-sync-module-title', ['HeaderGroup', 'end'], 'toggle:fbm-sync-master-switch|icon:fbm-sync-module-menu', false, 'Chạy đồng bộ']);
   check(so, 'header Đồng bộ dùng cùng khung và tiêu đề với header Sidebar/form',
     [shellHeader[0].elements[1].component === 'Title'],
     [true]);

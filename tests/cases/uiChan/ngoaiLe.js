@@ -12,21 +12,13 @@ module.exports = {
   'lop-ten-man': {},
   'dom-cham': {},
   'gia-tri-o': {},
-  'class-name': {
-    'ui/collapse.html': 2,
-    'ui/menu.html': 1
-  },
+  'class-name': {},
   'layout-rieng': {
   },
   'han-gio-thong-bao': {},
-  'ten-bo': {},
   'row-group-con-la-row': {},
   'row-trong-row': {},
   'row-trong-khung-chua': {},
   'o-nhap-thieu-bind': {},
-  'o-nhap-thieu-id': {},
-  'builder-nhan-class': {
-    // 8 → 10 ở chặng 4d (duyệt): đếm theo bảng đăng ký thấy cả Box, RowGroup, ActionStack (chung vai box). Màn còn truyền className cho ba component này (FBM, status, slots, unsavedChanges) đến hết chặng 6; mỗi nhóm chặng 6 bỏ `className` khỏi `legacyParams` khi hết người gọi.
-    'ui/uiCatalog.html': 9
-  }
+  'o-nhap-thieu-id': {}
 };

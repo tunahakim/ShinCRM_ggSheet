@@ -19,8 +19,8 @@ function chay(so) {
 
   // Hình dạng node. Mọi node cùng một bộ khóa nên engine không phải hỏi khóa có tồn tại không.
   const hop1 = hop.Block({});
-  check(so, 'Block trần có vai box và đủ ba mươi bảy khóa',
-    [hop1.role, Object.keys(hop1).length], ['box', 37]);
+  check(so, 'Block trần có vai box và đủ ba mươi sáu khóa',
+    [hop1.role, Object.keys(hop1).length], ['box', 36]);
 
   check(so, 'các hàm dựng chỉ điền vai, không sinh loại node mới',
     [hop.Card({}).role, hop.Row([]).role, hop.Text('x').role, hop.Field({ label: 'a', input: hop.Input({ bind: 'x' }) }).role, hop.Button('L').role, hop.Icon('close').role, hop.Check({ bind: 'x' }).role, hop.Toggle({ id: 't', bind: 'x.y' }).role],
@@ -31,8 +31,6 @@ function chay(so) {
     ['shin-b shin-row shin-l-h shin-l-y-center shin-l-gap-col', 'shin-b shin-l-v shin-l-gap-row', 'shin-b shin-action-stack shin-l-v shin-l-x-center shin-l-gap-row', 'shin-b shin-text']);
   check(so, 'node mang tên component của bảng đăng ký',
     [hop.RowGroup([]).component, hop.ActionStack([]).component, hop.Row([]).component, hop.Block({}, 'card').component], ['RowGroup', 'ActionStack', 'Row', 'Card']);
-  checkThrows(so, 'layout policy thiếu tên thì bị chặn sớm',
-    () => hop.uiLayoutClass('middle'), 'Không có layout policy');
   check(so, 'RowGroup là implementation dọc canonical, không còn Stack song song',
     [typeof hop.Stack, typeof hop.RowGroup, typeof hop.ActionStack],
     ['undefined', 'function', 'function']);
@@ -62,8 +60,8 @@ function chay(so) {
     ['box', ['text', 'box'], 'một ô', 'box']);
   const actionStack = hop.ActionStack([hop.Row([hop.Text('lệnh')])]);
   check(so, 'ActionStack là component riêng của bảng đăng ký, không mượn RowGroup',
-    [actionStack.role, actionStack.component, actionStack.className, actionStack.elements[0].role],
-    ['box', 'ActionStack', '', 'row']);
+    [actionStack.role, actionStack.component, actionStack.elements[0].role],
+    ['box', 'ActionStack', 'row']);
   const nestedRow = hop.Row([hop.Row([hop.Text('trái')]), hop.Text('phải')]);
   check(so, 'Row lồng Row chỉ xuất hiện như một cell layout độc lập',
     [nestedRow.role, nestedRow.elements[0].role, nestedRow.elements[1].role],
@@ -108,11 +106,11 @@ function chay(so) {
   }, 'customerForm');
 
   check(so, 'header thành hai nhóm glyph, giữ nguyên tooltip và action',
-    [form.header.length, form.header[0].role, form.header[0].className, form.header[0].elements.map((n) => [n.icon, n.tooltip, n.action]), form.header[1].role, form.header[1].className, form.header[1].elements.map((n) => [n.icon, n.tooltip, n.action])],
-    [2, 'row', 'shin-header-group shin-header-group-start', [['close', 'Hủy', 'cancelForm']], 'row', 'shin-header-group shin-header-group-end', [['check', 'Lưu', 'saveForm']]]);
+    [form.header.length, form.header[0].role, [form.header[0].component, form.header[0].variant], form.header[0].elements.map((n) => [n.icon, n.tooltip, n.action]), form.header[1].role, [form.header[1].component, form.header[1].variant], form.header[1].elements.map((n) => [n.icon, n.tooltip, n.action])],
+    [2, 'row', ['HeaderGroup', 'start'], [['close', 'Hủy', 'cancelForm']], 'row', ['HeaderGroup', 'end'], [['check', 'Lưu', 'saveForm']]]);
 
   check(so, 'footer khai bằng khóa `button` thì thành nút chữ, không thành nút glyph',
-    [form.footer.length, form.footer[0].className, form.footer[0].elements[0].role, form.footer[0].elements[0].label], [1, 'shin-footer-bar', 'button', 'LƯU DỮ LIỆU']);
+    [form.footer.length, form.footer[0].component, form.footer[0].elements[0].role, form.footer[0].elements[0].label], [1, 'FooterBar', 'button', 'LƯU DỮ LIỆU']);
 
   checkThrows(so, 'thân khai cụm `{ rows }` là nhầm bộ dựng: màn form đi qua screenFormTree, không qua screenBuild',
     () => hop.screenBuild({ entity: 'customer', body: [{ rows: [['companyName']] }] }, 'customerForm'), 'screenFormTree');
@@ -151,8 +149,8 @@ function chay(so) {
   checkThrows(so, 'header không được dùng align trên item lá',
     () => hop.screenBuild({ entity: 'customer', header: { start: [{ icon: 'close', align: 'right' }], end: [] } }, 'x'), 'không được khai `align`');
   check(so, 'screenBar giữ nguyên Block do component dựng sẵn',
-    hop.screenBar([hop.Icon({ icon: 'pencil', className: 'shin-config-edit-icon' })], 'titleActions của card')[0].className,
-    'shin-config-edit-icon');
+    hop.screenBar([hop.Icon({ icon: 'pencil', tone: 'running' })], 'titleActions của card')[0].tone,
+    'running');
   checkThrows(so, 'titleActions dạng object không được truyền className',
     () => hop.screenBar([{ icon: 'pencil', className: 'shin-x' }], 'titleActions của card'), 'không được khai `className`');
   checkThrows(so, 'screen schema không nhận className ở footer item',

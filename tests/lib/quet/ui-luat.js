@@ -25,10 +25,8 @@ const LOI_THONG_BAO = [C + 'ui/notices.html', C + 'ui/progress.html'];
 /** Các từ tên màn không được nằm trong tên lớp CSS (tách theo dấu gạch ngang). */
 const TU_TEN_MAN = ['sync', 'status', 'act', 'fbm', 'note', 'conflict', 'audit', 'issues', 'customer', 'activity'];
 /** Tên hàm dựng của lõi và tên chuẩn của JavaScript; mọi tên PascalCase được gọi phải thuộc một trong hai. Bảng đăng ký danh mục ở chặng 4 thay danh sách đầu. */
-/** Tên đã bỏ: màn không được gọi (luật `ten-bo`). Đứng trong danh sách tên dựng để một lần gọi chỉ bị đếm ở luật này, không đếm hai lần ở `ten-la`. */
-const TEN_BO = ['Box', 'Empty', 'StandaloneField'];
 /** Tên dựng màn được gọi: mọi dòng của bảng đăng ký `UI_CATALOG` (đọc thẳng từ nguồn, nên thêm component vào bảng là màn gọi được, không phải sửa thêm ở đây), hàm nền `Block`, và tên đã bỏ. */
-const HAM_DUNG = ['Block'].concat(tenTrongBang(), TEN_BO);
+const HAM_DUNG = ['Block'].concat(tenTrongBang());
 const HAM_JS = ['String', 'Number', 'Boolean', 'Error', 'TypeError', 'RangeError', 'Date', 'Object', 'Array', 'Promise', 'RegExp', 'Symbol', 'Map', 'Set', 'Function', 'Proxy', 'Intl', 'Event', 'CustomEvent', 'MutationObserver'];
 
 /** Tên các dòng của `UI_CATALOG`: mỗi dòng bảng bắt đầu bằng hai dấu cách, tên PascalCase rồi `: {`. */
@@ -172,9 +170,7 @@ const LUAT = {
       const ten = v.text.replace(/\s*\($/, '');
       return HAM_DUNG.indexOf(ten) < 0 && HAM_JS.indexOf(ten) < 0;
     });
-  },
-  /** Gọi tên đã chốt bỏ ở danh mục đích (mục 4): `Box` thành Block mang `id`, `Empty` bỏ, `StandaloneField` gộp vào `Field`. */
-  tenBo(c) { return quetMa(c, new RegExp('(?<![\\w.$])(?:' + TEN_BO.join('|') + ')\\s*\\('), khopTep(LOI_UI)); }
+  }
 };
 
-module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, TEP_SO_DO, TEP_LOP_TAM, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS, TEN_BO };
+module.exports = { LUAT, CSS_CHO_PHEP, TEP_TOKEN, BO_VE, TEP_SO_DO, TEP_LOP_TAM, LOI_UI, LOI_THONG_BAO, TU_TEN_MAN, HAM_DUNG, HAM_JS };

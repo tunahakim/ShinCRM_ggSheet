@@ -52,10 +52,7 @@ function collapseOverflows(el) {
  * Nhãn cố ý không nói số dòng còn lại. Khối nào khai `maxHeight` thì trần đó thắng `collapsedLines` — `Câu hỏi đêm.md` mục 2.3 — nên con số kia sai đúng ở ca đang chạy thật: card GHI CHÚ ghim 160 pixel mà lại đi khoe "còn 3 dòng".
  */
 function collapseButton(dich) {
-  var b = document.createElement('button');
-  b.type = 'button';
-  b.className = COLLAPSE_BTN_CLASS;
-  b.setAttribute('data-collapse-btn', dich);
+  var b = renderElementMake('button', COLLAPSE_BTN_CLASS, { type: 'button', 'data-collapse-btn': dich });
   b.textContent = dich === 'open' ? 'Xem thêm' : 'Thu gọn';
   return b;
 }
@@ -67,7 +64,7 @@ function collapseClearButtons(el) {
 
   var cu = [];
   for (var i = 0; i < cha.children.length; i += 1) {
-    if (cha.children[i].className === COLLAPSE_BTN_CLASS) { cu.push(cha.children[i]); }
+    if (cha.children[i].getAttribute('class') === COLLAPSE_BTN_CLASS) { cu.push(cha.children[i]); }
   }
   for (var j = 0; j < cu.length; j += 1) { cha.removeChild(cu[j]); }
   return cu.length;

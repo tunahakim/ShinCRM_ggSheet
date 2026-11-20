@@ -98,7 +98,6 @@ function renderClassList(node, ctx) {
   var classes = uiCatalogLayoutClasses(name).concat(uiCatalogValueClasses(name, node));
   var cell = uiCatalogCellClass(node.spatialConfig && node.spatialConfig.width);
   if (cell) { classes = classes.filter(function (c) { return c.indexOf('shin-w-') !== 0; }).concat(cell); }
-  if (node.className) { classes.push(node.className); }
   if (node.menu) { classes.push('shin-has-menu'); }
   if (node.role === 'icon' && node.toggle) { classes.push('shin-toggle'); }
   if (node.bind && node.role !== 'combo' && node.role !== 'choice' && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
@@ -180,9 +179,9 @@ function renderCardInner(node, ctx) {
   var dau = '';
 
   if (node.title || muc.length) {
-    var headElements = [Text({ className: 'shin-card-title', text: node.title || '' })];
+    var headElements = [CardTitle({ text: node.title || '' })];
     if (muc.length) { headElements.push(ActionBar({ actions: muc })); }
-    dau = renderNode(Row({ className: 'shin-card-head', elements: headElements }), ctx);
+    dau = renderNode(CardHead({ elements: headElements }), ctx);
   }
 
   return dau + renderNode(uiBlock('CardBody', { spatialConfig: node.spatialConfig, elements: node.elements }), ctx);
@@ -407,6 +406,14 @@ function renderOutsideInputSet(input, state) {
 function renderClassSet(el, name, on) {
   if (!el) { return null; }
   el.classList.toggle(name, !!on);
+  return el;
+}
+
+/** Cửa duy nhất tạo phần tử tạm ngoài cây Block (nút Xem thêm, lớp menu nổi): thẻ, lớp vỏ và thuộc tính khai một lần ở đây; thân màn không tự `createElement` rồi đặt lớp. */
+function renderElementMake(tag, classes, attrs) {
+  var el = document.createElement(tag);
+  if (classes) { el.setAttribute('class', classes); }
+  Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
   return el;
 }
 

@@ -9,7 +9,6 @@ const DAU_DO = [
   // Sáu khóa chung. Kiểm trên vai `box` là đủ cho năm khóa đầu vì `renderNodeAttrs` xử lý chúng theo cùng một đường cho mọi vai;
   // ba ngoại lệ có thật của hàm đó thì kiểm riêng ngay dưới, vì mỗi ngoại lệ là một quyết định thiết kế chứ không phải một chỗ bỏ sót.
   { vai: 'box', khoa: 'id', nen: {}, gia: 'shin-thu' },
-  { vai: 'box', khoa: 'className', nen: {}, gia: 'shin-thu-lop' },
   { vai: 'box', khoa: 'spatialConfig', nen: {}, gia: { maxHeight: 120 } },
   { vai: 'box', khoa: 'action', nen: {}, gia: 'reloadAll' },
   { vai: 'box', khoa: 'menu', nen: {}, gia: [{ label: 'Một mục', action: 'reloadAll' }] },

@@ -27,6 +27,14 @@ function Page(spec) { return uiBlock('Page', Array.isArray(spec) ? { elements: s
 /** Hộp thả xuống của `PopupList`: các `Button` `variant: 'menuItem'` (hoặc `menuItemCurrent` cho mục đang chọn) là mục. */
 function Menu(spec) { return uiBlock('Menu', Array.isArray(spec) ? { elements: spec } : spec); }
 
+/** Hai nhóm của header (`variant` `start` giãn ra giữ tiêu đề, `end` giữ nút) và thanh nút đáy: vị trí của chúng do chính component sở hữu, màn không khai căn lề. */
+function HeaderGroup(spec) { return uiBlock('HeaderGroup', spec); }
+function FooterBar(spec) { return uiBlock('FooterBar', spec); }
+
+/** Đầu card: tiêu đề và hàng nút; chỉ `renderCardInner` dựng. */
+function CardHead(spec) { return uiBlock('CardHead', spec); }
+function CardTitle(spec) { return uiBlock('CardTitle', spec); }
+
 /** Tiêu đề; `level` 2 là tiêu đề phần con, thấp hơn tiêu đề Card. */
 function Title(spec) { return uiBlock('Title', typeof spec === 'string' ? { text: spec } : spec); }
 

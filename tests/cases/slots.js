@@ -40,7 +40,7 @@ function chay(so) {
     [true, true, true]);
 
   const rong = hop.SLOTS.activityList(ctxCua(hop, ''))[0];
-  check(so, 'trạng thái rỗng của slot là Text tone empty của bảng đăng ký, không tự đặt lớp', [rong.component, rong.tone, rong.className], ['Text', 'empty', '']);
+  check(so, 'trạng thái rỗng của slot là Text tone empty của bảng đăng ký, không tự đặt lớp', [rong.component, rong.tone], ['Text', 'empty']);
 
   // Ba dòng chữ rỗng nói ba chuyện khác nhau.
   check(so, 'chưa chọn khách thì nói chưa chọn khách',

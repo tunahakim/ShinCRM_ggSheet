@@ -12,23 +12,9 @@
  */
 var BLOCK_ROLE_COMPONENTS = uiCatalogRoleComponents();
 var BLOCK_ROLES = Object.keys(BLOCK_ROLE_COMPONENTS);
-var BLOCK_KEYS_COMMON = UI_BLOCK.params.concat(UI_LEGACY_KEYS);
+var BLOCK_KEYS_COMMON = UI_BLOCK.params.concat(UI_SHARED_KEYS);
 var BLOCK_KEYS_BY_ROLE = {};
 BLOCK_ROLES.forEach(function (role) { BLOCK_KEYS_BY_ROLE[role] = UI_CATALOG[BLOCK_ROLE_COMPONENTS[role]].params.slice(); });
-
-/* Lớp của các khối chưa vào bảng đăng ký (chặng sau chuyển nốt). CSS chỉ hiện thực class đã chọn; màn hình không tự khai alignment. */
-var UI_LAYOUT_POLICY = {
-  headerGroupStart: { className: 'shin-header-group shin-header-group-start', axis: 'horizontal', content: 'start', owner: 'HeaderGroup' },
-  headerGroupEnd: { className: 'shin-header-group shin-header-group-end', axis: 'horizontal', content: 'end', owner: 'HeaderGroup' },
-  footerBar: { className: 'shin-footer-bar', axis: 'horizontal', content: 'center', owner: 'FooterBar' },
-  field: { className: 'shin-form-field', axis: 'vertical', content: 'start', owner: 'Field' }
-};
-
-function uiLayoutClass(name) {
-  var policy = UI_LAYOUT_POLICY[name];
-  if (!policy) { throw new Error('Không có layout policy cho primitive "' + name + '".'); }
-  return policy.className;
-}
 
 /**
  * Chặn khóa lạ ngay lúc dựng cây thay vì để nó rơi vào im lặng.
@@ -107,7 +93,6 @@ function uiNode(name, spec) {
     role: uiCatalogEntry(name).role,
     component: name,
     id: y.id || null,
-    className: y.className || '',
     spatialConfig: blockSpatial(y),
     action: y.action || null,
     menu: y.menu || null,

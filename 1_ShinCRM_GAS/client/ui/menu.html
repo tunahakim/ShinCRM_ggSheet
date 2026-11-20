@@ -18,9 +18,7 @@ function menuLayer() {
   if (layer) { return layer; }
   var root = document.getElementById(DISPATCH_ROOT_ID);
   if (!root) { throw new Error('Khung sidebar thiếu phần tử "' + DISPATCH_ROOT_ID + '" nên không đặt được lớp menu.'); }
-  layer = document.createElement('div');
-  layer.id = MENU_LAYER_ID;
-  layer.className = 'shin-popup-list';
+  layer = renderElementMake('div', 'shin-popup-list', { id: MENU_LAYER_ID });
   layer.hidden = true;
   root.appendChild(layer);
   return layer;

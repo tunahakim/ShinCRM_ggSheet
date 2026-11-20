@@ -90,10 +90,10 @@ function chay(so) {
     hop.renderNode(hop.Text('Ghi chú "gấp"'), null), '<div class="' + L('Text') + '">Ghi chú &quot;gấp&quot;</div>');
 
   checkThrows(so, 'nút chữ không nhận align để tự đẩy sibling',
-    () => hop.Button({ label: 'LƯU', action: 'saveForm', className: 'shin-primary', align: 'right' }), 'không có khóa "align"');
-  check(so, 'nút chữ mang type="button" và chỉ giữ lớp presentation của action',
-    hop.renderNode(hop.Button({ label: 'LƯU', action: 'saveForm', className: 'shin-primary' }), null),
-    '<button type="button" class="shin-b shin-button shin-primary" data-action="saveForm"><span class="shin-btn-label">LƯU</span></button>');
+    () => hop.Button({ label: 'LƯU', action: 'saveForm', variant: 'primary', align: 'right' }), 'không có khóa "align"');
+  check(so, 'nút chữ mang type="button" và chỉ giữ lớp của bảng đăng ký',
+    hop.renderNode(hop.Button({ label: 'LƯU', action: 'saveForm', variant: 'primary' }), null),
+    '<button type="button" class="shin-b shin-button is-primary" data-action="saveForm"><span class="shin-btn-label">LƯU</span></button>');
 
   const nutIcon = hop.renderNode(hop.Icon({ icon: 'close', tooltip: 'Hủy', action: 'cancelForm' }), null);
   check(so, 'nút glyph: tooltip vào cả title lẫn aria-label, glyph nội tuyến ngay trong nút',

@@ -30,7 +30,7 @@ function chay(so) {
     return ghiLoiNap(so, 'nạp bảng đăng ký, component ghép và bộ vẽ', err);
   }
 
-  const css = new Set(lopCoLuat(docTep('client/style/components.html')));
+  const css = new Set(lopCoLuat(docTep('client/style/components.html') + docTep('client/style/frame.html')));
   const thieuCss = [];
   Object.keys(hop.UI_CATALOG).forEach((ten) => {
     const allowed = hop.UI_CATALOG[ten].allowedValues || {};
