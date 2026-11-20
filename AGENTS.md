@@ -62,7 +62,7 @@ Quy tắc mới chỉ áp cho một loại phiên thì ghi vào tệp của lo�
 
 - Mỗi tệp code làm một nhiệm vụ; chỉ tách tệp theo ranh giới trách nhiệm, không tách theo số dòng. Thêm tệp hoặc thư mục code thì cập nhật `0_Documentation/Phiên code/Cây thư mục code.md` trong cùng lượt.
 - Docstring ngắn, chỉ nói lý do, cạm bẫy và ranh giới mà đọc code không thấy; không kể lại code.
-- Tên trong code (biến, tham số, khóa object, hàm, hằng số, tên tệp code) dùng tiếng Anh theo từ chuẩn ngành, không dùng tiếng Việt không dấu. Chữ hiển thị cho người dùng, docstring, comment và Log vẫn viết tiếng Việt. Tên tiếng Việt có sẵn đổi khi viết lại chính hàm hoặc tệp đó; phần còn lại dọn theo Todo.
+- **Tên trong code dùng tiếng Anh chuẩn ngành, kể cả test** (biến, tham số, khóa object, hàm, hằng số, tên tệp). Mọi dòng viết mới hoặc sửa đều không được dùng tiếng Việt không dấu, kể cả khi code xung quanh còn tên cũ; viết lại hàm hoặc tệp nào thì đổi hết tên cũ trong đó. Comment, docstring, Log và chữ hiển thị viết tiếng Việt có dấu. Tên cũ chưa chạm đến dọn theo Todo.
 - Tệp phía trình duyệt có đuôi `.html`, bọc trong `<script>` hoặc `<style>`. Trên Google Apps Script tên tệp là cả đường dẫn, nên `include()` phải dùng đường dẫn đầy đủ.
 
 ## 8. Kiểm thử và chạy thử
