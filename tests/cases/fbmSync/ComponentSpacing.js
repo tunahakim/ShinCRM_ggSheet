@@ -27,7 +27,7 @@ function chay(so) {
     [frame.indexOf('.shin-scroll-region {') >= 0 && frame.indexOf('overflow-y: auto;') >= 0 && frame.indexOf('scrollbar-gutter: stable both-edges;') >= 0,
       sidebar.indexOf('id="sidebar-body" class="shin-scroll-region"') >= 0,
       sidebar.indexOf('id="sidebar-body" class="shin-scroll-region"') >= 0,
-      frame.indexOf('#sidebar-body {') >= 0 && frame.indexOf('padding: 0 0 var(--shin-gap-4);') >= 0,
+      frame.indexOf('#sidebar-body {') >= 0 && frame.indexOf('padding: var(--shin-gap-2) 0 var(--shin-gap-4);') >= 0,
       styles.indexOf('.shin-section { display: flex; flex-direction: column; gap: var(--shin-gap-2); min-width: 0; padding: 0 0 var(--shin-gap-4); }') >= 0],
     [true, true, true, true, true]);
   check(so, 'Sync dùng Notice lõi thay vì tự lặp bảng ánh xạ lớp thông báo',
@@ -38,7 +38,7 @@ function chay(so) {
     []);
   check(so, 'shared layout contracts',
     [frame.indexOf('#sidebar-root {') >= 0 && frame.indexOf('background: var(--shin-bg-sunken);') > frame.indexOf('#sidebar-root {'),
-      frame.indexOf('row-gap: var(--shin-gap-2);') > frame.indexOf('#sidebar-root {'),
+      frame.indexOf('row-gap') === -1,
       styles.indexOf('.is-idle') === -1],
     [true, true, true]);
 }

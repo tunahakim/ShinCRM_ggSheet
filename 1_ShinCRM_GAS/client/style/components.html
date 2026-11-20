@@ -185,7 +185,7 @@
 }
 
 .shin-label-req {
-  color: var(--shin-danger);
+  color: var(--shin-error);
 }
 
 /* --- Ô nhập ------------------------------------------------------ */
@@ -366,7 +366,7 @@
 .shin-icon.is-running { color: var(--shin-primary); background: var(--shin-primary-soft); }
 .shin-icon.is-running .shin-glyph { animation: shin-icon-spin 1.2s linear infinite; }
 .shin-icon.is-paused { color: var(--shin-warn); background: var(--shin-warn-soft); }
-.shin-icon.is-error { color: var(--shin-danger); background: var(--shin-danger-soft); }
+.shin-icon.is-error { color: var(--shin-error); background: var(--shin-error-soft); }
 @keyframes shin-icon-spin { to { transform: rotate(360deg); } }
 .shin-icon.shin-toggle.shin-extension-missing::after {
   content: '';
@@ -403,7 +403,7 @@
 /* --- Component của bảng đăng ký: lớp vỏ và lớp theo giá trị (`tone`, `variant`, `level`) ------ */
 
 .shin-check { flex: 0 0 auto; width: var(--shin-text-md); height: var(--shin-text-md); margin: 0; cursor: pointer; accent-color: var(--shin-primary); }
-.shin-title { min-width: 0; color: var(--shin-text); font-size: var(--shin-text-lg); font-weight: 600; line-height: var(--shin-line-height); }
+.shin-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--shin-text); font-size: var(--shin-text-lg); font-weight: 600; line-height: var(--shin-line-height); }
 .shin-title.is-level-2 { color: var(--shin-text-soft); font-size: var(--shin-text-xs); text-transform: uppercase; }
 .shin-text.is-muted { color: var(--shin-text-soft); font-size: var(--shin-text-sm); }
 .shin-text.is-error { color: var(--shin-error); font-size: var(--shin-text-sm); }

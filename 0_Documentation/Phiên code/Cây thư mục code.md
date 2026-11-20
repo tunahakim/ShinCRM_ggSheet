@@ -213,20 +213,19 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── style\                    Hình thức DÙNG CHUNG cho mọi màn. Chỉ có <style>, không khai tên JavaScript nào.
 │   │   ├── tokens.html           Khối biến CSS: màu, cỡ chữ, khoảng cách. Đổi diện mạo thì vào đây.
 │   │   ├── frame.html            Bố cục năm vùng: thanh trên, vạch tiến trình, khối thông tin, thân cuộn, chân trang.
-│   │   ├── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút, danh sách nổi của họ popup. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
-│   │   └── status.html           Hình thức của các màn trạng thái; schema chỉ chọn lớp, tệp này chỉ giữ CSS.
+│   │   └── components.html       Hình thức của thứ engine dựng ra: hàng, card, trường, ô nhập, chip, nút, danh sách nổi của họ popup. Hai mặc định của spatialConfig nói ở đây một lần thay vì dán vào từng thẻ.
 │   ├── vendor\                   Thư viện ngoài chép nguyên văn, bọc trong <script>; dòng đầu ghi tên, phiên bản, giấy phép, nguồn. Không sửa ruột.
 │   │   └── idiomorph.html        idiomorph 0.8.0 (0BSD): so khớp cây mới vào DOM đang hiện, phần của bộ vẽ; giữ nguyên nút, chữ và con trỏ của ô đang gõ.
 │   ├── ui\                       Bộ máy giao diện màn nào cũng gọi được. spatialConfig giữ toàn quyền về khoảng cách.
 │   │   ├── progress.html         Vạch tiến trình cho mọi lượt gọi máy chủ (đếm số lời gọi đang chờ) và kho bận duy nhất SIDEBAR_BUSY: việc có chữ chờ và khóa hành động, nút tự khóa theo khóa của nó.
 │   │   ├── icons.html            Bộ glyph SVG nội tuyến, tra theo tên. Tên lạ thì ném lỗi chứ không vẽ nút trống.
-│   │   ├── uiClassMap.html       Catalog action/component → presentation class; screen schema không chứa class CSS.
+│   │   ├── uiClassMap.html       Lớp của riêng khung (`shellSolo`) và hàm tra nó; mọi lớp component khác nằm ở bảng đăng ký `uiCatalog.html`.
 │   │   ├── uiCatalog.html        Bảng đăng ký danh mục UI_CATALOG: tên component, thẻ, tham số mở, bố cục cố định. Chỗ duy nhất ra lớp bố cục và validator cây; builder, bộ vẽ, test cùng đọc.
 │   │   ├── uiBuilder.html        Hình dạng MỘT node Block, dựng theo bảng đăng ký. Khóa ngoài bảng bị ném lỗi — đó là cách luật "không có style tự do" thành thật.
-│   │   ├── uiComponents.html     Hàm dựng các component của bảng đăng ký mà màn gọi (Title, Notice, Badge, Input, Toggle, Check, HeaderRow, ActionBar, KeyValue, ListItem, Steps, Tabs, Table, Collapse, LogCard...). Chỉ ghép dòng bảng thành cây, không vẽ, không tự chọn lớp.
+│   │   ├── uiComponents.html     Hàm dựng các component của bảng đăng ký mà màn gọi (Title, Notice, Badge, Input, Toggle, Check, HeaderGroup, FooterBar, HeaderRow, ActionBar, KeyValue, ListItem, Steps, Tabs, Table, Collapse, LogCard...). Chỉ ghép dòng bảng thành cây, không vẽ, không tự chọn lớp.
 │   │   ├── screenBuild.html      Lối viết tắt của UI_SCHEMA thành cây Block: mảng lồng mảng, chuỗi trần thay cho object, cụm group/rows. Không chạm DOM nên kiểm được offline.
 │   │   ├── slots.html            Ba vùng nội dung tùy lúc chạy: danh sách giao dịch (mỗi dòng một ListItem), khối thông tin chung (bốn hàng Row), khối ghi chú (một Text bấm được). Trả về cây Block chứ không trả chuỗi HTML.
-│   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
+│   │   ├── renderEngine.html     Cây Block thành HTML rồi so khớp vào bốn vùng bằng renderMorph (cửa ghi DOM duy nhất). Thoát ký tự, dịch spatialConfig thành style, và renderTarget — cách DUY NHẤT đổi nội dung màn; renderClassSet, renderStyleSet, renderValueSet, renderElementMake là bốn cửa duy nhất đổi lớp tạm, ghi số đo lên style, ghi chữ vào ô và tạo phần tử tạm ngoài cây Block; renderNodeSet đổi thuộc tính Block rồi vẽ lại vùng chứa nó, renderLocked là chỗ duy nhất quyết điều khiển vẽ khóa.
 │   │   ├── renderControls.html   Phần lá của các vai mới trong bảng đăng ký (tiêu đề, nhãn nhỏ, ô nhập, công tắc, ô đánh dấu, tiến trình) và ruột của Field dạng ô dựng sẵn. Thuộc bộ vẽ; renderNode gọi bảng RENDER_LEAVES.
 │   │   ├── actions.html          Các hành động của cả hệ thống, tra theo tên. Không chạm DOM và không gọi máy chủ trực tiếp, nên mọi thân hàm kiểm được offline. Việc chặng sau thì ném lỗi có tên chứ không để thân rỗng.
 │   │   ├── actionError.html      Cửa báo lỗi duy nhất `errorReport(err, { key, action, fallback })`: bảng ERROR_KINDS quyết tiêu đề, kênh Log (sheet hoặc fbm) và chống lặp; lỗi thành thông báo ở dải chữ, ghi Log đúng một lần. Không hộp thoại bật lên.

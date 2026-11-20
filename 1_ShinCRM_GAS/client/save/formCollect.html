@@ -18,20 +18,20 @@ function formCollectDateText(text, precision) {
 }
 
 /** Giá trị một ô, đọc theo khai của trường. Menu chọn độc lập (thẻ FBM) giữ giá trị ở `data-value`, chữ trên nút chỉ là nhãn. */
-function formCollectValue(node, khai) {
+function formCollectValue(node, spec) {
   var raw = node.getAttribute('data-choice-menu') === '1' ? node.getAttribute('data-value') : node.value;
   var text = raw === null || raw === undefined ? '' : String(raw);
 
-  if (khai && khai.type === 'DATE') { return formCollectDateText(text, khai.precision); }
+  if (spec && spec.type === 'DATE') { return formCollectDateText(text, spec.precision); }
   return text;
 }
 
 /** Đường dẫn trường (`data-field` hoặc `bind`) thành `{ entity, name }`, hoặc `null` khi sai hình. Thẻ FBM mang `fbm.<thẻ>.<trường>` và màn Cài đặt mang `settings.<phần>.<trường>`, trường có thể nhiều đoạn. */
 function formCollectSplit(path) {
-  var duong = String(path || '').split('.');
-  if ((duong[0] === 'fbm' || duong[0] === SCREEN_SETTINGS) && duong.length > 2) { return { entity: duong[0], name: duong.slice(1).join('.') }; }
-  if (duong.length !== 2 || !duong[0] || !duong[1]) { return null; }
-  return { entity: duong[0], name: duong[1] };
+  var target = String(path || '').split('.');
+  if ((target[0] === 'fbm' || target[0] === SCREEN_SETTINGS) && target.length > 2) { return { entity: target[0], name: target.slice(1).join('.') }; }
+  if (target.length !== 2 || !target[0] || !target[1]) { return null; }
+  return { entity: target[0], name: target[1] };
 }
 
 /** Đường dẫn trên một ô thành `{ entity, name }`, hoặc `null` khi ô không phải ô trường hoặc là ô chỉ đọc. */
@@ -42,24 +42,24 @@ function formCollectPath(node) {
 }
 
 /**
- * Cửa ghi duy nhất của chữ người dùng nhập vào kho khung: một giá trị cho trường `duong` (`{ entity, name }`), rồi vẽ lại khi cần. Ô gõ và công tắc cùng đi qua đây; ô vừa gõ đang có dấu lỗi thì vẽ lại để dấu mất, còn lại không vẽ vì màn hình đã đúng bằng kho. `redraw` buộc vẽ (công tắc đổi cả ô khóa theo nó). Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
+ * Cửa ghi duy nhất của chữ người dùng nhập vào kho khung: một giá trị cho trường `target` (`{ entity, name }`), rồi vẽ lại khi cần. Ô gõ và công tắc cùng đi qua đây; ô vừa gõ đang có dấu lỗi thì vẽ lại để dấu mất, còn lại không vẽ vì màn hình đã đúng bằng kho. `redraw` buộc vẽ (công tắc đổi cả ô khóa theo nó). Vẽ lại không đặt con trỏ (`dispatchAfter(null)`): con trỏ đang ở đúng ô người dùng gõ.
  *
  * Ô màn Cài đặt và ô thẻ FBM không có trong bảng khai trường (bảng khai của màn Cài đặt do GAS gửi, `Schema` là dữ liệu khách): ghi nguyên chuỗi vào khung của chúng. Ô thẻ FBM chỉ vẽ lại màn FBM theo `fbmSyncFieldNeedsDraw`.
  *
  * Không có form nào mở hoặc trường không có trong bảng khai thì ném lỗi; bên gọi báo qua cửa báo lỗi thao tác.
  */
-function formCollectStore(duong, value, redraw) {
-  if (duong.entity === 'fbm') {
-    if (fbmSyncFieldNeedsDraw(duong.name, screenStateDraftSet('fbm.' + duong.name, value)) || redraw === true) { fbmSyncDraw(); }
+function formCollectStore(target, value, redraw) {
+  if (target.entity === 'fbm') {
+    if (fbmSyncFieldNeedsDraw(target.name, screenStateDraftSet('fbm.' + target.name, value)) || redraw === true) { fbmSyncDraw(); }
     return;
   }
-  if (duong.entity === SCREEN_SETTINGS) {
-    if (screenStateDraftSet('settings.' + duong.name, value) || redraw === true) { screenFormRender(); dispatchAfter(null); }
+  if (target.entity === SCREEN_SETTINGS) {
+    if (screenStateDraftSet('settings.' + target.name, value) || redraw === true) { screenFormRender(); dispatchAfter(null); }
     return;
   }
-  var khai = Schema[duong.entity] && Schema[duong.entity][duong.name];
-  if (!khai) { throw new Error('Ô "' + duong.entity + '.' + duong.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
-  if (screenStateDraftSet(duong.entity + '.' + duong.name, value) || redraw === true) {
+  var spec = Schema[target.entity] && Schema[target.entity][target.name];
+  if (!spec) { throw new Error('Ô "' + target.entity + '.' + target.name + '" không có trong bảng khai trường, chữ vừa gõ không ghi được vào form.'); }
+  if (screenStateDraftSet(target.entity + '.' + target.name, value) || redraw === true) {
     screenFormRender();
     dispatchAfter(null);
   }
@@ -69,12 +69,12 @@ function formCollectStore(duong, value, redraw) {
  * Một sự kiện `input`/`change` thành một lần ghi kho. Giá trị đọc theo khai của trường (`formCollectValue`); lỗi đi qua cửa báo lỗi thao tác vì tai nghe sự kiện ném lỗi thì trình duyệt chỉ ghi console, người dùng tưởng đã gõ vào form.
  */
 function formCollectListen(e) {
-  var duong = formCollectPath(e && e.target);
-  if (!duong) { return false; }
+  var target = formCollectPath(e && e.target);
+  if (!target) { return false; }
 
   try {
-    var khai = duong.entity === 'fbm' || duong.entity === SCREEN_SETTINGS ? null : Schema[duong.entity] && Schema[duong.entity][duong.name];
-    formCollectStore(duong, formCollectValue(e.target, khai), false);
+    var spec = target.entity === 'fbm' || target.entity === SCREEN_SETTINGS ? null : Schema[target.entity] && Schema[target.entity][target.name];
+    formCollectStore(target, formCollectValue(e.target, spec), false);
   } catch (err) {
     errorReport(err);
   }
