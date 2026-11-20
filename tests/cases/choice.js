@@ -11,15 +11,15 @@ function chay(so) {
   body.id = 'sidebar-body';
   body.rect = { top: 0, bottom: 700, left: 0, right: 300 };
   dom.root.appendChild(body);
-  const hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/menu.html'], taoHopCat({ document: dom.document, window: dom.window }));
+  const hop = napTheoSidebar(['client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/renderEngine.html', 'client/ui/uiComponents.html', 'client/ui/renderControls.html', 'client/ui/popupList.html', 'client/ui/popupKeys.html', 'client/ui/popupSource.html', 'client/ui/menu.html'], taoHopCat({ document: dom.document, window: dom.window }));
   hop.RENDER_REGIONS = { body: 'sidebar-body' };
 
-  const html = hop.renderNode(hop.StandaloneControl({
+  const html = hop.renderNode(hop.Choice({
     id: 'choice-mode',
-    kind: 'menu',
+    bind: 'fbm.run.mode',
     options: [{ value: 'read', label: 'Lấy từ FBM → ShinCRM' }, { value: 'push', label: 'Đẩy từ ShinCRM → FBM' }],
     value: 'read',
-    ariaLabel: 'Loại đồng bộ'
+    label: 'Loại đồng bộ'
   }), null);
   check(so, 'menu chọn render thành button, không phải input combo',
     [html.indexOf('data-standalone-menu="1"') > 0, html.indexOf('class="shin-choice-trigger"') > 0, html.indexOf('<input') === -1, html.indexOf('class="shin-popup-list"') > 0],

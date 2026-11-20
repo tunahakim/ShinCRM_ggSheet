@@ -12,7 +12,7 @@ function fbmSyncPackSchema(hints) {
   Object.keys(hints).forEach(function (value) {
     if (!options.some(function (option) { return option.value === value; })) { throw new Error('Lời giải thích cho mức quét "' + value + '" không còn trong GAS.'); }
   });
-  return { id: 'fbm-sync-pack', label: 'Mức quét', kind: 'menu', defaultValue: names.packDefault, modes: ['read', 'write'], options: options };
+  return { id: 'fbm-sync-pack', label: 'Mức quét', defaultValue: names.packDefault, modes: ['read', 'write'], options: options };
 }
 
 var FBM_SYNC_RUN_SCHEMA = {
@@ -20,7 +20,7 @@ var FBM_SYNC_RUN_SCHEMA = {
   label: 'Chạy đồng bộ',
   rootId: 'fbm-sync-run-root',
   regions: { pack: 'fbm-sync-run-pack-region', action: 'fbm-sync-run-action-region', details: 'fbm-sync-run-details-region', pipeline: 'fbm-sync-pipeline-region', liveStatus: 'fbm-sync-live-status-region' },
-  mode: { id: 'fbm-sync-mode', label: 'Loại đồng bộ', kind: 'menu' },
+  mode: { id: 'fbm-sync-mode', label: 'Loại đồng bộ' },
   // Gói phát hiện thay đổi bên FBM; chiều đẩy không đọc FBM để phát hiện thay đổi nên không có mức quét. Mã, tên và gói mặc định do GAS khai (`RUN_PLANS`), ở đây chỉ có lời giải thích theo mã.
   pack: fbmSyncPackSchema({
     quick: 'Bắt khách mới, sửa khách và giao dịch mới gần đây. Bỏ sót giao dịch thêm lùi ngày ở khách ít hoạt động, sửa hoặc xóa giao dịch cũ.',

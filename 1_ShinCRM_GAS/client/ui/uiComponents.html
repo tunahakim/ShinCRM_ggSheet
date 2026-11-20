@@ -45,6 +45,9 @@ function Input(spec) { return uiBlock('Input', spec); }
 /** Ô gõ để lọc, gắn trường kho bằng `bind`. `kind: 'list'` lọc trong danh sách của `source` (khóa nguồn của bảng khai trường), `kind: 'customer'` lọc trong danh sách khách; hành vi mở danh sách và chọn ở `client/ui/combo.html`. */
 function Combo(spec) { return uiBlock('Combo', spec); }
 
+/** Ô chọn một giá trị trong `options` (`{ value, label }`), nút hiện nhãn đang chọn; chọn xong ghi vào kho bằng `bind`. */
+function Choice(spec) { return uiBlock('Choice', spec); }
+
 /** Ô nhập nhiều dòng, gắn trường kho bằng `bind`. */
 function Textarea(spec) { return uiBlock('Textarea', spec); }
 

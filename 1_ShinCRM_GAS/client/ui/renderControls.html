@@ -59,6 +59,18 @@ var RENDER_LEAVES = {
         + '<div class="shin-popup-list" hidden></div>';
     }
   },
+  choice: {
+    attrs: function () { return ''; },
+    inner: function (node, ctx) {
+      var options = node.options;
+      if (!Array.isArray(options) || options.some(function (option) { return !option || option.value === undefined || option.label === undefined; })) { throw new Error('Choice cần `options` là mảng các mục có `value` và `label`.'); }
+      var picked = options.filter(function (option) { return String(option.value) === String(node.value); })[0] || options[0] || null;
+      var error = node.bind && ctx && ctx.errors && ctx.errors[node.bind];
+      return '<button type="button"' + renderAttr('class', 'shin-choice-trigger' + (error ? ' ' + RENDER_FIELD_ERROR_CLASS : '')) + renderAttr('id', node.id) + renderAttr('aria-label', node.label)
+        + ' aria-haspopup="listbox" aria-expanded="false" data-standalone-menu="1"' + renderAttr('data-value', picked ? picked.value : '') + renderAttr('data-standalone-options', JSON.stringify(options)) + renderBindAttrs(node, ctx) + '>'
+        + '<span class="shin-choice-label">' + renderEscape(picked ? picked.label : (node.placeholder || '--Chọn--')) + '</span></button><div class="shin-popup-list" hidden></div>';
+    }
+  },
   toggle: {
     attrs: function (node, ctx) { return ' type="button"' + renderAttr('aria-pressed', node.pressed ? 'true' : 'false') + (node.action ? renderAttr('data-value', String(!node.pressed)) : '') + renderBindAttrs(node, ctx); },
     inner: function (node) { return '<span class="shin-toggle-label">' + (node.pressed ? 'ON' : 'OFF') + '</span><span class="shin-toggle-knob"></span>'; }

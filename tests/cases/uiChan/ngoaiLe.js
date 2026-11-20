@@ -85,7 +85,6 @@ module.exports = {
     'sync/fbmSyncShell.html': 2,
     'sync/fbmSyncUiSchema.html': 30,
     'sync/screens/account.html': 3,
-    'sync/screens/run.html': 2,
     'sync/screens/settings.html': 3
   },
   'row-group-con-la-row': {
@@ -116,7 +115,7 @@ module.exports = {
     'fbm:xung-dot': 3
   },
   'o-nhap-thieu-bind': {
-    'fbm:settings': 23,
+    'fbm:settings': 22,
     'fbm:khung': 1,
     'fbm:account': 8
   },

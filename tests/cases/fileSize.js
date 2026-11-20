@@ -20,8 +20,8 @@ const GOC = path.join(__dirname, '..', '..');
 const NGOAI_LE = [
   ['1_ShinCRM_GAS/client/ram/screenState.html', 205, 14198, 'UI', 'kho trạng thái các khung màn; thêm cổng ghi giao diện theo khung chỉ định'],
   ['1_ShinCRM_GAS/client/screen/formScreen.html', 329, 20497, 'UI', 'màn form: header, thân, nhóm thu gọn, thông tin đồng bộ, ghi chú; một màn một tệp'],
-  ['1_ShinCRM_GAS/client/ui/uiCatalog.html', 208, 19554, 'UI', 'bảng đăng ký component, nguồn chuẩn duy nhất'],
-  ['1_ShinCRM_GAS/client/ui/uiComponents.html', 209, 13125, 'UI', 'hàm dựng component từ bảng đăng ký'],
+  ['1_ShinCRM_GAS/client/ui/uiCatalog.html', 209, 19738, 'UI', 'bảng đăng ký component, nguồn chuẩn duy nhất; nâng trần +1 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4)'],
+  ['1_ShinCRM_GAS/client/ui/uiComponents.html', 212, 13328, 'UI', 'hàm dựng component từ bảng đăng ký; nâng trần +3 dòng cho `Choice` (chat điều phối duyệt, thiết kế đích mục 4)'],
   ['tests/cases/formScreen.js', 278, 23463, 'UI', 'một module test màn form'],
   ['1_ShinCRM_GAS/client/link/selectionPoll.html', 252, 11534, 'giữ', 'bộ thăm dò chọn; thêm lý do thứ tư của thông báo Extension (không nhận ra lưới) cùng chỗ với mất kết nối'],
   ['1_ShinCRM_GAS/client/link/sheetLink.html', 737, 41490, 'UI', 'cầu nối Extension, read plan, điều phối reload, áp ngữ cảnh; luật cột mã sheet tự do nhiều danh sách đi cùng read plan và giải mã ô'],

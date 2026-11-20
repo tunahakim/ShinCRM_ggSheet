@@ -101,7 +101,7 @@ function renderClassList(node, ctx) {
   if (node.className) { classes.push(node.className); }
   if (node.menu) { classes.push('shin-has-menu'); }
   if (node.role === 'icon' && node.toggle) { classes.push('shin-toggle'); }
-  if (node.bind && node.role !== 'combo' && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
+  if (node.bind && node.role !== 'combo' && node.role !== 'choice' && ctx && ctx.errors && ctx.errors[node.bind]) { classes.push(RENDER_FIELD_ERROR_CLASS); }
   return classes.join(' ');
 }
 
@@ -130,7 +130,7 @@ function renderActionAttrs(node) {
 function renderNodeAttrs(node, ctx) {
   var rieng = node.role === 'standaloneControl';
   var ra = (node.role === 'button' || node.role === 'icon') ? ' type="button"' : '';
-  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : (node.role === 'combo' ? '' : renderAttr('id', node.id)) + renderAttr('class', renderClassList(node, ctx)));
+  ra += (rieng ? renderAttr('class', uiCatalogLayoutClasses('StandaloneControl').join(' ')) : (node.role === 'combo' || node.role === 'choice' ? '' : renderAttr('id', node.id)) + renderAttr('class', renderClassList(node, ctx)));
 
   if (node.role !== 'card') { ra += renderSpatialAttrs(node.spatialConfig); }
   if (node.role !== 'field' && !rieng) { ra += renderActionAttrs(node); }
@@ -311,26 +311,6 @@ function renderStandaloneControlInner(node, ctx) {
       + renderInputGuard() + ' readonly';
     return '<div class="shin-combo shin-combo-standalone">'
       + '<input type="text" role="combobox"' + attrs + '>'
-      + '<div class="shin-popup-list" hidden></div>'
-      + '</div>';
-  }
-  if (kind === 'menu') {
-    if (!Array.isArray(node.options)) { throw new Error('StandaloneControl menu cần `options` là mảng.'); }
-    node.options.forEach(function (option) {
-      if (!option || typeof option !== 'object' || option.value === undefined || option.label === undefined) { throw new Error('Mỗi option của StandaloneControl menu cần `value` và `label`.'); }
-    });
-    var selectedMenu = node.options.filter(function (option) { return String(option.value) === String(node.value); })[0] || null;
-    var selectedMenuValue = selectedMenu ? selectedMenu.value : (node.options[0] ? node.options[0].value : '');
-    var selectedMenuLabel = selectedMenu ? selectedMenu.label : (node.options[0] ? node.options[0].label : (node.placeholder || '--Chọn--'));
-    var menuAttrs = renderAttr('class', 'shin-choice-trigger' + (className ? ' ' + className : ''))
-      + renderAttr('id', node.id) + renderDataAttrs(node.data) + renderAttr('data-field', node.bind)
-      + renderAttr('aria-label', node.ariaLabel || node.label)
-      + renderAttr('aria-haspopup', 'listbox') + renderAttr('aria-expanded', 'false')
-      + renderAttr('data-standalone-menu', '1') + renderAttr('data-value', selectedMenuValue)
-      + renderAttr('data-standalone-options', JSON.stringify(node.options))
-      + (renderLocked(node, ctx) ? ' disabled' : '') + (node.hidden ? ' hidden' : '');
-    return '<div class="shin-choice">'
-      + '<button type="button"' + menuAttrs + '><span class="shin-choice-label">' + renderEscape(selectedMenuLabel) + '</span></button>'
       + '<div class="shin-popup-list" hidden></div>'
       + '</div>';
   }

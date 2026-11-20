@@ -55,7 +55,7 @@ const DAU_DO = [
   ,{ vai: 'standaloneControl', khoa: 'label', nen: { id: 'probe-control', kind: 'toggle' }, gia: 'Nhãn' }
   ,{ vai: 'standaloneControl', khoa: 'inputType', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'password' }
   ,{ vai: 'standaloneControl', khoa: 'value', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'y' }
-  ,{ vai: 'standaloneControl', khoa: 'bind', nen: { id: 'probe-control', kind: 'menu', options: [{ value: 'a', label: 'A' }], value: 'a', bind: 'probe.a' }, gia: 'probe.b' }
+  ,{ vai: 'standaloneControl', khoa: 'bind', nen: { id: 'probe-control', kind: 'input', value: 'x', bind: 'probe.a' }, gia: 'probe.b' }
   ,{ vai: 'standaloneControl', khoa: 'placeholder', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: 'gợi ý' }
   ,{ vai: 'standaloneControl', khoa: 'options', nen: { id: 'probe-control', kind: 'select', options: [{ value: 'a', label: 'A' }], value: 'a' }, gia: [{ value: 'b', label: 'B' }] }
   ,{ vai: 'standaloneControl', khoa: 'disabled', nen: { id: 'probe-control', kind: 'input', inputType: 'text', value: 'x' }, gia: true }
@@ -90,6 +90,12 @@ const DAU_DO = [
   ,{ vai: 'combo', khoa: 'disabled', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: true }
   ,{ vai: 'combo', khoa: 'label', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'Ô thử' }
   ,{ vai: 'combo', khoa: 'tone', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'carried' }
+  ,{ vai: 'choice', khoa: 'bind', nen: { id: 'probe-o', bind: 'probe.a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'a' }, gia: 'probe.b' }
+  ,{ vai: 'choice', khoa: 'value', nen: { id: 'probe-o', bind: 'probe.a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'a' }, gia: 'b' }
+  ,{ vai: 'choice', khoa: 'options', nen: { id: 'probe-o', bind: 'probe.a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'a' }, gia: [{ value: 'z', label: 'Z' }] }
+  ,{ vai: 'choice', khoa: 'placeholder', nen: { id: 'probe-o', bind: 'probe.a', options: [] }, gia: 'chọn đi' }
+  ,{ vai: 'choice', khoa: 'disabled', nen: { id: 'probe-o', bind: 'probe.a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'a' }, gia: true }
+  ,{ vai: 'choice', khoa: 'label', nen: { id: 'probe-o', bind: 'probe.a', options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }], value: 'a' }, gia: 'Nhãn thử' }
   ,{ vai: 'toggle', khoa: 'bind', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'probe.b' }
   ,{ vai: 'toggle', khoa: 'pressed', nen: { id: 'probe-o', bind: 'probe.a' }, gia: true }
   ,{ vai: 'toggle', khoa: 'action', nen: { id: 'probe-o', bind: 'probe.a' }, gia: 'saveProbe' }

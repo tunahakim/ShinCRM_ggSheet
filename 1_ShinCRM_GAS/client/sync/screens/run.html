@@ -48,7 +48,7 @@ function fbmSyncRunPackBlocks(status) {
   if (schema.modes.indexOf(fbmSyncRunChoice('mode')) < 0) { return []; }
   var chosen = schema.options.filter(function (option) { return option.value === fbmSyncRunChoice('pack'); })[0] || schema.options[0];
   return [
-    StandaloneField(schema.label, { id: schema.id, bind: fbmSyncRunChoicePath('pack'), kind: schema.kind, options: schema.options.map(function (option) { return { value: option.value, label: option.label }; }), value: chosen.value, disabled: fbmSyncBusy(status), ariaLabel: schema.label }),
+    Field({ label: schema.label, input: Choice({ id: schema.id, bind: fbmSyncRunChoicePath('pack'), options: schema.options.map(function (option) { return { value: option.value, label: option.label }; }), value: chosen.value, disabled: fbmSyncBusy(status), label: schema.label }) }),
     Text({ className: FBM_SYNC_RUN_UI.classes.muted, text: chosen.hint })
   ];
 }
@@ -57,7 +57,7 @@ function fbmSyncRunPack(mode) {
   return FBM_SYNC_RUN_SCHEMA.pack.modes.indexOf(String(mode || '')) >= 0 ? fbmSyncRunChoice('pack') : '';
 }
 function fbmSyncRunModeBlock(status) {
-  return StandaloneField(FBM_SYNC_RUN_SCHEMA.mode.label, { id: FBM_SYNC_RUN_SCHEMA.mode.id, bind: fbmSyncRunChoicePath('mode'), kind: FBM_SYNC_RUN_SCHEMA.mode.kind, options: FBM_SYNC_UI_SCHEMA.modes, value: fbmSyncRunChoice('mode'), disabled: fbmSyncBusy(status), ariaLabel: FBM_SYNC_RUN_SCHEMA.mode.label });
+  return Field({ label: FBM_SYNC_RUN_SCHEMA.mode.label, input: Choice({ id: FBM_SYNC_RUN_SCHEMA.mode.id, bind: fbmSyncRunChoicePath('mode'), options: FBM_SYNC_UI_SCHEMA.modes, value: fbmSyncRunChoice('mode'), disabled: fbmSyncBusy(status), label: FBM_SYNC_RUN_SCHEMA.mode.label }) });
 }
 /** Băng cảnh báo phạm vi giới hạn (`scopeNotice` GAS dựng cả chữ), để người dùng luôn thấy lượt chạy chỉ chạy cho những khách nào. */
 function fbmSyncRunScopeBlocks(status) {

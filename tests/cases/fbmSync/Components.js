@@ -112,17 +112,16 @@ function chay(so) {
     [engine.indexOf("'shin-input'") >= 0, engine.indexOf("'shin-toggle-control'") >= 0, engine.indexOf('shin-sync-') === -1],
     [true, true, true]);
   check(so, 'các lựa chọn cố định dùng menu trigger, không dùng nhầm combo input',
-    [engine.indexOf("kind === 'menu'") >= 0,
-      source['client/schema/sync/screens/run.html'].indexOf("id: 'fbm-sync-mode', label:") >= 0 && source['client/schema/sync/screens/run.html'].indexOf("kind: 'menu'") >= 0,
+    [engine.indexOf("kind === 'menu'") < 0,
+      source['client/schema/sync/screens/run.html'].indexOf("id: 'fbm-sync-mode', label:") >= 0,
       source['client/schema/sync/screens/settings.html'].indexOf("directionId: 'fbm-sync-background-direction'") >= 0,
-      source['client/sync/fbmSyncAuditScreen.html'].indexOf("schema.ids.bulk, bind: 'fbm.conflict.bulk', kind: 'menu'") >= 0],
+      source['client/sync/fbmSyncAuditScreen.html'].indexOf("schema.ids.bulk, bind: 'fbm.conflict.bulk'") >= 0],
     [true, true, true, true]);
   check(so, 'mọi màn Sync dùng field độc lập chung cho control ngoài DATA_SCHEMA',
     [source['client/sync/screens/account.html'].indexOf('StandaloneField(') >= 0,
       source['client/sync/screens/settings.html'].indexOf('StandaloneField(') >= 0,
-      source['client/sync/screens/run.html'].indexOf('StandaloneField(') >= 0,
       source['client/sync/fbmSyncSettingsScreen.html'].indexOf('StandaloneField(') >= 0],
-    [true, true, true, true]);
+    [true, true, true]);
   check(so, 'các hàng thao tác dùng Row chung để tự chia đều',
     [source['client/sync/fbmSyncUiSchema.html'].indexOf('singleAction: function') >= 0,
       source['client/sync/fbmSyncUiSchema.html'].indexOf('FBM_SYNC_ACCOUNT_UI') >= 0,
