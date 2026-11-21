@@ -127,7 +127,7 @@ function selectionPayloadPart(result) {
 /** Trạng thái sheet `!` đang xem cho Sidebar, tính từ DocumentProperties chứ không đọc Sheet; núm người dùng chỉ đọc khi sheet cũ. Sidebar tự gọi vẽ bằng lời gọi riêng để lời hỏi không bị chậm vì vẽ. */
 function selectionViewDecision(sheetName, state) {
   var name = String(sheetName || '').trim();
-  if (name.charAt(0) !== '!') { return reloadDecisionForView({ sheetName: name }); }
+  if (!sheetIsView(name)) { return reloadDecisionForView({ sheetName: name }); }
   var entry = viewLedgerEntry(name);
   var staleRevision = state ? state.viewsStaleRevision : 0;
   var prefs = viewLedgerStale(entry, staleRevision) ? userPrefsRead() : {};
@@ -154,7 +154,7 @@ function selectionPlanItem(key, code, column, withValue) {
 /** Sheet xem tự do: mọi sheet ngoài ba sheet kho và sheet `!`. GAS chỉ đọc hộ ô mã khi Extension không đọc được, không bao giờ ghi. */
 function selectionIsFreeSheet(sheetName) {
   var name = String(sheetName || '');
-  return !!name && name.charAt(0) !== '!' && [ENTITY_SHEETS.customer, ENTITY_SHEETS.activity, 'Category'].indexOf(name) < 0;
+  return !!name && !sheetIsView(name) && [ENTITY_SHEETS.customer, ENTITY_SHEETS.activity, 'Category'].indexOf(name) < 0;
 }
 
 /** Cột mã khách cho ô đang chọn trên sheet xem tự do, từ một lần đọc hàng 1: chỉ một cột mã thì mọi ô dùng cột đó; từ hai cột mã thì dùng cột mã gần nhất bên trái ô (kể cả chính nó), không có thì không có cột. Cùng luật với `sheetLinkFreeSheetCodeColumn` (test giữ hai nơi khớp); chỉ dùng khi Extension không đọc được. */
@@ -281,7 +281,7 @@ function selectionCustomerCell(context, snapshot) {
   if (!snapshot.sheetName || snapshot.row < 1 || !context.sheet) { return { read: false, value: '' }; }
 
   var column = 0;
-  if (snapshot.sheetName === ENTITY_SHEETS.customer || snapshot.sheetName.charAt(0) === '!') {
+  if (snapshot.sheetName === ENTITY_SHEETS.customer || sheetIsView(snapshot.sheetName)) {
     column = selectionColumnIndex(context.sheet, DATA_SCHEMA.customer.id.code);
   } else if (snapshot.sheetName === ENTITY_SHEETS.activity) {
     column = selectionColumnIndex(context.sheet, DATA_SCHEMA.activity.customerId.code);
@@ -299,7 +299,7 @@ function viewProbeSelection() {
     var started = Date.now();
     var context = selectionProbeContext();
     var snapshot = selectionSnapshotFromContext(context);
-    if (snapshot.sheetName && snapshot.sheetName.charAt(0) === '!') {
+    if (snapshot.sheetName && sheetIsView(snapshot.sheetName)) {
       viewRenderIfStale(snapshot.sheetName);
     }
     var full = selectionProbeReply(snapshot, started, selectionCustomerId(context, snapshot));

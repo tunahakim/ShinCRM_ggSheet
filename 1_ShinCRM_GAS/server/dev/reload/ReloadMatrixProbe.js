@@ -86,7 +86,7 @@ function reloadMatrixProbeWriteRows(sheet, startRow, rows) {
 }
 
 function reloadMatrixProbeManagedViewCount(book) {
-  return book.getSheets().filter(function (sheet) { return sheet.getName().charAt(0) === '!'; }).length;
+  return book.getSheets().filter(function (sheet) { return sheetIsView(sheet.getName()); }).length;
 }
 
 /** Sửa ô điều khiển sheet `!` chỉ gắn cờ `controls` cho đúng sheet đó trong sổ vẽ; lượt vẽ chạy sau, ngoài onEdit. Vẽ lại trước để cờ bắt đầu tắt. */

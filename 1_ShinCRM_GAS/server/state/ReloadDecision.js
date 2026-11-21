@@ -227,7 +227,7 @@ function reloadDecisionForState(input) {
 function reloadDecisionForView(input) {
   var view = input || {};
   var sheetName = String(view.sheetName || '').trim();
-  if (sheetName.charAt(0) !== '!') { return { sheetName: sheetName, stale: false, action: 'none', problems: [] }; }
+  if (!sheetIsView(sheetName)) { return { sheetName: sheetName, stale: false, action: 'none', problems: [] }; }
   var entry = view.entry || null;
   var stale = viewLedgerStale(entry, view.viewsStaleRevision);
   var attempt = stale && viewLedgerNeedsAttempt(entry, view.viewsStaleRevision, Number(view.now) || 0);

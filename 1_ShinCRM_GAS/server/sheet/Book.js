@@ -77,5 +77,5 @@ function shinOpenSheet(sheetName) {
 
 /** Tên mọi sheet quản trị (bắt đầu bằng `!`) theo thứ tự tab. */
 function shinViewSheetNames(book) {
-  return book.getSheets().map(function (sheet) { return sheet.getName(); }).filter(function (name) { return name.charAt(0) === '!'; });
+  return book.getSheets().map(function (sheet) { return sheet.getName(); }).filter(function (name) { return sheetIsView(name); });
 }

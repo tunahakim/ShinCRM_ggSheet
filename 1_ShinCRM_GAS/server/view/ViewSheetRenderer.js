@@ -357,8 +357,8 @@ function viewAttemptLocked(sheet, name) {
 
 function viewOpenLocked(sheetName, work) {
   var name = String(sheetName || '').trim();
-  var sheet = name.charAt(0) === '!' ? shinOpenBook().getSheetByName(name) : null;
-  if (!sheet) { throw new Error(name.charAt(0) === '!' ? 'Không tìm thấy sheet quản trị "' + name + '".' : 'Sheet quản trị phải có tên bắt đầu bằng !.'); }
+  var sheet = sheetIsView(name) ? shinOpenBook().getSheetByName(name) : null;
+  if (!sheet) { throw new Error(sheetIsView(name) ? 'Không tìm thấy sheet quản trị "' + name + '".' : 'Đây không phải sheet quản trị.'); }
   return documentLockRun(function () { return work(sheet, name); });
 }
 

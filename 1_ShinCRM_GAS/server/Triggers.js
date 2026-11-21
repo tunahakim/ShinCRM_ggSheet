@@ -130,7 +130,7 @@ function shinViewLedgerPrune(book) {
 
 /** Sheet `!` chưa có trong sổ vẽ (vừa thêm hoặc vừa đổi tên thành `!`): chuẩn bị đúng sheet đó và tô cam, vì nó chưa từng được vẽ. */
 function shinViewSheetArrived(name) {
-  if (name.charAt(0) !== '!' || viewLedgerEntry(name)) { return; }
+  if (!sheetIsView(name) || viewLedgerEntry(name)) { return; }
   prepareViewSheet(name);
   viewTabColorSyncUnrendered([name]);
 }
@@ -143,7 +143,7 @@ function shinOnEdit(event) {
   try {
     result = runEntryPoint('shinOnEdit', 'core', function () {
     var name = sheet.getName();
-    if (name.charAt(0) === '!') {
+    if (sheetIsView(name)) {
       if (shinViewEditMarksControls(sheet, range, event)) {
         return shinReloadDecision({ source: 'edit', surface: 'view-control', sheetName: name });
       }
@@ -202,7 +202,7 @@ function shinOnChange(event) {
       if (entity) { return shinReloadDecision({ source: 'change', surface: 'entity', entities: [entity] }); }
       if (name === 'Category') { return shinReloadDecision({ source: 'change', surface: 'category', entity: 'category' }); }
       // Đổi tên sheet cũng báo `OTHER`: tên `!` mới chưa có trong sổ vẽ thì chuẩn bị sheet đó; tên cũ (kể cả khi đổi thành tên thường) bỏ khỏi sổ.
-      if (name.charAt(0) === '!' && viewLedgerEntry(name)) { return null; }
+      if (sheetIsView(name) && viewLedgerEntry(name)) { return null; }
       shinViewLedgerPrune(book);
       shinViewSheetArrived(name);
       return null;
@@ -215,7 +215,7 @@ function shinOnChange(event) {
         structural = shinReloadDecision({ source: 'change', surface: 'structure', structure: true, allCore: true });
       } else if (name === 'Category') {
         structural = shinReloadDecision({ source: 'change', surface: 'category', entity: 'category' });
-      } else if (name && name.charAt(0) === '!') {
+      } else if (name && sheetIsView(name)) {
         structural = shinReloadDecision({ source: 'change', surface: 'view-control', sheetName: name });
       } else {
         structural = shinReloadDecision({ source: 'change', surface: 'structure', structure: true, allCore: true });

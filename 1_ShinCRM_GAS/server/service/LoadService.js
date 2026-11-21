@@ -207,7 +207,7 @@ function reloadCurrentSheet() {
       result.target = 'category';
       return result;
     }
-    if (name && name.charAt(0) === '!' && typeof renderViewSheet === 'function') {
+    if (name && sheetIsView(name) && typeof renderViewSheet === 'function') {
       result = renderViewSheet(name);
       return { ok: true, target: 'view', sheetName: name, view: result, reload: reloadStateRead() };
     }

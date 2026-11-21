@@ -81,7 +81,7 @@ function viewSetupFilterNotes(sheet, name, header) {
 /** Chuẩn bị một sheet `!` trong khóa tài liệu: cột sắp xếp, nhãn hàng 2, note hàng lọc, khuôn chữ hàng lọc, ô kiểm dữ liệu sắp xếp, cố định hàng. Chỉ ghi ô đổi. */
 function prepareViewSheet(sheetName) {
   var name = String(sheetName || '').trim();
-  var sheet = name.charAt(0) === '!' ? shinOpenBook().getSheetByName(name) : null;
+  var sheet = sheetIsView(name) ? shinOpenBook().getSheetByName(name) : null;
   if (!sheet) { throw new Error('Không tìm thấy sheet quản trị "' + name + '".'); }
   return documentLockRun(function () { return viewPrepareLocked(sheet, name); });
 }
@@ -123,8 +123,8 @@ function viewPrepareLocked(sheet, name) {
 function createViewSheet(requestedName) {
   var raw = String(requestedName || '').trim();
   if (!raw) { throw new Error('Hãy nhập tên sheet quản trị.'); }
-  var name = raw.charAt(0) === '!' ? raw : '!' + raw;
-  if (name === '!') { throw new Error('Tên sheet quản trị phải có nội dung sau dấu !.'); }
+  var name = sheetIsView(raw) ? raw : SETTINGS.VIEW_SHEET_PREFIX + raw;
+  if (name === SETTINGS.VIEW_SHEET_PREFIX) { throw new Error('Tên sheet quản trị phải có nội dung sau dấu !.'); }
   var file = shinOpenBook();
   if (file.getSheetByName(name)) { throw new Error('Đã có sheet tên "' + name + '". Hãy chọn tên khác.'); }
 

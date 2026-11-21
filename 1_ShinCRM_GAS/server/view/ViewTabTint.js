@@ -78,5 +78,5 @@ function viewTabTintViewingSheet(book) {
   if (userPrefsRead().autoRenderView === false) { return ''; }
   var active = book.getActiveSheet();
   var name = active ? active.getName() : '';
-  return name.charAt(0) === '!' ? name : '';
+  return sheetIsView(name) ? name : '';
 }

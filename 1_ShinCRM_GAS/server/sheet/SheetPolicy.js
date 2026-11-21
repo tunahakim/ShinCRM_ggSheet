@@ -2,12 +2,15 @@
  * Chính sách theo loại sheet của tầng 1 đọc/ghi Sheet (tài liệu 06 Phần 2): sheet nào được nhớ trong tờ nháp của lần gọi, được ghi hay không, ghi có bắt buộc đang cầm khóa tài liệu không. Khai một chỗ để nơi gọi không phải nhớ.
  */
 
+/** Sheet quản trị theo tiền tố khai ở `SETTINGS.VIEW_SHEET_PREFIX`; mọi nơi server hỏi qua đây, không gõ dấu `!`. */
+function sheetIsView(sheetName) { return String(sheetName || '').indexOf(SETTINGS.VIEW_SHEET_PREFIX) === 0; }
+
 /** `store`: bốn sheet kho; `view`: sheet quản trị tên bắt đầu bằng `!`; `log`: sheet nhật ký (chỉ nối thêm, không ai đọc ngược); `free`: sheet tự do của người dùng. */
 function sheetPolicy(sheetName) {
   var layout = SHEET_LAYOUT[sheetName];
   if (layout && layout.plainHeaders) { return { kind: 'log', remembers: false, writable: true, needsLock: false }; }
   if (layout) { return { kind: 'store', remembers: true, writable: true, needsLock: true }; }
-  if (String(sheetName || '').indexOf(SETTINGS.VIEW_SHEET_PREFIX) === 0) { return { kind: 'view', remembers: true, writable: true, needsLock: true }; }
+  if (sheetIsView(sheetName)) { return { kind: 'view', remembers: true, writable: true, needsLock: true }; }
   return { kind: 'free', remembers: false, writable: false, needsLock: false };
 }
 

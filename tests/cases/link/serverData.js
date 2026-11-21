@@ -24,6 +24,12 @@ function chay(so) {
   let loi = '';
   try { thieu.sheetLinkMs('CHANNEL_SILENCE_MS'); } catch (error) { loi = String(error.message); }
   check(so, 'thiếu khóa thì ném rõ tên khóa, không đoán số', loi.indexOf('CHANNEL_SILENCE_MS') >= 0, true);
+  // Dấu sheet quản trị khai một chỗ ở SETTINGS: không nơi nào trong GAS (server hay Sidebar) tự so ký tự đầu với '!'.
+  const fs = require('fs'); const path = require('path');
+  const quet = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? quet(path.join(dir, e.name)) : /\.(js|html)$/.test(e.name) ? [path.join(dir, e.name)] : []);
+  const goc = path.join(__dirname, '..', '..', '..', '1_ShinCRM_GAS');
+  const gocDau = quet(goc).filter((tep) => /charAt\(0\) [!=]== '!'|indexOf\('!'\) [!=]== 0/.test(fs.readFileSync(tep, 'utf8'))).map((tep) => path.relative(goc, tep));
+  check(so, 'không nơi nào tự so ký tự đầu tên sheet với dấu ! (hỏi sheetIsView hoặc sheetLinkIsViewSheet)', gocDau, []);
 }
 
 module.exports = { chay };
