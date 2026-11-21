@@ -1,0 +1,31 @@
+<script>
+/*
+ * Sheet đang mở là sheet quản trị hay không, và các nút chỉ có nghĩa ở sheet quản trị.
+ *
+ * Tiền tố sheet quản trị do GAS khai (`VIEW_SHEET_PREFIX` qua `SIDEBAR_SERVER_DATA.link`); mọi chỗ của Sidebar hỏi qua `sheetLinkIsViewSheet`, không tự gõ dấu. `ViewBlockedActions` là kho `{ hành động: câu lý do }` mà bộ vẽ đọc để khóa nút; chỉ `sheetLinkViewActionsSync` ghi vào đó, theo sheet đang mở.
+ */
+
+function sheetLinkIsViewSheet(sheetName) {
+  return String(sheetName || '').indexOf(sheetLinkSetting('VIEW_SHEET_PREFIX')) === 0;
+}
+
+/** Sheet đang mở có phải sheet quản trị không. */
+function sheetLinkActiveIsView() { return sheetLinkIsViewSheet(SHEET_LINK_LAST_SHEET); }
+
+/** Hành động chỉ dùng ở sheet quản trị, kèm câu hiện khi trỏ vào nút bị khóa. */
+var SHEET_LINK_VIEW_ONLY_ACTIONS = { renderActiveViewSheet: 'Chỉ dùng được khi đang mở sheet quản trị.' };
+
+var ViewBlockedActions = {};
+
+/** Khóa hoặc mở các hành động chỉ dùng ở sheet quản trị theo sheet đang mở; trả `true` khi có nút đổi trạng thái, để bên gọi vẽ lại. */
+function sheetLinkViewActionsSync() {
+  var isView = sheetLinkActiveIsView(), changed = false;
+  Object.keys(SHEET_LINK_VIEW_ONLY_ACTIONS).forEach(function (action) {
+    var reason = isView ? '' : SHEET_LINK_VIEW_ONLY_ACTIONS[action];
+    if ((ViewBlockedActions[action] || '') === reason) { return; }
+    if (reason) { ViewBlockedActions[action] = reason; } else { delete ViewBlockedActions[action]; }
+    changed = true;
+  });
+  return changed;
+}
+</script>

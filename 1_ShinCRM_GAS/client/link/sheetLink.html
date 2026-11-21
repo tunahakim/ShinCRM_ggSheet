@@ -103,7 +103,7 @@ function sheetLinkSetReadPlan(plan) {
  */
 function sheetLinkIsFreeSheet(sheetName) {
   var name = String(sheetName || '');
-  if (!name || name.charAt(0) === '!' || !SHEET_LINK_READ_PLAN) { return false; }
+  if (!name || sheetLinkIsViewSheet(name) || !SHEET_LINK_READ_PLAN) { return false; }
   return SHEET_LINK_FREE_SHEETS[name] === true || !Object.prototype.hasOwnProperty.call(SHEET_LINK_READ_PLAN, name);
 }
 
@@ -124,7 +124,7 @@ function sheetLinkRefreshViewReadPlan(context) {
   var name = String(context && context.sheetName || '');
   if (!name || !SHEET_LINK_READ_PLAN || !Array.isArray(SHEET_LINK_READ_PLAN['!'])) { return; }
   var free = sheetLinkIsFreeSheet(name);
-  if (!free && name.charAt(0) !== '!') { return; }
+  if (!free && !sheetLinkIsViewSheet(name)) { return; }
   var key = free ? name : '!';
   var current = Array.isArray(SHEET_LINK_READ_PLAN[key]) ? SHEET_LINK_READ_PLAN[key] : SHEET_LINK_READ_PLAN['!'];
   var headers = Array.isArray(context.rawHeaderRow) ? context.rawHeaderRow : [];
@@ -344,7 +344,7 @@ function sheetLinkParseNameBox(value) {
 function sheetLinkPlanForSheet(sheetName) {
   if (!SHEET_LINK_READ_PLAN) { return []; }
   if (Array.isArray(SHEET_LINK_READ_PLAN[sheetName])) { return SHEET_LINK_READ_PLAN[sheetName]; }
-  return String(sheetName || '').indexOf('!') === 0 && Array.isArray(SHEET_LINK_READ_PLAN['!']) ? SHEET_LINK_READ_PLAN['!'] : [];
+  return sheetLinkIsViewSheet(sheetName) && Array.isArray(SHEET_LINK_READ_PLAN['!']) ? SHEET_LINK_READ_PLAN['!'] : [];
 }
 
 function sheetLinkReloadState(payload) {
@@ -558,12 +558,15 @@ function sheetLinkApplyContext(ctx, options) {
   var ticket = ++SHEET_LINK_APPLY_TICKET;
   var previousSheet = SHEET_LINK_LAST_SHEET;
   var changedSheet = ctx.sheetName !== previousSheet;
-  var isView = ctx.sheetName && ctx.sheetName.charAt(0) === '!';
+  var isView = sheetLinkIsViewSheet(ctx.sheetName);
   var viewState = isView ? sheetLinkViewState(ctx.sheetName) : null;
 
   SHEET_LINK_LAST_SHEET = ctx.sheetName || '';
-  if (changedSheet && previousSheet.charAt(0) === '!') { sheetLinkViewNoticesClear(); }
+  if (changedSheet && sheetLinkIsViewSheet(previousSheet)) { sheetLinkViewNoticesClear(); }
+  // Nút chỉ dùng ở sheet quản trị khóa hay mở theo sheet đang mở; trạng thái ghi ngay, màn xem vẽ lại khi RAM đã sẵn.
+  var actionsChanged = sheetLinkViewActionsSync();
   if (!SHEET_LINK_RAM_READY) { return; }
+  if (actionsChanged && ScreenState.screen === SCREEN_VIEW) { screenViewRender(); }
 
   // Đổi khách từ context Extension là đường cục bộ và không được chờ RPC
   // kiểm tra dirty khi người dùng vừa chuyển sheet. Lượt server phía dưới vẫn
@@ -618,7 +621,7 @@ function sheetLinkOnVisible() {
 
 /** Công tắc tự động làm mới vừa bật: chỉ sheet `!` đang xem mới cần hỏi; sheet khác vẽ khi có người xem. */
 function sheetLinkOnAutoRenderOn() {
-  if (SHEET_LINK_LAST_SHEET.charAt(0) !== '!') { return null; }
+  if (!sheetLinkActiveIsView()) { return null; }
   return sheetLinkProbeSelectionAndReload('auto-render-on');
 }
 

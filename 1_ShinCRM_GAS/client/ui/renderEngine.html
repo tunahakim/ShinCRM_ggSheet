@@ -134,7 +134,7 @@ function renderNodeAttrs(node, ctx) {
   if (node.role !== 'field') { ra += renderActionAttrs(node); }
   ra += renderDataAttrs(node.data);
   if (node.ariaValueNow !== null && node.ariaValueNow !== undefined) { ra += renderAttr('aria-valuenow', node.ariaValueNow); }
-  if (node.role === 'icon') { ra += renderAttr('title', node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
+  if (node.role === 'icon') { ra += renderAttr('title', renderBlockedReason(node, ctx) || node.tooltip) + renderAttr('aria-label', node.tooltip || node.label); }
   if ((node.role === 'button' || node.role === 'icon') && renderLocked(node, ctx)) { ra += ' disabled' + (sidebarBusyNodeHeld(node) ? ' data-busy-lock="1"' : ''); }
   if (node.hidden) { ra += ' hidden'; }
   ra += renderAttr('data-pick', node.pick);
@@ -142,8 +142,14 @@ function renderNodeAttrs(node, ctx) {
   return ra;
 }
 
-/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`) hoặc khi hành động của nó đang chạy (kho bận): một chỗ quyết. */
-function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || sidebarBusyNodeHeld(node)); }
+/** Điều khiển vẽ khóa khi tự khai `disabled`, khi cả lượt vẽ bị khóa (`ctx.locked`), khi hành động của nó chưa dùng được (`ctx.blockedActions`) hoặc đang chạy (kho bận): một chỗ quyết. */
+function renderLocked(node, ctx) { return !!(node.disabled || (ctx && ctx.locked) || renderBlockedReason(node, ctx) || sidebarBusyNodeHeld(node)); }
+
+/** Câu lý do khi hành động của node đang bị chặn trong lượt vẽ này; rỗng khi dùng được. */
+function renderBlockedReason(node, ctx) {
+  var blocked = ctx && ctx.blockedActions;
+  return node.action && blocked && Object.prototype.hasOwnProperty.call(blocked, node.action) ? blocked[node.action] : '';
+}
 
 /** Gọi một hàm slot theo tên rồi vẽ các Block nó dựng. Tài liệu 04 Phần 6: hàm slot trả về node, không bao giờ trả về chuỗi HTML. */
 function renderSlot(ten, ctx) {
@@ -306,6 +312,7 @@ function renderScreen(man, boiCanh) {
     entity: man.entity,
     records: (boiCanh && boiCanh.records) || {},
     errors: (boiCanh && boiCanh.errors) || null,
+    blockedActions: (boiCanh && boiCanh.blockedActions) || {},
     screen: man
   };
   RENDER_INDEX = { nodes: {}, menus: {}, ctx: nen, dem: 0 };

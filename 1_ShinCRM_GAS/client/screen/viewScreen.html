@@ -56,7 +56,7 @@ function screenViewDraw() {
   var man = screenBuild(UI_SCHEMA.view, 'view');
   // Card ghi chú và lịch sử chỉ có nghĩa khi có khách; không có khách thì câu báo ở khối thông tin chung là nội dung duy nhất.
   if (!records.customer) { man = Object.assign({}, man, { body: [] }); }
-  return renderScreen(man, { records: records });
+  return renderScreen(man, { records: records, blockedActions: ViewBlockedActions });
 }
 
 /** Người điều phối của màn xem: vẽ rồi đảm bảo đã có nhãn đồng bộ (đọc nếu chìa chưa có kết quả). Mọi nơi ngoài đường nhận nhãn gọi hàm này. */

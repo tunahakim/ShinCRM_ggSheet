@@ -171,6 +171,14 @@ function chay(so) {
       els['sidebar-footer'].innerHTML.indexOf('LƯU') > 0, els['sidebar-info'].hidden, els['sidebar-footer'].hidden],
     [true, '<div class="' + L('Text') + '">KH-0007 · Công ty A</div>', true, true, false, false]);
 
+  // Hành động bị khóa: nút mang hành động đó disabled và hiện lý do làm tooltip; hết khóa thì nút mở lại với tooltip của chính nó.
+  hop.renderScreen(man, { records: {}, blockedActions: { closeSidebar: 'Chưa dùng được.' } });
+  const khoa = els['sidebar-header'].innerHTML;
+  hop.renderScreen(man, { records: {} });
+  const mo = els['sidebar-header'].innerHTML;
+  check(so, 'hành động bị khóa: nút disabled, tooltip là lý do; mở khóa thì nút trở lại bình thường',
+    [/disabled/.test(khoa), khoa.indexOf('title="Chưa dùng được."') > 0, /disabled/.test(mo), mo.indexOf('title="Đóng"') > 0], [true, true, false, true]);
+
   hop.renderScreen(hop.screenBuild({ entity: 'customer', body: [hop.Text('x')] }, 'trơ'), {});
   check(so, 'màn không khai infoBar và không có vùng chân thì hai vùng đó bị ẩn hẳn',
     [els['sidebar-info'].hidden, els['sidebar-footer'].hidden, els['sidebar-info'].innerHTML], [true, true, '']);

@@ -5,7 +5,7 @@ const { section, check } = require('../../lib/assert');
 const { taoHopCat, napServer, docTep } = require('../../lib/load-gas');
 const { dungHopLienKet } = require('../../lib/sidebar/hop-lien-ket');
 
-const TEP_DOC = ['client/link/sheetLink.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html', 'client/sync/fbmSync.html'];
+const TEP_DOC = ['client/link/sheetLink.html', 'client/link/viewSheetGate.html', 'client/link/selectionPoll.html', 'client/link/changeSignal.html', 'client/sync/fbmSync.html'];
 
 function chay(so) {
   section('Tầng liên kết — số nhịp GAS gửi lúc dựng trang');

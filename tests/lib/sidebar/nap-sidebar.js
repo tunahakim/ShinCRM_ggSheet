@@ -51,7 +51,8 @@ const TEP_KEM = {
   'client/ui/collapse.html': ['client/ui/renderEngine.html'],
   'client/ui/menu.html': ['client/ui/renderEngine.html'],
   'client/ui/unsavedChanges.html': ['client/ui/renderEngine.html'],
-  'client/link/selectionPoll.html': ['client/ui/renderEngine.html']
+  'client/link/selectionPoll.html': ['client/ui/renderEngine.html'],
+  'client/screen/viewScreen.html': ['client/link/viewSheetGate.html']
 };
 const coDuoi = (tep) => (tep.endsWith('.html') ? tep : tep + '.html');
 

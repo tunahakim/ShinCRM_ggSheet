@@ -176,6 +176,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── extensionContext.html Cửa kiểm tin CRM_CONTEXT: `wake` bắt buộc, cờ gridRootFound báo bộ lọc click lưới của Extension lỗi thời.
 │   │   ├── cellFollow.html       Bảng quyết định kéo khách về ô đang chọn theo wake, đổi vị trí và ô đổi khách ngầm.
 │   │   ├── sheetLink.html        Tai nghe CRM_CONTEXT thô từ Extension: đối chiếu reads với Store rồi bật followSelection. Bắt tay có tiếng đáp, đèn sống chết suy từ ACK chứ không suy từ im lặng.
+│   │   ├── viewSheetGate.html    Sheet đang mở có phải sheet quản trị không (tiền tố do GAS khai) và khóa các nút chỉ dùng ở sheet quản trị: kho `ViewBlockedActions` mà bộ vẽ đọc để khóa nút kèm lý do.
 │   │   ├── selectionPoll.html    Máy trạng thái dự phòng khi vắng Extension: nhịp dò 2/6 giây, bốn luật dừng, đèn sét bốn trạng thái và băng cảnh báo sau ba giây ân hạn.
 │   │   └── changeSignal.html     Khi nào hỏi GAS sau tín hiệu kênh /bind, tab hiện lại, mạng nối lại; watchdog kênh im quá ngưỡng.
 │   ├── ram\                      Kho dữ liệu trong RAM của sidebar, và đường nhận dữ liệu từ máy chủ.

@@ -79,7 +79,8 @@ async function chay(so) {
   await notify.sheetLinkProbeSelectionAndReload('wake');
   notify.sheetLinkApplyContext({ spreadsheetId: 'sheet-1', sheetName: 'Customer', row: 4, col: 1 });
   check(so, 'view.action = notify hiện dòng báo kèm nút Làm mới, không vẽ, không thay thân; vẽ thủ công xong thì mất; rời sheet ! thì mất',
-    [shown, afterRefresh, notify._banner.hidden], [[false, 'Sheet !Lead chưa cập nhật', false, 'renderActiveViewSheet', 0, []], true, true]);
+    [shown, afterRefresh, notify._banner.hidden], [[false, 'Sheet !Lead chưa cập nhật', false, 'renderActiveViewSheet', 0, ['view']], true, true]);
+  // Lượt hỏi trả về ngữ cảnh sheet thường nên nút làm mới đổi sang khóa và màn xem vẽ lại đúng một lần; không có lượt vẽ nào do dòng báo gây ra.
 
   // Lỗi vẽ: thân Sidebar thành màn thông báo nhiều khối, tự vẽ lại khi lỗi đổi, hết lỗi tự trả màn xem khách.
   const blocks = [{ title: 'Điều kiện lọc sai (hàng 3)', lines: ['Ô B3 (@CUS_TEN_CTY): sai'], hint: '' }, { title: 'Có công thức trong các cột ShinCRM tự vẽ', lines: ['Cột C, stt: 3, Mã cột: @CUS_MST'], hint: 'Chuyển công thức.' }];
@@ -162,6 +163,17 @@ async function chay(so) {
   check(so, 'lời hỏi chọn ô và nạp lại mang thông báo thì Sidebar đưa vào cửa noticeServerApply',
     daHien,
     [[{ key: 'entry_failure:shinOnEdit', title: 'lỗi nền' }]]);
+  // Nút làm mới sheet quản trị chỉ mở khi đang ở sheet `!`: khóa kèm lý do ở sheet thường, mở ở sheet `!`; chỉ báo đổi khi trạng thái đổi.
+  const gate = dungHopView({});
+  const gateSteps = [];
+  ['Customer', '!Lead', '!Lead', 'Customer'].forEach((sheet) => {
+    gate.SHEET_LINK_LAST_SHEET = sheet;
+    const changed = gate.sheetLinkViewActionsSync();
+    gateSteps.push([changed, gate.ViewBlockedActions.renderActiveViewSheet || '']);
+  });
+  const lock = 'Chỉ dùng được khi đang mở sheet quản trị.';
+  check(so, 'nút làm mới sheet quản trị khóa ở sheet thường, mở ở sheet !, chỉ báo đổi khi đổi trạng thái',
+    gateSteps, [[true, lock], [true, ''], [false, ''], [true, lock]]);
 }
 
 
