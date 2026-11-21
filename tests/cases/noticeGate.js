@@ -58,15 +58,31 @@ function chay(so) {
     [true, true, false, false]);
 
   section('Cổng thông báo — runEntryPoint phát khi lỗi, tự gỡ khi chạy lại thành công');
-  checkThrows(so, 'cửa vào lỗi vẫn ném lại cho bên gọi', () => hop.runEntryPoint('shinRenderCurrentView', 'core', () => { throw new Error('lỗi vẽ'); }), 'lỗi vẽ');
+  checkThrows(so, 'cửa vào lỗi vẫn ném lại cho bên gọi', () => hop.runEntryPoint('shinOnEdit', 'core', () => { throw new Error('lỗi vẽ'); }), 'lỗi vẽ');
   check(so, 'lỗi cửa vào thành thông báo entry_failure theo tên cửa vào',
-    [khoa('entry_failure:shinRenderCurrentView') !== undefined, hop.noticeList().filter((n) => n.scope === 'shinRenderCurrentView')[0].title],
+    [khoa('entry_failure:shinOnEdit') !== undefined, hop.noticeList().filter((n) => n.scope === 'shinOnEdit')[0].title],
     [true, 'lỗi vẽ']);
-  hop.runEntryPoint('shinRenderCurrentView', 'core', () => true);
-  check(so, 'chạy lại thành công thì thông báo tự hết', khoa('entry_failure:shinRenderCurrentView'), undefined);
+  hop.runEntryPoint('shinOnEdit', 'core', () => true);
+  check(so, 'chạy lại thành công thì thông báo tự hết', khoa('entry_failure:shinOnEdit'), undefined);
   check(so, 'tự hết ghi một dòng Log "Đã hết lỗi"',
     docLog(nen, { flush: true, noi: '|' }).filter((r) => r.indexOf('Đã hết lỗi: lỗi vẽ') >= 0).length,
     1);
+
+  // Lỗi do người dùng bấm: Sidebar tự hiện hộp (không phát thông báo GAS, tránh báo hai lần); menu Sheet phát hộp một lần, chỉ bấm ✕ mới hết.
+  checkThrows(so, 'người bấm trong Sidebar lỗi vẫn ném lại', () => hop.runEntryPoint('saveRecord', 'sidebar', () => { throw new Error('lỗi lưu'); }), 'lỗi lưu');
+  check(so, 'người bấm trong Sidebar lỗi: GAS không phát thông báo nào', hop.noticeList().filter((n) => n.scope === 'saveRecord').length, 0);
+  checkThrows(so, 'lệnh menu Sheet lỗi vẫn ném lại', () => hop.runEntryPoint('shinRenderCurrentView', 'core', () => { throw new Error('Sheet quản trị lỗi'); }), 'Sheet quản trị lỗi');
+  const hop1 = hop.noticeList().filter((n) => n.scope === 'shinRenderCurrentView');
+  check(so, 'lệnh menu Sheet lỗi: một hộp đọc một lần, bấm ✕ mới hết', [hop1.length, hop1[0].topic, hop1[0].show, hop1[0].clear], [1, 'entry_failure_user', 'dialog', 'dismiss']);
+  hop.runEntryPoint('shinRenderCurrentView', 'core', () => true);
+  check(so, 'chạy lại thành công không tự gỡ hộp lỗi của người bấm', hop.noticeList().filter((n) => n.scope === 'shinRenderCurrentView').length, 1);
+  hop.noticeDismiss('entry_failure_user:shinRenderCurrentView');
+  const khaiBao = hop.ENTRY_POINT_USER.concat(hop.ENTRY_POINT_BACKGROUND);
+  const fs = require('fs'); const path = require('path');
+  const quet = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'dev' ? [] : quet(path.join(dir, e.name))) : /\.js$/.test(e.name) && e.name !== 'EntryPoint.js' ? [path.join(dir, e.name)] : []);
+  const ten = new Set();
+  quet(path.join(__dirname, '..', '..', '1_ShinCRM_GAS', 'server')).forEach((tep) => { const re = /runEntryPoint\('([A-Za-z]+)', (?!'fbm_sync')/g; const src = fs.readFileSync(tep, 'utf8'); let k; while ((k = re.exec(src)) !== null) { ten.add(k[1]); } });
+  check(so, 'mọi tên cửa vào trong server đều khai là người dùng hoặc nền, không tên nào khai hai bảng', [Array.from(ten).filter((t) => khaiBao.indexOf(t) < 0), hop.ENTRY_POINT_USER.filter((t) => hop.ENTRY_POINT_BACKGROUND.indexOf(t) >= 0)], [[], []]);
 
   section('Cổng thông báo — kho hỏng, loại lạ, trần, che bí mật');
   nen.props['NOTICE:entry_failure:hong'] = '{không phải JSON';

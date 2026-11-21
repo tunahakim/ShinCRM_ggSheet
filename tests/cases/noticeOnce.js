@@ -31,6 +31,14 @@ async function chay(so) {
   await Promise.resolve();
   check(so, 'người dùng đóng hộp (✕, Esc, bấm nền): tin báo một lần mất, tin trạng thái ở lại', [!!hop.NOTICES.actionError, !!hop.NOTICES.recordDeferred], [false, true]);
 
+  // Tin của GAS khai hộp + chỉ ✕ mới hết (lệnh menu Sheet lỗi): đóng hộp bằng ✕ hay Esc thì gỡ qua GAS như bấm Đóng, không còn nằm ở dải chữ.
+  const goiServer = [];
+  hop.callServer = (name, args) => { goiServer.push([name, args[0]]); return Promise.resolve({ notices: [] }); };
+  hop.noticeServerApply([{ key: 'entry_failure_user:shinRenderCurrentView', level: 'error', clear: 'dismiss', show: 'dialog', title: 'Sheet quản trị lỗi', lines: ['Việc gây ra: shinRenderCurrentView'] }]);
+  hop.dialogResolve('cancel');
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  check(so, 'đóng hộp lỗi do người bấm ở menu Sheet: GAS được báo gỡ đúng khóa và dải chữ không còn tin đó', [goiServer, hop.noticeStripList().filter((n) => n.serverKey).length], [[['shinNoticeDismiss', 'entry_failure_user:shinRenderCurrentView']], 0]);
+
   hop.noticeZoneSet('settings.relay', 'error', 'Lưu thẻ hỏng', []);
   hop.noticeZoneSet('settings.machine', 'pending', 'Đang lưu', []);
   check(so, 'tin vùng: lỗi là tin một lần, "đang làm" vẫn ở dải chữ', [hop.noticeRule('zone:settings.relay').show, hop.noticeRule('zone:settings.machine').show], ['once', 'line']);

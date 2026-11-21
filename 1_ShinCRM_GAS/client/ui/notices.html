@@ -169,10 +169,12 @@ function noticeDialogOpen() {
   return null;
 }
 
-/** Người dùng đóng hộp (nút ✕, Esc, bấm nền) thì tin báo một lần coi như đã đọc và mất; hộp bị hộp hỏi đè thì tin còn, hiện lại ở dải chữ. */
+/** Người dùng đóng hộp (nút ✕, Esc, bấm nền) thì tin hộp một lần coi như đã đọc và mất: tin của Sidebar (`once`) bỏ ngay, tin của GAS khai `dialog` + `dismiss` gỡ qua `shinNoticeDismiss` như bấm Đóng ✕. Hộp bị hộp hỏi đè thì tin còn, hiện lại ở dải chữ. */
 function noticeDialogClosed(choice) {
-  if (choice !== 'cancel') { return; }
-  noticeKeys().forEach(function (key) { if (key.indexOf(NOTICE_SERVER_PREFIX) !== 0 && noticeRule(key).show === 'once') { noticeSet(key, null); } });
+  noticeKeys().forEach(function (key) {
+    var rule = noticeRule(key), isServer = key.indexOf(NOTICE_SERVER_PREFIX) === 0, cancelled = choice === 'cancel';
+    if (cancelled && !isServer && rule.show === 'once') { noticeSet(key, null); } else if (cancelled && isServer && rule.show === 'dialog' && rule.dismiss === 'dismiss') { noticeDismissKey(NOTICES[key].serverKey).catch(function (error) { errorReport(error, { fallback: 'Không đóng được thông báo.' }); }); }
+  });
 }
 
 /** Hộp danh sách đang mở thì theo danh sách mới: hết thông báo thì đóng, còn thì vẽ lại. */

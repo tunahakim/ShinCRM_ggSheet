@@ -18,9 +18,28 @@
  */
 var ENTRY_POINT_LOG_ON_CHANGE = ['probeSelectionAndReload', 'getReloadState', 'reloadRecords', 'renderViewIfDirty'];
 
-/** Cửa vào lỗi: phát thông báo của chính cửa vào (Tài liệu 10 Phần 8) rồi ghi Log theo luật ở trên. */
+/**
+ * Cửa vào do người dùng bấm trực tiếp (nút trong Sidebar hoặc lệnh menu Sheet): lỗi hiện cho người bấm một lần rồi mất. Các cửa vào còn lại (trigger, nhịp nền, Extension) là nền: lỗi ở lại dải chữ tới khi chạy lại thành công. Bộ kiểm buộc mọi tên `runEntryPoint` có mặt ở một trong hai bảng, nên cửa vào mới không thể quên khai loại.
+ */
+var ENTRY_POINT_USER = ['shinRenderCurrentView', 'shinPrepareCurrentView', 'shinCreateViewSheet', 'shinShowFilterQuickReference', 'shinShowSidebar', 'shinSettingsShow', 'shinLogTraceOff', 'shinNoticeDismiss', 'loadCore', 'loadActivityChunk', 'reloadCustomer', 'reloadActivity', 'reloadCurrentSheet', 'reloadCategory', 'reloadConfig', 'saveRecord', 'deleteRecords', 'sidebarSettingsRead', 'sidebarSettingsSave', 'sidebarSettingsReset', 'userPrefsWrite'];
+var ENTRY_POINT_BACKGROUND = ['shinAutoShowSidebar', 'shinOnEdit', 'shinOnChange', 'probeSelectionAndReload', 'getReloadState', 'reloadRecords', 'renderViewIfDirty', 'viewProbeSelection', 'logClientError', 'logClientTiming'];
+
+/**
+ * Phát thông báo lỗi của cửa vào theo loại của nó; trả `true` khi có thông báo mới để bên gọi ghi Log. Tên không có ở bảng người dùng là nền: quên khai thì giữ cách báo cũ chứ không nuốt lỗi.
+ * Người dùng bấm trong Sidebar (`source` là `sidebar`): không phát gì, vì lỗi ném về lời gọi và Sidebar tự hiện hộp; phát thêm là báo hai lần. Người dùng bấm ở menu Sheet: hộp `entry_failure_user`.
+ */
+function entryNotice(name, source, err) {
+  var input = { scope: name, source: source, title: errorMessage(err), lines: ['Việc gây ra: ' + name] };
+  if (ENTRY_POINT_USER.indexOf(name) < 0) {
+    return noticeRaise(Object.assign(input, { topic: 'entry_failure', hint: 'Chi tiết ở sheet Log. Thông báo tự mất khi việc này chạy lại thành công.' }));
+  }
+  if (source === 'sidebar') { return true; }
+  return noticeRaise(Object.assign(input, { topic: 'entry_failure_user', hint: 'Chi tiết ở sheet Log.' }));
+}
+
+/** Cửa vào lỗi: phát thông báo theo loại cửa vào (Tài liệu 10 Phần 8) rồi ghi Log theo luật ở trên. */
 function entryFail(name, source, err) {
-  var changed = noticeRaise({ topic: 'entry_failure', scope: name, source: source, title: errorMessage(err), lines: ['Việc gây ra: ' + name], hint: 'Chi tiết ở sheet Log. Thông báo tự mất khi việc này chạy lại thành công.' });
+  var changed = entryNotice(name, source, err);
   if (!changed && ENTRY_POINT_LOG_ON_CHANGE.indexOf(name) >= 0) { return; }
   logEvent({ source: source, action: name, outcome: LOG_ERROR, reason: errorMessage(err), detail: Object.assign({ code: err && err.code ? String(err.code) : '' }, err && err.detail && typeof err.detail === 'object' ? err.detail : {}, { stack: err && err.stack ? String(err.stack) : '(không có stack)' }) });
 }

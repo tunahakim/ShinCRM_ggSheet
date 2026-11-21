@@ -9,6 +9,8 @@
 var NOTICE_TOPICS = {
   /** Một cửa vào ném lỗi. Phạm vi là tên cửa vào; `runEntryPoint` gỡ khi cửa vào đó chạy thành công. */
   entry_failure: { level: 'error', clear: 'on_success', show: 'line' },
+  /** Một cửa vào do người dùng bấm (lệnh menu Sheet) ném lỗi. Hộp đọc một lần, bấm ✕ hay Đóng là mất; không có việc nào "chạy lại thành công" để gỡ thay. Lệnh người dùng bấm trong Sidebar không dùng loại này: lỗi đã tới Sidebar qua lời gọi nên Sidebar tự hiện hộp. Phạm vi là tên cửa vào. */
+  entry_failure_user: { level: 'error', clear: 'dismiss', show: 'dialog' },
   /** Bộ nhớ phụ trong DocumentProperties hỏng và đã bị xóa để tự dựng lại. Phạm vi là tên khóa. */
   memo_corrupt: { level: 'warning', clear: 'dismiss', show: 'line' },
   /** Chính một thông báo trong kho hỏng. Phạm vi là khóa của thông báo đó. */
