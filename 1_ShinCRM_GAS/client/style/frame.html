@@ -161,5 +161,7 @@ html, body {
 .shin-notice-line { flex: 0 0 auto; position: relative; z-index: 101; background: var(--shin-bg); }
 .shin-notice-line[hidden], .shin-strip[hidden] { display: none; }
 .shin-notice-line .shin-card { display: flex; align-items: center; justify-content: space-between; gap: var(--shin-gap-2); padding: 0 var(--shin-gap-2); border: 0; border-radius: 0; box-shadow: none; font-size: var(--shin-text-xs); line-height: 1.3; }
-.shin-notice-line .shin-card .shin-btn { padding: 0 var(--shin-gap-2); font-size: var(--shin-text-xs); }
+.shin-notice-line .shin-card { cursor: pointer; }
+.shin-notice-line .shin-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shin-notice-line .shin-button { flex: 0 0 auto; padding: 0 var(--shin-gap-2); font-size: var(--shin-text-xs); }
 </style>

@@ -3,7 +3,7 @@
  */
 function daiDay(layHop) {
   const trang = () => (layHop() && layHop().statusNoticeState ? layHop().statusNoticeState() : null);
-  const nutRieng = () => { const t = trang(); return t && t.buttons.length > 1 ? t.buttons[0] : null; };
+  const nutRieng = () => { const t = trang(); return t && t.buttons.length ? t.buttons[0] : null; };
   const tien = () => (layHop() && layHop().statusStripState ? layHop().statusStripState() : null);
   return {
     tienTrinh: { get hidden() { return !tien(); }, get textContent() { const t = tien(); return t ? t.text : ''; } },

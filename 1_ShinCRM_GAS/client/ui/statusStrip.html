@@ -2,7 +2,7 @@
 /*
  * Hai dòng chữ của Sidebar, mỗi dòng một chỗ và một việc; nơi này không giữ trạng thái nào, chỉ đọc ba kho rồi vẽ bằng component của danh mục.
  *   - Dải tiến trình (`#sidebar-status`, ngay dưới thanh tiến trình): chữ giải thích thanh đang chạy. Thứ tự: việc bận có khóa (người dùng phải chờ) > đếm ngược hoàn tác xóa (có hạn, bỏ lỡ là mất đường lùi) > việc bận không khóa.
- *   - Dòng báo (`#sidebar-notice`, đáy Sidebar, nhỏ): thông báo cao nhất kèm số việc còn lại. Nằm ngoài lớp phủ bận nên lúc đang bận vẫn đọc được lỗi.
+ *   - Dòng báo (`#sidebar-notice`, đáy Sidebar, một dòng mảnh, bấm cả dòng để mở danh sách; chỉ có nút riêng khi thông báo cần hành động như Thử lại): thông báo cao nhất kèm số việc còn lại. Nằm ngoài lớp phủ bận nên lúc đang bận vẫn đọc được lỗi.
  * Ba kho và hàm đọc của chúng: `SIDEBAR_BUSY` qua `sidebarBusyTop` (progress.html), bộ chờ xóa qua `pendingDeleteStatus` (pendingDelete.html), thông báo qua `noticeStripList` (notices.html). Kho nào đổi thì gọi `statusStripPaint`.
  */
 var STATUS_STRIP_ID = 'sidebar-status';
@@ -26,9 +26,8 @@ function statusStripState() {
 function statusNoticeState() {
   var list = noticeStripList();
   if (!list.length) { return null; }
-  var top = list[0], buttons = [{ label: 'Xem', action: 'openNotices' }];
-  if (top.button) { buttons.unshift({ label: top.button.label, action: top.button.action }); }
-  return { kind: 'notice', text: top.line + (list.length > 1 ? ' · +' + (list.length - 1) : ''), tone: STATUS_STRIP_TONES[top.level] || 'warning', buttons: buttons };
+  var top = list[0], buttons = top.button ? [{ label: top.button.label, action: top.button.action }] : [];
+  return { kind: 'notice', text: top.line + (list.length > 1 ? ' · +' + (list.length - 1) : ''), tone: STATUS_STRIP_TONES[top.level] || 'warning', buttons: buttons, action: 'openNotices' };
 }
 
 /** Cây của một dòng: chữ, rồi dãy nút nếu có. Không có thanh chạy riêng: dải tiến trình toàn cục ngay trên đầu đã là thanh duy nhất của Sidebar. */
@@ -37,7 +36,7 @@ function statusStripNode(state) {
   if (state.buttons.length) {
     cells.push(ActionBar({ actions: state.buttons.map(function (button) { return uiNode('Button', { label: button.label, action: button.action }); }) }));
   }
-  return uiNode('Card', { tone: state.tone, elements: cells });
+  return uiNode('Card', { tone: state.tone, elements: cells, action: state.action });
 }
 
 /** Vẽ một dòng vào chỗ của nó, đọc trạng thái bằng `read` sau khi chắc có khung; chưa có khung (đường nạp sớm, bộ kiểm không có DOM) thì bỏ qua. */

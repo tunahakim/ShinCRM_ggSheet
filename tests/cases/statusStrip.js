@@ -20,8 +20,11 @@ async function chay(so) {
   check(so, 'cả ba kho rảnh thì không có dải nào', [kind(), dong()], [null, null]);
   notices = [{ line: 'Mất Extension', level: 'error', button: { label: 'Thử lại', action: 'reloadAll' } }, { line: 'Khác' }];
   const tin = dong();
-  check(so, 'chỉ có thông báo: dòng báo ở đáy là thông báo đầu danh sách kèm +N, nút riêng đứng trước nút Xem, tông theo mức; dải tiến trình trống',
-    [tin.kind, tin.text, tin.buttons.map((b) => b.action), tin.tone], ['notice', 'Mất Extension · +1', ['reloadAll', 'openNotices'], 'error']);
+  check(so, 'chỉ có thông báo: dòng báo ở đáy là thông báo đầu danh sách kèm +N, chỉ có nút riêng của thông báo (không còn nút Xem), bấm cả dòng mở danh sách, tông theo mức; dải tiến trình trống',
+    [tin.kind, tin.text, tin.buttons.map((b) => b.action), tin.tone, hop.statusStripNode(tin).action], ['notice', 'Mất Extension · +1', ['reloadAll'], 'error', 'openNotices']);
+  notices = [{ line: 'Lỗi không cần nút', level: 'error' }];
+  check(so, 'thông báo không có hành động thì dòng báo không có nút nào', dong().buttons, []);
+  notices = [{ line: 'Mất Extension', level: 'error', button: { label: 'Thử lại', action: 'reloadAll' } }, { line: 'Khác' }];
   check(so, 'không có việc bận thì dải tiến trình trống dù có thông báo', kind(), null);
   busyFree = 'Đang kiểm tra…';
   check(so, 'việc bận không khóa nằm ở dải tiến trình, thông báo vẫn ở dòng báo đáy (hai dòng cùng hiện)', [kind(), dong().text], ['busy:Đang kiểm tra…', 'Mất Extension · +1']);
