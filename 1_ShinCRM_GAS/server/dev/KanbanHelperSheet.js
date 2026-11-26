@@ -156,3 +156,26 @@ function kanbanHelperCheck(sheet, activities, customers, idx, me, days, actColum
   return diffs.length ? [head + diffs.length + ' chỗ lệch'].concat(diffs.slice(0, 10)) : [head + 'khớp hết'];
 }
 
+
+/** Chỉ đọc: tình trạng hiện tại của bảng phụ (ô cấu hình, số khách có chuỗi > 0) và các tên người nhập trên Activity so với ô Tên tôi, để tìm vì sao chuỗi ra 0. */
+function devProbeKanbanHelper() {
+  var book = shinOpenBook();
+  var sheet = book.getSheetByName(KANBAN_HELPER_SHEET);
+  var config = sheet.getRange(2, 1, 1, 8).getDisplayValues()[0];
+  var me = String(sheet.getRange(2, 4).getValue());
+  var values = sheet.getRange(3, 1, Math.max(1, sheet.getLastRow() - 2), sheet.getLastColumn()).getValues();
+  var last = values[0].length - 1;
+  var nonZeroRows = values.slice(1).filter(function (r) { return r[0] !== '' && Number(r[last]) > 0; });
+  var nonZero = nonZeroRows.length;
+  var actMap = readColumnMap(ENTITY_SHEETS.activity);
+  var by = actMap.map[DATA_SCHEMA.activity.enteredBy.code] - 1;
+  var counts = {};
+  kanbanHelperReadRows(book.getSheetByName(ENTITY_SHEETS.activity), actMap.lastColumn).forEach(function (r) {
+    var name = String(r[by]);
+    counts[name] = (counts[name] || 0) + 1;
+  });
+  var names = Object.keys(counts).map(function (n) {
+    return JSON.stringify(n) + ' ×' + counts[n] + (n.trim() === me.trim() ? ' [bằng Tên tôi]' : n.normalize('NFC').trim() === me.normalize('NFC').trim() ? ' [chỉ bằng sau khi chuẩn hóa Unicode]' : '');
+  });
+  return ['Cấu hình hàng 2: ' + config.join(' | '), 'Tên tôi dài ' + me.length + ' ký tự, ' + JSON.stringify(me), 'Tiêu đề cột cuối: ' + values[0][last], 'Khách có chuỗi > 0: ' + nonZero + '/' + (values.length - 1) + ' — ' + nonZeroRows.slice(0, 8).map(function (r) { return r[0] + '=' + r[last]; }).join(', '), 'Người nhập trên Activity:'].concat(names);
+}
