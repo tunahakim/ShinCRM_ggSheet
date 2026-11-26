@@ -170,12 +170,22 @@ function devProbeKanbanHelper() {
   var actMap = readColumnMap(ENTITY_SHEETS.activity);
   var by = actMap.map[DATA_SCHEMA.activity.enteredBy.code] - 1;
   var counts = {};
-  kanbanHelperReadRows(book.getSheetByName(ENTITY_SHEETS.activity), actMap.lastColumn).forEach(function (r) {
+  var activities = kanbanHelperReadRows(book.getSheetByName(ENTITY_SHEETS.activity), actMap.lastColumn);
+  var a = DATA_SCHEMA.activity;
+  var col = function (code) { return actMap.map[code] - 1; };
+  var tz = book.getSpreadsheetTimeZone();
+  var samples = values.slice(1, 4).map(function (r) {
+    var list = activities.filter(function (x) { return x[col(a.customerId.code)] === r[0] && x[col(a.recordStatus.code)] !== 'deleted'; })
+      .map(function (x) { var w = x[col(a.workDate.code)]; return (w instanceof Date ? Utilities.formatDate(w, tz, 'yyyy-MM-dd') : String(w)) + ' ' + x[col(a.enteredBy.code)]; })
+      .sort().reverse().slice(0, 6);
+    return r[0] + ' (chuỗi ' + r[last] + '): ' + list.join(' | ');
+  });
+  activities.forEach(function (r) {
     var name = String(r[by]);
     counts[name] = (counts[name] || 0) + 1;
   });
   var names = Object.keys(counts).map(function (n) {
     return JSON.stringify(n) + ' ×' + counts[n] + (n.trim() === me.trim() ? ' [bằng Tên tôi]' : n.normalize('NFC').trim() === me.normalize('NFC').trim() ? ' [chỉ bằng sau khi chuẩn hóa Unicode]' : '');
   });
-  return ['Cấu hình hàng 2: ' + config.join(' | '), 'Tên tôi dài ' + me.length + ' ký tự, ' + JSON.stringify(me), 'Tiêu đề cột cuối: ' + values[0][last], 'Khách có chuỗi > 0: ' + nonZero + '/' + (values.length - 1) + ' — ' + nonZeroRows.slice(0, 8).map(function (r) { return r[0] + '=' + r[last]; }).join(', '), 'Người nhập trên Activity:'].concat(names);
+  return ['Cấu hình hàng 2: ' + config.join(' | '), 'Tên tôi dài ' + me.length + ' ký tự, ' + JSON.stringify(me), 'Tiêu đề cột cuối: ' + values[0][last], 'Khách có chuỗi > 0: ' + nonZero + '/' + (values.length - 1) + ' — ' + nonZeroRows.slice(0, 8).map(function (r) { return r[0] + '=' + r[last]; }).join(', '), 'Giao dịch mới nhất của 3 khách đầu:'].concat(samples, ['Người nhập trên Activity:'], names);
 }
