@@ -132,6 +132,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │       ├── FreeSheetFixture.js   Dựng hai sheet xem tự do (Kanban ba danh sách, một cột mã nằm giữa) để nghiệm thu luật cột mã bằng tay.
 │       ├── FormulaProbeSheet.js  Dựng và xóa sheet `Dò công thức` (ô công thức đổi theo giây, ngẫu nhiên) để đo live model có thấy công thức tự tính lại không.
 │       ├── KanbanHelperSheet.js  Dựng sheet tự do Bảng phụ KH (danh sách khách, hai loại chuỗi chăm sóc của tôi, giao dịch cuối theo cột chọn ở hàng 1) bằng ba công thức mảng và tự đối chiếu bằng JS.
+│       ├── KanbanHelperCheck.js  Nghiệm thu Bảng phụ KH: tính lại bằng JS rồi so từng hàng, kiểm công tắc, hàm dò chỉ đọc.
 │       ├── DumpGrid.js           Đo lưới từng sheet: bao nhiêu hàng, bao nhiêu cột, còn chỗ ghi thêm bao nhiêu hàng.
 │       ├── SheetIoProbe.js        Cố tình làm hỏng rồi khôi phục một mã hàng 1 để nghiệm thu readColumnMap; chỉ ghi trên DEV.
 │       ├── TriggerErrorProbe.js  Cho trigger sửa ô ném lỗi thử để nghiệm thu lỗi trigger thành thông báo và hiện ở Sidebar đang mở.

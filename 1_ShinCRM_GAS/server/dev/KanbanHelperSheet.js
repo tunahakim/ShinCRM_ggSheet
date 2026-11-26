@@ -35,14 +35,14 @@ function devBuildKanbanHelper() {
   var picks = kept.picks.length ? kept.picks : KANBAN_HELPER_DEFAULT_PICKS;
   if (picks.indexOf(act.id.code) < 0) { picks = [act.id.code].concat(picks); }
   var me = kept.me || kanbanHelperMostCommonEnteredBy(activities, idx.by);
+  var days = kept.days || KANBAN_HELPER_N_DAYS;
 
   sheet.clear();
   sheet.getRange(1, 1).setValue(cus.id.code);
   sheet.getRange(1, KANBAN_HELPER_FIRST_PICK_COLUMN, 1, picks.length).setValues([picks]);
-  sheet.getRange(2, 1, 1, 8).setValues([['Bật bảng phụ', true, 'Tên tôi', me, 'N ngày', KANBAN_HELPER_N_DAYS, 'Hôm nay', '']]);
+  sheet.getRange(2, 1).setValue('Bật bảng phụ');
   sheet.getRange(2, 2).insertCheckboxes().setValue(true);
-  sheet.getRange(2, 8).setFormula('=TODAY()').setNumberFormat('dd/MM/yyyy');
-  var formulas = kanbanHelperFormulas(actLast, cusLast);
+  var formulas = kanbanHelperFormulas(actLast, cusLast, me, days);
   sheet.getRange(3, 1).setFormula(kanbanHelperLocalize(sheet, formulas.customers));
   sheet.getRange(3, 2).setFormula(kanbanHelperLocalize(sheet, formulas.streaks));
   sheet.getRange(3, KANBAN_HELPER_FIRST_PICK_COLUMN).setFormula(kanbanHelperLocalize(sheet, formulas.lastActivity));
@@ -51,30 +51,35 @@ function devBuildKanbanHelper() {
   sheet.setFrozenRows(3);
 
   var report = ['Đã dựng ' + KANBAN_HELPER_SHEET + ' (Activity A:' + actLast + ', Customer A:' + cusLast + '), Tên tôi = "' + me + '", cột lấy: ' + picks.join(', ') + '.'];
-  [KANBAN_HELPER_N_DAYS, 60].forEach(function (days) {
-    sheet.getRange(2, 6).setValue(days);
+  [days, 60].forEach(function (n) {
+    sheet.getRange(3, 2).setFormula(kanbanHelperLocalize(sheet, kanbanHelperFormulas(actLast, cusLast, me, n).streaks));
     SpreadsheetApp.flush();
-    report = report.concat(kanbanHelperCheck(sheet, activities, customers, idx, me, days, picks.indexOf(act.id.code)));
+    report = report.concat(kanbanHelperCheck(sheet, activities, customers, idx, me, n, picks.indexOf(act.id.code)));
   });
-  sheet.getRange(2, 6).setValue(kept.days || KANBAN_HELPER_N_DAYS);
+  sheet.getRange(3, 2).setFormula(kanbanHelperLocalize(sheet, formulas.streaks));
+  report.push(kanbanHelperCheckSwitch(sheet));
   return report;
 }
 
-/** Dựng lại thì giữ ba thứ chủ dự án có thể đã chỉnh trên DEV: các mã cột ở hàng 1 từ D, Tên tôi, N ngày. */
+/** Dựng lại thì giữ ba thứ chủ dự án có thể đã chỉnh trên DEV: các mã cột ở hàng 1 từ D, và hai biến `myName`, `nDays` đọc lại từ công thức chuỗi ở B3. */
 function kanbanHelperKeptSettings(sheet) {
   if (sheet.getLastColumn() < 1) { return { picks: [], me: '', days: 0 }; }
   var width = Math.max(1, sheet.getLastColumn() - KANBAN_HELPER_FIRST_PICK_COLUMN + 1);
   var picks = sheet.getRange(1, KANBAN_HELPER_FIRST_PICK_COLUMN, 1, width).getValues()[0].map(String).filter(function (c) { return c.charAt(0) === '@'; });
-  return { picks: picks, me: String(sheet.getRange(2, 4).getValue() || '').trim(), days: Number(sheet.getRange(2, 6).getValue()) || 0 };
+  var streaks = sheet.getRange(3, 2).getFormula();
+  var me = streaks.match(/myName[,;]\s*"((?:[^"]|"")*)"/);
+  var days = streaks.match(/nDays[,;]\s*(\d+)/);
+  return { picks: picks, me: me ? me[1].replace(/""/g, '"') : '', days: days ? Number(days[1]) : 0 };
 }
 
 /**
  * Ba công thức, viết xuống dòng và thụt lề để chủ dự án đọc và sửa thẳng trong ô (Sheets giữ nguyên xuống dòng trong công thức).
  * `key` là ngày làm việc cộng lúc nhập thu nhỏ (/1e5 luôn < 1 ngày), nên so `key` là so ngày làm việc trước rồi mới đến lúc nhập.
+ * Tên tôi (`myName`) và N ngày (`nDays`) là biến đầu công thức chuỗi, sửa thẳng trong ô; ô Người tạo trống tính là của tôi.
  * Chuỗi: mỗi giao dịch của tôi so với mốc giao dịch mới nhất của người khác cùng khách (không có thì -1); giữ cái sau mốc là chuỗi gần nhất, giữ thêm điều kiện trong N ngày là phần trong N ngày.
  * Giao dịch cuối lấy bằng VLOOKUP trên bảng đã xếp `key` giảm dần (VLOOKUP trả dòng khớp đầu tiên). Mã ở hàng 1 không có trong Activity thì XMATCH ra #N/A và cả khối báo lỗi, không lặng lẽ bỏ cột.
  */
-function kanbanHelperFormulas(actLast, cusLast) {
+function kanbanHelperFormulas(actLast, cusLast, me, days) {
   var a = DATA_SCHEMA.activity;
   var c = DATA_SCHEMA.customer;
   var activityRows = [
@@ -100,16 +105,19 @@ function kanbanHelperFormulas(actLast, cusLast) {
   ];
   var streaks = [
     '=ARRAYFORMULA(IF($B$2 <> TRUE, "",',
-    '  LET('
+    '  LET(',
+    '    myName, "' + String(me).replace(/"/g, '""') + '",',
+    '    nDays,  ' + Number(days) + ',',
+    '    asOf,   TODAY(),'
   ].concat(activityRows, [
     '    p,    TRIM(FILTER(CHOOSECOLS(raw, XMATCH("' + a.enteredBy.code + '", h)), ok)),',
-    '    mine, (p = $D$2) + (p = ""),',
+    '    mine, (p = myName) + (p = ""),',
     '    oth,  IFERROR(SORT(FILTER(HSTACK(k, key), mine = 0), 2, FALSE), HSTACK("", -1)),',
     '    mark, IFNA(VLOOKUP(k, oth, 2, FALSE), -1),',
     '    run,  IFERROR(FILTER(k, mine > 0, key > mark), ""),',
-    '    runN, IFERROR(FILTER(k, mine > 0, key > mark, w > $H$2 - $F$2), ""),',
+    '    runN, IFERROR(FILTER(k, mine > 0, key > mark, w > asOf - nDays), ""),',
     '    VSTACK(',
-    '      HSTACK("Chuỗi gần nhất của tôi", "Chuỗi của tôi trong " & $F$2 & " ngày"),',
+    '      HSTACK("Chuỗi gần nhất của tôi", "Chuỗi của tôi trong " & nDays & " ngày"),',
     '      HSTACK(COUNTIF(run, ids), COUNTIF(runN, ids))',
     '    )',
     '  )',
@@ -169,87 +177,3 @@ function kanbanHelperCopyFormats(source, target, actMap, picks) {
   });
 }
 
-/** Tính lại bằng JS cùng luật với công thức rồi so: thứ tự mã khách, mã giao dịch cuối, hai cột chuỗi. Hòa `key` thì lấy dòng đứng trước trên Activity. */
-function kanbanHelperCheck(sheet, activities, customers, idx, me, days, gdPick) {
-  var tz = SpreadsheetApp.getActive().getSpreadsheetTimeZone();
-  var day = function (v) { return v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : ''; };
-  var today = sheet.getRange(2, 8).getValue();
-  var cutoff = day(new Date(today.getTime() - days * 86400000));
-  var dayNum = function (v) { return v instanceof Date ? Number(day(v).replace(/-/g, '')) : 0; };
-  var keyOf = function (row) { return [dayNum(row[idx.wd]), row[idx.cr] instanceof Date ? row[idx.cr].getTime() : 0]; };
-  var after = function (x, y) { return x[0] !== y[0] ? x[0] > y[0] : x[1] > y[1]; };
-  var lowerMe = me.toLowerCase();
-  var byCustomer = {};
-  activities.forEach(function (row) {
-    var id = String(row[idx.kh] || '');
-    if (!id || row[idx.st] === 'deleted') { return; }
-    (byCustomer[id] = byCustomer[id] || []).push(row);
-  });
-
-  var expected = customers.filter(function (row) { return row[idx.cusId] !== '' && row[idx.cusSt] !== 'deleted'; }).map(function (row) {
-    var id = String(row[idx.cusId]);
-    var list = byCustomer[id] || [];
-    var last = null; var otherMark = null;
-    list.forEach(function (r) {
-      var key = keyOf(r);
-      if (!last || after(key, keyOf(last))) { last = r; }
-      var who = String(r[idx.by] || '').trim().toLowerCase();
-      if (who && who !== lowerMe && (!otherMark || after(key, otherMark))) { otherMark = key; }
-    });
-    var run = list.filter(function (r) {
-      var who = String(r[idx.by] || '').trim().toLowerCase();
-      return (!who || who === lowerMe) && (!otherMark || after(keyOf(r), otherMark));
-    });
-    var runN = run.filter(function (r) { return day(r[idx.wd]) > cutoff; });
-    return [id, run.length, runN.length, last ? String(last[idx.gd]) : ''];
-  });
-
-  var height = Math.max(1, sheet.getLastRow() - 3);
-  var got = sheet.getRange(4, 1, height, KANBAN_HELPER_FIRST_PICK_COLUMN + gdPick).getValues().filter(function (r) { return r[0] !== ''; })
-    .map(function (r) { return [String(r[0]), r[1], r[2], String(r[KANBAN_HELPER_FIRST_PICK_COLUMN - 1 + gdPick])]; });
-  var errors = sheet.getRange(3, 1, 1, KANBAN_HELPER_FIRST_PICK_COLUMN).getDisplayValues()[0].filter(function (v) { return v.charAt(0) === '#'; });
-  var diffs = errors.length ? ['hàng 3 có lỗi: ' + errors.join(', ')] : [];
-  if (got.length !== expected.length) { diffs.push('số hàng ' + got.length + ' ≠ mong đợi ' + expected.length); }
-  expected.forEach(function (e, i) {
-    var g = got[i] || [];
-    if (g[0] !== e[0] || Number(g[1]) !== e[1] || Number(g[2]) !== e[2] || g[3] !== e[3]) { diffs.push('hàng ' + (i + 4) + ': được ' + JSON.stringify(g) + ', mong đợi ' + JSON.stringify(e)); }
-  });
-  var count = function (i) { return expected.filter(function (e) { return e[i] > 0; }).length; };
-  var head = 'N=' + days + ': ' + expected.length + ' khách, ' + count(1) + ' có chuỗi gần nhất > 0, ' + count(2) + ' có chuỗi trong N ngày > 0 — ';
-  return diffs.length ? [head + diffs.length + ' chỗ lệch'].concat(diffs.slice(0, 10)) : [head + 'khớp hết'];
-}
-
-/** Chỉ đọc: tình trạng hiện tại của bảng phụ (ô cấu hình, số khách có chuỗi > 0) và các tên người nhập trên Activity so với ô Tên tôi, để tìm vì sao chuỗi ra 0. */
-function devProbeKanbanHelper() {
-  var book = shinOpenBook();
-  var sheet = book.getSheetByName(KANBAN_HELPER_SHEET);
-  var config = sheet.getRange(2, 1, 1, 8).getDisplayValues()[0];
-  var me = String(sheet.getRange(2, 4).getValue());
-  var values = sheet.getRange(3, 1, Math.max(1, sheet.getLastRow() - 2), 3).getValues();
-  var nonZeroRows = values.slice(1).filter(function (r) { return r[0] !== '' && Number(r[2]) > 0; });
-  var actMap = readColumnMap(ENTITY_SHEETS.activity);
-  var a = DATA_SCHEMA.activity;
-  var col = function (code) { return actMap.map[code] - 1; };
-  var activities = kanbanHelperReadRows(book.getSheetByName(ENTITY_SHEETS.activity), actMap.lastColumn);
-  var tz = book.getSpreadsheetTimeZone();
-  var samples = values.slice(1, 4).map(function (r) {
-    var list = activities.filter(function (x) { return x[col(a.customerId.code)] === r[0] && x[col(a.recordStatus.code)] !== 'deleted'; })
-      .map(function (x) { var w = x[col(a.workDate.code)]; return (w instanceof Date ? Utilities.formatDate(w, tz, 'yyyy-MM-dd') : String(w)) + ' ' + x[col(a.enteredBy.code)]; })
-      .sort().reverse().slice(0, 6);
-    return r[0] + ' (chuỗi ' + r[1] + ', trong N ngày ' + r[2] + '): ' + list.join(' | ');
-  });
-  var counts = {};
-  activities.forEach(function (r) {
-    var name = String(r[col(a.enteredBy.code)]);
-    counts[name] = (counts[name] || 0) + 1;
-  });
-  var names = Object.keys(counts).map(function (n) {
-    return JSON.stringify(n) + ' ×' + counts[n] + (n.trim() === me.trim() ? ' [bằng Tên tôi]' : n.normalize('NFC').trim() === me.normalize('NFC').trim() ? ' [chỉ bằng sau khi chuẩn hóa Unicode]' : '');
-  });
-  return [
-    'Cấu hình hàng 2: ' + config.join(' | '),
-    'Tên tôi dài ' + me.length + ' ký tự, ' + JSON.stringify(me),
-    'Khách có chuỗi trong N ngày > 0: ' + nonZeroRows.length + '/' + (values.length - 1) + ' — ' + nonZeroRows.slice(0, 8).map(function (r) { return r[0] + '=' + r[2]; }).join(', '),
-    'Giao dịch mới nhất của 3 khách đầu:'
-  ].concat(samples, ['Người nhập trên Activity:'], names);
-}
