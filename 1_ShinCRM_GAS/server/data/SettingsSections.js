@@ -68,9 +68,9 @@ function coreSettingsSections() {
       sidebarConfig: true,
       label: 'Ngầm định khi nhập trên Sidebar',
       fields: {
-        values: {
-          kind: 'fieldDefaults', label: 'Giá trị điền sẵn',
-          hint: 'Giá trị điền sẵn vào form thêm mới trên Sidebar. Giá trị không còn hợp lệ (ví dụ đã xóa khỏi Category) thì không điền và Sidebar báo để sửa.'
+        items: {
+          kind: 'fieldDefaults', label: 'Giá trị điền sẵn', initial: SETTINGS_SIDEBAR_DEFAULTS_INITIAL, legacy: settingsDefaultsLegacy,
+          hint: 'Giá trị điền sẵn vào ô còn trống của form thêm mới trên Sidebar: fixed là giá trị cố định, recent lấy theo giao dịch gần nhất của khách (ô giá trị là dự phòng). Giá trị không còn hợp lệ (ví dụ đã xóa khỏi Category) thì không điền và Sidebar báo để sửa.'
         }
       }
     }
@@ -111,6 +111,11 @@ function coreSettingsPages() {
     { name: 'defaults_sidebar', owner: 'core', parent: 'defaults', label: 'Khi nhập trên Sidebar', order: 10 }
   ];
 }
+
+/** Ngầm định khởi đầu của kênh Sidebar (khi chưa lưu gì): ngày làm việc là hôm nay, sản phẩm, ưu tiên và hạn xử lý theo giao dịch gần nhất của khách. */
+var SETTINGS_SIDEBAR_DEFAULTS_INITIAL = {
+  activity: { workDate: { kind: 'fixed', value: 'today' }, product: { kind: 'recent', value: '' }, priority: { kind: 'recent', value: '' }, dueAt: { kind: 'recent', value: '' } }
+};
 
 /** Một trường kiểu cột cho mỗi sheet kho, nhãn là tên sheet. Cột không khai được đọc là chữ. */
 function settingsColumnTypesFields() {

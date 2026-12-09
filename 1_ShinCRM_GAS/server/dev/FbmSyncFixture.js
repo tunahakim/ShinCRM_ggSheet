@@ -26,9 +26,9 @@ function fbmDevSetVerifyStatusDefault() {
   var values = categoryReadAll().categories[DATA_SCHEMA.customer.verifyStatus.source] || [];
   var value = values.filter(function (item) { return String(item).normalize('NFC').toLowerCase().indexOf('chưa'.normalize('NFC')) === 0; })[0] || values[0] || '';
   if (!value) { throw new Error('Category chưa có giá trị Xác thực nào để chọn làm ngầm định.'); }
-  var saved = settingsSave({ defaults_fbm_pull: { values: { customer: { verifyStatus: value, fbmSyncPermission: FBM_SYNC_PERMISSION_OPTIONS[0].value }, activity: { fbmSyncPermission: FBM_SYNC_PERMISSION_OPTIONS[0].value } } } });
+  var saved = settingsSave({ defaults_fbm_pull: { items: { customer: { verifyStatus: { kind: 'fixed', value: value }, fbmSyncPermission: { kind: 'fixed', value: FBM_SYNC_PERMISSION_OPTIONS[0].value } }, activity: { fbmSyncPermission: { kind: 'fixed', value: FBM_SYNC_PERMISSION_OPTIONS[0].value } } } } });
   if (!saved.ok) { throw new Error('Không lưu được ngầm định kéo FBM: ' + saved.problems.map(function (p) { return p.reason; }).join(' ')); }
-  return { ok: true, value: saved.values.defaults_fbm_pull.values.customer.verifyStatus, values: saved.values.defaults_fbm_pull.values };
+  return { ok: true, value: saved.values.defaults_fbm_pull.items.customer.verifyStatus.value, values: saved.values.defaults_fbm_pull.items };
 }
 
 /** Đặt ngưỡng chấp thuận đẩy về mặc định của code qua đúng cửa lưu cài đặt đồng bộ mà Sidebar dùng. */

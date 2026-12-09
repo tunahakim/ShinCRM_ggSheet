@@ -1,8 +1,32 @@
-/** Kéo Activity về qua cửa ghi: dấu #SC nhận lại bản ghi, xung đột định danh, giao dịch của tài khoản mình, người tạo, nối lại khách cha, thứ tự mã FBM. */
+/** Kéo Activity về qua cửa ghi: ngầm định giao dịch mới, dấu #SC nhận lại bản ghi, xung đột định danh, giao dịch của tài khoản mình, người tạo, nối lại khách cha, thứ tự mã FBM. */
 const { section, check } = require('../../lib/assert');
 const { giuBanGhiDongBo, soBan } = require('../../lib/load-gas');
 const { keoVe } = require('../../lib/fbm/keo-ve');
 const { hopKeoVe, congDanhMucThu } = require('../../lib/fbm/hop-keo');
+
+/** Ngầm định của giao dịch mới kéo từ FBM qua bộ áp chung: giá trị FBM thắng, fixed điền ô trống, recent lấy giao dịch gần nhất cùng khách (kể cả giao dịch vừa tạo trước trong cùng trang), khách chưa có giao dịch thì dùng dự phòng. */
+function checkPullDefaults(so) {
+  const fixed = (value) => ({ kind: 'fixed', value: value }), recent = (value) => ({ kind: 'recent', value: value });
+  const box = hopKeoVe({ value: 'Chưa xác thực', activityExtra: { content: fixed('Mặc định'), contractValue: fixed(5), priority: recent('Thấp'), product: recent('') } });
+  const gate = congDanhMucThu();
+  gate.map['@CAT_CONG_VIECGọi'] = 'GOI'; gate.valid['@CAT_CONG_VIEC'] = { 'Gọi': true, GOI: true };
+  box.FbmSync.readCategoryGate = () => gate;
+  box.FbmSync.stateRead = () => ({ metadata: { seen: { customer: {}, activity: {} } } });
+  box.FbmSync.stateWrite = (next) => next;
+  const older = { id: 'ACT-5', fbmId: 'OLD-5', customerId: 'KH-1', workDate: new Date(2025, 0, 1), priority: 'Cao', product: 'Tôn', recordStatus: 'active' };
+  box.FbmSync.readLocal = (entity) => entity === 'customer' ? [{ id: 'KH-1', fbmId: 'S9', fbmCustomerCode: 'ALT99999' }, { id: 'KH-2', fbmId: 'S8', fbmCustomerCode: 'ALT88888' }] : [older];
+  let written = null;
+  box.writeGateSave = (request) => { written = request; return { ok: true }; };
+  // Lớp đọc lưới đã đổi ngày FBM thành `Date` trước khi tới lượt kéo, nên ca thử đưa thẳng `Date`.
+  const incoming = (fbmId, sttRec, product) => Object.assign(box.FbmSync.activityRecord({ id: fbmId, end_date: new Date(2025, 8, 9), ten_cv: 'Gọi', details: 'Nội dung FBM' }, gate, { sttRec: sttRec }), { product: product });
+  keoVe(box.FbmSync, 'activity', [incoming('500', 'S9', 'Thép'), incoming('501', 'S9', ''), incoming('502', 'S8', '')]);
+  const byFbm = {};
+  ((written && written.records) || []).forEach((record) => { byFbm[record.fbmId] = record; });
+  check(so, 'Ngầm định kéo FBM: giá trị FBM thắng fixed, fixed điền ô trống, recent lấy giao dịch đã có của khách',
+    [byFbm['500'] && byFbm['500'].content, byFbm['500'] && byFbm['500'].contractValue, byFbm['500'] && byFbm['500'].product, byFbm['500'] && byFbm['500'].priority], ['Nội dung FBM', 5, 'Thép', 'Cao']);
+  check(so, 'Ngầm định kéo FBM: giao dịch tạo trước trong cùng trang là lần nhập gần nhất; khách chưa có giao dịch thì dùng dự phòng, không dự phòng thì để trống',
+    [byFbm['501'] && byFbm['501'].product, byFbm['502'] && byFbm['502'].priority, byFbm['502'] && byFbm['502'].product], ['Thép', 'Thấp', '']);
+}
 
 function chay(so) {
   section('FBM sync — Kéo Activity về qua cửa ghi');
@@ -92,7 +116,7 @@ function chay(so) {
     [-1, 1, 0, 0]);
   builders.FbmSync.scriptSettings = settingsBeforeMarker;
   delete gate.map['@CAT_CONG_VIECGọi']; delete gate.valid['@CAT_CONG_VIEC'];
-
+  checkPullDefaults(so);
   return so;
 }
 

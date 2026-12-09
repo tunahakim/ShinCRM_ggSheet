@@ -45,13 +45,15 @@ function settingsReset(sectionName) {
 }
 
 /**
- * Ngầm định gõ tay đã kiểm của một kênh nhập (phần kiểu `fieldDefaults`, trường tên `values`). `category` là Category đã đọc của lần gọi.
+ * Ngầm định đã kiểm của một kênh nhập (phần kiểu `fieldDefaults`, trường tên `items`): `{ thực thể: { tên: { kind, value } } }`. `category` là Category đã đọc của lần gọi.
  *
  * Category có thể đổi sau khi lưu, nên mỗi lần dùng đều kiểm lại bằng đúng bộ kiểm lúc lưu: giá trị lệch bị bỏ khỏi kết quả (form không điền, lượt kéo không ghi) và phát thông báo `settings_stale` theo tên phần; khớp lại thì thông báo tự hết.
  */
 function settingsDefaultsChecked(sectionName, category) {
   var section = settingsSection(sectionName);
-  var result = settingsDefaultsCheck(settingsRead(section).values, section.fields.values, category);
+  var result = settingsDefaultsCheck(settingsRead(section).items, section.fields.items, category);
+  // Trường bắt buộc chưa khai không phải giá trị lệch: kênh dùng tự chặn trước lượt (kéo FBM: kiểm trước lượt) bằng lời báo riêng.
+  result.problems = result.problems.filter(function (p) { return !p.missing; });
   if (!result.problems.length) {
     noticeResolve('settings_stale', section.name);
     return result.values;

@@ -62,7 +62,7 @@ const NHOM_CA = [
   require('./cases/uiChanTran'),
   require('./cases/userPrefs'),
   require('./cases/schemaAccess'),
-  require('./cases/fieldLogic'),
+  require('./cases/defaults'),
   require('./cases/loadService'),
   require('./cases/selectionService'),
   require('./cases/ramStore'),

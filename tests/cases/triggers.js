@@ -9,7 +9,7 @@ const TEP_RENDER = TEP_NEN.concat([
   'server/view/FilterParser.js',
   'server/view/SortSpec.js',
   'server/view/ViewSheetSetup.js',
-  'server/view/ViewSheetRenderer.js',
+  'server/util/ActivityLatest.js', 'server/view/ViewSheetRenderer.js',
   'server/Triggers.js'
 ]);
 

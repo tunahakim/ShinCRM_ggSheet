@@ -30,7 +30,7 @@ function settingsNeedsCategory(section) {
 }
 
 /**
- * Công cụ đọc: giá trị đang lưu của một phần, trường chưa lưu lấy giá trị rỗng của kiểu. JSON hỏng thì ném `DOCUMENT_PROPERTY_CORRUPT` mang `settingsSection` (tên phần) để người điều phối dựng lối "Đặt về mặc định": rơi về rỗng rồi ai đó lưu là xóa âm thầm cài đặt của người dùng. Chỉ đọc, không bao giờ ghi lại.
+ * Công cụ đọc: giá trị đang lưu của một phần, trường chưa lưu lấy giá trị đổi từ dạng cũ (khai `legacy` của trường, nhận bản đã lưu của phần) nếu có, không thì giá trị rỗng của kiểu. Dạng cũ chỉ đọc: lần lưu kế tiếp ghi dạng mới. JSON hỏng thì ném `DOCUMENT_PROPERTY_CORRUPT` mang `settingsSection` (tên phần) để người điều phối dựng lối "Đặt về mặc định": rơi về rỗng rồi ai đó lưu là xóa âm thầm cài đặt của người dùng. Chỉ đọc, không bao giờ ghi lại.
  */
 function settingsRead(section) {
   var stored;
@@ -39,7 +39,10 @@ function settingsRead(section) {
     throw err;
   }
   var result = settingsEmpty(section);
-  Object.keys(result).forEach(function (name) { if (Object.prototype.hasOwnProperty.call(stored, name)) { result[name] = stored[name]; } });
+  Object.keys(result).forEach(function (name) {
+    var field = section.fields[name], old = !Object.prototype.hasOwnProperty.call(stored, name) && field.legacy ? field.legacy(stored, field) : null;
+    if (Object.prototype.hasOwnProperty.call(stored, name)) { result[name] = stored[name]; } else if (old !== null) { result[name] = old; }
+  });
   return result;
 }
 

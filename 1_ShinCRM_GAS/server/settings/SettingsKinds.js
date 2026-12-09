@@ -160,18 +160,19 @@ var SETTINGS_KINDS = {
     }
   },
   /** Ngầm định gõ tay của một kênh nhập. Màn chỉ hiện trường đã đặt; `allowed` (trường được mời, cùng luật với bộ kiểm) và tên thực thể đi kèm bảng khai. */
+  /** Ngầm định của một kênh nhập: `{ thực thể: { tên: { kind, value } } }`. Màn chỉ hiện trường đã đặt; trường được mời, loại dùng được, mốc ngày và trường bắt buộc của kênh đi kèm bảng khai. */
   fieldDefaults: {
     toScreen: function (value) { return value; },
     screen: function (field) {
-      var allowed = settingsDefaultsAllowed(field);
-      return { allowed: allowed, entities: Object.keys(allowed).map(function (entity) { return { value: entity, label: ENTITY_SHEETS[entity] }; }) };
+      var allowed = settingsDefaultsAllowed();
+      return { allowed: allowed, kinds: settingsDefaultsKinds(), dateTokens: FIELD_DEFAULT_DATE_TOKENS, required: settingsDefaultsRequired(field), entities: Object.keys(allowed).map(function (entity) { return { value: entity, label: ENTITY_SHEETS[entity] }; }) };
     },
     summary: function (value) {
       return Object.keys(value || {}).filter(function (entity) { return Object.keys(value[entity] || {}).length > 0; })
         .map(function (entity) { return ENTITY_SHEETS[entity] + ': ' + Object.keys(value[entity]).length; }).join(' · ');
     },
     needsCategory: true,
-    empty: function () { return {}; },
+    empty: function (field) { return JSON.parse(JSON.stringify(field.initial || {})); },
     check: function (value, field, context) {
       var result = settingsDefaultsCheck(value, field, context.category);
       if (!result.problems.length) { return { value: result.values }; }

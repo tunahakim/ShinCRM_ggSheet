@@ -32,6 +32,7 @@ const TEP_NEN = [
   'server/log/LogSheet.js',
   'server/log/LogGate.js',
   'server/util/DateText.js',
+  'server/util/ActivityLatest.js',
   'server/util/TextNormalize.js',
   'server/sheet/CellBudget.js',
   'server/sheet/EntityRead.js',

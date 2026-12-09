@@ -1,6 +1,6 @@
 <script>
 /*
- * Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp, ngầm định theo thực thể): vẽ và sửa. Tách khỏi `settingsScreen.html` vì đây là một trách nhiệm riêng: một tập hợp có cách vẽ, cách thêm và cách bỏ mục của nó.
+ * Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp; ngầm định ở `settingsScreenDefaults.html`): vẽ và sửa. Tách khỏi `settingsScreen.html` vì đây là một trách nhiệm riêng: một tập hợp có cách vẽ, cách thêm và cách bỏ mục của nó.
  *
  * Thêm/xóa mục ghi nguyên tập mới vào nháp ở đường của trường và bỏ nháp của các ô con, vì chỉ số dòng cũ không còn đúng; ô trong mục ghi theo đường con qua bộ nghe chung. Giá trị đang hiện luôn đọc qua `settingsScreenValue`, nên vẽ, so thay đổi và gói gửi lên không bao giờ lệch nhau.
  */
@@ -34,30 +34,6 @@ function settingsScreenRows(field, path, top, cells, addLabel) {
   if (rows.length) { blocks.push(RowGroup({ elements: rows.map(function (row, i) { return settingsScreenRow(path, i, cells(path + '.' + i, row)); }) })); }
   blocks.push(RowGroup({ elements: [Row([Button({ label: addLabel, action: 'settingsRowAdd', pick: path })])] }));
   return blocks;
-}
-
-/** Ngầm định của một kênh nhập: mỗi thực thể một thẻ, chỉ hiện trường đã đặt (ô dựng bằng đúng bộ dựng ô của form), nút "+ Thêm" mở danh sách trường được mời mà chưa đặt. */
-function settingsScreenDefaults(field, path, top) {
-  var values = settingsScreenValue(top, path) || {};
-  // Chưa chọn thẻ thì mở vào thực thể đầu tiên đã có giá trị, để người dùng thấy ngay cái đang đặt.
-  var firstSet = field.entities.filter(function (e) { return Object.keys(values[e.value] || {}).length > 0; })[0];
-  var current = (top.ui.tabs && top.ui.tabs[path]) || (firstSet || field.entities[0]).value;
-  var entityLabel = field.entities.filter(function (e) { return e.value === current; })[0].label;
-  var set = values[current] || {};
-  var elements = [];
-  var rows = Object.keys(set).map(function (name) {
-    var cellPath = path + '.' + current + '.' + name;
-    var khai = Object.assign({}, Schema[current][name], { required: false });
-    var input = screenFormInputField({ path: { entity: current, name: name }, khai: khai, item: {}, bind: cellPath, id: settingsScreenId(cellPath), value: set[name] }, { entity: SCREEN_SETTINGS, records: {}, carried: null });
-    return Row([input, IconButton({ icon: 'trash', tooltip: 'Bỏ giá trị điền sẵn này', action: 'settingsItemRemove', pick: cellPath })]);
-  });
-  if (rows.length) { elements.push(RowGroup({ elements: rows })); }
-  else { elements.push(Text({ text: 'Chưa đặt giá trị điền sẵn nào cho ' + entityLabel + '.', tone: 'muted' })); }
-  var free = (field.allowed[current] || []).filter(function (name) { return !Object.prototype.hasOwnProperty.call(set, name); });
-  if (free.length) {
-    elements.push(RowGroup({ elements: [Row([Button({ label: '+ Thêm trường', menu: free.map(function (name) { return { label: Schema[current][name].label, action: 'settingsDefaultAdd', value: path + '.' + current + '.' + name }; }) })])] }));
-  }
-  return settingsScreenCollectionHead(field, path, top).concat([Tabs({ tabs: field.entities, current: current, action: 'settingsTab', field: path, elements: elements })]);
 }
 
 /**
@@ -94,15 +70,9 @@ var SETTINGS_SCREEN_COLLECTIONS = {
     }, '+ Thêm cột');
   },
   sortLevels: settingsScreenSortLevels,
-  fieldDefaults: settingsScreenDefaults
+  // Vẽ ở `settingsScreenDefaults.html`; tệp đó nạp trước tệp này.
+  fieldDefaults: function (field, path, top) { return settingsScreenDefaults(field, path, top); }
 };
-
-/** Đổi thẻ thực thể của trường ngầm định `path`: chỉ là trạng thái giao diện, không phải chữ gõ. */
-function settingsScreenTab(path, entity) {
-  var top = settingsScreenTop('đổi thẻ');
-  screenStateUiSet('tabs', Object.assign({}, top.ui.tabs, settingsScreenObject(path, entity)));
-  return settingsScreenRender();
-}
 
 /** Object một khóa, viết riêng vì khóa là đường nháp có dấu chấm. */
 function settingsScreenObject(key, value) { var o = {}; o[key] = value; return o; }
@@ -129,16 +99,6 @@ function settingsScreenRowAdd(fieldPath) {
   if (!field.newRow) { throw new Error('Trường "' + fieldPath + '" không sửa theo dòng.'); }
   var rows = (settingsScreenValue(settingsScreenTop('thêm dòng'), fieldPath) || []).concat([settingsScreenCopy(field.newRow)]);
   return settingsScreenCollectionSet(fieldPath, rows);
-}
-
-/** Đặt một trường ngầm định (`settings.<phần>.<trường>.<thực thể>.<tên>`) với giá trị trống để người dùng gõ; trường không được mời thì ném. */
-function settingsScreenDefaultAdd(cellPath) {
-  var parts = String(cellPath).split('.'), fieldPath = parts.slice(0, 3).join('.'), entity = parts[3], name = parts[4];
-  var field = settingsScreenFieldOf(fieldPath);
-  if (parts.length !== 5 || !field.allowed || (field.allowed[entity] || []).indexOf(name) < 0) { throw new Error('"' + cellPath + '" không phải trường được đặt ngầm định.'); }
-  var values = settingsScreenValue(settingsScreenTop('thêm ngầm định'), fieldPath) || {};
-  values[entity] = Object.assign({}, values[entity], settingsScreenObject(name, ''));
-  return settingsScreenCollectionSet(fieldPath, values);
 }
 
 /** Đổi chỗ dòng `itemPath` với dòng trên (`up`) hoặc dưới (`down`); dòng đầu không lên, dòng cuối không xuống. */

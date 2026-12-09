@@ -90,6 +90,7 @@ function shinShowSidebar() {
  * Module có dữ liệu cần đưa vào khung Sidebar tự đăng ký hàm trả dữ liệu đó ở tệp của mình, khóa là tên module; lõi không biết module nào tồn tại. Khai dạng `var ... typeof` vì GAS nạp tệp không theo thứ tự cố định.
  */
 var SIDEBAR_SERVER_DATA_PROVIDERS = typeof SIDEBAR_SERVER_DATA_PROVIDERS !== 'undefined' ? SIDEBAR_SERVER_DATA_PROVIDERS : {};
+var SIDEBAR_SHARED_FUNCTIONS = typeof SIDEBAR_SHARED_FUNCTIONS !== 'undefined' ? SIDEBAR_SHARED_FUNCTIONS : {};
 
 /**
  * Kênh duy nhất đưa dữ liệu GAS vào khung Sidebar lúc dựng: `client/Sidebar.html` gọi hàm này trước mọi tệp client, trang nhận biến `SIDEBAR_SERVER_DATA` (khóa là tên module).
@@ -98,8 +99,14 @@ var SIDEBAR_SERVER_DATA_PROVIDERS = typeof SIDEBAR_SERVER_DATA_PROVIDERS !== 'un
 function sidebarServerData() {
   var data = {};
   Object.keys(SIDEBAR_SERVER_DATA_PROVIDERS).forEach(function (owner) { data[owner] = SIDEBAR_SERVER_DATA_PROVIDERS[owner](); });
+  // Hàm thuần dùng chung hai phía: in nguyên văn để Sidebar chạy đúng bản của GAS, không có bản thứ hai.
+  var shared = Object.keys(SIDEBAR_SHARED_FUNCTIONS).map(function (name) {
+    var source = String(SIDEBAR_SHARED_FUNCTIONS[name]);
+    if (source.indexOf('</') >= 0) { throw new Error('Hàm dùng chung "' + name + '" có chuỗi "</" sẽ cắt thẻ script của Sidebar.'); }
+    return source;
+  });
   // Chặn `<` để chuỗi dữ liệu không cắt được thẻ script.
-  return '<script>var SIDEBAR_SERVER_DATA = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';</script>';
+  return '<script>var SIDEBAR_SERVER_DATA = ' + JSON.stringify(data).replace(/</g, '\\u003c') + ';\n' + shared.join('\n') + '</script>';
 }
 
 /** Dựng khung sidebar và hiện nó. Dùng chung cho lệnh menu và trigger mở tệp. */

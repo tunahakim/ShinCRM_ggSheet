@@ -56,19 +56,8 @@ function viewEntityRows(context, fieldByCode) {
 }
 
 function viewLatestActivity(activities) {
-  var latest = {};
-  var statusCode = DATA_SCHEMA.activity.recordStatus.code;
-  var customerCode = DATA_SCHEMA.activity.customerId.code;
-  var dateCode = DATA_SCHEMA.activity.workDate.code;
-  var idCode = DATA_SCHEMA.activity.id.code;
-  activities.forEach(function (activity) {
-    var customerId = activity[customerCode];
-    if (String(activity[statusCode] || '') === 'deleted' || !customerId) { return; }
-    var old = latest[customerId];
-    var newer = !old || String(activity[dateCode] || '') > String(old[dateCode] || '') || (String(activity[dateCode] || '') === String(old[dateCode] || '') && String(activity[idCode] || '') > String(old[idCode] || ''));
-    if (newer) { latest[customerId] = activity; }
-  });
-  return latest;
+  var read = function (row, name) { return row[DATA_SCHEMA.activity[name].code]; };
+  return activities.reduce(function (latest, activity) { return activityLatestKeep(latest, activity, read); }, {});
 }
 
 function viewValues(customer, activity) {

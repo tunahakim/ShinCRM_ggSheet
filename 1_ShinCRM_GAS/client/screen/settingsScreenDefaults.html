@@ -1,0 +1,73 @@
+<script>
+/*
+ * Trang ngầm định của một kênh nhập (kiểu `fieldDefaults`): mỗi sheet một thẻ, mỗi trường đã đặt một mục `[Mã cột] [Xóa]`, `[Loại]`, `[Giá trị]`. Trường được mời, loại dùng được và mốc ngày do GAS khai kèm trường; GAS kiểm lại lúc lưu, màn không tự quyết.
+ *
+ * Mỗi mục là `{ kind, value }`; ô Loại và ô Giá trị ghi theo đường con `.kind`, `.value` qua bộ nghe chung. Trường ngày có hai ô cùng ghi `.value`: ô chọn mốc (`today`, `now`) và ô ngày cố định; ô nào gõ sau thì thắng.
+ */
+
+/** Mốc ngày dùng được cho trường `spec`: mốc theo ngày cho mọi trường ngày, mốc theo phút chỉ cho trường có giờ phút. */
+function settingsScreenDateTokens(field, spec) {
+  return Object.keys(field.dateTokens).filter(function (token) { return field.dateTokens[token] === 'day' || spec.precision === 'minute'; });
+}
+
+/** Các ô của dòng Giá trị: ô dựng bằng đúng bộ dựng ô của form; trường ngày thêm ô chọn mốc. */
+function settingsScreenDefaultValue(field, entity, name, cellPath, item) {
+  var spec = Schema[entity][name], valuePath = cellPath + '.value';
+  var label = item.kind === 'recent' ? 'Giá trị dự phòng' : 'Giá trị';
+  var tokens = spec.type === 'DATE' ? settingsScreenDateTokens(field, spec) : [];
+  var isToken = tokens.indexOf(item.value) >= 0;
+  var khai = Object.assign({}, spec, { label: tokens.length ? 'Ngày cố định' : label, required: false });
+  var input = screenFormInputField({ path: { entity: entity, name: name }, khai: khai, item: { ratio: 2 }, bind: valuePath, id: settingsScreenId(valuePath), value: isToken ? '' : item.value }, { entity: SCREEN_SETTINGS, records: {}, carried: null });
+  if (!tokens.length) { return [input]; }
+  var choice = Choice({ bind: valuePath, id: settingsScreenId(valuePath) + '-token', label: 'Mốc', options: tokens.map(function (t) { return { value: t, label: t }; }), value: isToken ? item.value : '', placeholder: '--Ngày cố định--' });
+  return [Field({ label: label + ': mốc', input: choice }), input];
+}
+
+/** Một mục ngầm định: dòng mã cột và nút xóa, dòng loại, dòng giá trị, rồi lỗi GAS trả cho mục. */
+function settingsScreenDefaultItem(field, path, top, entity, name, item) {
+  var cellPath = path + '.' + entity + '.' + name, spec = Schema[entity][name];
+  var kinds = field.kinds[entity].map(function (kind) { return { value: kind, label: kind }; });
+  var rows = [
+    Row([Text({ text: spec.code + ' · ' + spec.label, tone: 'strong' }), IconButton({ icon: 'trash', tooltip: 'Bỏ ngầm định này', action: 'settingsItemRemove', pick: cellPath })]),
+    Row([Field({ label: 'Loại', input: Choice({ bind: cellPath + '.kind', id: settingsScreenId(cellPath + '.kind'), label: 'Loại', options: kinds, value: item.kind }) })]),
+    Row(settingsScreenDefaultValue(field, entity, name, cellPath, item))
+  ];
+  if (top.errors[cellPath]) { rows.push(Row([Text({ text: top.errors[cellPath], tone: 'error' })])); }
+  return RowGroup({ elements: rows });
+}
+
+/** Ngầm định của một kênh nhập: mỗi sheet một thẻ, chỉ hiện trường đã đặt, nút "+ Thêm trường" mở danh sách trường được mời mà chưa đặt. */
+function settingsScreenDefaults(field, path, top) {
+  var values = settingsScreenValue(top, path) || {};
+  // Chưa chọn thẻ thì mở vào sheet đầu tiên đã có giá trị, để người dùng thấy ngay cái đang đặt.
+  var firstSet = field.entities.filter(function (e) { return Object.keys(values[e.value] || {}).length > 0; })[0];
+  var current = (top.ui.tabs && top.ui.tabs[path]) || (firstSet || field.entities[0]).value;
+  var entityLabel = field.entities.filter(function (e) { return e.value === current; })[0].label;
+  var set = values[current] || {};
+  var elements = Object.keys(set).map(function (name) { return settingsScreenDefaultItem(field, path, top, current, name, set[name] || {}); });
+  if (!elements.length) { elements.push(Text({ text: 'Chưa đặt ngầm định nào cho ' + entityLabel + '.', tone: 'muted' })); }
+  var free = (field.allowed[current] || []).filter(function (name) { return !Object.prototype.hasOwnProperty.call(set, name); });
+  if (free.length) {
+    elements.push(RowGroup({ elements: [Row([Button({ label: '+ Thêm trường', menu: free.map(function (name) { return { label: Schema[current][name].code + ' · ' + Schema[current][name].label, action: 'settingsDefaultAdd', value: path + '.' + current + '.' + name }; }) })])] }));
+  }
+  return settingsScreenCollectionHead(field, path, top).concat([Tabs({ tabs: field.entities, current: current, action: 'settingsTab', field: path, elements: elements })]);
+}
+
+/** Đổi thẻ sheet của trường ngầm định `path`: chỉ là trạng thái giao diện, không phải chữ gõ. */
+function settingsScreenTab(path, entity) {
+  var top = settingsScreenTop('đổi thẻ');
+  screenStateUiSet('tabs', Object.assign({}, top.ui.tabs, settingsScreenObject(path, entity)));
+  return settingsScreenRender();
+}
+
+/** Đặt một trường ngầm định (`settings.<phần>.<trường>.<thực thể>.<tên>`) loại đầu tiên dùng được, giá trị trống để người dùng gõ; trường không được mời thì ném. */
+function settingsScreenDefaultAdd(cellPath) {
+  var parts = String(cellPath).split('.'), fieldPath = parts.slice(0, 3).join('.'), entity = parts[3], name = parts[4];
+  var field = settingsScreenFieldOf(fieldPath);
+  if (parts.length !== 5 || !field.allowed || (field.allowed[entity] || []).indexOf(name) < 0) { throw new Error('"' + cellPath + '" không phải trường được đặt ngầm định.'); }
+  var values = settingsScreenValue(settingsScreenTop('thêm ngầm định'), fieldPath) || {};
+  var added = { kind: field.kinds[entity][0], value: '' };
+  values[entity] = Object.assign({}, values[entity], settingsScreenObject(name, added));
+  return settingsScreenCollectionSet(fieldPath, values);
+}
+</script>

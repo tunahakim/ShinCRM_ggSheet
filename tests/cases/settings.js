@@ -5,21 +5,10 @@
  */
 
 const { dungHop, ghiO } = require('../lib/dung-hop');
+const { buildSettingsBox, noticesOf } = require('../lib/settings-box');
 const { dongSoCuoi } = require('../lib/load-gas');
 const { trongLanGoi } = require('../lib/gas/lan-goi');
 const { section, check, checkThrows, ghiLoiNap } = require('../lib/assert');
-
-/** Hộp có sheet Category mang các giá trị Xác thực `xacThuc`, và các phần cài đặt đã lưu `caiDat`. */
-function dungCaiDat(caiDat, xacThuc) {
-  const nen = dungHop({ sheets: ['Category', 'Log'], caiDat: caiDat });
-  const dau = nen.hop.SHEET_LAYOUT.Category.firstDataRow;
-  (xacThuc || ['Đã xác thực', 'Chưa xác thực']).forEach((giaTri, i) => ghiO(nen, 'Category', dau + i, '@CAT_XAC_THUC', giaTri));
-  return nen;
-}
-
-function thongBao(hop, topic) {
-  return hop.noticeList().filter((n) => n.topic === topic);
-}
 
 /** Phần thử khai riêng cho ca kiểm, để kiểm kiểu `boolean`, `codeList`, số có khoảng, mặc định và ràng buộc cả phần mà không phụ thuộc phần của module nào. */
 function phanThu(tenPhan) {
@@ -36,7 +25,7 @@ function phanThu(tenPhan) {
 }
 
 function kiemKieuMoi(so) {
-  const nen = dungCaiDat();
+  const nen = buildSettingsBox();
   const hop = nen.hop;
   hop.SETTINGS_SECTION_PROVIDERS.thu = () => [phanThu('thu_a'), phanThu('thu_b')];
   check(so, 'chưa đặt thì giá trị hiệu lực là mặc định đã khai, trường không khai mặc định là rỗng',
@@ -65,7 +54,7 @@ function chay(so) {
   section('Hằng phía code và cổng cài đặt');
 
   let nen;
-  try { nen = dungCaiDat(); } catch (err) { return ghiLoiNap(so, 'nạp cổng cài đặt', err); }
+  try { nen = buildSettingsBox(); } catch (err) { return ghiLoiNap(so, 'nạp cổng cài đặt', err); }
   const hop = nen.hop;
 
   check(so, 'SETTINGS có đúng các hằng đang được dùng',
@@ -127,7 +116,7 @@ function chay(so) {
   kiemKieuMoi(so);
 
   // JSON hỏng: ném chứ không rơi về rỗng.
-  const hong = dungCaiDat();
+  const hong = buildSettingsBox();
   hong.props['SETTINGS:core_ops'] = '{"LOG_TRACE":';
   checkThrows(so, 'kho chứa JSON hỏng thì đọc ném lỗi, không coi như chưa lưu', () => hong.hop.settingsRead(hong.hop.settingsSection('core_ops')), 'bị hỏng');
   let loiHong = null;
@@ -137,53 +126,24 @@ function chay(so) {
   check(so, 'đặt về mặc định xóa khóa hỏng, đọc lại ra giá trị chưa đặt', [hong.props['SETTINGS:core_ops'], hong.hop.settingsValue('core_ops', 'LOG_TRACE')], [undefined, 'off']);
   check(so, 'đọc lỗi thì logTraceCoversSource trả false chứ không ném', hong.hop.logTraceCoversSource('core'), false);
 
-  checkThrows(so, 'phần cần Category mà người điều phối không truyền Category thì ném',
-    () => hop.settingsValidate(hop.settingsSection('defaults_sidebar'), { values: {} }, {}), 'Category');
-
-  // Ngầm định khi nhập trên Sidebar: kiểm bằng đúng bộ kiểm của cửa ghi.
-  const nd = trongLanGoi(hop, () => hop.settingsSave({ defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực', note: '' } } } }));
-  check(so, 'ngầm định có trong Category thì lưu, giá trị rỗng bỏ qua',
-    [nd.ok, nd.values.defaults_sidebar],
-    [true, { values: { customer: { verifyStatus: 'Đã xác thực' } } }]);
-  const ndSai = hop.settingsValidate(hop.settingsSection('defaults_sidebar'), { values: { customer: { verifyStatus: 'Không có', id: 'KH1', bidClosingDate: '2026-01-01', khongCo: 'x' }, la: {} } }, { category: hop.categoryReadAll() });
-  check(so, 'ngầm định chặn giá trị ngoài Category, trường máy điền, trường ngày, trường lạ và thực thể lạ',
-    [ndSai.ok, ['Không có', 'máy điền', 'Trường ngày', 'khongCo', 'la'].map((t) => ndSai.problems[0].reason.indexOf(t) >= 0)], [false, [true, true, true, true, true]]);
-
-  const tinhToan = Object.keys(hop.DATA_SCHEMA.customer).filter((n) => hop.DATA_SCHEMA.customer[n].default && !hop.DATA_SCHEMA.customer[n].readonly)[0];
-  if (tinhToan) {
-    const motNguon = hop.settingsDefaultsCheck({ customer: { [tinhToan]: 'x' } }, {}, hop.categoryReadAll());
-    check(so, 'trường đã có ngầm định tính toán thì không đặt ngầm định gõ tay (một nguồn ngầm định)',
-      motNguon.problems[0].reason.indexOf('một nguồn') >= 0,
-      true);
-  }
-
-  // Category đổi sau khi lưu: giá trị lệch bị bỏ và có thông báo; khớp lại thì thông báo tự hết.
-  const lech = dungCaiDat({ defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực' } } } }, ['Chưa xác thực']);
-  const goiLech = trongLanGoi(lech.hop, () => lech.hop.settingsReadAll(lech.hop.categoryReadAll()));
-  check(so, 'ngầm định lệch Category thì không điền và phát settings_stale theo tên phần',
-    [goiLech.defaults, thongBao(lech.hop, 'settings_stale').map((n) => n.scope)], [{}, ['defaults_sidebar']]);
-  ghiO(lech, 'Category', lech.hop.SHEET_LAYOUT.Category.firstDataRow + 1, '@CAT_XAC_THUC', 'Đã xác thực');
-  const goiKhop = trongLanGoi(lech.hop, () => lech.hop.settingsReadAll(lech.hop.categoryReadAll()));
-  check(so, 'Category khớp lại thì ngầm định điền lại và thông báo tự hết',
-    [goiKhop.defaults, thongBao(lech.hop, 'settings_stale').length], [{ customer: { verifyStatus: 'Đã xác thực' } }, 0]);
   check(so, 'gói config giữ hợp đồng cũ cho Sidebar',
-    Object.keys(goiKhop).sort(),
+    Object.keys(trongLanGoi(hop, () => hop.settingsReadAll(hop.categoryReadAll()))).sort(),
     ['counters', 'defaults', 'params', 'sheetSchema', 'sort']);
 
   // LOG_TRACE: chỉ nhận lựa chọn có sẵn; bật thì có thông báo, tắt thì gỡ.
-  const vet = dungCaiDat({ core_ops: { LOG_TRACE: 'core,sidebar' } });
+  const vet = buildSettingsBox({ core_ops: { LOG_TRACE: 'core,sidebar' } });
   check(so, 'LOG_TRACE là danh sách thì phủ đúng các nguồn có tên',
     ['core', 'sidebar', 'fbm_sync', ''].map((n) => vet.hop.logTraceCoversSource(n)),
     [true, true, false, false]);
   check(so, 'LOG_TRACE all phủ mọi nguồn',
-    dungCaiDat({ core_ops: { LOG_TRACE: 'all' } }).hop.logTraceCoversSource('nguồn_lạ'),
+    buildSettingsBox({ core_ops: { LOG_TRACE: 'all' } }).hop.logTraceCoversSource('nguồn_lạ'),
     true);
-  check(so, 'chưa lưu LOG_TRACE là tắt', dungCaiDat().hop.logTraceCoversSource('core'), false);
+  check(so, 'chưa lưu LOG_TRACE là tắt', buildSettingsBox().hop.logTraceCoversSource('core'), false);
   trongLanGoi(vet.hop, () => vet.hop.settingsReadAll(vet.hop.categoryReadAll()));
-  check(so, 'LOG_TRACE đang bật thì phát thông báo log_trace_on', thongBao(vet.hop, 'log_trace_on').length, 1);
+  check(so, 'LOG_TRACE đang bật thì phát thông báo log_trace_on', noticesOf(vet.hop, 'log_trace_on').length, 1);
   vet.hop.shinLogTraceOff();
   check(so, 'shinLogTraceOff tắt qua cổng lưu và gỡ thông báo',
-    [vet.hop.logTraceCoversSource('core'), thongBao(vet.hop, 'log_trace_on').length],
+    [vet.hop.logTraceCoversSource('core'), noticesOf(vet.hop, 'log_trace_on').length],
     [false, 0]);
 
   return so;

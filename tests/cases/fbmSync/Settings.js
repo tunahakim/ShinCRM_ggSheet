@@ -4,7 +4,7 @@
  * Nhánh hỏng âm thầm được kiểm kỹ nhất: lưu không đạt mà vẫn ghi một phần, công tắc tổng đổi khi tham số phiên sai, khóa hỏng rơi về mặc định rồi bị lưu đè.
  */
 const { section, check } = require('../../lib/assert');
-const { dungHop, TEP_NEN } = require('../../lib/dung-hop');
+const { dungHop, ghiO, TEP_NEN } = require('../../lib/dung-hop');
 const { trongLanGoi } = require('../../lib/gas/lan-goi');
 const { docLog } = require('../../lib/gas/doc-log');
 
@@ -148,21 +148,22 @@ function kiemKhoaHong(so) {
   check(so, 'sau khi đặt lại thì lưu bình thường', luu({ fbm_run: { approvalThreshold: '3' } }).ok, true);
 }
 
-/** Ngầm định kéo từ FBM chỉ nhận trường FBM không mang: trường FBM mang (kể cả điện thoại) bị cổng từ chối, trường chỉ của ShinCRM lưu được, và bảng trường cho phép chính là `FbmSync.LOCAL_FIELDS`. */
+/** Ngầm định kéo từ FBM mời cùng danh sách trường như mọi kênh (trường FBM mang cũng đặt được, chỉ điền khi FBM để trống), nhưng kênh không có người xem nên trường bắt buộc FBM không mang phải có giá trị. */
 function kiemNgamDinhKeo(so) {
   const nen = dungHop({ sheets: ['Category', 'Log'], tep: TEP_NEN.concat(['fbm_sync/schema/FbmFields.js'], TEP_LENH_CAI_DAT) });
-  const hop = nen.hop, luu = (values) => trongLanGoi(hop, () => hop.settingsSave({ defaults_fbm_pull: { values: values } }));
-  const sai = luu({ customer: { phone: '0900000000' } });
-  check(so, 'ngầm định kéo từ FBM không cho đặt trường FBM mang (Điện thoại của khách): cổng từ chối, nêu tên trường',
-    [sai.ok, sai.problems.length, /Điện thoại/.test(sai.problems[0] && sai.problems[0].reason)],
-    [false, 1, true]);
-  const dung = luu({ customer: { fbmSyncPermission: 'Chỉ lấy từ FBM' }, activity: { fbmSyncPermission: 'Không đồng bộ' } });
-  check(so, 'ngầm định kéo từ FBM lưu được Cho phép đồng bộ FBM của khách và giao dịch ở mức bất kỳ, kể cả mức không kéo',
-    [dung.ok, dung.values.defaults_fbm_pull.values],
-    [true, { customer: { fbmSyncPermission: 'Chỉ lấy từ FBM' }, activity: { fbmSyncPermission: 'Không đồng bộ' } }]);
-  check(so, 'phần ngầm định kéo từ FBM cho đặt đúng bảng trường chỉ của ShinCRM',
-    hop.settingsSection('defaults_fbm_pull').fields.values.entities,
-    hop.FbmSync.LOCAL_FIELDS);
+  ghiO(nen, 'Category', nen.hop.SHEET_LAYOUT.Category.firstDataRow, '@CAT_XAC_THUC', 'Đã xác thực');
+  const hop = nen.hop, luu = (items) => trongLanGoi(hop, () => hop.settingsSave({ defaults_fbm_pull: { items: items } })), fixed = (value) => ({ kind: 'fixed', value: value });
+  const thieu = luu({ customer: { phone: fixed('0900000000') } });
+  check(so, 'ngầm định kéo FBM thiếu trường bắt buộc FBM không mang thì cổng từ chối lưu, nêu từng trường',
+    [thieu.ok, thieu.problems[0].reason.indexOf('Cho phép đồng bộ') >= 0],
+    [false, true]);
+  const dung = luu({ customer: { phone: fixed('0900000000'), fbmSyncPermission: fixed('Chỉ lấy từ FBM'), verifyStatus: fixed('Đã xác thực') }, activity: { fbmSyncPermission: fixed('Không đồng bộ') } });
+  check(so, 'đủ trường bắt buộc thì lưu được, kể cả trường FBM mang (Điện thoại) và mức Cho phép không kéo',
+    [dung.ok, dung.values.defaults_fbm_pull.items && dung.values.defaults_fbm_pull.items.customer.phone],
+    [true, fixed('0900000000')]);
+  check(so, 'phần ngầm định kéo FBM khai trường bắt buộc bằng đúng trường bắt buộc trong FbmSync.LOCAL_FIELDS',
+    hop.settingsDefaultsRequired(hop.settingsSection('defaults_fbm_pull').fields.items),
+    { customer: hop.FbmSync.requiredLocalFields('customer'), activity: hop.FbmSync.requiredLocalFields('activity') });
 }
 
 function chay(so) {

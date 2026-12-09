@@ -83,12 +83,12 @@ FbmSync.preflightLogLines = function (result) {
 
 /** Chiều lấy cần ngầm định hợp lệ cho mọi trường bắt buộc mà FBM không mang, ở cả khách và giao dịch, trước khi ghi bản ghi mới; thiếu thì dừng lượt, không ghi giá trị sai. Mỗi trường một vấn đề để lời báo nêu đúng tên trường. */
 FbmSync.preflightPullDefaults = function (issues, category) {
-  var stored = settingsValue('defaults_fbm_pull', 'values') || {}, checked = settingsDefaultsChecked('defaults_fbm_pull', category);
+  var stored = settingsValue('defaults_fbm_pull', 'items') || {}, checked = settingsDefaultsChecked('defaults_fbm_pull', category);
   Object.keys(FbmSync.LOCAL_FIELDS).forEach(function (entity) {
     FbmSync.requiredLocalFields(entity).forEach(function (field) {
-      var raw = (stored[entity] || {})[field], label = DATA_SCHEMA[entity][field].label, who = FbmSync.PULL_ENTITY_LABELS[entity];
+      var raw = ((stored[entity] || {})[field] || {}).value, label = DATA_SCHEMA[entity][field].label, who = FbmSync.PULL_ENTITY_LABELS[entity];
       if (!String(raw === undefined || raw === null ? '' : raw).trim()) { FbmSync.preflightIssue(issues, 'FBM_PULL_DEFAULT_MISSING', 'error', 'Cài đặt', 'Chưa chọn giá trị "' + label + '" cho ' + who + ' mới kéo từ FBM. Vào Cài đặt › Ngầm định khi kéo từ FBM, chọn giá trị rồi chạy lại.', true); return; }
-      if (!String(((checked[entity] || {})[field]) || '').trim()) { FbmSync.preflightIssue(issues, 'FBM_PULL_DEFAULT_INVALID', 'error', 'Cài đặt', 'Giá trị "' + label + '" "' + raw + '" cho ' + who + ' mới kéo từ FBM không hợp lệ (không còn trong danh mục ở sheet Category hoặc không thuộc các giá trị cho phép). Vào Cài đặt › Ngầm định khi kéo từ FBM, chọn lại rồi chạy lại.', true); }
+      if (!String((((checked[entity] || {})[field]) || {}).value || '').trim()) { FbmSync.preflightIssue(issues, 'FBM_PULL_DEFAULT_INVALID', 'error', 'Cài đặt', 'Giá trị "' + label + '" "' + raw + '" cho ' + who + ' mới kéo từ FBM không hợp lệ (không còn trong danh mục ở sheet Category hoặc không thuộc các giá trị cho phép). Vào Cài đặt › Ngầm định khi kéo từ FBM, chọn lại rồi chạy lại.', true); }
     });
   });
 };

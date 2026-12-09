@@ -64,7 +64,7 @@ FbmSync.pullPageApply = function (entity, records, ctx) {
   var change = FbmSync.recordChange(ctx.runId, function (gate) {
   var localRecords = gate.read(entity, FbmSync.recordSchemas());
   // Ngầm định chỉ đọc khi lô thật sự có bản ghi mới: lô chỉ cập nhật không cần, và không bị chặn vì thiếu ngầm định.
-  var newDefaults = null;
+  var newDefaults = null, recent = null;
   if (entity === 'activity') {
     var linked = FbmSync.linkActivityCustomers(records, gate.read('customer', FbmSync.recordSchemas()));
     records = linked.records;
@@ -149,7 +149,11 @@ FbmSync.pullPageApply = function (entity, records, ctx) {
       if (categoryErrors.length) { skipped += 1; FbmSync.logPullRecord(entity, incoming, null, FbmSync.SYNC_STATUS.unknownCategory, 'Mã danh mục lạ; chưa tạo bản ghi mới.'); return; }
       // Chỉ bản ghi mới nhận các giá trị mặc định này; record đã có không bị xóa quan hệ cha và giữ Xác thực của mình.
       newDefaults = newDefaults || FbmSync.pullDefaults(entity, categoryReadAll());
-      writes.push(Object.assign(entity === 'customer' ? { parentCompanyName: '' } : {}, incoming, newDefaults, { fbmHash: String(incoming.incomingHash), syncedAt: syncedAt }));
+      // Ngầm định chỉ điền ô FBM để trống; "lần nhập gần nhất" đọc từ Activity lượt này đã đọc, cộng giao dịch mới ghi trước trong trang.
+      recent = recent || (entity === 'activity' ? localRecords.reduce(function (latest, record) { return activityLatestKeep(latest, record, FbmSync.pullRecentRead); }, {}) : {});
+      var created = Object.assign(entity === 'customer' ? { parentCompanyName: '' } : {}, incoming, FbmSync.pullDefaultValues(entity, incoming, newDefaults, recent[String(incoming.customerId || '').trim()] || null), { fbmHash: String(incoming.incomingHash), syncedAt: syncedAt });
+      writes.push(created);
+      if (entity === 'activity') { activityLatestKeep(recent, created, FbmSync.pullRecentRead); }
       FbmSync.logPullRecord(entity, incoming, null, FbmSync.SYNC_STATUS.synced, 'Tạo bản ghi mới từ FBM; cửa ghi sẽ cấp mã nội bộ và ngày tạo.');
       return;
     }

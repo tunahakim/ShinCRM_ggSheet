@@ -1,8 +1,8 @@
 <script>
 /*
- * `DEFAULTS` — bảy ngầm định tính-toán, tức những giá trị máy tự điền vào form trước khi người dùng gõ. Tài liệu 03 Phần 6.
+ * `DEFAULTS` — ngầm định tính toán, tức những giá trị máy tự điền vào form trước khi người dùng gõ. Tài liệu 03 Phần 6.
  *
- * Bảng này ở phía client vì ngầm định là thứ điền vào form, và ba hàm kế tục phải tra `Store`. Hai bảng còn lại của tài liệu 03 Phần 6 — `NORMALIZERS` và `VALIDATORS` — cố ý **không** có ở đây: chúng chỉ tồn tại một bản phía máy chủ và chỉ cửa ghi được gọi.
+ * Bảng này ở phía client vì ngầm định là thứ điền vào form. Hai bảng còn lại của tài liệu 03 Phần 6 — `NORMALIZERS` và `VALIDATORS` — cố ý **không** có ở đây: chúng chỉ tồn tại một bản phía máy chủ và chỉ cửa ghi được gọi.
  *
  * Chữ ký chung: `(entity, record) => giá trị`. `record` là bản ghi đang dựng, nên hàm nào cần biết khách nào thì đọc `record.customerId`.
  */
@@ -43,79 +43,41 @@ function fieldLogicNextCode(entity, tien) {
   return tien + fieldLogicPad(hienTai + 1, 6);
 }
 
-/**
- * Giá trị kế tục: lấy từ lần làm việc gần nhất **còn sống** của cùng khách. Tài liệu 02 Phần 8 và tài liệu 03 Phần 4.
- *
- * Khách chưa có lần làm việc nào thì trả rỗng — đó là câu trả lời đúng, không phải lỗi. Dùng `Store.getLatestActivity` chứ không tự đọc `getActivities(id)[0]`, vì phần tử đầu mảng có thể là một giao dịch đã xóa mềm.
- */
-function fieldLogicCarry(record, ten) {
-  var id = record && record.customerId;
-  if (!id) { return ''; }
-
-  var last = Store.getLatestActivity(id);
-  if (!last || last[ten] === null || last[ten] === undefined) { return ''; }
-  return last[ten];
-}
-
-/**
- * Sản phẩm đoán cho form giao dịch mới: **lần làm việc gần nhất trước, hồ sơ khách sau**.
- *
- * Đây là ca duy nhất có hai nguồn, và thứ tự này lấy đúng của bản cũ: một khách bán nhiều mặt hàng thì mặt hàng của lần làm việc vừa rồi sát với việc đang làm hơn là mặt hàng khai ở hồ sơ. Khách chưa có lần làm việc nào thì hồ sơ là thứ duy nhất còn lại, và nó vẫn hơn một ô trống — trường này khai `required` nên bỏ trống là bắt người dùng gõ thêm một lần.
- *
- * Không gọi `Store.getCustomer` mà hỏi `Store.hasCustomer` trước, vì `getCustomer` cố ý ném lỗi khi không tra ra mã: một phép đoán không được quyền làm sập cả form chỉ vì bộ nhớ vừa cũ đi.
- */
-function fieldLogicCarryProduct(record) {
-  var tuLanTruoc = fieldLogicCarry(record, 'product');
-  if (tuLanTruoc) { return tuLanTruoc; }
-
-  var id = record && record.customerId;
-  if (!id || !Store.hasCustomer(id)) { return ''; }
-  return Store.getCustomer(id).product || '';
-}
-
-/** Bảy ngầm định của tài liệu 03 Phần 6. Tên khai trong `DATA_SCHEMA` bằng chuỗi, tra ở bảng này — cùng luật với `ACTIONS` và `SLOTS`. */
+/** Ngầm định tính toán còn trong `DATA_SCHEMA` (chỉ trường máy điền) và hai mốc ngày của ngầm định kênh (`today`, `now`). Tên khai bằng chuỗi, tra ở bảng này: cùng luật với `ACTIONS` và `SLOTS`. */
 var DEFAULTS = {
   today: function () { return fieldLogicToday(); },
   now: function () { return fieldLogicNow(); },
   nextCustomerCode: function () { return fieldLogicNextCode('customer', 'CUS-'); },
-  nextActivityCode: function () { return fieldLogicNextCode('activity', 'ACT-'); },
-  carryForwardPriority: function (entity, record) { return fieldLogicCarry(record, 'priority'); },
-  carryForwardDueAt: function (entity, record) { return fieldLogicCarry(record, 'dueAt'); },
-  carryForwardProduct: function (entity, record) { return fieldLogicCarryProduct(record); }
+  nextActivityCode: function () { return fieldLogicNextCode('activity', 'ACT-'); }
 };
 
-/** Ba ngầm định thuộc loại kế tục, tức loại phải nhuộm màu cho mắt nhìn ra. Khai bằng tên hàm chứ không bằng tên trường, để đổi trường nào dùng kế tục thì chỉ sửa `DATA_SCHEMA`. */
-var FIELD_LOGIC_CARRY_DEFAULTS = ['carryForwardPriority', 'carryForwardDueAt', 'carryForwardProduct'];
+/** Đổi một giá trị ngầm định kênh thành giá trị ô: mốc ngày (`SIDEBAR_SERVER_DATA.fieldDefaults.dateTokens`, GAS đã kiểm) tra `DEFAULTS`; ngày cố định đã ở dạng chữ ngày; trường khác giữ nguyên. */
+function fieldLogicResolve(entity) {
+  return function (value, name) { return Schema[entity][name].type === 'DATE' && Object.prototype.hasOwnProperty.call(SIDEBAR_SERVER_DATA.fieldDefaults.dateTokens, value) ? DEFAULTS[value]() : value; };
+}
 
 /**
- * Bản ghi trắng của một form thêm mới: `seed` vào trước, rồi ngầm định gõ tay khi nhập trên Sidebar (`Store.config.defaults`, GAS đã kiểm và bỏ giá trị lệch), rồi mọi trường có `default` chạy hàm ngầm định theo đúng thứ tự khai trong `DATA_SCHEMA`. Một trường không có cả hai loại ngầm định: GAS chặn lúc lưu cài đặt.
+ * Bản ghi trắng của một form thêm mới: `seed` (giá trị bên gọi biết trước, ví dụ `customerId` của form giao dịch), rồi ngầm định máy của `DATA_SCHEMA`, rồi ngầm định kênh Sidebar qua bộ áp chung `fieldDefaultsApply` (cùng bản với lượt kéo FBM, chỉ điền ô trống). Một trường không có cả hai loại ngầm định: GAS chặn lúc lưu cài đặt.
  *
- * Trả về cả `record` lẫn `carried` — danh sách tên trường vừa nhận giá trị kế tục — vì tài liệu 03 Phần 4 đòi ô kế tục phải nhìn ra được bằng mắt, và chỗ duy nhất biết điều đó là đây.
- *
- * `seed` là những giá trị bên gọi đã biết trước, ví dụ `customerId` của form giao dịch. Nó vào trước khi các hàm ngầm định chạy, vì hai hàm kế tục cần nó.
+ * Trả về cả `record` lẫn `carried` (tên trường lấy theo giao dịch gần nhất), vì tài liệu 03 Phần 4 đòi ô kế tục phải nhìn ra được bằng mắt. Giao dịch gần nhất lấy qua `Store.getLatestActivity` (bỏ giao dịch đã xóa mềm).
  */
 function fieldLogicNewRecord(entity, seed) {
   var record = {};
-  var carried = [];
-
   Object.keys(seed || {}).forEach(function (k) { record[k] = seed[k]; });
 
-  var typed = (Store.config && Store.config.defaults && Store.config.defaults[entity]) || {};
-  Object.keys(typed).forEach(function (ten) { if (record[ten] === undefined) { record[ten] = typed[ten]; } });
-
-  Object.keys(Schema[entity]).forEach(function (ten) {
-    var khai = Schema[entity][ten];
-    if (!khai.default || record[ten] !== undefined) { return; }
-
-    if (!Object.prototype.hasOwnProperty.call(DEFAULTS, khai.default)) {
-      throw new Error('Trường "' + entity + '.' + ten + '" khai ngầm định "' + khai.default + '" không có trong bảng DEFAULTS. Các tên hiện có: ' + Object.keys(DEFAULTS).join(', ') + '.');
+  Object.keys(Schema[entity]).forEach(function (name) {
+    var spec = Schema[entity][name];
+    if (!spec.default || record[name] !== undefined) { return; }
+    if (!Object.prototype.hasOwnProperty.call(DEFAULTS, spec.default)) {
+      throw new Error('Trường "' + entity + '.' + name + '" khai ngầm định "' + spec.default + '" không có trong bảng DEFAULTS. Các tên hiện có: ' + Object.keys(DEFAULTS).join(', ') + '.');
     }
-
-    var giaTri = DEFAULTS[khai.default](entity, record);
-    record[ten] = giaTri;
-    if (FIELD_LOGIC_CARRY_DEFAULTS.indexOf(khai.default) !== -1 && giaTri !== '') { carried.push(ten); }
+    record[name] = DEFAULTS[spec.default](entity, record);
   });
 
-  return { record: record, carried: carried };
+  var declared = (Store.config && Store.config.defaults && Store.config.defaults[entity]) || {};
+  var latest = record.customerId ? Store.getLatestActivity(record.customerId) : null;
+  var applied = fieldDefaultsApply(record, declared, latest || null, fieldLogicResolve(entity));
+  Object.keys(applied.values).forEach(function (name) { record[name] = applied.values[name]; });
+  return { record: record, carried: applied.carried };
 }
 </script>

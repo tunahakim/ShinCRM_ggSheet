@@ -143,6 +143,18 @@ FbmSync.LOCAL_FIELDS = {
   customer: ['note', 'fbmSyncPermission', 'verifyStatus', 'customerGroup', 'searchAliases', 'bidClosingDate', 'product', 'parentCompanyName'],
   activity: ['fbmSyncPermission', 'contractValue', 'priority', 'dueAt']
 };
+/** Trường bắt buộc của DATA_SCHEMA mà FBM không mang (thuần): nguồn duy nhất cho chỗ ném lỗi và chỗ kiểm trước lượt, để hai nơi không lệch nhau về trường nào phải có ngầm định. */
+FbmSync.requiredLocalFields = function (entity) {
+  return (FbmSync.LOCAL_FIELDS[entity] || []).filter(function (field) { return DATA_SCHEMA[entity][field].required === true; });
+};
+
+/** Trường bắt buộc FBM không mang, theo thực thể: khai `required` của phần ngầm định kéo FBM, để bộ kiểm cài đặt từ chối lưu khi thiếu. */
+FbmSync.requiredLocalFieldMap = function () {
+  var result = {};
+  Object.keys(FbmSync.LOCAL_FIELDS).forEach(function (entity) { result[entity] = FbmSync.requiredLocalFields(entity); });
+  return result;
+};
+
 FbmSync.ACTIVITY_MARKER_RE = /\s+#SC-([A-Za-z0-9_-]+)\s*$/;
 
 /** Đọc field an toàn, phân biệt null/undefined với giá trị 0 hoặc false. */

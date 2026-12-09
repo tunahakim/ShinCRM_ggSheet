@@ -29,7 +29,12 @@ const QUYEN_MAC_DINH_THU = 'Cho phép';
 function capNgamDinhKeoThu(hopCat) {
   const F = hopCat.FbmSync;
   if (!F) { return; }
-  if (typeof F.pullDefaults !== 'function') { F.pullDefaults = (entity) => (entity === 'customer' ? { verifyStatus: XAC_THUC_MAC_DINH_THU, fbmSyncPermission: QUYEN_MAC_DINH_THU } : { fbmSyncPermission: QUYEN_MAC_DINH_THU }); }
+  if (typeof F.pullDefaults !== 'function') {
+    // Khai đã kiểm giả; bộ lấy và bộ áp ngầm định là tệp thật, để lượt kéo trong hộp điền ô trống đúng như trên GAS.
+    const fixed = (value) => ({ kind: 'fixed', value: value });
+    hopCat.settingsDefaultsChecked = () => ({ customer: { verifyStatus: fixed(XAC_THUC_MAC_DINH_THU), fbmSyncPermission: fixed(QUYEN_MAC_DINH_THU) }, activity: { fbmSyncPermission: fixed(QUYEN_MAC_DINH_THU) } });
+    (hopCat.DATA_SCHEMA && hopCat.DATA_SCHEMA.customer ? [] : ['server/data/DataSchema.js']).concat(['server/util/DateText.js', 'server/util/ActivityLatest.js', 'server/settings/FieldDefaultsApply.js', 'fbm_sync/state/PullDefaults.js']).filter((tep) => tep !== 'server/util/DateText.js' || typeof hopCat.dateTextIsDate !== 'function').forEach((tep) => vm.runInContext(docTep(tep), hopCat, { filename: tep }));
+  }
   if (typeof hopCat.categoryReadAll !== 'function') { hopCat.categoryReadAll = () => ({}); }
 }
 
@@ -92,14 +97,15 @@ function capTruocTep(hopCat, duongDan, duongDans) {
   }
 }
 
-/** Sau khi chạy một tệp: ngầm định kéo cho mọi tệp đồng bộ, danh tính phiên thử cho tệp dựng request. */
+/** Sau khi chạy một tệp: danh tính phiên thử cho tệp dựng request. */
 function capSauTep(hopCat, duongDan) {
-  if (duongDan.indexOf('fbm_sync/') === 0) { capNgamDinhKeoThu(hopCat); }
   if (duongDan === 'fbm_sync/transport/TransportCore.js' || duongDan === 'fbm_sync/read/GridRead.js') { capPhienThu(hopCat); }
 }
 
 /** Sau cả lần nạp: hộp có chặng đẩy thì cấp phần dấu lần đẩy sạch cần; hộp có mở lượt thì nạp lượt đăng nhập và các chặng đầu lượt (`OpenStages.js`), hộp có khung lát thì nạp chặng phiên (`SessionStage.js`), hộp có `Report.js` thì nạp cổng ghi lỗi Sidebar (`ClientError.js`), như bản thật luôn có. */
 function capSauNap(hopCat, duongDans) {
+  // Ngầm định kéo cấp sau cả lần nạp: hộp tự nạp `PullDefaults.js` thật thì giữ bộ lấy và khai giả của nó.
+  if (duongDans.some((tep) => tep.indexOf('fbm_sync/') === 0)) { capNgamDinhKeoThu(hopCat); }
   if (duongDans.indexOf('fbm_sync/transport/PushFlow.js', 'fbm_sync/transport/PushRecover.js') >= 0) { capDauDaySach(hopCat); }
   const napThieu = (dau, teps) => { if (!(hopCat.FbmSync && hopCat.FbmSync[dau])) { teps.forEach((tep) => vm.runInContext(docTep(tep), hopCat, { filename: tep })); } };
   if (duongDans.indexOf('fbm_sync/transport/PullFlow.js') >= 0) {

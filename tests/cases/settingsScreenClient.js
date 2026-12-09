@@ -11,7 +11,7 @@ const STORED = {
   core_ops: { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '600000' },
   core_data: { sort: [] },
   core_columns: { customer: [{ col: '@CUS_RIENG', type: 'NUMBER' }], activity: [] },
-  defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực' } } }
+  defaults_sidebar: { items: { customer: { verifyStatus: { kind: 'fixed', value: 'Đã xác thực' } } } }
 };
 const SUMMARIES = { core_ops: 'Tên người dùng: Lan', core_data: '', core_columns: 'Customer: 1 cột', defaults_sidebar: 'Khách hàng: 1' };
 
@@ -134,30 +134,30 @@ async function checkRows(so, hop) {
 }
 
 async function checkDefaults(so, hop) {
-  await hop.settingsScreenOpen('defaults_sidebar');
-  seeActions(hop);
-  check(so, 'ngầm định: chỉ hiện trường đã đặt của thẻ đang chọn', fieldNames(hop), ['settings.defaults_sidebar.values.customer.verifyStatus']);
-  hop.settingsScreenTab('settings.defaults_sidebar.values', 'activity');
-  check(so, 'thẻ chưa đặt gì: không có ô, có câu báo', [fieldNames(hop), text(hop).indexOf('Chưa đặt giá trị điền sẵn nào cho Activity') >= 0], [[], true]);
-  hop.settingsScreenDefaultAdd('settings.defaults_sidebar.values.activity.fbmSyncPermission');
-  goO(hop, 'settings.defaults_sidebar.values.activity.fbmSyncPermission', 'Cho phép');
-  hop.settingsScreenItemRemove('settings.defaults_sidebar.values.customer.verifyStatus');
-  check(so, 'thêm trường được mời, gõ giá trị, bỏ trường ở thẻ khác: giá trị đang hiện đúng cả hai thẻ',
-    hop.settingsScreenValue(hop.screenStateTop(), 'settings.defaults_sidebar.values'), { customer: {}, activity: { fbmSyncPermission: 'Cho phép' } });
-  checkThrows(so, 'thêm trường không được mời (máy điền) thì ném', () => hop.settingsScreenDefaultAdd('settings.defaults_sidebar.values.customer.id'), 'không phải trường được đặt ngầm định');
-  hop.settingsScreenTab('settings.defaults_sidebar.values', 'customer');
-  hop.reply('sidebarSettingsSave', { ok: false, problems: [{ section: 'defaults_sidebar', field: 'values', label: 'Giá trị điền sẵn', reason: 'có ô sai.', cells: [{ entity: 'activity', field: 'fbmSyncPermission', reason: 'Không có trong Category.' }] }] });
+  const P = 'settings.defaults_sidebar.items';
+  await hop.settingsScreenOpen('defaults_sidebar'); seeActions(hop);
+  check(so, 'ngầm định: mỗi trường đã đặt của thẻ đang chọn có ô Loại và ô Giá trị, dòng đầu là mã cột', [fieldNames(hop), text(hop).indexOf('@CUS_XAC_THUC') >= 0], [[P + '.customer.verifyStatus.kind', P + '.customer.verifyStatus.value'], true]);
+  hop.settingsScreenTab(P, 'activity'); check(so, 'thẻ chưa đặt gì: không có ô, có câu báo', [fieldNames(hop), text(hop).indexOf('Chưa đặt ngầm định nào cho Activity') >= 0], [[], true]);
+  hop.settingsScreenDefaultAdd(P + '.activity.fbmSyncPermission');
+  goO(hop, P + '.activity.fbmSyncPermission.value', 'Cho phép'); choose(hop, P + '.activity.fbmSyncPermission.kind', 'recent'); hop.settingsScreenDefaultAdd(P + '.activity.dueAt');
+  check(so, 'trường có giờ phút có ô chọn mốc today, now và ô ngày cố định; recent đổi nhãn thành giá trị dự phòng',
+    [fieldNames(hop).filter((f) => f.indexOf('dueAt') >= 0).length, text(hop).indexOf('Giá trị dự phòng') >= 0], [3, true]);
+  hop.settingsScreenItemRemove(P + '.activity.dueAt'); hop.settingsScreenItemRemove(P + '.customer.verifyStatus');
+  check(so, 'thêm trường được mời, gõ loại và giá trị, bỏ trường ở thẻ khác: giá trị đang hiện đúng cả hai thẻ',
+    hop.settingsScreenValue(hop.screenStateTop(), P), { customer: {}, activity: { fbmSyncPermission: { kind: 'recent', value: 'Cho phép' } } });
+  checkThrows(so, 'thêm trường không được mời (máy điền) thì ném', () => hop.settingsScreenDefaultAdd(P + '.customer.id'), 'không phải trường được đặt ngầm định');
+  hop.settingsScreenTab(P, 'customer'); hop.reply('sidebarSettingsSave', { ok: false, problems: [{ section: 'defaults_sidebar', field: 'items', label: 'Giá trị điền sẵn', reason: 'có ô sai.', cells: [{ entity: 'activity', field: 'fbmSyncPermission', reason: 'Không có trong Category.' }] }] });
   await hop.settingsScreenSave(true);
-  check(so, 'lưu gửi nguyên bảng ngầm định', lastSave(hop), { defaults_sidebar: { values: { customer: {}, activity: { fbmSyncPermission: 'Cho phép' } } } });
-  check(so, 'ô sai nằm ở thẻ đang ẩn: màn chuyển sang thẻ đó và tô ô', [hop.screenStateTop().ui.tabs['settings.defaults_sidebar.values'], text(hop).indexOf('Không có trong Category') >= 0], ['activity', true]);
+  check(so, 'lưu gửi nguyên bảng ngầm định', lastSave(hop), { defaults_sidebar: { items: { customer: {}, activity: { fbmSyncPermission: { kind: 'recent', value: 'Cho phép' } } } } });
+  check(so, 'ô sai nằm ở thẻ đang ẩn: màn chuyển sang thẻ đó và báo lỗi ở mục', [hop.screenStateTop().ui.tabs[P], text(hop).indexOf('Không có trong Category') >= 0], ['activity', true]);
   hop.settingsScreenUnsavedProvider().discard();
   hop.settingsScreenBack(); hop.settingsScreenBack(); hop.settingsScreenBack();
 }
 
 async function checkDefaultTab(so) {
-  const hop = build({ sidebarSettingsRead: { ok: true, values: Object.assign({}, STORED, { defaults_sidebar: { values: { activity: { fbmSyncPermission: 'Cho phép' } } } }), summaries: {}, corrupt: {} } });
+  const hop = build({ sidebarSettingsRead: { ok: true, values: Object.assign({}, STORED, { defaults_sidebar: { items: { activity: { priority: { kind: 'recent', value: '' } } } } }), summaries: {}, corrupt: {} } });
   await hop.settingsScreenOpen('defaults_sidebar');
-  check(so, 'chưa chọn thẻ: mở vào thực thể đầu tiên đã có giá trị, không vào thẻ trống', fieldNames(hop), ['settings.defaults_sidebar.values.activity.fbmSyncPermission']);
+  check(so, 'chưa chọn thẻ: mở vào thực thể đầu tiên đã có giá trị, không vào thẻ trống', fieldNames(hop)[0], 'settings.defaults_sidebar.items.activity.priority.kind');
 }
 
 async function checkBroken(so) {

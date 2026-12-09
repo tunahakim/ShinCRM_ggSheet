@@ -101,10 +101,9 @@ function fbmSettingsSections() {
     {
       name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', page: FbmSync.SETTING_SECTIONS.pullDefaults, label: 'Ngầm định khi kéo từ FBM',
       fields: {
-        values: {
-          kind: 'fieldDefaults', label: 'Giá trị điền cho bản ghi mới',
-          entities: FbmSync.LOCAL_FIELDS,
-          hint: 'Giá trị điền vào khách và giao dịch mới kéo từ FBM, chỉ cho các trường FBM không có; bản ghi đã có giữ nguyên giá trị đang có. Trường bắt buộc mà chưa chọn, hoặc giá trị không còn hợp lệ, thì lượt "Lấy từ FBM" bị chặn trước khi ghi.'
+        items: {
+          kind: 'fieldDefaults', label: 'Giá trị điền cho bản ghi mới', required: FbmSync.requiredLocalFieldMap, legacy: settingsDefaultsLegacy,
+          hint: 'Giá trị điền vào ô còn trống của khách và giao dịch mới kéo từ FBM; giá trị FBM mang về luôn thắng, bản ghi đã có giữ nguyên. Trường bắt buộc FBM không mang phải có giá trị (cố định hoặc dự phòng); giá trị không còn hợp lệ thì lượt "Lấy từ FBM" bị chặn trước khi ghi.'
         }
       }
     }

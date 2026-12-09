@@ -16,7 +16,7 @@ function dungKhungForm() {
     'client/ui/renderEngine.html', 'client/ui/slots.html', 'client/schema/screens/formHeader.html',
     'client/schema/screens/view.html', 'client/schema/screens/customerForm.html', 'client/schema/screens/activityForm.html',
     'client/schema/screens/noteForm.html', 'client/schema/uiSchema.html',
-    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/viewSyncInfo.html', 'client/screen/settingsScreen.html', 'client/screen/settingsScreenItems.html', 'client/screen/settingsScreenFlow.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
+    'client/schema/fieldLogic.html', 'client/screen/viewScreen.html', 'client/screen/formScreen.html', 'client/screen/formSyncInfo.html', 'client/screen/viewSyncInfo.html', 'client/screen/settingsScreen.html', 'client/screen/settingsScreenDefaults.html', 'client/screen/settingsScreenItems.html', 'client/screen/settingsScreenFlow.html', 'client/save/formCollect.html', 'client/ui/inputs.html']);
 
   hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   khungGia(hop);
@@ -30,7 +30,8 @@ function dungKhungForm() {
   hop.screenStateReset();
   hop.Store.upsertRecord('customer', KHACH);
   hop.Store.upsertRecord('activity', GIAO_DICH);
-  hop.Store.config = { counters: { customer: 12, activity: 34 } };
+  // Ngầm định kênh Sidebar chưa lưu gì: đúng giá trị khởi đầu GAS khai, không chép tay.
+  hop.Store.config = { counters: { customer: 12, activity: 34 }, defaults: dungHop().hop.settingsValue('defaults_sidebar', 'items') };
   hop.Store.activityState = hop.STORE_READY;
   hop.screenStateSetCustomer('CUS-000001');
   return hop;

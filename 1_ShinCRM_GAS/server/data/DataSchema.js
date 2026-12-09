@@ -58,14 +58,14 @@ var DATA_SCHEMA = {
   activity: {
     id: { code: '@ACT_MA_GD', type: 'TEXT', label: 'Mã giao dịch', readonly: true, default: 'nextActivityCode' },
     customerId: { code: '@ACT_MA_KH', type: 'TEXT', label: 'Mã khách', readonly: true },
-    workDate: { code: '@ACT_NGAY_LAM_VIEC', type: 'DATE', label: 'Ngày làm việc', precision: 'day', required: true, default: 'today' },
+    workDate: { code: '@ACT_NGAY_LAM_VIEC', type: 'DATE', label: 'Ngày làm việc', precision: 'day', required: true },
     taskType: { code: '@ACT_CONG_VIEC', type: 'SELECT', label: 'Công việc', source: '@CAT_CONG_VIEC', required: true },
     content: { code: '@ACT_NOI_DUNG_CV', type: 'TEXT', label: 'Nội dung công việc', required: true, normalize: 'newlineLf' },
-    product: { code: '@ACT_SAN_PHAM', type: 'SELECT', label: 'Sản phẩm', source: '@CAT_SAN_PHAM', required: true, default: 'carryForwardProduct' },
+    product: { code: '@ACT_SAN_PHAM', type: 'SELECT', label: 'Sản phẩm', source: '@CAT_SAN_PHAM', required: true },
     enteredBy: { code: '@ACT_NGUOI_NHAP_LIEU', type: 'TEXT', label: 'Người tạo trên FBM', readonly: true },
     contractValue: { code: '@ACT_GIA_TRI_HD', type: 'NUMBER', label: 'Giá trị hợp đồng' },
-    priority: { code: '@ACT_UU_TIEN', type: 'SELECT', label: 'Ưu tiên', source: '@CAT_UU_TIEN', default: 'carryForwardPriority' },
-    dueAt: { code: '@ACT_HAN_XU_LY', type: 'DATE', label: 'Hạn xử lý', precision: 'minute', default: 'carryForwardDueAt' },
+    priority: { code: '@ACT_UU_TIEN', type: 'SELECT', label: 'Ưu tiên', source: '@CAT_UU_TIEN' },
+    dueAt: { code: '@ACT_HAN_XU_LY', type: 'DATE', label: 'Hạn xử lý', precision: 'minute' },
     createdAt: { code: '@ACT_NGAY_NHAP_LIEU', type: 'DATE', label: 'Ngày nhập liệu', precision: 'minute', readonly: true, default: 'now' },
     fbmSyncPermission: { code: '@ACT_CHO_PHEP_DONG_BO_FBM', type: 'SELECT', label: 'Cho phép đồng bộ FBM', options: fbmSyncPermissionValues(), required: true },
     recordStatus: { code: '@ACT_TT_BAN_GHI', type: 'SELECT', label: 'Tình trạng bản ghi', readonly: true, options: ['active', 'deleted'], optionLabels: { active: 'Đang dùng', deleted: 'Đã xóa' } }

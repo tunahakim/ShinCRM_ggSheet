@@ -14,6 +14,7 @@ const TEP_VIEW = TEP_NEN.concat([
   'server/view/FilterParser.js',
   'server/view/SortSpec.js',
   'server/view/ViewSheetSetup.js',
+  'server/util/ActivityLatest.js',
   'server/view/ViewSheetRenderer.js'
 ]);
 
