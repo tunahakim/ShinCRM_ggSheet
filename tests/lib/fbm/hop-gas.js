@@ -15,6 +15,8 @@ function capBangChoPhepDongBo(hopCat) {
   vm.runInContext(docTep('server/data/DataSchema.js'), rieng, { filename: 'server/data/DataSchema.js' });
   hopCat.FBM_SYNC_PERMISSION_OPTIONS = rieng.FBM_SYNC_PERMISSION_OPTIONS;
   hopCat.fbmSyncPermissionValues = rieng.fbmSyncPermissionValues;
+  // Bảng phần cài đặt của lõi dựng trường kiểu cột theo tên sheet kho.
+  if (!hopCat.ENTITY_SHEETS) { hopCat.ENTITY_SHEETS = rieng.ENTITY_SHEETS; }
 }
 
 /** Ngầm định của bản ghi mới kéo từ FBM trong tệp thử (Xác thực, Cho phép đồng bộ FBM); test cần nhánh khác thì tự gán `FbmSync.pullDefaults` hoặc nạp `fbm_sync/state/PullDefaults.js` thật. */

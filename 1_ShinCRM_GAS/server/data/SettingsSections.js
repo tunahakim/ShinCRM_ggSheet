@@ -47,15 +47,20 @@ function coreSettingsSections() {
       page: 'view',
       sidebarConfig: true,
       fields: {
-        columnTypes: {
-          kind: 'columnTypes', label: 'Kiểu cột tự thêm',
-          hint: 'Kiểu của cột người dùng tự thêm vào sheet Customer/Activity (theo mã cột @). Cột không khai ở đây được đọc là chữ.'
-        },
         sort: {
           kind: 'sortLevels', label: 'Sắp xếp chung',
           hint: 'Thứ tự sắp xếp mặc định của sheet quản trị, cấp trên ưu tiên trước. Sheet quản trị có ô sắp xếp riêng thì dùng ô riêng.'
         }
       }
+    },
+    {
+      name: 'core_columns',
+      owner: 'core',
+      label: 'Kiểu cột tự thêm',
+      page: 'columns',
+      sidebarConfig: true,
+      legacy: settingsColumnTypesLegacy,
+      fields: settingsColumnTypesFields()
     },
     {
       name: 'defaults_sidebar',
@@ -102,9 +107,29 @@ function coreSettingsPages() {
     { name: SETTINGS_ROOT_PAGE, owner: 'core', label: 'Cài đặt' },
     { name: 'system', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Hệ thống', order: 10 },
     { name: 'view', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Sheet quản trị', order: 20 },
+    { name: 'columns', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Kiểu cột tự thêm', hint: 'Kiểu dữ liệu của cột @ tự thêm vào sheet kho', order: 25 },
     { name: 'defaults', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Ngầm định', hint: 'Giá trị điền sẵn cho bản ghi mới, theo nguồn nhập', order: 30 },
     { name: 'defaults_sidebar', owner: 'core', parent: 'defaults', label: 'Khi nhập trên Sidebar', order: 10 }
   ];
+}
+
+/** Một trường kiểu cột cho mỗi sheet kho, nhãn là tên sheet. Cột không khai được đọc là chữ. */
+function settingsColumnTypesFields() {
+  var fields = {};
+  Object.keys(ENTITY_SHEETS).forEach(function (entity) { fields[entity] = { kind: 'columnTypes', entity: entity, label: ENTITY_SHEETS[entity] }; });
+  return fields;
+}
+
+/**
+ * Bước chuyển dữ liệu: kiểu cột từng nằm ở `core_data.columnTypes` (một bảng chung hai sheet). Chưa có khóa `core_columns` thì cổng đọc giá trị cũ chia theo tiền tố mã; lần ghi cài đặt đầu tiên ghi nó thành khóa mới trước khi ghi đè `core_data` (`settingsMigrateLegacy`). Mã không thuộc sheet nào bị bỏ, vì bộ kiểm mới cũng không nhận.
+ */
+function settingsColumnTypesLegacy() {
+  var old = documentPropertyJson(documentProps(), SETTINGS_KEY_PREFIX + 'core_data', 'cài đặt Sheet quản trị', 'object');
+  if (!old || !old.columnTypes || typeof old.columnTypes !== 'object') { return null; }
+  var result = {};
+  Object.keys(ENTITY_SHEETS).forEach(function (entity) { result[entity] = {}; });
+  Object.keys(old.columnTypes).forEach(function (code) { var entity = entityOfColumnCode(code); if (entity) { result[entity][code] = old.columnTypes[code]; } });
+  return result;
 }
 
 /** Module có trang riêng tự đăng ký ở tệp của mình, cùng khuôn `SETTINGS_SECTION_PROVIDERS`. */

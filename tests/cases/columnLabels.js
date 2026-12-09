@@ -62,7 +62,7 @@ function chayGas(so) {
     [chu && chu.owner, hop.entityColumnOwner('customer', maKhach), hop.entityColumnOwner('customer', '@CUS_MODULE_THU'), hop.entityColumnOwner('customer', '@ACT_X'), hop.entityColumnOwner('customer', '@CUS_sai dạng'), hop.entityOfColumnCode('@ACT_X')],
     ['custom', 'schema', 'module', '', '', 'activity']);
   check(so, 'kiểu cột tự thêm chỉ nhận cột tự thêm: cột module và cột của code bị từ chối',
-    [!!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_COT_THEM': 'number' }).value, !!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_MODULE_THU': 'NUMBER' }).reason, !!hop.SETTINGS_KINDS.columnTypes.check({ [maKhach]: 'TEXT' }).reason],
+    [!!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_COT_THEM': 'number' }, { entity: 'customer' }).value, !!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_MODULE_THU': 'NUMBER' }, { entity: 'customer' }).reason, !!hop.SETTINGS_KINDS.columnTypes.check({ [maKhach]: 'TEXT' }, { entity: 'customer' }).reason],
     [true, true, true]);
   delete hop.ENTITY_MODULE_COLUMN_PROVIDERS.probe;
   customer.getRange(1, tuThem).setValue('@CUS_COT_MOI');

@@ -86,7 +86,7 @@ function chay(so) {
 
   // Bảng khai: mỗi module tự khai phần của mình, cổng chỉ gom.
   check(so, 'các phần cài đặt của lõi có mặt, mỗi khóa kho mang tiền tố SETTINGS:',
-    hop.settingsSectionList().map((s) => hop.settingsKey(s)), ['SETTINGS:core_ops', 'SETTINGS:core_data', 'SETTINGS:defaults_sidebar']);
+    hop.settingsSectionList().map((s) => hop.settingsKey(s)), ['SETTINGS:core_ops', 'SETTINGS:core_data', 'SETTINGS:core_columns', 'SETTINGS:defaults_sidebar']);
   checkThrows(so, 'tên phần lạ là lỗi lập trình, ném ngay', () => hop.settingsSection('khong_co'), 'khong_co');
   hop.SETTINGS_SECTION_PROVIDERS.thu = () => [{ name: 'core_ops', owner: 'thu', label: 'x', fields: {} }];
   checkThrows(so, 'hai module khai trùng tên phần thì ném, không để hai bên tranh một khóa kho', () => hop.settingsSectionList(), 'core_ops');
@@ -94,7 +94,7 @@ function chay(so) {
 
   check(so, 'chưa lưu gì thì đọc ra giá trị rỗng của từng kiểu',
     [hop.settingsRead(hop.settingsSection('core_ops')), hop.settingsRead(hop.settingsSection('core_data'))],
-    [{ USER_NAME: '', LOG_TRACE: 'off', CELL_BUDGET: '' }, { columnTypes: {}, sort: [] }]);
+    [{ USER_NAME: '', LOG_TRACE: 'off', CELL_BUDGET: '' }, { sort: [] }]);
 
   // Lưu đạt: ghi một khóa, phát tín hiệu nạp lại config qua hậu xử lý chung.
   const luu = trongLanGoi(hop, () => hop.settingsSave({ core_ops: { CELL_BUDGET: ' 600.000 ', USER_NAME: '  Lan  ' } }));
@@ -108,17 +108,19 @@ function chay(so) {
   check(so, 'lưu không đạt thì không ghi gì và nêu từng trường hỏng',
     [sai.ok, sai.problems.map((p) => p.field).sort(), nen.props['SETTINGS:core_ops'] === truoc], [false, ['CELL_BUDGET', 'LOG_TRACE', 'THUA'], true]);
 
-  const duLieu = trongLanGoi(hop, () => hop.settingsSave({ core_data: {
-    columnTypes: { '@CUS_RIENG': 'number', '@CUS_MA_KH': 'TEXT', 'sai ma': 'TEXT' },
-    sort: [{ col: '@CUS_MA_KH', level: 'Giảm dần' }]
-  } }));
-  check(so, 'kiểu cột tự thêm không được trùng cột của code hay sai mẫu mã',
-    [duLieu.ok, duLieu.problems.map((p) => p.field)],
-    [false, ['columnTypes']]);
-  const duLieuDat = trongLanGoi(hop, () => hop.settingsSave({ core_data: { columnTypes: { '@CUS_RIENG': 'number' }, sort: [{ col: '@CUS_MA_KH', level: 'desc' }] } }));
-  check(so, 'kiểu cột và sắp xếp đạt thì lưu đã chuẩn hóa',
-    [duLieuDat.ok, duLieuDat.values.core_data],
-    [true, { columnTypes: { '@CUS_RIENG': 'NUMBER' }, sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }]);
+  // Bước chuyển dữ liệu: kiểu cột cũ nằm chung ở core_data.columnTypes; đọc phần mới khi chưa có khóa thì chia theo tiền tố, lần ghi đầu (kể cả ghi core_data) ghi nó thành khóa mới trước.
+  nen.props['SETTINGS:core_data'] = JSON.stringify({ columnTypes: { '@CUS_CU': 'NUMBER', '@ACT_CU': 'DATE', 'la': 'TEXT' }, sort: [] });
+  check(so, 'chưa có khóa core_columns thì đọc kiểu cột cũ chia theo sheet, bỏ mã không thuộc sheet nào',
+    hop.settingsRead(hop.settingsSection('core_columns')), { customer: { '@CUS_CU': 'NUMBER' }, activity: { '@ACT_CU': 'DATE' } });
+  const ghiDe = trongLanGoi(hop, () => hop.settingsSave({ core_data: { sort: [{ col: '@CUS_MA_KH', level: 'desc' }] } }));
+  check(so, 'ghi đè core_data không làm mất kiểu cột cũ: lần ghi đầu đã chuyển nó sang khóa mới, core_data mới không còn columnTypes',
+    [ghiDe.ok, JSON.parse(nen.props['SETTINGS:core_columns']).customer, JSON.parse(nen.props['SETTINGS:core_data'])], [true, { '@CUS_CU': 'NUMBER' }, { sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }]);
+
+  const duLieu = trongLanGoi(hop, () => hop.settingsSave({ core_columns: { customer: { '@CUS_RIENG': 'number', '@CUS_MA_KH': 'TEXT', '@ACT_RIENG': 'TEXT', 'sai ma': 'TEXT' } } }));
+  check(so, 'kiểu cột tự thêm không nhận cột của code, mã của sheet khác hay sai mẫu mã', [duLieu.ok, duLieu.problems.map((p) => p.field)], [false, ['customer']]);
+  const duLieuDat = trongLanGoi(hop, () => hop.settingsSave({ core_columns: { customer: { '@CUS_RIENG': 'number' }, activity: {} } }));
+  check(so, 'kiểu cột đạt thì lưu đã chuẩn hóa, gói config gộp hai sheet theo mã',
+    [duLieuDat.ok, duLieuDat.values.core_columns, hop.settingsColumnTypes()], [true, { customer: { '@CUS_RIENG': 'NUMBER' }, activity: {} }, { '@CUS_RIENG': 'NUMBER' }]);
   const quaCap = hop.settingsValidate(hop.settingsSection('core_data'), { sort: Array.from({ length: hop.VIEW_SORT_MAX_LEVELS + 1 }, () => ({ col: '@CUS_MA_KH', level: 'asc' })) }, {});
   check(so, 'sắp xếp quá số cấp tối đa thì không đạt', quaCap.ok, false);
 

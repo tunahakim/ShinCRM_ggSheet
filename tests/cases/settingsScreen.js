@@ -21,8 +21,8 @@ function checkTree(so, hop) {
   const pages = {};
   spec.pages.forEach((p) => { pages[p.name] = p; });
   check(so, 'cây trang: gốc liệt kê con theo thứ tự order, trang Ngầm định là danh mục, mỗi trang sửa giữ đúng phần của nó',
-    [spec.root, pages.home.children, pages.defaults.children, pages.defaults.sections, pages.system.sections, pages.view.sections, pages.defaults_sidebar.sections],
-    ['home', ['system', 'view', 'defaults'], ['defaults_sidebar'], [], ['core_ops'], ['core_data'], ['defaults_sidebar']]);
+    [spec.root, pages.home.children, pages.defaults.children, pages.defaults.sections, pages.system.sections, pages.view.sections, pages.columns.sections, pages.defaults_sidebar.sections],
+    ['home', ['system', 'view', 'columns', 'defaults'], ['defaults_sidebar'], [], ['core_ops'], ['core_data'], ['core_columns'], ['defaults_sidebar']]);
   check(so, 'khai tĩnh đi được qua JSON (kênh SIDEBAR_SERVER_DATA)', JSON.parse(JSON.stringify(spec)), spec);
 
   // Cây sai: thêm trang qua đúng cửa module đăng ký, rồi gỡ để các ca sau sạch.
@@ -42,7 +42,7 @@ function checkTree(so, hop) {
 
 function checkSpec(so, hop) {
   const spec = hop.settingsScreenSpec();
-  check(so, 'màn chỉ hiện các phần có trang', spec.sections.map((s) => [s.name, s.page]), [['core_ops', 'system'], ['core_data', 'view'], ['defaults_sidebar', 'defaults_sidebar']]);
+  check(so, 'màn chỉ hiện các phần có trang', spec.sections.map((s) => [s.name, s.page]), [['core_ops', 'system'], ['core_data', 'view'], ['core_columns', 'columns'], ['defaults_sidebar', 'defaults_sidebar']]);
   check(so, 'khai tĩnh có trong bảng nhà cung cấp dữ liệu Sidebar', typeof hop.SIDEBAR_SERVER_DATA_PROVIDERS.settings, 'function');
   const ops = spec.sections[0].fields;
   check(so, 'trường của phần Hệ thống theo thứ tự khai, hai trường kỹ thuật ở khu Nâng cao', ops.map((f) => [f.name, f.kind, f.advanced]), [['USER_NAME', 'text', false], ['LOG_TRACE', 'select', true], ['CELL_BUDGET', 'number', true]]);
@@ -50,15 +50,17 @@ function checkSpec(so, hop) {
   check(so, 'ô chọn mang lựa chọn có nhãn tiếng Việt, giá trị lưu vẫn là mã', [trace.options[0], trace.options.some((o) => o.value === 'core,sidebar')], [{ value: 'off', label: 'Tắt' }, true]);
   check(so, 'ô số mang chữ mờ mặc định', /mặc định/.test(ops[2].placeholder), true);
   const data = spec.sections[1].fields;
-  check(so, 'kiểu cột: lựa chọn kiểu có nhãn và mẫu dòng mới', [data[0].types.map((t) => t.value), data[0].newRow], [['TEXT', 'NUMBER', 'DATE', 'SELECT'], { col: '', type: 'TEXT' }]);
+  const columns = spec.sections[2].fields;
+  check(so, 'kiểu cột: mỗi sheet kho một trường nhãn là tên sheet, mang thực thể, lựa chọn kiểu và mẫu dòng mới',
+    [columns.map((f) => [f.name, f.label, f.entity]), columns[0].types.map((t) => t.value), columns[0].newRow], [[['customer', 'Customer', 'customer'], ['activity', 'Activity', 'activity']], ['TEXT', 'NUMBER', 'DATE', 'SELECT'], { col: '', type: 'TEXT' }]);
   check(so, 'sắp xếp: cột có nhãn "Thực thể · Trường", hai chiều và mẫu dòng mới',
-    [data[1].columns.filter((c) => c.value === '@CUS_MA_KH')[0].label, data[1].levels.map((l) => l.value), data[1].newRow], ['Khách hàng · Mã khách', ['asc', 'desc'], { col: '', level: 'asc' }]);
+    [data[0].columns.filter((c) => c.value === '@CUS_MA_KH')[0].label, data[0].levels.map((l) => l.value), data[0].newRow], ['Khách hàng · Mã khách', ['asc', 'desc'], { col: '', level: 'asc' }]);
 
   // Một luật chặn cho cả bộ kiểm lẫn danh sách mời: trường nào được mời thì lý do chặn rỗng, ngược lại thì có lý do.
-  const defaults = spec.sections[2].fields[0];
+  const defaults = spec.sections[3].fields[0];
   const allowed = defaults.allowed;
   check(so, 'ngầm định mang tên thực thể từ GAS', defaults.entities, [{ value: 'customer', label: 'Khách hàng' }, { value: 'activity', label: 'Giao dịch' }]);
-  const field = hop.coreSettingsSections()[2].fields.values;
+  const field = hop.coreSettingsSections()[3].fields.values;
   const mismatched = [];
   Object.keys(hop.DATA_SCHEMA).forEach((entity) => Object.keys(hop.DATA_SCHEMA[entity]).forEach((name) => {
     const invited = (allowed[entity] || []).indexOf(name) >= 0;
@@ -73,14 +75,14 @@ function checkSpec(so, hop) {
 }
 
 function checkRead(so) {
-  const box = buildBox({ core_ops: { LOG_TRACE: 'core', CELL_BUDGET: 600000, USER_NAME: 'Lan' }, core_data: { columnTypes: { '@CUS_RIENG': 'NUMBER' }, sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }, defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực' } } } });
+  const box = buildBox({ core_ops: { LOG_TRACE: 'core', CELL_BUDGET: 600000, USER_NAME: 'Lan' }, core_data: { sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }, core_columns: { customer: { '@CUS_RIENG': 'NUMBER' } }, defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực' } } } });
   const read = box.hop.sidebarSettingsRead();
   check(so, 'đọc trả giá trị ở dạng màn sửa: số thành chuỗi, kiểu cột và sắp xếp thành danh sách dòng',
-    [read.ok, read.values.core_ops, read.values.core_data, read.corrupt],
-    [true, { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '600000' }, { columnTypes: [{ col: '@CUS_RIENG', type: 'NUMBER' }], sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }, {}]);
+    [read.ok, read.values.core_ops, read.values.core_data, read.values.core_columns, read.corrupt],
+    [true, { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '600000' }, { sort: [{ col: '@CUS_MA_KH', level: 'desc' }] }, { customer: [{ col: '@CUS_RIENG', type: 'NUMBER' }], activity: [] }, {}]);
   check(so, 'đọc trả tóm tắt từng phần do kiểu khai, nhãn lựa chọn tiếng Việt, ngầm định đếm theo thực thể',
-    [read.summaries.core_ops, read.summaries.core_data, read.summaries.defaults_sidebar],
-    ['Tên người dùng: Lan · Ghi log chi tiết: Lõi · Trần số ô của tệp: 600000', 'Kiểu cột tự thêm: 1 cột · Sắp xếp chung: 1 cấp', 'Khách hàng: 1']);
+    [read.summaries.core_ops, read.summaries.core_data, read.summaries.core_columns, read.summaries.defaults_sidebar],
+    ['Tên người dùng: Lan · Ghi log chi tiết: Lõi · Trần số ô của tệp: 600000', 'Sắp xếp chung: 1 cấp', 'Customer: 1 cột', 'Khách hàng: 1']);
   const empty = buildBox().hop.sidebarSettingsRead();
   check(so, 'phần chưa lưu: ngầm định trống, tóm tắt không có gì thừa', [empty.values.defaults_sidebar, empty.summaries.defaults_sidebar, empty.summaries.core_data], [{ values: {} }, '', '']);
 
@@ -89,7 +91,7 @@ function checkRead(so) {
   broken.props['SETTINGS:core_ops'] = '{"LOG_TRACE":';
   const readBroken = broken.hop.sidebarSettingsRead();
   check(so, 'khóa hỏng chỉ làm hỏng phần đó, không làm hỏng cả màn',
-    [Object.keys(readBroken.corrupt), Object.keys(readBroken.values)], [['core_ops'], ['core_data', 'defaults_sidebar']]);
+    [Object.keys(readBroken.corrupt), Object.keys(readBroken.values)], [['core_ops'], ['core_data', 'core_columns', 'defaults_sidebar']]);
   check(so, 'khóa hỏng được ghi vào Log kèm tên phần', docLog(broken, { noi: '|' }).filter((row) => row.indexOf('sidebarSettingsRead') >= 0 && row.indexOf('core_ops') >= 0).length, 1);
   const reset = broken.hop.sidebarSettingsReset('core_ops');
   check(so, 'đặt về mặc định xóa khóa hỏng và trả giá trị chưa đặt kèm tóm tắt',
@@ -103,19 +105,20 @@ function checkSave(so) {
   const hop = box.hop;
   const saved = hop.sidebarSettingsSave({
     core_ops: { CELL_BUDGET: '600.000', USER_NAME: ' Lan ' },
-    core_data: { columnTypes: [{ col: '@CUS_RIENG', type: 'number' }, { col: '@ACT_RIENG', type: 'TEXT' }], sort: [{ col: '@CUS_MA_KH', level: 'desc' }, { col: '@ACT_NGAY', level: 'asc' }] },
+    core_data: { sort: [{ col: '@CUS_MA_KH', level: 'desc' }, { col: '@ACT_NGAY', level: 'asc' }] },
+    core_columns: { customer: [{ col: '@CUS_RIENG', type: 'number' }], activity: [{ col: '@ACT_RIENG', type: 'TEXT' }] },
     defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực', note: '' } } }
   });
   check(so, 'lưu gói dòng: dòng kiểu cột và sắp xếp được GAS đọc, giá trị trả về ở dạng màn sửa kèm tóm tắt',
-    [saved.ok, saved.values.core_ops.CELL_BUDGET, saved.values.core_ops.USER_NAME, saved.values.core_data, saved.values.defaults_sidebar, saved.summaries.core_data],
-    [true, '600000', 'Lan', { columnTypes: [{ col: '@CUS_RIENG', type: 'NUMBER' }, { col: '@ACT_RIENG', type: 'TEXT' }], sort: [{ col: '@CUS_MA_KH', level: 'desc' }, { col: '@ACT_NGAY', level: 'asc' }] }, { values: { customer: { verifyStatus: 'Đã xác thực' } } }, 'Kiểu cột tự thêm: 2 cột · Sắp xếp chung: 2 cấp']);
+    [saved.ok, saved.values.core_ops.CELL_BUDGET, saved.values.core_ops.USER_NAME, saved.values.core_data, saved.values.core_columns, saved.values.defaults_sidebar, saved.summaries.core_columns],
+    [true, '600000', 'Lan', { sort: [{ col: '@CUS_MA_KH', level: 'desc' }, { col: '@ACT_NGAY', level: 'asc' }] }, { customer: [{ col: '@CUS_RIENG', type: 'NUMBER' }], activity: [{ col: '@ACT_RIENG', type: 'TEXT' }] }, { values: { customer: { verifyStatus: 'Đã xác thực' } } }, 'Customer: 1 cột · Activity: 1 cột']);
   check(so, 'lưu không trả reload: Sidebar chưa áp cấu hình mới nên tín hiệu nạp lại phải tới qua lời hỏi nạp lại', 'reload' in saved, false);
   check(so, 'đọc lại ra đúng giá trị vừa lưu', hop.sidebarSettingsRead().values.core_data.sort, [{ col: '@CUS_MA_KH', level: 'desc' }, { col: '@ACT_NGAY', level: 'asc' }]);
 
-  const before = box.props['SETTINGS:core_data'];
-  const badRows = hop.sidebarSettingsSave({ core_data: { columnTypes: [{ col: '', type: 'TEXT' }, { col: '@CUS_RIENG', type: 'NUMBER' }, { col: '@CUS_RIENG', type: 'TEXT' }], sort: [{ col: '', level: 'asc' }] } });
+  const before = [box.props['SETTINGS:core_data'], box.props['SETTINGS:core_columns']];
+  const badRows = hop.sidebarSettingsSave({ core_data: { sort: [{ col: '', level: 'asc' }] }, core_columns: { customer: [{ col: '', type: 'TEXT' }, { col: '@CUS_RIENG', type: 'NUMBER' }, { col: '@CUS_RIENG', type: 'TEXT' }] } });
   check(so, 'dòng thiếu cột hoặc lặp cột thì báo lỗi theo trường và không ghi gì',
-    [badRows.ok, badRows.problems.map((p) => p.field).sort(), box.props['SETTINGS:core_data'] === before], [false, ['columnTypes', 'sort'], true]);
+    [badRows.ok, badRows.problems.map((p) => p.field).sort(), [box.props['SETTINGS:core_data'], box.props['SETTINGS:core_columns']]], [false, ['customer', 'sort'], before]);
 
   const badDefault = hop.sidebarSettingsSave({ defaults_sidebar: { values: { customer: { verifyStatus: 'Không có', id: 'KH1' }, activity: { fbmSyncPermission: 'Cho phép' } } } });
   check(so, 'ngầm định sai trả lỗi từng ô để màn tô đúng ô',

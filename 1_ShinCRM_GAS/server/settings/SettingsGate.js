@@ -34,7 +34,7 @@ function settingsNeedsCategory(section) {
  */
 function settingsRead(section) {
   var stored;
-  try { stored = documentPropertyJson(documentProps(), settingsKey(section), 'cài đặt ' + section.label, 'object') || {}; } catch (err) {
+  try { stored = documentPropertyJson(documentProps(), settingsKey(section), 'cài đặt ' + section.label, 'object') || (section.legacy && section.legacy()) || {}; } catch (err) {
     if (err && err.code === 'DOCUMENT_PROPERTY_CORRUPT') { err.settingsSection = section.name; }
     throw err;
   }
@@ -96,6 +96,15 @@ function settingsEffective(section, values) {
 /** Công cụ ghi: thay cả phần bằng giá trị đã kiểm. Trong khóa tài liệu thì kho gửi lúc nhả khóa. */
 function settingsWrite(section, values) {
   documentProps().setProperty(settingsKey(section), JSON.stringify(values));
+}
+
+/** Bước chuyển dữ liệu của mọi phần khai `legacy` mà chưa có khóa: ghi giá trị cũ thành khóa mới. Người điều phối ghi gọi trong khóa tài liệu trước khi ghi, để ghi đè phần cũ không làm mất giá trị chưa chuyển. */
+function settingsMigrateLegacy() {
+  settingsSectionList().forEach(function (section) {
+    if (!section.legacy || documentProps().getProperty(settingsKey(section)) !== null) { return; }
+    var old = section.legacy();
+    if (old) { settingsWrite(section, old); }
+  });
 }
 
 /** Công cụ ghi: xóa khóa của một phần, mọi trường về giá trị mặc định. Lối thoát duy nhất khi khóa hỏng, vì đọc khóa hỏng thì ném nên lưu đè không đi qua được. */

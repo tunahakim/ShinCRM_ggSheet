@@ -27,7 +27,7 @@ function entityColumnOwner(entity, code) {
 
 /** Thực thể có tiền tố khớp mã cột, `''` khi không khớp sheet kho nào. */
 function entityOfColumnCode(code) {
-  return RELOAD_RECORD_PARTS.filter(function (entity) { return entityCodeMatches(entity, code); })[0] || '';
+  return Object.keys(ENTITY_SHEETS).filter(function (entity) { return entityCodeMatches(entity, code); })[0] || '';
 }
 
 function entityReadColumns(entity) {

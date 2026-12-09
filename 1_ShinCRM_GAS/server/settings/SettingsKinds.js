@@ -116,15 +116,15 @@ var SETTINGS_KINDS = {
     }
   },
   /**
-   * Kiểu của cột người dùng tự thêm vào sheet kho, lưu theo mã cột: `{ '@CUS_X': 'NUMBER' }`. Cột đã có trong `DATA_SCHEMA` thì kiểu thuộc code.
+   * Kiểu của cột người dùng tự thêm vào một sheet kho (`field.entity`), lưu theo mã cột: `{ "@CUS_X": "NUMBER" }`. Chỉ nhận cột chủ `custom`: cột của code và của module có kiểu riêng.
    * Màn sửa theo dòng `[{ col, type }]` (gõ mã cột, chọn kiểu); `check` nhận cả dòng lẫn bảng đã lưu, nên đọc dòng chỉ ở đây.
    */
   columnTypes: {
     empty: function () { return {}; },
     toScreen: function (value) { return Object.keys(value || {}).map(function (code) { return { col: code, type: value[code] }; }); },
-    screen: function () { return { types: settingsKindOptions(DATA_TYPES, DATA_TYPE_LABELS), newRow: { col: '', type: 'TEXT' } }; },
+    screen: function (field) { return { entity: field.entity, types: settingsKindOptions(DATA_TYPES, DATA_TYPE_LABELS), newRow: { col: '', type: 'TEXT' } }; },
     summary: function (value, field) { var n = Object.keys(value || {}).length; return n ? settingsKindLabelled(field, n + ' cột') : ''; },
-    check: function (value) {
+    check: function (value, field) {
       if (Array.isArray(value)) {
         var parsed = {}, badRows = [];
         value.forEach(function (row) {
@@ -139,10 +139,10 @@ var SETTINGS_KINDS = {
       var result = {}, bad = [];
       Object.keys(value).forEach(function (code) {
         var type = settingsKindText(value[code]).toUpperCase();
-        if (entityColumnOwner(entityOfColumnCode(code), code) !== 'custom' || DATA_TYPES.indexOf(type) < 0) { bad.push(code + ' = ' + value[code]); return; }
+        if (entityColumnOwner(field.entity, code) !== 'custom' || DATA_TYPES.indexOf(type) < 0) { bad.push(code + ' = ' + value[code]); return; }
         result[code] = type;
       });
-      return bad.length ? { reason: 'mã cột không phải cột tự thêm của Customer/Activity (sai tiền tố, cột của code hay của module) hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
+      return bad.length ? { reason: 'mã cột không phải cột tự thêm của sheet ' + ENTITY_SHEETS[field.entity] + ' (sai tiền tố, cột của code hay của module) hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
   /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Màn sửa theo dòng: chọn cột, chọn chiều. */

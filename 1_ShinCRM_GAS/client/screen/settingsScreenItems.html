@@ -62,11 +62,15 @@ function settingsScreenDefaults(field, path, top) {
 
 /** Trường có nhiều mục theo `kind`: trả các khối của trường. */
 var SETTINGS_SCREEN_COLLECTIONS = {
+  // Mã cột chọn trong cột tự thêm của sheet (gõ tìm theo mã hay nhãn hàng 2); nhãn ô là chữ hàng 2. Khai cho cột đã mất khỏi sheet thì báo, xóa dòng chỉ bỏ khai kiểu, không đụng sheet.
   columnTypes: function (field, path, top) {
+    var options = columnsOptions(field.entity, ['custom']);
     return settingsScreenRows(field, path, top, function (rowPath, row) {
+      var gone = !!row.col && !(Store.columns[field.entity] || []).some(function (c) { return c.code === row.col; });
+      var label = gone ? '⚠ Cột không còn trên sheet ' + field.label + ', xóa dòng này' : columnsLabel(field.entity, row.col) || 'Mã cột';
       return [
-        Input({ bind: rowPath + '.col', id: settingsScreenId(rowPath + '.col'), label: 'Mã cột', value: row.col, placeholder: '@CUS_...', inputType: 'text' }),
-        settingsScreenRowChoice(rowPath + '.type', 'Kiểu', field.types, row.type)
+        Field({ label: label, input: Combo({ bind: rowPath + '.col', id: settingsScreenId(rowPath + '.col'), kind: 'list', options: options, value: row.col, placeholder: '--Chọn cột--' }), width: { ratio: 2 } }),
+        Field({ label: 'Kiểu dữ liệu', input: settingsScreenRowChoice(rowPath + '.type', 'Kiểu dữ liệu', field.types, row.type) })
       ];
     }, '+ Thêm cột');
   },

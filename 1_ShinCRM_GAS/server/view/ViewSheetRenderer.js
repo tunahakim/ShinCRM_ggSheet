@@ -185,7 +185,7 @@ function viewReadInputs(sheet, name) {
     filterRow: filterRow,
     filterValues: filterValues,
     sortPairs: viewSortPairs(top.header, sortRows.map(function (row) { return top.rows[row]; })),
-    settings: settingsRead(settingsSection('core_data')),
+    settings: settingsRead(settingsSection('core_data')), columnTypes: settingsColumnTypes(),
     customer: entityReadContext('customer', undefined, { data: 'all' }),
     activity: entityReadContext('activity', undefined, { data: 'all' }),
     formulaColumns: viewReadFormulaColumns(sheet, viewDrawnColumns(top.header), top.lastRow),
@@ -208,7 +208,7 @@ function viewFormulaProblem(header, writable, formulaColumns) {
 function viewRenderPlan(inputs, name) {
   var header = inputs.header;
   var sourceHeaders = inputs.customer.columnMap.headerRow.concat(inputs.activity.columnMap.headerRow);
-  var fieldByCode = viewFieldMaps(inputs.settings.columnTypes, sourceHeaders);
+  var fieldByCode = viewFieldMaps(inputs.columnTypes, sourceHeaders);
   var sourceFieldByCode = viewSourceFieldMaps(fieldByCode, sourceHeaders);
   var writable;
   try {

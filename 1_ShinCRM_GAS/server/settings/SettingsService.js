@@ -16,6 +16,7 @@ function settingsSave(patches) {
   // Thiếu hậu xử lý nạp lại thì dừng trước khi ghi, để không có cài đặt đã lưu mà Sidebar không được báo.
   if (reload) { writeCommitAssertAvailable(); }
   return documentLockRun(function () {
+    settingsMigrateLegacy();
     var category = null, values = {}, problems = [];
     sections.forEach(function (section) {
       var needsCategory = settingsNeedsCategory(section);
@@ -36,6 +37,7 @@ function settingsReset(sectionName) {
   var section = settingsSection(sectionName);
   if (section.sidebarConfig === true) { writeCommitAssertAvailable(); }
   return documentLockRun(function () {
+    settingsMigrateLegacy();
     settingsClear(section);
     if (section.sidebarConfig === true) { writeCommitAfterSuccess({ source: 'user', surface: 'config', entity: 'config' }); }
     return { ok: true, section: section.name };
@@ -79,6 +81,12 @@ function settingsLogTraceNotice(mode) {
   });
 }
 
+/** Kiểu cột tự thêm của mọi sheet kho gộp theo mã cột (mã mang tiền tố sheet nên không đè nhau): `{ '@CUS_X': 'NUMBER' }`. */
+function settingsColumnTypes() {
+  var values = settingsValues('core_columns');
+  return Object.keys(values).reduce(function (all, entity) { return Object.assign(all, values[entity]); }, {});
+}
+
 /**
  * Gói `config` cho RAM Sidebar, giữ hợp đồng cũ `{ sheetSchema, defaults, counters, sort, params }` để Sidebar không đổi theo cách lưu. `defaults` là ngầm định khi nhập trên Sidebar đã kiểm, theo thực thể rồi tên trường. `category` là Category bên gọi đã đọc.
  */
@@ -87,7 +95,7 @@ function settingsReadAll(category) {
   var ops = settingsRead(settingsSection('core_ops'));
   settingsLogTraceNotice(ops[LOG_TRACE_SETTING]);
   return {
-    sheetSchema: data.columnTypes,
+    sheetSchema: settingsColumnTypes(),
     defaults: settingsDefaultsChecked('defaults_sidebar', category),
     counters: idGateCounterValues(),
     sort: data.sort,
