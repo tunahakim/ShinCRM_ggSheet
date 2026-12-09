@@ -3,7 +3,9 @@
  *
  * Chỉ có những kiểu đang được một phần cài đặt dùng thật (tài liệu 01 nguyên tắc 5). Thêm cài đặt bot hay Extension mà dùng được kiểu sẵn có thì chỉ thêm bảng khai; cần kiểu mới thì thêm vào đây, không viết bộ kiểm riêng ở module.
  *
- * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }` (kiểu `fieldDefaults` thêm `cells`: từng ô hỏng). Kiểu có ô nhập là chữ khai thêm `toText(value)` để màn hiện giá trị đang lưu; kiểu nào cũng phải khai (màn không đoán theo tên kiểu). Không tự đọc Sheet hay kho.
+ * Mọi hàm `check` thuần: nhận giá trị, khai của trường và ngữ cảnh đã đọc sẵn (`context.category`), trả `{ value }` (đã chuẩn hóa) hoặc `{ reason }` (kiểu `fieldDefaults` thêm `cells`: từng ô hỏng). Không tự đọc Sheet hay kho.
+ *
+ * Ba hàm cho màn Cài đặt, kiểu nào cũng khai `toScreen` và `summary` (màn không đoán theo tên kiểu): `toScreen(value)` là giá trị đang lưu ở dạng màn sửa (chuỗi cho ô một dòng, danh sách dòng cho kiểu sửa theo dòng); `screen(field)` (tùy chọn) là phần khai tĩnh riêng của kiểu gửi kèm bảng khai (lựa chọn có nhãn, mẫu dòng mới...); `summary(value, field)` là một dòng tóm tắt cho dòng danh mục, rỗng khi chưa đặt gì.
  */
 
 /** Mã cột đúng dạng, cùng luật với `SCHEMA_CHECK_CODE_PATTERN` phía client (tài liệu 02 Phần 2.3). */
@@ -18,20 +20,42 @@ function settingsKindText(value) {
   return String(value === null || value === undefined ? '' : value).trim();
 }
 
-/** Chữ nhiều dòng của người dùng thành các dòng đã cắt khoảng trắng, bỏ dòng trống. */
-function settingsKindLines(text) {
-  return String(text).split(/\r?\n/).map(function (line) { return line.trim(); }).filter(function (line) { return line !== ''; });
-}
-
-/** Giá trị đang lưu thành chuỗi cho ô nhập một dòng; chưa đặt thì rỗng. Kiểu nào hiện ô chữ thường dùng chung hàm này làm `toText`. */
+/** Giá trị đang lưu thành chuỗi cho ô nhập một dòng; chưa đặt thì rỗng. Kiểu nào hiện ô chữ thường dùng chung hàm này làm `toScreen`. */
 function settingsKindToString(value) {
   return value === null || value === undefined ? '' : String(value);
 }
 
+/** Lựa chọn có nhãn của một danh sách mã: nhãn lấy từ `labels[mã]`, thiếu thì hiện chính mã. */
+function settingsKindOptions(values, labels) {
+  return values.map(function (value) { return { value: value, label: labels && labels[value] ? labels[value] : value }; });
+}
+
+/** Tóm tắt "Nhãn: giá trị" của trường một giá trị; chưa đặt thì rỗng. */
+function settingsKindLabelled(field, text) {
+  return text === '' ? '' : field.label + ': ' + text;
+}
+
+/** Cột sắp xếp được của sheet quản trị: mọi trường khách và giao dịch, nhãn "Thực thể · Trường". */
+function settingsKindSortColumns() {
+  var columns = [];
+  ['customer', 'activity'].forEach(function (entity) {
+    Object.keys(DATA_SCHEMA[entity]).forEach(function (name) {
+      columns.push({ value: DATA_SCHEMA[entity][name].code, label: settingsEntityLabel(entity) + ' · ' + DATA_SCHEMA[entity][name].label });
+    });
+  });
+  return columns;
+}
+
 /** Bảng kiểu. `needsCategory` báo người điều phối phải đọc Category trước khi kiểm. */
 var SETTINGS_KINDS = {
+  /** Một giá trị trong `options`; `optionLabels` (tùy chọn) là tên hiện của từng mã, cùng khuôn `optionLabels` của `DATA_SCHEMA`. */
   select: {
-    toText: settingsKindToString,
+    toScreen: settingsKindToString,
+    screen: function (field) { return { options: settingsKindOptions(field.options, field.optionLabels) }; },
+    summary: function (value, field) {
+      var text = settingsKindToString(value);
+      return settingsKindLabelled(field, field.optionLabels && field.optionLabels[text] ? field.optionLabels[text] : text);
+    },
     empty: function (field) { return field.empty; },
     check: function (value, field) {
       var text = settingsKindText(value);
@@ -40,7 +64,8 @@ var SETTINGS_KINDS = {
   },
   /** Số nguyên trong khoảng `min`..`max` (`max` tùy chọn). Ô trống là chưa đặt (`''`), giá trị hiệu lực lấy `default` của trường nếu có. */
   number: {
-    toText: settingsKindToString,
+    toScreen: settingsKindToString,
+    summary: function (value, field) { return settingsKindLabelled(field, settingsKindToString(value)); },
     empty: function () { return ''; },
     // Nhận cả khuôn người Việt gõ (`500.000`): bỏ dấu chấm, phẩy, khoảng trắng trước khi đọc, vì `parseInt('500.000')` là 500. Số đã là kiểu number (kho cũ, hàm chuyển) thì không bóc dấu, để 0.5 không thành 5.
     check: function (value, field) {
@@ -55,7 +80,8 @@ var SETTINGS_KINDS = {
   },
   /** Bật/tắt. Nhận `true`/`false` hoặc chữ `'true'`/`'false'` (ô gửi nguyên chuỗi); trống là chưa đặt, giá trị hiệu lực lấy `default` của trường. */
   boolean: {
-    toText: settingsKindToString,
+    toScreen: settingsKindToString,
+    summary: function (value, field) { return value === true || value === false ? settingsKindLabelled(field, value ? 'bật' : 'tắt') : ''; },
     empty: function () { return ''; },
     check: function (value) {
       if (value === true || value === false) { return { value: value }; }
@@ -67,7 +93,8 @@ var SETTINGS_KINDS = {
   },
   /** Danh sách mã: nhận mảng hoặc chuỗi ngăn bởi dấu phẩy, chấm phẩy, khoảng trắng, xuống dòng; bỏ trùng, giữ thứ tự người dùng nhập. Mỗi mã khớp `pattern`, tối đa `maxItems` mã; `patternHint` nói bằng lời mã đúng trông thế nào. */
   codeList: {
-    toText: settingsKindToString,
+    toScreen: settingsKindToString,
+    summary: function (value, field) { return Array.isArray(value) && value.length ? settingsKindLabelled(field, value.length + ' mã') : ''; },
     empty: function () { return []; },
     check: function (value, field) {
       var list = Array.isArray(value) ? value : settingsKindText(value).split(/[\s,;]+/), seen = {}, codes = [];
@@ -79,7 +106,8 @@ var SETTINGS_KINDS = {
     }
   },
   text: {
-    toText: settingsKindToString,
+    toScreen: settingsKindToString,
+    summary: function (value, field) { return settingsKindLabelled(field, settingsKindText(value)); },
     empty: function () { return ''; },
     check: function (value, field) {
       var text = settingsKindText(value);
@@ -88,20 +116,22 @@ var SETTINGS_KINDS = {
   },
   /**
    * Kiểu của cột người dùng tự thêm vào sheet kho, lưu theo mã cột: `{ '@CUS_X': 'NUMBER' }`. Cột đã có trong `DATA_SCHEMA` thì kiểu thuộc code.
-   * Ô nhập là chữ mỗi dòng một cột (`@CUS_X = NUMBER`): chữ được đọc ở đây, một chỗ, để màn không phân tích số liệu; `toText` là chiều ngược cho ô hiện giá trị đang lưu.
+   * Màn sửa theo dòng `[{ col, type }]` (gõ mã cột, chọn kiểu); `check` nhận cả dòng lẫn bảng đã lưu, nên đọc dòng chỉ ở đây.
    */
   columnTypes: {
     empty: function () { return {}; },
-    toText: function (value) { return Object.keys(value || {}).map(function (code) { return code + ' = ' + value[code]; }).join('\n'); },
+    toScreen: function (value) { return Object.keys(value || {}).map(function (code) { return { col: code, type: value[code] }; }); },
+    screen: function () { return { types: settingsKindOptions(DATA_TYPES, DATA_TYPE_LABELS), newRow: { col: '', type: 'TEXT' } }; },
+    summary: function (value, field) { var n = Object.keys(value || {}).length; return n ? settingsKindLabelled(field, n + ' cột') : ''; },
     check: function (value) {
-      if (typeof value === 'string') {
-        var parsed = {}, badLines = [];
-        settingsKindLines(value).forEach(function (line) {
-          var match = /^(\S+?)\s*[=:\s]\s*(\S+)$/.exec(line);
-          if (!match || Object.prototype.hasOwnProperty.call(parsed, match[1])) { badLines.push(line); return; }
-          parsed[match[1]] = match[2];
+      if (Array.isArray(value)) {
+        var parsed = {}, badRows = [];
+        value.forEach(function (row) {
+          var code = settingsKindText(row && row.col);
+          if (!code || Object.prototype.hasOwnProperty.call(parsed, code)) { badRows.push(code || '(chưa gõ mã cột)'); return; }
+          parsed[code] = row.type;
         });
-        if (badLines.length) { return { reason: 'mỗi dòng một cột dạng "@MÃ_CỘT = KIỂU" và không lặp mã cột. Dòng sai: ' + badLines.join('; ') + '.' }; }
+        if (badRows.length) { return { reason: 'mỗi dòng một mã cột, không để trống và không lặp: ' + badRows.join('; ') + '.' }; }
         value = parsed;
       }
       if (!settingsKindIsObject(value)) { return { reason: 'phải là bảng mã cột → kiểu.' }; }
@@ -114,30 +144,37 @@ var SETTINGS_KINDS = {
       return bad.length ? { reason: 'mã cột sai dạng, trùng cột của code hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
-  /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Ô nhập là chữ mỗi dòng một cấp (`@CUS_MA_KH desc`), đọc ở đây như `columnTypes`. */
+  /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Màn sửa theo dòng: chọn cột, chọn chiều. */
   sortLevels: {
     empty: function () { return []; },
-    toText: function (value) { return (value || []).map(function (item) { return item.col + ' ' + item.level; }).join('\n'); },
+    toScreen: function (value) { return (value || []).map(function (item) { return { col: item.col, level: item.level }; }); },
+    screen: function () {
+      return { columns: settingsKindSortColumns(), levels: [{ value: 'asc', label: 'Tăng dần' }, { value: 'desc', label: 'Giảm dần' }], newRow: { col: '', level: 'asc' } };
+    },
+    summary: function (value, field) { return (value || []).length ? settingsKindLabelled(field, value.length + ' cấp') : ''; },
     check: function (value) {
-      if (typeof value === 'string') {
-        value = settingsKindLines(value).map(function (line) {
-          var match = /^(\S+)\s+(.+)$/.exec(line);
-          return match ? { col: match[1], level: match[2] } : { col: line, level: '' };
-        });
-      }
       if (!Array.isArray(value)) { return { reason: 'phải là danh sách cấp sắp xếp.' }; }
       if (value.length > VIEW_SORT_MAX_LEVELS) { return { reason: 'tối đa ' + VIEW_SORT_MAX_LEVELS + ' cấp.' }; }
       var result = [], bad = [];
       value.forEach(function (item) {
         var col = settingsKindText(item && item.col), level = sortSpecLevel(item && item.level);
-        if (!/^@(?:CUS|ACT)_/.test(col) || !level) { bad.push(col + ' ' + settingsKindText(item && item.level)); return; }
+        if (!/^@(?:CUS|ACT)_/.test(col) || !level) { bad.push((col || '(chưa chọn cột)') + ' ' + settingsKindText(item && item.level)); return; }
         result.push({ col: col, level: level });
       });
-      return bad.length ? { reason: 'cấp cần mã cột @CUS_/@ACT_ và chiều tăng hoặc giảm: ' + bad.join('; ') + '.' } : { value: result };
+      return bad.length ? { reason: 'mỗi cấp cần chọn cột và chiều tăng hoặc giảm: ' + bad.join('; ') + '.' } : { value: result };
     }
   },
+  /** Ngầm định gõ tay của một kênh nhập. Màn chỉ hiện trường đã đặt; `allowed` (trường được mời, cùng luật với bộ kiểm) và tên thực thể đi kèm bảng khai. */
   fieldDefaults: {
-    toText: function (value) { return value; },
+    toScreen: function (value) { return value; },
+    screen: function (field) {
+      var allowed = settingsDefaultsAllowed(field);
+      return { allowed: allowed, entities: Object.keys(allowed).map(function (entity) { return { value: entity, label: settingsEntityLabel(entity) }; }) };
+    },
+    summary: function (value) {
+      return Object.keys(value || {}).filter(function (entity) { return Object.keys(value[entity] || {}).length > 0; })
+        .map(function (entity) { return settingsEntityLabel(entity) + ': ' + Object.keys(value[entity]).length; }).join(' · ');
+    },
     needsCategory: true,
     empty: function () { return {}; },
     check: function (value, field, context) {

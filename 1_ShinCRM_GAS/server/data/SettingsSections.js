@@ -1,7 +1,7 @@
 /**
  * Bảng khai các phần cài đặt người dùng chỉnh được, và danh sách gom phần của mọi module cho cổng cài đặt. Tài liệu 01 Phần 2.8.
  *
- * Một phần là dữ liệu: `name` (tên phần, cũng là đuôi khóa kho), `owner` (module sở hữu), `label`, `fields` theo tên trường; `sidebarConfig: true` khi phần nằm trong gói `config` của Sidebar (lưu xong phải nạp lại); `screen: true` khi phần hiện trên màn Cài đặt của Sidebar (phần có màn và lệnh riêng như `fbm_*` không khai, trừ phần ngầm định kéo FBM); `check` (tùy chọn, thuần) nhận giá trị hiệu lực cả phần, trả danh sách `{ field, reason }` cho ràng buộc giữa các trường. Mỗi trường có `kind` (một kiểu của `SETTINGS_KINDS`), `label`, `hint` (hướng dẫn cho màn Cài đặt), `default` (tùy chọn: giá trị khi để trống, nơi duy nhất giữ mặc định) và thuộc tính riêng của kiểu (`options` + `empty`, `min`, `max`, `entities`, `pattern`, `maxItems`).
+ * Một phần là dữ liệu: `name` (tên phần, cũng là đuôi khóa kho), `owner` (module sở hữu), `label`, `fields` theo tên trường; `sidebarConfig: true` khi phần nằm trong gói `config` của Sidebar (lưu xong phải nạp lại); `page` (tên trang của màn Cài đặt chứa phần này; phần có màn và lệnh riêng như `fbm_*` không khai, trừ phần ngầm định kéo FBM); `check` (tùy chọn, thuần) nhận giá trị hiệu lực cả phần, trả danh sách `{ field, reason }` cho ràng buộc giữa các trường. Mỗi trường có `kind` (một kiểu của `SETTINGS_KINDS`), `label`, `hint` (hướng dẫn cho màn Cài đặt), `default` (tùy chọn: giá trị khi để trống, nơi duy nhất giữ mặc định), `advanced: true` (màn xếp trường vào khu Nâng cao), `placeholder` (chữ mờ trong ô trống) và thuộc tính riêng của kiểu (`options` + `optionLabels` + `empty`, `min`, `max`, `entities`, `pattern`, `maxItems`).
  *
  * Ngầm định gõ tay gắn với kênh nhập: mỗi kênh một phần riêng (`defaults_sidebar` của lõi, `defaults_fbm_pull` của `fbm_sync`, sau này kênh bot có phần của bot), cùng kiểu `fieldDefaults` nên cùng một bộ kiểm.
  *
@@ -10,6 +10,7 @@
 
 /** Nguồn log có thể bật vết; `all` và tổ hợp là lựa chọn vận hành, không phải nguồn mới. */
 var LOG_TRACE_SOURCE_OPTIONS = ['off', 'all', 'core', 'sidebar', 'fbm_sync', 'core,sidebar'];
+var LOG_TRACE_SOURCE_LABELS = { off: 'Tắt', all: 'Mọi nguồn', core: 'Lõi', sidebar: 'Sidebar', fbm_sync: 'Đồng bộ FBM', 'core,sidebar': 'Lõi và Sidebar' };
 
 /** Tên trường của phần `core_ops`; mỗi tên đặt cạnh chỗ đọc nó để bên đọc không gõ chuỗi tay. */
 var LOG_TRACE_SETTING = 'LOG_TRACE';
@@ -21,29 +22,29 @@ function coreSettingsSections() {
     {
       name: 'core_ops',
       owner: 'core',
-      label: 'Vận hành',
-      screen: true,
+      label: 'Hệ thống',
+      page: 'system',
       sidebarConfig: true,
       fields: {
-        [LOG_TRACE_SETTING]: {
-          kind: 'select', label: 'Ghi log chi tiết', options: LOG_TRACE_SOURCE_OPTIONS, empty: 'off',
-          hint: 'Bật ghi log chi tiết ra sheet Log. off = tắt; all = mọi nguồn; hoặc chọn nguồn. Chỉ bật trong lúc chẩn đoán: mật khẩu, cookie, token luôn bị che nhưng dữ liệu khách ghi nguyên văn. Tắt trước khi chia sẻ tệp.'
-        },
-        [CELL_BUDGET_SETTING]: {
-          kind: 'number', label: 'Trần số ô của tệp', min: 1,
-          hint: 'Trần tổng số ô của cả tệp, tính cả ô rỗng. Vượt trần thì Sidebar chặn, không nạp dữ liệu. Để trống = dùng mặc định ' + CELL_BUDGET_DEFAULT + ' ô.'
-        },
         [USER_NAME_SETTING]: {
           kind: 'text', label: 'Tên người dùng', max: 100,
           hint: 'Tự điền vào cột "Người tạo trên FBM" của giao dịch tạo mới. Gõ đúng tên đầy đủ của tài khoản FBM để giao dịch chưa và đã đồng bộ hiện cùng một tên. Để trống = cột này trống cho tới khi giao dịch được đồng bộ.'
+        },
+        [LOG_TRACE_SETTING]: {
+          kind: 'select', label: 'Ghi log chi tiết', options: LOG_TRACE_SOURCE_OPTIONS, optionLabels: LOG_TRACE_SOURCE_LABELS, empty: 'off', advanced: true,
+          hint: 'Chỉ bật trong lúc chẩn đoán lỗi: ghi log chi tiết ra sheet Log. Mật khẩu, cookie, token luôn bị che nhưng dữ liệu khách ghi nguyên văn. Tắt trước khi chia sẻ tệp.'
+        },
+        [CELL_BUDGET_SETTING]: {
+          kind: 'number', label: 'Trần số ô của tệp', min: 1, advanced: true, placeholder: CELL_BUDGET_DEFAULT + ' (mặc định)',
+          hint: 'Trần tổng số ô của cả tệp, tính cả ô rỗng. Vượt trần thì Sidebar chặn, không nạp dữ liệu. Để trống = dùng mặc định ' + CELL_BUDGET_DEFAULT + ' ô.'
         }
       }
     },
     {
       name: 'core_data',
       owner: 'core',
-      label: 'Dữ liệu',
-      screen: true,
+      label: 'Sheet quản trị',
+      page: 'view',
       sidebarConfig: true,
       fields: {
         columnTypes: {
@@ -59,7 +60,7 @@ function coreSettingsSections() {
     {
       name: 'defaults_sidebar',
       owner: 'core',
-      screen: true,
+      page: 'defaults_sidebar',
       sidebarConfig: true,
       label: 'Ngầm định khi nhập trên Sidebar',
       fields: {
@@ -87,5 +88,31 @@ function settingsSectionList() {
     if (seen[section.name]) { throw new Error('Hai module cùng khai phần cài đặt "' + section.name + '" (' + seen[section.name] + ', ' + section.owner + ').'); }
     seen[section.name] = section.owner;
   });
+  return list;
+}
+
+/**
+ * Cây trang của màn Cài đặt (Sidebar). Một trang là dữ liệu: `name`, `parent` (tên trang cha; trang gốc `home` không có), `label`, `hint` (một dòng dưới tên ở dòng danh mục, cho trang không có tóm tắt giá trị), `order` (thứ tự trong trang cha), `opens` (tùy chọn: hành động Sidebar mở màn riêng của module thay vì một trang của màn này).
+ * Loại trang suy từ cây, không khai: có `opens` là trang trỏ, có trang con là trang danh mục, có phần cài đặt (`page` của phần) là trang sửa. Luật cây do `settingsPageTree` kiểm.
+ */
+var SETTINGS_ROOT_PAGE = 'home';
+
+function coreSettingsPages() {
+  return [
+    { name: SETTINGS_ROOT_PAGE, owner: 'core', label: 'Cài đặt' },
+    { name: 'system', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Hệ thống', order: 10 },
+    { name: 'view', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Sheet quản trị', order: 20 },
+    { name: 'defaults', owner: 'core', parent: SETTINGS_ROOT_PAGE, label: 'Ngầm định', hint: 'Giá trị điền sẵn cho bản ghi mới, theo nguồn nhập', order: 30 },
+    { name: 'defaults_sidebar', owner: 'core', parent: 'defaults', label: 'Khi nhập trên Sidebar', order: 10 }
+  ];
+}
+
+/** Module có trang riêng tự đăng ký ở tệp của mình, cùng khuôn `SETTINGS_SECTION_PROVIDERS`. */
+var SETTINGS_PAGE_PROVIDERS = typeof SETTINGS_PAGE_PROVIDERS !== 'undefined' ? SETTINGS_PAGE_PROVIDERS : {};
+
+/** Mọi trang đang có, chưa kiểm cây. */
+function settingsPageList() {
+  var list = coreSettingsPages();
+  Object.keys(SETTINGS_PAGE_PROVIDERS).forEach(function (owner) { list = list.concat(SETTINGS_PAGE_PROVIDERS[owner]()); });
   return list;
 }

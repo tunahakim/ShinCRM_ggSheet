@@ -94,12 +94,12 @@ function chay(so) {
 
   check(so, 'chưa lưu gì thì đọc ra giá trị rỗng của từng kiểu',
     [hop.settingsRead(hop.settingsSection('core_ops')), hop.settingsRead(hop.settingsSection('core_data'))],
-    [{ LOG_TRACE: 'off', CELL_BUDGET: '', USER_NAME: '' }, { columnTypes: {}, sort: [] }]);
+    [{ USER_NAME: '', LOG_TRACE: 'off', CELL_BUDGET: '' }, { columnTypes: {}, sort: [] }]);
 
   // Lưu đạt: ghi một khóa, phát tín hiệu nạp lại config qua hậu xử lý chung.
   const luu = trongLanGoi(hop, () => hop.settingsSave({ core_ops: { CELL_BUDGET: ' 600.000 ', USER_NAME: '  Lan  ' } }));
   check(so, 'lưu đạt thì chuẩn hóa số kiểu người Việt gõ, cắt khoảng trắng, giữ trường không đổi',
-    [luu.ok, JSON.parse(nen.props['SETTINGS:core_ops'])], [true, { LOG_TRACE: 'off', CELL_BUDGET: 600000, USER_NAME: 'Lan' }]);
+    [luu.ok, JSON.parse(nen.props['SETTINGS:core_ops'])], [true, { USER_NAME: 'Lan', LOG_TRACE: 'off', CELL_BUDGET: 600000 }]);
   check(so, 'lưu cài đặt phát tín hiệu nạp lại config', dongSoCuoi(hop).config, true);
   check(so, 'đọc một trường qua settingsValue', hop.settingsValue('core_ops', 'USER_NAME'), 'Lan');
 

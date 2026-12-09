@@ -8,6 +8,14 @@
 if (typeof FbmSync === 'undefined' || !FbmSync) { FbmSync = {}; }
 var SETTINGS_SECTION_PROVIDERS = typeof SETTINGS_SECTION_PROVIDERS !== 'undefined' ? SETTINGS_SECTION_PROVIDERS : {};
 SETTINGS_SECTION_PROVIDERS.fbm_sync = function () { return fbmSettingsSections(); };
+/** Trang của đồng bộ trong cây Cài đặt: ngầm định khi kéo (dưới trang Ngầm định của lõi) và trang trỏ mở màn Cài đặt phiên riêng của FBM. */
+var SETTINGS_PAGE_PROVIDERS = typeof SETTINGS_PAGE_PROVIDERS !== 'undefined' ? SETTINGS_PAGE_PROVIDERS : {};
+SETTINGS_PAGE_PROVIDERS.fbm_sync = function () {
+  return [
+    { name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', parent: 'defaults', label: 'Khi kéo từ FBM', order: 20 },
+    { name: 'fbm_sync', owner: 'fbm_sync', parent: SETTINGS_ROOT_PAGE, label: 'Đồng bộ FBM', hint: 'Mở cài đặt phiên đồng bộ FBM', order: 40, opens: 'openSyncSettings' }
+  ];
+};
 
 /** Tên phần cài đặt của đồng bộ, để bên đọc không gõ chuỗi tay. */
 FbmSync.SETTING_SECTIONS = { master: 'fbm_master', run: 'fbm_run', account: 'fbm_account', extension: 'fbm_extension', background: 'fbm_background', loginPolicy: 'fbm_login_policy', pullDefaults: 'defaults_fbm_pull' };
@@ -91,7 +99,7 @@ function fbmSettingsSections() {
       }
     },
     {
-      name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', screen: true, label: 'Ngầm định khi kéo từ FBM',
+      name: FbmSync.SETTING_SECTIONS.pullDefaults, owner: 'fbm_sync', page: FbmSync.SETTING_SECTIONS.pullDefaults, label: 'Ngầm định khi kéo từ FBM',
       fields: {
         values: {
           kind: 'fieldDefaults', label: 'Giá trị điền cho bản ghi mới',
