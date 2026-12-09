@@ -1,25 +1,28 @@
 /**
- * Ca kiểm cho màn Cài đặt phía Sidebar (`client/screen/settingsScreen.html`, `settingsScreenFlow.html`): vẽ từ bảng khai GAS, chữ gõ vào kho, lưu cả gói, lỗi theo ô, phần hỏng khóa, cổng chưa lưu.
+ * Ca kiểm cho màn Cài đặt phía Sidebar (`client/screen/settingsScreen.html`, `settingsScreenFlow.html`): cây trang vẽ từ bảng khai GAS, đi giữa các trang, chữ gõ vào kho, trường tập hợp (dòng, ngầm định), lưu theo trang, lỗi theo ô, phần hỏng khóa, cổng chưa lưu.
  *
- * Chỗ hỏng âm thầm được kiểm kỹ: hai kênh nhập cùng khai một trường nhưng ô không được trùng id hay trùng đường nháp; gõ rồi gõ lại đúng như cũ không được tính là thay đổi; lưu phải gửi cả phần chứ không chỉ ô đổi (cổng lưu thay cả phần); màn không được hiện ô cho trường mà bộ kiểm chặn.
+ * Chỗ hỏng âm thầm được kiểm kỹ: rời trang đang có chữ chưa lưu phải bị cổng giữ lại; thêm/xóa dòng không được làm chữ đã gõ ở dòng khác trôi sang dòng bên cạnh (chỉ số dòng đổi); lưu phải gửi cả phần chứ không chỉ ô đổi (cổng lưu thay cả phần); ngầm định chỉ hiện trường đã đặt và chỉ mời trường bộ kiểm không chặn; ô sai ở thẻ đang ẩn phải được đưa ra trước mắt.
  */
 
 const { dungKhungForm, goO } = require('../lib/khung-form');
+const { napTheoSidebar } = require('../lib/sidebar/nap-sidebar');
 const { dungHop } = require('../lib/dung-hop');
-const { section, check, ghiLoiNap } = require('../lib/assert');
+const { section, check, checkThrows, ghiLoiNap } = require('../lib/assert');
 
 const STORED = {
-  core_ops: { LOG_TRACE: 'core', CELL_BUDGET: '600000', USER_NAME: '' },
-  core_data: { columnTypes: '', sort: '' },
+  core_ops: { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '600000' },
+  core_data: { columnTypes: [{ col: '@CUS_RIENG', type: 'NUMBER' }], sort: [] },
   defaults_sidebar: { values: { customer: { verifyStatus: 'Đã xác thực' } } }
 };
+const SUMMARIES = { core_ops: 'Tên người dùng: Lan', core_data: 'Kiểu cột tự thêm: 1 cột', defaults_sidebar: 'Khách hàng: 1' };
 
 /** Khung form cộng bảng khai thật của GAS, cửa GAS giả ghi lại lời gọi, và chỗ bận giả (dải bận có test riêng). */
 function build(replies) {
   const hop = dungKhungForm();
   hop.SIDEBAR_SERVER_DATA = { settings: dungHop().hop.settingsScreenSpec() };
   hop.calls = [];
-  hop.callServer = (name, args) => { hop.calls.push([name, args]); return Promise.resolve(JSON.parse(JSON.stringify(replies[name]))); };
+  hop.reply = (name, value) => { replies[name] = value; };
+  hop.callServer = (name, args) => { hop.calls.push([name, JSON.parse(JSON.stringify(args))]); return Promise.resolve(JSON.parse(JSON.stringify(replies[name]))); };
   hop.SAVE_FLOW_KEY = 'saveFlow';
   hop.sidebarBusyKeyHeld = () => false;
   hop.sidebarBusyKeyHold = () => null;
@@ -28,80 +31,169 @@ function build(replies) {
 }
 
 const body = (hop) => hop.document.getElementById('sidebar-body');
+const text = (hop) => body(hop).textContent;
 const fieldNames = (hop) => body(hop).querySelectorAll('[data-field]').map((o) => o.getAttribute('data-field'));
+const navRows = (hop) => body(hop).querySelectorAll('.shin-list-item[data-action]').map((o) => [o.getAttribute('data-action'), o.getAttribute('data-pick')]);
+const header = (hop) => hop.document.getElementById('sidebar-header').querySelectorAll('[data-action]').map((o) => o.getAttribute('data-action'));
+const page = (hop) => hop.screenStateTop().ui.page;
+const SEEN_ACTIONS = new Set(); // tên hành động của mọi nút đã thấy qua các trang
+const seeActions = (hop) => hop.document.querySelectorAll('[data-action]').forEach((o) => SEEN_ACTIONS.add(o.getAttribute('data-action')));
+/** Chọn một giá trị ở ô chọn: đi qua đúng cửa ghi kho của bộ nghe chung. */
+const choose = (hop, path, value) => hop.formCollectStore({ entity: 'settings', name: path.slice('settings.'.length) }, value, false);
+const lastSave = (hop) => hop.calls.filter((c) => c[0] === 'sidebarSettingsSave').slice(-1)[0][1][0];
 
-async function chay(so) {
-  section('Màn Cài đặt phía Sidebar');
-  let hop;
-  try { hop = build({ sidebarSettingsRead: { ok: true, values: STORED, corrupt: {} } }); } catch (err) { return ghiLoiNap(so, 'dựng khung màn Cài đặt', err); }
-
+async function checkTree(so, hop) {
   const opened = hop.settingsScreenOpen();
-  check(so, 'vừa mở: khung settings ở đỉnh và màn hiện chữ đang nạp, chưa có ô', [hop.ScreenState.screen, body(hop).textContent.indexOf('Đang nạp cài đặt') >= 0, fieldNames(hop)], ['settings', true, []]);
+  check(so, 'vừa mở: khung settings ở đỉnh, trang gốc, chữ đang nạp', [hop.ScreenState.screen, page(hop), text(hop).indexOf('Đang nạp cài đặt') >= 0], ['settings', 'home', true]);
   await opened;
-  const names = fieldNames(hop);
-  check(so, 'đọc xong: có ô của từng phần, theo bảng khai', [names.indexOf('settings.core_ops.LOG_TRACE') >= 0, names.indexOf('settings.core_ops.CELL_BUDGET') >= 0, names.indexOf('settings.core_data.columnTypes') >= 0], [true, true, true]);
-  check(so, 'ngầm định: ô của trường được mời, không có ô của trường máy điền hay ngày', [
-    names.indexOf('settings.defaults_sidebar.values.customer.verifyStatus') >= 0, names.indexOf('settings.defaults_sidebar.values.activity.fbmSyncPermission') >= 0,
-    names.indexOf('settings.defaults_sidebar.values.customer.id') >= 0, names.indexOf('settings.defaults_sidebar.values.customer.bidClosingDate') >= 0], [true, true, false, false]);
-  check(so, 'mỗi ô một đường nháp và một id, không trùng', [new Set(names).size === names.length, new Set(body(hop).querySelectorAll('[data-field]').map((o) => o.id)).size === names.length], [true, true]);
-  check(so, 'ô hiện giá trị đang lưu', [hop.document.querySelector('[data-field="settings.core_ops.CELL_BUDGET"]').value, hop.document.querySelector('[data-field="settings.defaults_sidebar.values.customer.verifyStatus"]').value], ['600.000', 'Đã xác thực']);
+  seeActions(hop);
+  check(so, 'trang gốc: mỗi trang con một dòng bấm được, không có ô và không có nút Lưu',
+    [navRows(hop), fieldNames(hop), header(hop)], [[['settingsPage', 'system'], ['settingsPage', 'view'], ['settingsPage', 'defaults']], [], ['settingsBack']]);
+  check(so, 'dòng của trang sửa hiện tóm tắt GAS gửi, trang danh mục hiện hướng dẫn', [text(hop).indexOf('Tên người dùng: Lan') >= 0, text(hop).indexOf('theo nguồn nhập') >= 0], [true, true]);
 
-  // Gõ vào ô: vào kho, tính là thay đổi; gõ lại đúng như cũ thì hết thay đổi.
+  hop.settingsScreenGo('system');
+  seeActions(hop);
+  check(so, 'trang Hệ thống: ô theo thứ tự khai, trường kỹ thuật dưới tiêu đề Nâng cao, có nút Lưu',
+    [fieldNames(hop), text(hop).indexOf('Nâng cao') > text(hop).indexOf('Tên người dùng'), header(hop)],
+    [['settings.core_ops.USER_NAME', 'settings.core_ops.LOG_TRACE', 'settings.core_ops.CELL_BUDGET'], true, ['settingsBack', 'saveForm']]);
+  check(so, 'ô hiện giá trị đang lưu, ô chọn hiện nhãn tiếng Việt', [hop.document.querySelector('[data-field="settings.core_ops.CELL_BUDGET"]').value, text(hop).indexOf('Lõi') >= 0], ['600.000', true]);
+  hop.settingsScreenBack();
+  check(so, 'lùi từ trang sửa về trang cha', page(hop), 'home');
+  hop.settingsScreenBack();
+  check(so, 'lùi ở trang gốc là đóng Cài đặt', [hop.ScreenState.screen, hop.ScreenState.formStack.length], ['view', 0]);
+
+  await hop.settingsScreenOpen('defaults_sidebar');
+  check(so, 'mở kèm tên phần (nút của thông báo) thì vào thẳng trang của phần đó', page(hop), 'defaults_sidebar');
+  hop.settingsScreenBack();
+  check(so, 'trang Ngầm định là danh mục các kênh nhập', navRows(hop), [['settingsPage', 'defaults_sidebar']]);
+  hop.settingsScreenBack(); hop.settingsScreenBack();
+}
+
+async function checkEditAndSave(so, hop) {
+  await hop.settingsScreenOpen();
+  hop.settingsScreenGo('system');
   const provider = hop.settingsScreenUnsavedProvider();
-  check(so, 'chưa gõ gì: không có thay đổi chưa lưu', provider.read().dirty, false);
+  check(so, 'chưa gõ gì: không có thay đổi, lùi chạy được', [provider.read().dirty, provider.canRun({ action: 'settingsBack' }, provider.read())], [false, true]);
   goO(hop, 'settings.core_ops.CELL_BUDGET', '700000');
   check(so, 'gõ vào ô: vào kho theo đường nháp và tính là thay đổi', [hop.screenStateTop().draft['settings.core_ops.CELL_BUDGET'], provider.read().dirty, provider.read().fieldIds], ['700000', true, ['shin-f-settings-core_ops-CELL_BUDGET']]);
-  check(so, 'đang có thay đổi: Lưu chạy được, Hủy bị giữ lại', [provider.canRun({ action: 'saveForm' }, provider.read()), provider.canRun({ action: 'cancelForm' }, provider.read())], [true, false]);
+  check(so, 'đang có thay đổi: Lưu và thao tác trong trang chạy được; lùi, đóng, sang trang bị giữ lại',
+    ['saveForm', 'settingsRowAdd', 'settingsBack', 'cancelForm', 'settingsPage', 'openSettings'].map((action) => provider.canRun({ action }, provider.read())), [true, true, false, false, false, false]);
   goO(hop, 'settings.core_ops.CELL_BUDGET', '600000');
-  check(so, 'gõ lại đúng giá trị cũ: hết thay đổi', [provider.read().dirty, provider.canRun({ action: 'cancelForm' }, provider.read())], [false, true]);
+  check(so, 'gõ lại đúng giá trị cũ: hết thay đổi', provider.read().dirty, false);
 
-  // Lưu sai: GAS trả lỗi từng ô, màn giữ nguyên và tô đúng ô.
   goO(hop, 'settings.core_ops.CELL_BUDGET', 'abc');
-  goO(hop, 'settings.defaults_sidebar.values.customer.verifyStatus', 'Không có');
-  hop.callServer = (name, args) => {
-    hop.calls.push([name, args]);
-    return Promise.resolve({ ok: false, problems: [
-      { section: 'core_ops', field: 'CELL_BUDGET', label: 'Ngân sách ô', reason: 'Ngân sách ô: phải là số nguyên.' },
-      { section: 'defaults_sidebar', field: 'values', label: 'Giá trị điền sẵn', reason: 'Giá trị điền sẵn: có ô sai.', cells: [{ entity: 'customer', field: 'verifyStatus', reason: 'Không có trong Category.' }] }] });
-  };
-  await hop.settingsScreenSave();
-  const sent = hop.calls.filter((c) => c[0] === 'sidebarSettingsSave')[0][1][0];
-  check(so, 'lưu gửi cả phần đang sửa (không chỉ ô đổi) và không gửi phần không đổi', [Object.keys(sent), sent.core_ops, sent.defaults_sidebar.values.customer.verifyStatus], [['core_ops', 'defaults_sidebar'], { LOG_TRACE: 'core', CELL_BUDGET: 'abc', USER_NAME: '' }, 'Không có']);
-  check(so, 'lưu sai: màn giữ nguyên khung và nháp, lỗi nằm đúng ô', [hop.ScreenState.screen, Object.keys(hop.screenStateTop().errors).sort(), hop.screenStateTop().draft['settings.core_ops.CELL_BUDGET']],
-    ['settings', ['core_ops.CELL_BUDGET', 'defaults_sidebar.values', 'defaults_sidebar.values.customer.verifyStatus'].map((k) => 'settings.' + k).sort(), 'abc']);
-  check(so, 'lỗi hiện trên màn', body(hop).textContent.indexOf('phải là số nguyên') >= 0, true);
+  hop.reply('sidebarSettingsSave', { ok: false, problems: [{ section: 'core_ops', field: 'CELL_BUDGET', label: 'Trần số ô', reason: 'Trần số ô: phải là số nguyên.' }] });
+  await hop.settingsScreenSave(true);
+  check(so, 'lưu gửi cả phần đang sửa, không chỉ ô đổi, không gửi phần không đổi', [Object.keys(lastSave(hop)), lastSave(hop).core_ops], [['core_ops'], { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: 'abc' }]);
+  check(so, 'lưu sai: ở lại trang, giữ nháp, lỗi hiện dưới ô', [page(hop), hop.screenStateTop().draft['settings.core_ops.CELL_BUDGET'], text(hop).indexOf('phải là số nguyên') >= 0], ['system', 'abc', true]);
   goO(hop, 'settings.core_ops.CELL_BUDGET', '650000');
   check(so, 'gõ lại vào ô sai thì dấu lỗi của ô đó mất', hop.screenStateTop().errors['settings.core_ops.CELL_BUDGET'], undefined);
 
-  // Lưu đúng: nhận giá trị GAS trả về làm bản lưu mới và đóng màn.
-  hop.callServer = (name, args) => { hop.calls.push([name, args]); return Promise.resolve({ ok: true, values: { core_ops: { LOG_TRACE: 'core', CELL_BUDGET: '650000', USER_NAME: '' }, defaults_sidebar: { values: {} } } }); };
-  await hop.settingsScreenSave();
-  check(so, 'lưu đúng: đóng màn về màn xem, hết khung', [hop.ScreenState.screen, hop.ScreenState.formStack.length], ['view', 0]);
+  hop.reply('sidebarSettingsSave', { ok: true, values: { core_ops: { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '650000' } }, summaries: { core_ops: 'Tên người dùng: Lan · Trần số ô của tệp: 650000' } });
+  await hop.settingsScreenSave(true);
+  check(so, 'lưu đúng: nhận bản lưu mới, hết nháp, lùi lên trang cha và dòng tóm tắt hiện giá trị mới',
+    [hop.screenStateTop().record.core_ops.CELL_BUDGET, Object.keys(hop.screenStateTop().draft), page(hop), text(hop).indexOf('650000') >= 0], ['650000', [], 'home', true]);
 
-  // Không đổi gì mà bấm Lưu thì chỉ đóng, không gọi GAS lưu.
-  hop.callServer = (name, args) => { hop.calls.push([name, args]); return Promise.resolve({ ok: true, values: STORED, corrupt: {} }); };
-  await hop.settingsScreenOpen();
+  // Cổng chưa lưu: chọn Lưu thì chỉ lưu, hành động đang chờ (lùi) tự chạy sau nên lưu không được tự lùi thêm một trang.
+  hop.settingsScreenGo('system');
+  goO(hop, 'settings.core_ops.USER_NAME', 'Mai');
+  hop.reply('sidebarSettingsSave', { ok: true, values: { core_ops: { USER_NAME: 'Mai', LOG_TRACE: 'core', CELL_BUDGET: '650000' } }, summaries: { core_ops: 'Tên người dùng: Mai' } });
+  const viaGate = await provider.save();
+  check(so, 'Lưu qua cổng chưa lưu: báo đạt và ở nguyên trang cho hành động đang chờ', [viaGate.ok, page(hop)], [true, 'system']);
+  goO(hop, 'settings.core_ops.USER_NAME', 'Hoa');
+  provider.discard();
+  check(so, 'Bỏ thay đổi qua cổng: hết nháp, ô về giá trị đang lưu', [provider.read().dirty, hop.document.querySelector('[data-field="settings.core_ops.USER_NAME"]').value], [false, 'Mai']);
+
   const before = hop.calls.length;
-  await hop.settingsScreenSave();
-  check(so, 'không đổi gì: Lưu chỉ đóng màn, không gọi GAS lưu', [hop.ScreenState.screen, hop.calls.slice(before).filter((c) => c[0] === 'sidebarSettingsSave').length], ['view', 0]);
+  await hop.settingsScreenSave(true);
+  check(so, 'không đổi gì mà bấm Lưu: chỉ lùi trang, không gọi GAS lưu', [page(hop), hop.calls.slice(before).length], ['home', 0]);
+  hop.settingsScreenBack();
+}
 
-  // Phần hỏng khóa: chỉ lời báo và nút đặt về mặc định; đặt lại xong thì phần đó có ô.
+async function checkRows(so, hop) {
+  await hop.settingsScreenOpen();
+  hop.settingsScreenGo('view');
+  seeActions(hop);
+  check(so, 'kiểu cột: mỗi dòng đang lưu một hàng ô mã cột và ô kiểu', fieldNames(hop), ['settings.core_data.columnTypes.0.col', 'settings.core_data.columnTypes.0.type']);
+  hop.settingsScreenRowAdd('settings.core_data.columnTypes');
+  goO(hop, 'settings.core_data.columnTypes.1.col', '@ACT_MOI');
+  choose(hop, 'settings.core_data.columnTypes.1.type', 'DATE');
+  hop.settingsScreenItemRemove('settings.core_data.columnTypes.0');
+  check(so, 'xóa dòng trên: dòng dưới cùng chữ đã gõ dồn lên đúng chỗ, không trôi sang ô khác', hop.settingsScreenValue(hop.screenStateTop(), 'settings.core_data.columnTypes'), [{ col: '@ACT_MOI', type: 'DATE' }]);
+  check(so, 'nháp của ô con cũ bị bỏ khi ghi nguyên tập', Object.keys(hop.screenStateTop().draft), ['settings.core_data.columnTypes']);
+  hop.settingsScreenRowAdd('settings.core_data.sort');
+  choose(hop, 'settings.core_data.sort.0.col', '@CUS_MA_KH');
+  check(so, 'sắp xếp: dòng mới theo mẫu GAS khai, chọn cột thì vào kho', hop.settingsScreenValue(hop.screenStateTop(), 'settings.core_data.sort'), [{ col: '@CUS_MA_KH', level: 'asc' }]);
+  hop.reply('sidebarSettingsSave', { ok: true, values: { core_data: { columnTypes: [{ col: '@ACT_MOI', type: 'DATE' }], sort: [{ col: '@CUS_MA_KH', level: 'asc' }] } }, summaries: { core_data: 'Kiểu cột tự thêm: 1 cột · Sắp xếp chung: 1 cấp' } });
+  await hop.settingsScreenSave(true);
+  check(so, 'lưu gửi nguyên danh sách dòng của cả phần', lastSave(hop), { core_data: { columnTypes: [{ col: '@ACT_MOI', type: 'DATE' }], sort: [{ col: '@CUS_MA_KH', level: 'asc' }] } });
+  checkThrows(so, 'thêm dòng vào trường không sửa theo dòng thì ném', () => hop.settingsScreenRowAdd('settings.core_ops.USER_NAME'), 'không sửa theo dòng');
+  hop.settingsScreenBack();
+}
+
+async function checkDefaults(so, hop) {
+  await hop.settingsScreenOpen('defaults_sidebar');
+  seeActions(hop);
+  check(so, 'ngầm định: chỉ hiện trường đã đặt của thẻ đang chọn', fieldNames(hop), ['settings.defaults_sidebar.values.customer.verifyStatus']);
+  hop.settingsScreenTab('settings.defaults_sidebar.values', 'activity');
+  check(so, 'thẻ chưa đặt gì: không có ô, có câu báo', [fieldNames(hop), text(hop).indexOf('Chưa đặt giá trị điền sẵn nào cho Giao dịch') >= 0], [[], true]);
+  hop.settingsScreenDefaultAdd('settings.defaults_sidebar.values.activity.fbmSyncPermission');
+  goO(hop, 'settings.defaults_sidebar.values.activity.fbmSyncPermission', 'Cho phép');
+  hop.settingsScreenItemRemove('settings.defaults_sidebar.values.customer.verifyStatus');
+  check(so, 'thêm trường được mời, gõ giá trị, bỏ trường ở thẻ khác: giá trị đang hiện đúng cả hai thẻ',
+    hop.settingsScreenValue(hop.screenStateTop(), 'settings.defaults_sidebar.values'), { customer: {}, activity: { fbmSyncPermission: 'Cho phép' } });
+  checkThrows(so, 'thêm trường không được mời (máy điền) thì ném', () => hop.settingsScreenDefaultAdd('settings.defaults_sidebar.values.customer.id'), 'không phải trường được đặt ngầm định');
+
+  hop.settingsScreenTab('settings.defaults_sidebar.values', 'customer');
+  hop.reply('sidebarSettingsSave', { ok: false, problems: [{ section: 'defaults_sidebar', field: 'values', label: 'Giá trị điền sẵn', reason: 'có ô sai.', cells: [{ entity: 'activity', field: 'fbmSyncPermission', reason: 'Không có trong Category.' }] }] });
+  await hop.settingsScreenSave(true);
+  check(so, 'lưu gửi nguyên bảng ngầm định', lastSave(hop), { defaults_sidebar: { values: { customer: {}, activity: { fbmSyncPermission: 'Cho phép' } } } });
+  check(so, 'ô sai nằm ở thẻ đang ẩn: màn chuyển sang thẻ đó và tô ô', [hop.screenStateTop().ui.tabs['settings.defaults_sidebar.values'], text(hop).indexOf('Không có trong Category') >= 0], ['activity', true]);
+  hop.settingsScreenUnsavedProvider().discard();
+  hop.settingsScreenBack(); hop.settingsScreenBack(); hop.settingsScreenBack();
+}
+
+async function checkDefaultTab(so) {
+  const hop = build({ sidebarSettingsRead: { ok: true, values: Object.assign({}, STORED, { defaults_sidebar: { values: { activity: { fbmSyncPermission: 'Cho phép' } } } }), summaries: {}, corrupt: {} } });
+  await hop.settingsScreenOpen('defaults_sidebar');
+  check(so, 'chưa chọn thẻ: mở vào thực thể đầu tiên đã có giá trị, không vào thẻ trống', fieldNames(hop), ['settings.defaults_sidebar.values.activity.fbmSyncPermission']);
+}
+
+async function checkBroken(so) {
   const broken = build({
-    sidebarSettingsRead: { ok: true, values: { core_data: STORED.core_data, defaults_sidebar: STORED.defaults_sidebar }, corrupt: { core_ops: 'Khóa hỏng.' } },
-    sidebarSettingsReset: { ok: true, section: 'core_ops', values: { LOG_TRACE: 'off', CELL_BUDGET: '', USER_NAME: '' } }
+    sidebarSettingsRead: { ok: true, values: { core_data: STORED.core_data, defaults_sidebar: STORED.defaults_sidebar }, summaries: {}, corrupt: { core_ops: 'Khóa hỏng.' } },
+    sidebarSettingsReset: { ok: true, section: 'core_ops', values: { USER_NAME: '', LOG_TRACE: 'off', CELL_BUDGET: '' }, summary: 'Ghi log chi tiết: Tắt' }
   });
   await broken.settingsScreenOpen();
-  check(so, 'phần hỏng khóa: có lời báo và nút đặt về mặc định, không có ô của phần đó',
-    [body(broken).textContent.indexOf('Khóa hỏng.') >= 0, fieldNames(broken).filter((f) => f.indexOf('settings.core_ops.') === 0), body(broken).textContent.indexOf('Đặt về mặc định') >= 0], [true, [], true]);
+  check(so, 'phần hỏng khóa: dòng của trang mang dấu Hỏng', text(broken).indexOf('Hỏng') >= 0, true);
+  broken.settingsScreenGo('system');
+  seeActions(broken);
+  check(so, 'trang của phần hỏng: lời báo và nút đặt về mặc định, không có ô', [text(broken).indexOf('Khóa hỏng.') >= 0, fieldNames(broken), text(broken).indexOf('Đặt về mặc định') >= 0], [true, [], true]);
   await broken.settingsScreenReset('core_ops');
-  check(so, 'đặt lại xong: phần đó có ô và hết lời báo', [body(broken).textContent.indexOf('Khóa hỏng.') >= 0, fieldNames(broken).indexOf('settings.core_ops.LOG_TRACE') >= 0], [false, true]);
+  check(so, 'đặt lại xong: có ô, hết lời báo, tóm tắt mới', [text(broken).indexOf('Khóa hỏng.') >= 0, fieldNames(broken).indexOf('settings.core_ops.LOG_TRACE') >= 0, broken.screenStateTop().ui.summaries.core_ops], [false, true, 'Ghi log chi tiết: Tắt']);
 
-  // Đọc hỏng: lời báo kèm nút nạp lại.
   const failed = build({});
   failed.callServer = () => Promise.reject(new Error('mất mạng'));
   failed.errorReport = () => null;
   await failed.settingsScreenOpen();
-  check(so, 'đọc hỏng: hiện lỗi và nút nạp lại, không vẽ ô nào', [body(failed).textContent.indexOf('mất mạng') >= 0, body(failed).textContent.indexOf('Nạp lại') >= 0, fieldNames(failed)], [true, true, []]);
+  check(so, 'đọc hỏng: hiện lỗi và nút nạp lại, không vẽ dòng hay ô nào', [text(failed).indexOf('mất mạng') >= 0, text(failed).indexOf('Nạp lại') >= 0, fieldNames(failed), navRows(failed)], [true, true, [], []]);
+}
+
+async function chay(so) {
+  section('Màn Cài đặt phía Sidebar');
+  let hop;
+  try { hop = build({ sidebarSettingsRead: { ok: true, values: STORED, summaries: SUMMARIES, corrupt: {} } }); } catch (err) { return ghiLoiNap(so, 'dựng khung màn Cài đặt', err); }
+  await checkTree(so, hop);
+  await checkEditAndSave(so, hop);
+  await checkRows(so, hop);
+  await checkDefaults(so, hop);
+  await checkDefaultTab(so);
+  await checkBroken(so);
+  // Hành động do màn sinh lúc vẽ không nằm trong schema nên phép kiểm tên lúc khởi động không thấy: kiểm ở đây với đúng thứ tự nạp của Sidebar. Mục menu và dòng trỏ của module khác không có trên DOM nên kể thêm.
+  const withActions = napTheoSidebar(['client/ui/actions.html', 'client/sync/fbmSyncActions.html', 'client/screen/settingsScreenActions.html']);
+  const names = [...SEEN_ACTIONS, 'settingsDefaultAdd', 'openSyncSettings'];
+  check(so, 'mọi nút của màn Cài đặt có hành động trong bảng ACTIONS', names.filter((name) => typeof withActions.ACTIONS[name] !== 'function'), []);
+  check(so, 'đã gom đủ các loại nút để phép kiểm trên có nghĩa', ['settingsPage', 'settingsBack', 'saveForm', 'settingsRowAdd', 'settingsItemRemove', 'settingsTab', 'settingsReset'].filter((name) => !SEEN_ACTIONS.has(name)), []);
   return so;
 }
 

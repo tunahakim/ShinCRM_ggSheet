@@ -93,7 +93,7 @@ function checkRead(so) {
   check(so, 'khóa hỏng được ghi vào Log kèm tên phần', docLog(broken, { noi: '|' }).filter((row) => row.indexOf('sidebarSettingsRead') >= 0 && row.indexOf('core_ops') >= 0).length, 1);
   const reset = broken.hop.sidebarSettingsReset('core_ops');
   check(so, 'đặt về mặc định xóa khóa hỏng và trả giá trị chưa đặt kèm tóm tắt',
-    [reset.ok, reset.section, reset.values.LOG_TRACE, reset.summary, broken.props['SETTINGS:core_ops']], [true, 'core_ops', 'off', 'Ghi log chi tiết: Tắt', undefined]);
+    [reset.ok, reset.section, reset.values.LOG_TRACE, reset.summary, broken.props['SETTINGS:core_ops']], [true, 'core_ops', 'off', '', undefined]);
   check(so, 'sau khi đặt lại, đọc không còn phần hỏng', Object.keys(broken.hop.sidebarSettingsRead().corrupt), []);
   checkThrows(so, 'đặt lại một phần không hiện trên màn thì ném', () => broken.hop.sidebarSettingsReset('khong_co'), 'khong_co');
 }

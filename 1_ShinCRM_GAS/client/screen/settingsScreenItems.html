@@ -1,0 +1,139 @@
+<script>
+/*
+ * Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp, ngầm định theo thực thể): vẽ và sửa. Tách khỏi `settingsScreen.html` vì đây là một trách nhiệm riêng: một tập hợp có cách vẽ, cách thêm và cách bỏ mục của nó.
+ *
+ * Thêm/xóa mục ghi nguyên tập mới vào nháp ở đường của trường và bỏ nháp của các ô con, vì chỉ số dòng cũ không còn đúng; ô trong mục ghi theo đường con qua bộ nghe chung. Giá trị đang hiện luôn đọc qua `settingsScreenValue`, nên vẽ, so thay đổi và gói gửi lên không bao giờ lệch nhau.
+ */
+
+/** Hướng dẫn dưới tên trường tập hợp, cùng cách gập với hướng dẫn của `Field`. */
+function settingsScreenHint(text) {
+  return text ? [Text({ text: text, tone: 'muted', spatialConfig: { overflow: 'collapse', collapsedLines: UI_FIELD_HINT_LINES } })] : [];
+}
+
+/** Đầu một trường tập hợp: tên, hướng dẫn, lỗi chung của trường (lỗi không gắn được vào một ô). */
+function settingsScreenCollectionHead(field, path, top) {
+  var blocks = [Text({ text: field.label, tone: 'strong' })].concat(settingsScreenHint(field.hint));
+  if (top.errors[path]) { blocks.push(Text({ text: top.errors[path], tone: 'error' })); }
+  return blocks;
+}
+
+/** Một dòng của trường sửa theo dòng: các ô của dòng rồi nút xóa dòng. */
+function settingsScreenRow(path, index, cells) {
+  return Row(cells.concat([IconButton({ icon: 'trash', tooltip: 'Xóa dòng', action: 'settingsItemRemove', pick: path + '.' + index })]));
+}
+
+/** Một ô chọn trong dòng. */
+function settingsScreenRowChoice(path, label, options, value, placeholder) {
+  return Choice({ bind: path, id: settingsScreenId(path), label: label, options: options, value: value, placeholder: placeholder });
+}
+
+/** Trường sửa theo dòng: đầu trường, mỗi mục một dòng, nút thêm dòng. `cells(rowPath, row)` dựng các ô của một dòng. */
+function settingsScreenRows(field, path, top, cells, addLabel) {
+  var rows = settingsScreenValue(top, path) || [];
+  var blocks = settingsScreenCollectionHead(field, path, top);
+  if (rows.length) { blocks.push(RowGroup({ elements: rows.map(function (row, i) { return settingsScreenRow(path, i, cells(path + '.' + i, row)); }) })); }
+  blocks.push(RowGroup({ elements: [Row([Button({ label: addLabel, action: 'settingsRowAdd', pick: path })])] }));
+  return blocks;
+}
+
+/** Ngầm định của một kênh nhập: mỗi thực thể một thẻ, chỉ hiện trường đã đặt (ô dựng bằng đúng bộ dựng ô của form), nút "+ Thêm" mở danh sách trường được mời mà chưa đặt. */
+function settingsScreenDefaults(field, path, top) {
+  var values = settingsScreenValue(top, path) || {};
+  // Chưa chọn thẻ thì mở vào thực thể đầu tiên đã có giá trị, để người dùng thấy ngay cái đang đặt.
+  var firstSet = field.entities.filter(function (e) { return Object.keys(values[e.value] || {}).length > 0; })[0];
+  var current = (top.ui.tabs && top.ui.tabs[path]) || (firstSet || field.entities[0]).value;
+  var entityLabel = field.entities.filter(function (e) { return e.value === current; })[0].label;
+  var set = values[current] || {};
+  var elements = [];
+  var rows = Object.keys(set).map(function (name) {
+    var cellPath = path + '.' + current + '.' + name;
+    var khai = Object.assign({}, Schema[current][name], { required: false });
+    var input = screenFormInputField({ path: { entity: current, name: name }, khai: khai, item: {}, bind: cellPath, id: settingsScreenId(cellPath), value: set[name] }, { entity: SCREEN_SETTINGS, records: {}, carried: null });
+    return Row([input, IconButton({ icon: 'trash', tooltip: 'Bỏ giá trị điền sẵn này', action: 'settingsItemRemove', pick: cellPath })]);
+  });
+  if (rows.length) { elements.push(RowGroup({ elements: rows })); }
+  else { elements.push(Text({ text: 'Chưa đặt giá trị điền sẵn nào cho ' + entityLabel + '.', tone: 'muted' })); }
+  var free = (field.allowed[current] || []).filter(function (name) { return !Object.prototype.hasOwnProperty.call(set, name); });
+  if (free.length) {
+    elements.push(RowGroup({ elements: [Row([Button({ label: '+ Thêm trường', menu: free.map(function (name) { return { label: Schema[current][name].label, action: 'settingsDefaultAdd', value: path + '.' + current + '.' + name }; }) })])] }));
+  }
+  return settingsScreenCollectionHead(field, path, top).concat([Tabs({ tabs: field.entities, current: current, action: 'settingsTab', field: path, elements: elements })]);
+}
+
+/** Trường có nhiều mục theo `kind`: trả các khối của trường. */
+var SETTINGS_SCREEN_COLLECTIONS = {
+  columnTypes: function (field, path, top) {
+    return settingsScreenRows(field, path, top, function (rowPath, row) {
+      return [
+        Input({ bind: rowPath + '.col', id: settingsScreenId(rowPath + '.col'), label: 'Mã cột', value: row.col, placeholder: '@CUS_...', inputType: 'text' }),
+        settingsScreenRowChoice(rowPath + '.type', 'Kiểu', field.types, row.type)
+      ];
+    }, '+ Thêm cột');
+  },
+  sortLevels: function (field, path, top) {
+    return settingsScreenRows(field, path, top, function (rowPath, row) {
+      return [
+        // Tên cột dài ("Giao dịch · Ngày làm việc") nên ô cột rộng gấp đôi ô chiều.
+        Field({ label: null, input: settingsScreenRowChoice(rowPath + '.col', 'Cột', field.columns, row.col, '--Chọn cột--'), width: { ratio: 2 } }),
+        settingsScreenRowChoice(rowPath + '.level', 'Chiều', field.levels, row.level)
+      ];
+    }, '+ Thêm cấp');
+  },
+  fieldDefaults: settingsScreenDefaults
+};
+
+/** Đổi thẻ thực thể của trường ngầm định `path`: chỉ là trạng thái giao diện, không phải chữ gõ. */
+function settingsScreenTab(path, entity) {
+  var top = settingsScreenTop('đổi thẻ');
+  screenStateUiSet('tabs', Object.assign({}, top.ui.tabs, settingsScreenObject(path, entity)));
+  return settingsScreenRender();
+}
+
+/** Object một khóa, viết riêng vì khóa là đường nháp có dấu chấm. */
+function settingsScreenObject(key, value) { var o = {}; o[key] = value; return o; }
+
+/** Đường một trường (`settings.<phần>.<trường>`) thành khai của trường; đường lạ thì ném. */
+function settingsScreenFieldOf(fieldPath) {
+  var parts = String(fieldPath).split('.');
+  if (parts.length !== 3 || parts[0] !== SCREEN_SETTINGS) { throw new Error('"' + fieldPath + '" không phải đường của một trường cài đặt.'); }
+  var field = settingsScreenSection(parts[1]).fields.filter(function (f) { return f.name === parts[2]; })[0];
+  if (!field) { throw new Error('Phần "' + parts[1] + '" không có trường "' + parts[2] + '".'); }
+  return field;
+}
+
+/** Ghi nguyên tập mới của trường `fieldPath` vào nháp: bỏ nháp và lỗi của các ô con trước, vì chỉ số dòng cũ không còn đúng sau khi thêm hay xóa mục. */
+function settingsScreenCollectionSet(fieldPath, value) {
+  screenStateScopeDrop(fieldPath);
+  screenStateDraftSet(fieldPath, value);
+  return settingsScreenRender();
+}
+
+/** Thêm một dòng mẫu (`newRow` do GAS khai) vào cuối trường sửa theo dòng. */
+function settingsScreenRowAdd(fieldPath) {
+  var field = settingsScreenFieldOf(fieldPath);
+  if (!field.newRow) { throw new Error('Trường "' + fieldPath + '" không sửa theo dòng.'); }
+  var rows = (settingsScreenValue(settingsScreenTop('thêm dòng'), fieldPath) || []).concat([settingsScreenCopy(field.newRow)]);
+  return settingsScreenCollectionSet(fieldPath, rows);
+}
+
+/** Đặt một trường ngầm định (`settings.<phần>.<trường>.<thực thể>.<tên>`) với giá trị trống để người dùng gõ; trường không được mời thì ném. */
+function settingsScreenDefaultAdd(cellPath) {
+  var parts = String(cellPath).split('.'), fieldPath = parts.slice(0, 3).join('.'), entity = parts[3], name = parts[4];
+  var field = settingsScreenFieldOf(fieldPath);
+  if (parts.length !== 5 || !field.allowed || (field.allowed[entity] || []).indexOf(name) < 0) { throw new Error('"' + cellPath + '" không phải trường được đặt ngầm định.'); }
+  var values = settingsScreenValue(settingsScreenTop('thêm ngầm định'), fieldPath) || {};
+  values[entity] = Object.assign({}, values[entity], settingsScreenObject(name, ''));
+  return settingsScreenCollectionSet(fieldPath, values);
+}
+
+/** Bỏ một mục của trường tập hợp: `itemPath` là đường trường cộng chỉ số dòng, hoặc cộng thực thể và tên trường ngầm định. */
+function settingsScreenItemRemove(itemPath) {
+  var parts = String(itemPath).split('.'), fieldPath = parts.slice(0, 3).join('.');
+  settingsScreenFieldOf(fieldPath);
+  var value = settingsScreenValue(settingsScreenTop('bỏ mục'), fieldPath);
+  var holder = parts.slice(3, -1).reduce(function (node, key) { return node ? node[key] : undefined; }, value), key = parts[parts.length - 1];
+  if (!holder || !Object.prototype.hasOwnProperty.call(holder, key)) { throw new Error('Không có mục "' + itemPath + '" để bỏ.'); }
+  if (Array.isArray(holder)) { holder.splice(Number(key), 1); } else { delete holder[key]; }
+  return settingsScreenCollectionSet(fieldPath, value);
+}
+</script>

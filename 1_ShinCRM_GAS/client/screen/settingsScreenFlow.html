@@ -1,17 +1,32 @@
 <script>
 /*
- * Luồng của màn Cài đặt: mở và đọc, lưu cả gói, đặt phần hỏng về mặc định, và provider của cổng "thay đổi chưa lưu". Tách khỏi `settingsScreen.html` (chỉ dựng cây và vẽ) vì đây là phần gọi GAS và ghi kho.
+ * Luồng của màn Cài đặt: mở và đọc, đi giữa các trang, thêm/xóa mục của trường tập hợp, lưu, đặt phần hỏng về mặc định, và provider của cổng "thay đổi chưa lưu". Tách khỏi `settingsScreen.html` (chỉ dựng cây và vẽ) vì đây là phần gọi GAS và ghi kho.
  *
- * Quyết định đúng sai ở lại GAS (`sidebarSettingsSave`); đây chỉ gom chữ đã gõ thành gói, gửi, rồi nhận kết quả vào kho.
+ * Quyết định đúng sai ở lại GAS (`sidebarSettingsSave`); đây chỉ gom giá trị đang hiện thành gói, gửi, rồi nhận kết quả vào kho. Rời một trang sửa đang có chữ chưa lưu đi qua cổng "thay đổi chưa lưu" như mọi màn khác, không có đường lùi riêng.
  */
 
-/** Mở màn Cài đặt rồi đọc giá trị đang lưu của GAS; có `sectionName` thì cuộn tới thẻ của phần đó khi đã vẽ xong. Đang mở rồi thì chỉ nạp lại (nút "Nạp lại" khi đọc hỏng). Câu trả lời về muộn khi khung đã đóng thì bỏ, không phải lỗi. */
+/** Màn Cài đặt đang ở đỉnh, không thì ném: mọi việc dưới đây ghi vào kho của khung đó. */
+function settingsScreenTop(task) {
+  var top = screenStateTop();
+  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không ' + task + '.'); }
+  return top;
+}
+
+/** Nhận tóm tắt GAS trả về vào khung, không xóa tóm tắt của phần khác. */
+function settingsScreenSummariesSet(frame, summaries) {
+  screenStateFrameUiSet(frame, 'summaries', Object.assign({}, frame.ui.summaries, summaries));
+}
+
+/** Mở màn Cài đặt rồi đọc giá trị đang lưu của GAS. Có `sectionName` (nút "Mở Cài đặt" của thông báo) thì mở thẳng trang chứa phần đó; không có thì giữ trang đang mở (nút "Nạp lại") hoặc về trang gốc. Câu trả lời về muộn khi khung đã đóng thì bỏ, không phải lỗi. */
 function settingsScreenOpen(sectionName) {
   var frame = screenStateOpenSettings();
+  var page = sectionName ? settingsScreenSection(sectionName).page : (frame.ui.page || settingsScreenSpec().root);
+  screenStateFrameUiSet(frame, 'page', page);
   screenStateFrameUiSet(frame, 'state', 'loading');
   var html = settingsScreenRender();
   return callServer('sidebarSettingsRead', []).then(function (res) {
     Object.keys(res.values).forEach(function (name) { screenStateFrameRecordSet(frame, name, res.values[name]); });
+    settingsScreenSummariesSet(frame, res.summaries);
     screenStateFrameUiSet(frame, 'corrupt', res.corrupt);
     screenStateFrameUiSet(frame, 'state', 'ready');
   }).catch(function (err) {
@@ -19,20 +34,29 @@ function settingsScreenOpen(sectionName) {
     screenStateFrameUiSet(frame, 'state', 'failed');
     errorReport(err);
   }).then(function () {
-    if (screenStateTop() === frame) { settingsScreenRender(); if (sectionName) { dispatchScroll(settingsScreenCardId(sectionName)); } }
+    if (screenStateTop() === frame) { settingsScreenRender(); }
     return html;
   });
 }
 
-/** Giá trị cả phần đang sửa để gửi lên: bản đang lưu đè chữ đã gõ. Gửi cả phần chứ không chỉ ô đổi, vì cổng lưu thay cả phần và trường vắng sẽ về rỗng. */
+/** Sang một trang của cây. Chỉ chạy được khi trang đang mở không có chữ chưa lưu (cổng chặn trước), nên không có nháp nào bị bỏ ở đây. */
+function settingsScreenGo(name) {
+  settingsScreenPage(name);
+  settingsScreenTop('chuyển trang');
+  screenStateUiSet('page', name);
+  return settingsScreenRender();
+}
+
+/** Lùi một trang; ở trang gốc thì đóng Cài đặt. */
+function settingsScreenBack() {
+  var page = settingsScreenCurrentPage(settingsScreenTop('lùi trang'));
+  return page.parent ? settingsScreenGo(page.parent) : screenFormClose();
+}
+
+/** Giá trị cả phần để gửi lên: giá trị đang hiện của từng trường. Gửi cả phần chứ không chỉ trường đổi, vì cổng lưu thay cả phần và trường vắng sẽ về rỗng. */
 function settingsScreenSectionValues(top, name) {
-  var values = JSON.parse(JSON.stringify(top.record[name]));
-  settingsScreenChanged(top).forEach(function (path) {
-    var parts = path.split('.').slice(1);
-    if (parts[0] !== name) { return; }
-    var holder = parts.slice(1, -1).reduce(function (node, key) { if (typeof node[key] !== 'object' || node[key] === null) { node[key] = {}; } return node[key]; }, values);
-    holder[parts[parts.length - 1]] = top.draft[path];
-  });
+  var values = {};
+  settingsScreenSection(name).fields.forEach(function (field) { values[field.name] = settingsScreenValue(top, settingsScreenPath(name, field.name)); });
   return values;
 }
 
@@ -46,35 +70,53 @@ function settingsScreenProblemErrors(problems) {
   return errors;
 }
 
-/** Bấm Lưu: gửi mọi phần có thay đổi trong một lời gọi (GAS ghi nguyên gói hoặc không ghi gì). Không có gì đổi thì đóng màn. Đạt thì nhận giá trị GAS trả về làm bản lưu mới rồi đóng; hỏng thì giữ màn và tô ô sai. */
-function settingsScreenSave() {
+/** Ô ngầm định sai nằm ở thẻ đang ẩn thì người dùng không thấy: chuyển thẻ của mỗi trường sang thực thể có ô sai đầu tiên. */
+function settingsScreenShowErrorTabs(problems) {
+  var tabs = Object.assign({}, settingsScreenTop('chuyển thẻ').ui.tabs);
+  problems.forEach(function (p) { if (p.cells && p.cells.length) { tabs[settingsScreenPath(p.section, p.field)] = p.cells[0].entity; } });
+  screenStateUiSet('tabs', tabs);
+}
+
+/**
+ * Lưu các phần có thay đổi trong một lời gọi (GAS ghi nguyên gói hoặc không ghi gì). Trả lời hứa `{ saved }` hoặc `{ invalid }`; đạt thì nhận giá trị và tóm tắt GAS trả về làm bản lưu mới, hỏng thì giữ trang và tô ô sai.
+ * `leave` (nút Lưu): đạt thì lùi lên trang cha để dòng tóm tắt hiện giá trị mới. Cổng "thay đổi chưa lưu" gọi không có `leave`, vì hành động người dùng vừa bấm (lùi, đóng...) sẽ tự chạy tiếp sau khi lưu.
+ */
+function settingsScreenSave(leave) {
   if (sidebarBusyKeyHeld(SAVE_FLOW_KEY)) { return null; }
-  var top = screenStateTop();
-  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không có gì để lưu.'); }
+  var top = settingsScreenTop('lưu');
   var names = [];
   settingsScreenChanged(top).forEach(function (path) { var name = path.split('.')[1]; if (names.indexOf(name) < 0) { names.push(name); } });
-  if (!names.length) { return Promise.resolve(screenFormClose()); }
-  var patches = {};
-  names.forEach(function (name) { patches[name] = settingsScreenSectionValues(top, name); });
-  screenStateErrorsSet({});
-  var run = sidebarBusyRun('Đang lưu cài đặt…', function () {
-    return callServer('sidebarSettingsSave', [patches]).then(function (res) {
-      if (!res.ok) { screenStateErrorsSet(settingsScreenProblemErrors(res.problems), SCREEN_SETTINGS); return { invalid: true }; }
-      Object.keys(res.values).forEach(function (name) { screenStateRecordSet(name, res.values[name]); screenStateScopeDrop(SCREEN_SETTINGS + '.' + name); });
-      return { saved: true };
-    });
-  }, { block: true });
-  sidebarBusyKeyHold(SAVE_FLOW_KEY, run);
-  return run.then(function (outcome) { return outcome.saved ? screenFormClose() : settingsScreenRender(); });
+  var run;
+  if (!names.length) {
+    run = Promise.resolve({ saved: true });
+  } else {
+    var patches = {};
+    names.forEach(function (name) { patches[name] = settingsScreenSectionValues(top, name); });
+    screenStateErrorsSet({});
+    run = sidebarBusyRun('Đang lưu cài đặt…', function () {
+      return callServer('sidebarSettingsSave', [patches]).then(function (res) {
+        if (!res.ok) { screenStateErrorsSet(settingsScreenProblemErrors(res.problems), SCREEN_SETTINGS); settingsScreenShowErrorTabs(res.problems); return { invalid: true }; }
+        Object.keys(res.values).forEach(function (name) { screenStateRecordSet(name, res.values[name]); screenStateScopeDrop(SCREEN_SETTINGS + '.' + name); });
+        settingsScreenSummariesSet(top, res.summaries);
+        return { saved: true };
+      });
+    }, { block: true });
+    sidebarBusyKeyHold(SAVE_FLOW_KEY, run);
+  }
+  return run.then(function (outcome) {
+    if (screenStateTop() !== top) { return outcome; }
+    if (outcome.saved && leave === true) { settingsScreenBack(); } else { settingsScreenRender(); }
+    return outcome;
+  });
 }
 
 /** Đặt một phần có khóa hỏng về mặc định rồi nạp lại giá trị phần đó. Bản nháp của phần đó bỏ, vì nó gõ trên giá trị không đọc được. */
 function settingsScreenReset(name) {
-  var top = screenStateTop();
-  if (!top || top.screen !== SCREEN_SETTINGS) { throw new Error('Màn Cài đặt không ở đỉnh ngăn xếp nên không đặt lại phần "' + name + '".'); }
+  var top = settingsScreenTop('đặt lại phần "' + name + '"');
   return callServer('sidebarSettingsReset', [name]).then(function (res) {
     screenStateRecordSet(res.section, res.values);
     screenStateScopeDrop(SCREEN_SETTINGS + '.' + res.section);
+    settingsScreenSummariesSet(top, settingsScreenObject(res.section, res.summary));
     var corrupt = Object.assign({}, top.ui.corrupt);
     delete corrupt[res.section];
     screenStateUiSet('corrupt', corrupt);
@@ -82,7 +124,10 @@ function settingsScreenReset(name) {
   });
 }
 
-/** Provider của cổng "thay đổi chưa lưu" cho màn Cài đặt: đọc kho của khung, không quét DOM. Cùng luật chạy với form: Lưu luôn chạy, Hủy chỉ chạy khi không có gì đổi. */
+/** Hành động chạy được khi trang đang có chữ chưa lưu: lưu, và các thao tác sửa ngay trong trang (đổi thẻ, thêm/xóa mục, đặt phần hỏng về mặc định). Mọi hành động khác (lùi, đóng, sang trang, mở màn khác) đi qua hộp hỏi Lưu/Bỏ. */
+var SETTINGS_SCREEN_IN_PAGE_ACTIONS = ['saveForm', 'settingsTab', 'settingsRowAdd', 'settingsDefaultAdd', 'settingsItemRemove', 'settingsReset'];
+
+/** Provider của cổng "thay đổi chưa lưu" cho màn Cài đặt: đọc kho của khung, không quét DOM. */
 var SETTINGS_SCREEN_UNSAVED_PROVIDER = null;
 function settingsScreenUnsavedProvider() {
   if (SETTINGS_SCREEN_UNSAVED_PROVIDER) { return SETTINGS_SCREEN_UNSAVED_PROVIDER; }
@@ -94,17 +139,16 @@ function settingsScreenUnsavedProvider() {
       return { editing: true, dirty: changed.length > 0, fields: changed, fieldIds: changed.map(settingsScreenId), top: top };
     },
     canRun: function (intent, state) {
-      if (!state || !state.editing) { return true; }
-      var action = String(intent && intent.action || '');
-      return action === 'saveForm' || (action === 'cancelForm' && !state.dirty);
+      if (!state || !state.editing || !state.dirty) { return true; }
+      return SETTINGS_SCREEN_IN_PAGE_ACTIONS.indexOf(String(intent && intent.action || '')) >= 0;
     },
     save: function () {
-      var top = screenStateTop(), result = settingsScreenSave();
+      var result = settingsScreenSave(false);
       if (!result || typeof result.then !== 'function') { return { ok: false }; }
-      return result.then(function () { return { ok: screenStateTop() !== top }; });
+      return result.then(function (outcome) { return { ok: outcome.saved === true }; });
     },
     discard: function () {
-      screenStateDraftDrop([], SCREEN_SETTINGS);
+      screenStateScopeDrop(SCREEN_SETTINGS);
       settingsScreenRender();
       return { ok: true };
     }

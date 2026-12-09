@@ -1,0 +1,17 @@
+<script>
+/*
+ * Hành động của màn Cài đặt trong bảng `ACTIONS` chung (mở và đặt lại phần hỏng ở `client/ui/actions.html`): đi giữa các trang và sửa trường có nhiều mục. Nạp sau `actions.html` vì bảng `ACTIONS` khai ở đó, cùng cách `client/sync/fbmSyncActions.html`.
+ */
+
+/** Dòng của trang danh mục: `pick` là tên trang con. */
+ACTIONS.settingsPage = function (payload) { return settingsScreenGo(actionsPick(payload, 'Mở trang cài đặt')); };
+ACTIONS.settingsBack = function () { return settingsScreenBack(); };
+/** Thẻ thực thể của trường ngầm định: `pick` là đường trường, `value` là thực thể. */
+ACTIONS.settingsTab = function (payload) { return settingsScreenTab(actionsPick(payload, 'Đổi thẻ cài đặt'), actionsValue(payload, 'Đổi thẻ cài đặt')); };
+/** `pick` là đường trường sửa theo dòng. */
+ACTIONS.settingsRowAdd = function (payload) { return settingsScreenRowAdd(actionsPick(payload, 'Thêm dòng cài đặt')); };
+/** Mục của menu "+ Thêm trường": `value` là đường ô ngầm định cần thêm (mục menu chỉ mang `value`). */
+ACTIONS.settingsDefaultAdd = function (payload) { return settingsScreenDefaultAdd(actionsValue(payload, 'Thêm giá trị điền sẵn')); };
+/** `pick` là đường của mục cần bỏ (dòng hoặc ô ngầm định). */
+ACTIONS.settingsItemRemove = function (payload) { return settingsScreenItemRemove(actionsPick(payload, 'Bỏ mục cài đặt')); };
+</script>

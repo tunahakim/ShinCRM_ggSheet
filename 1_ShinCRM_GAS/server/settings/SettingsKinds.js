@@ -54,6 +54,7 @@ var SETTINGS_KINDS = {
     screen: function (field) { return { options: settingsKindOptions(field.options, field.optionLabels) }; },
     summary: function (value, field) {
       var text = settingsKindToString(value);
+      if (text === field.empty) { return ''; } // Giá trị "chưa đặt" (Ghi log: Tắt) không đáng chiếm chỗ trên dòng tóm tắt.
       return settingsKindLabelled(field, field.optionLabels && field.optionLabels[text] ? field.optionLabels[text] : text);
     },
     empty: function (field) { return field.empty; },
@@ -149,7 +150,7 @@ var SETTINGS_KINDS = {
     empty: function () { return []; },
     toScreen: function (value) { return (value || []).map(function (item) { return { col: item.col, level: item.level }; }); },
     screen: function () {
-      return { columns: settingsKindSortColumns(), levels: [{ value: 'asc', label: 'Tăng dần' }, { value: 'desc', label: 'Giảm dần' }], newRow: { col: '', level: 'asc' } };
+      return { columns: settingsKindSortColumns(), levels: [{ value: 'asc', label: 'Tăng' }, { value: 'desc', label: 'Giảm' }], newRow: { col: '', level: 'asc' } };
     },
     summary: function (value, field) { return (value || []).length ? settingsKindLabelled(field, value.length + ' cấp') : ''; },
     check: function (value) {

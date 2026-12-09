@@ -47,6 +47,8 @@ function fbmSyncCardEdit(key) {
 
 ACTIONS.syncSet = function (payload) { return fbmSyncSetValue(actionsPick(payload, 'Đổi ô Đồng bộ FBM'), actionsValue(payload, 'Đổi ô Đồng bộ FBM')); };
 ACTIONS.syncResultsPage = function (payload) { return fbmSyncSetValue('page.' + fbmSyncUiValue('resultsTab'), actionsPick(payload, 'Chuyển trang Kết quả FBM')); };
+/** Dòng "Đồng bộ FBM" của màn Cài đặt chung: mở màn đồng bộ đè lên Cài đặt, thẳng vào màn con Cài đặt phiên; đóng đồng bộ là về lại Cài đặt. */
+ACTIONS.openSyncSettings = function () { syncPanelToggle(); return fbmSyncGoScreen('settings'); };
 ACTIONS.syncScreen = function (payload) { return fbmSyncGoScreen(actionsValue(payload, 'Chuyển màn Đồng bộ FBM'), payload && payload.pick); };
 ACTIONS.syncCardEdit = function (payload) { return fbmSyncCardEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Sửa thẻ cấu hình FBM'))); };
 ACTIONS.syncCardCancel = function (payload) { fbmSyncConfigCancelEdit(fbmSyncConfigCanonicalKey(actionsPick(payload, 'Hủy sửa thẻ cấu hình FBM'))); return null; };

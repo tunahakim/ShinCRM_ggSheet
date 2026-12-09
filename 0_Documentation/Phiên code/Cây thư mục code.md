@@ -47,9 +47,9 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── config\
 │   │   └── Settings.js           Hằng số phía code (SETTINGS). Nơi duy nhất biết LOG_TRACE (đọc từ cài đặt core_ops) đang bật cho nguồn nào.
 │   ├── settings\                 Cổng cài đặt người dùng chỉnh được, lưu ở DocumentProperties khóa SETTINGS:<phần>. Không biết có những phần nào; mỗi module tự khai.
-│   │   ├── SettingsKinds.js      Bộ kiểu trường cố định (select, number, text, columnTypes, sortLevels, fieldDefaults): giá trị rỗng, chuẩn hóa và kiểm thuần của từng kiểu; columnTypes và sortLevels nhận cả chữ nhiều dòng.
+│   │   ├── SettingsKinds.js      Bộ kiểu trường cố định (select, number, text, columnTypes, sortLevels, fieldDefaults): giá trị rỗng, chuẩn hóa và kiểm thuần của từng kiểu, và cách hiện trên màn Cài đặt (toScreen, screen, summary); columnTypes và sortLevels nhận dòng.
 │   │   ├── SettingsDefaults.js   Luật ngầm định gõ tay của các kênh nhập: trường nào được đặt (một lý do chặn cho cả bộ kiểm và danh sách mời của màn), bộ kiểm một bảng ngầm định.
-│   │   ├── SettingsScreen.js     Kênh Sidebar của cổng cài đặt: khai tĩnh các phần hiện trên màn (SIDEBAR_SERVER_DATA.settings), sidebarSettingsRead, sidebarSettingsSave, sidebarSettingsReset.
+│   │   ├── SettingsScreen.js     Kênh Sidebar của cổng cài đặt: khai tĩnh cây trang đã kiểm và các phần hiện trên màn (SIDEBAR_SERVER_DATA.settings), sidebarSettingsRead kèm tóm tắt, sidebarSettingsSave, sidebarSettingsReset.
 │   │   ├── SettingsGate.js       Công cụ đọc, kiểm, ghi, tra một phần cài đặt. Tệp duy nhất chạm khóa SETTINGS:. Chưa có khóa thì mặc định, JSON hỏng thì ném.
 │   │   ├── SettingsService.js    Người điều phối: settingsSave (khóa, đọc, phủ, kiểm, ghi, tín hiệu nạp lại), kiểm ngầm định theo kênh nhập (settings_stale), gói config cho Sidebar, đường chữa cháy shinSettingsShow/shinLogTraceOff.
 │   ├── diagnostic\
@@ -57,7 +57,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   ├── data\
 │   │   ├── DataSchema.js         Khai 33 cột dữ liệu người dùng: mã cột, nhãn, kiểu, ràng buộc. Nguồn sự thật của hàng 1.
 │   │   ├── ColumnFormat.js       Khuôn hiển thị của từng cột, khai một chỗ cho cả SetupSheets và WriteGate dùng chung. Chống mất chữ số đầu của mã số thuế: `@` nghĩa là chữ, không phải số.
-│   │   ├── SettingsSections.js   Bảng khai phần cài đặt của lõi (core_ops, core_data, defaults_sidebar) và danh sách gom phần của mọi module.
+│   │   ├── SettingsSections.js   Bảng khai phần cài đặt và trang màn Cài đặt của lõi (core_ops, core_data, defaults_sidebar; trang home, system, view, defaults) và danh sách gom phần, trang của mọi module.
 │   │   ├── NoticeTopics.js       Bảng khai loại thông báo: mỗi loại quyết mức độ và cách hết (tự hết khi việc chạy lại thành công, hoặc bấm ✕).
 │   │   └── SheetLayout.js        Khai khung bốn sheet: mấy hàng tiêu đề, dữ liệu bắt đầu từ hàng nào, màu tiêu đề, tiêu đề sheet Log.
 │   ├── sheet\                    Mọi tệp chạm SpreadsheetApp. Ranh giới quan trọng nhất của cây này: tệp trong đây phải nghiệm thu trên Google, tệp ngoài đây kiểm được offline.
@@ -251,8 +251,10 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── formScreen.html       Ba màn form dùng chung một trình tự: mở sửa, mở thêm mới, mở lồng, đóng từng lớp. Suy tiêu đề rồi chèn vào vùng header, và tính id ô nhập đầu tiên cho bên đặt con trỏ.
 │   │   ├── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
 │   │   ├── viewSyncInfo.html     Nhãn đồng bộ và mã khách FBM của màn xem khách: một lời gọi `record_sync_labels` cho khách và các giao dịch đang hiện, một quy tắc đọc duy nhất, đánh dấu cũ khi bản ghi đổi (cửa `screenSyncStale` chung với form).
-│   │   ├── settingsScreen.html       Màn Cài đặt (phần vẽ): dựng cây Block từ bảng khai GAS gửi lúc dựng khung, một ô theo kind, ngầm định của kênh nhập dựng bằng đúng bộ dựng ô của form
-│   │   └── settingsScreenFlow.html   Màn Cài đặt (phần luồng): mở và đọc, lưu cả gói, đặt phần hỏng khóa về mặc định, provider cổng chưa lưu
+│   │   ├── settingsScreen.html       Màn Cài đặt (phần vẽ): cây trang từ bảng khai GAS (trang danh mục, trang sửa, trang trỏ), ô theo kind, giá trị đang hiện của một trường
+│   │   ├── settingsScreenItems.html  Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp, ngầm định theo thẻ thực thể): vẽ, thêm và bỏ mục
+│   │   ├── settingsScreenFlow.html   Màn Cài đặt (phần luồng): mở và đọc, đi giữa các trang, lưu theo trang, đặt phần hỏng khóa về mặc định, provider cổng chưa lưu
+│   │   └── settingsScreenActions.html Hành động của màn Cài đặt trong bảng ACTIONS (đi giữa trang, sửa trường có nhiều mục); nạp sau ui/actions.html
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
 │   │   ├── formCollect.html      Bộ nghe chung: input/change của ô mang data-field ghi thẳng vào kho của khung form (chỗ duy nhất đọc giá trị nhập từ DOM); dựng giá trị gửi lên từ kho. Bỏ qua ô data-readonly, cố ý không ép kiểu số — cửa ghi là bộ phân tích duy nhất.
 │   │   ├── saveFlow.html         Đường bấm Lưu: gửi đúng những trường đang có mặt trên form, tô đỏ chỗ cửa ghi trả về, lưu xong thì đóng một lớp form chứ không đóng cả ngăn xếp.
@@ -427,8 +429,8 @@ tests\
     ├── domGia.js                 DOM giả đủ giống trình duyệt: phân tích và in HTML, value sống, bộ chọn ném lỗi khi không hiểu, idiomorph chạy được và giữ ô đang gõ.
     ├── devProbes.js              Bảng tài liệu Hàm dò DEV khớp DEV_RUNNER_ALLOWED (thiếu dòng hoặc dòng trỏ hàm không có là đỏ); danh sách bọc của FbmPerfProbe chỉ chứa tên còn trong code.
     ├── sourceEncoding.js         Mã GAS và Sidebar không chứa chữ mojibake (UTF-8 bị đọc nhầm bảng mã).
-    ├── settingsScreen.js         Kênh Sidebar của cổng cài đặt: khai tĩnh, đọc giá trị dạng ô nhập, lưu gói chữ, lỗi từng ô, khóa hỏng một phần, đặt về mặc định.
-    ├── settingsScreenClient.js   Màn Cài đặt phía Sidebar: vẽ từ bảng khai, gõ vào kho, lưu cả gói, lỗi theo ô, phần hỏng khóa, cổng chưa lưu
+    ├── settingsScreen.js         Kênh Sidebar của cổng cài đặt: cây trang và luật cây, khai tĩnh, đọc dạng màn sửa kèm tóm tắt, lưu dòng, lỗi từng ô, khóa hỏng một phần, đặt về mặc định.
+    ├── settingsScreenClient.js   Màn Cài đặt phía Sidebar: cây trang, đi giữa trang, gõ vào kho, dòng và ngầm định, lưu theo trang, lỗi theo ô, phần hỏng khóa, cổng chưa lưu
     ├── sharedScreenHelpers.js   Hai hàm dùng chung của màn (cuộn tới khối, chọn ba trạng thái) và phép quét chặn viết lại tại chỗ dùng
     ├── settings.js               Cổng cài đặt: bảng khai, đọc khi kho rỗng hay hỏng, settingsSave chuẩn hóa và phát tín hiệu, các kiểu trường, ngầm định lệch thì bỏ và có thông báo, LOG_TRACE.
     ├── logMask.js                Luật che bí mật. Sai một lần là bí mật ra sheet, không thu lại được.

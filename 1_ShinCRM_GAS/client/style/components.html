@@ -58,7 +58,7 @@
 
 /* Ô nhập không thuộc DATA_SCHEMA, dùng chung cho các màn hình có trạng thái riêng. */
 .shin-form-field { display: flex; flex-direction: column; gap: var(--shin-gap-1); margin: 0; }
-.shin-form-label { min-width: 0; color: var(--shin-text-soft); font-size: var(--shin-text-xs); font-weight: 500; line-height: 1.2; text-transform: uppercase; }
+.shin-form-label { min-width: 0; color: var(--shin-text); font-size: var(--shin-text-sm); font-weight: 600; line-height: 1.2; }
 
 /* Hàng bật/tắt dùng cho cấu hình và các màn hình trạng thái. */
 .shin-toggle-control {
@@ -432,6 +432,10 @@
 .shin-indent { flex: 0 0 var(--shin-indent); width: var(--shin-indent); }
 .shin-list-item { padding: var(--shin-space-row) 0; border-bottom: thin solid var(--shin-border-faint); }
 .shin-list-item:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Dòng điều hướng (có `action`): cả dòng là nút, mũi tên bên phải nói "bấm để vào". */
+.shin-list-item[data-action] { position: relative; padding-right: var(--shin-space-block); cursor: pointer; }
+.shin-list-item[data-action]:hover { background: var(--shin-bg-hover); }
+.shin-list-item[data-action]::after { content: '\203A'; position: absolute; top: 50%; right: 0; transform: translateY(-50%); color: var(--shin-text-faint); font-size: var(--shin-text-lg); }
 .shin-text.is-accent { color: var(--shin-primary); font-size: var(--shin-text-sm); font-weight: 700; }
 .shin-text.is-strong { font-size: var(--shin-text-sm); font-weight: 700; }
 /* Hành động của dòng ẩn hẳn (không `opacity`: chỗ giữ sẵn ăn mất chữ ở mọi dòng) cho tới khi trỏ chuột vào dòng; Tab tới nút nào thì nút đó hiện để con trỏ không đi trong bóng tối. */

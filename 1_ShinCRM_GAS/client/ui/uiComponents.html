@@ -124,19 +124,19 @@ function KeyValue(spec) {
   return uiCompose('KeyValue', s, 'KeyValue', { elements: rows });
 }
 
-/** Dòng danh sách ba tầng, mọi tầng tùy chọn trừ `title`: hàng đầu (`lead` ôm chữ, `title` lấp đầy, `badges` ôm chữ, `actions` sát phải), `body` (cắt ở `lines` dòng, nút "Xem thêm" do `client/ui/collapse.html` gắn), hàng cuối `foot`. Hành động chỉ hiện khi trỏ chuột hoặc Tab tới; `tone: 'muted'` mờ và gạch ngang cả dòng. Nhãn là dữ liệu nên không vào `ActionBar`. */
+/** Dòng danh sách ba tầng, mọi tầng tùy chọn trừ `title`: hàng đầu (`lead` ôm chữ, `title` lấp đầy, `badges` ôm chữ, `actions` sát phải), `body` (cắt ở `lines` dòng, nút "Xem thêm" do `collapse.html` gắn), hàng cuối `foot`. Hành động chỉ hiện khi trỏ chuột hoặc Tab tới; `tone: 'muted'` mờ, gạch ngang; có `action` thì cả dòng là nút. Nhãn là dữ liệu nên không vào `ActionBar`. */
 function ListItem(spec) {
   var s = spec || {};
   var head = s.lead ? [uiNode('Text', { text: s.lead, tone: 'accent', spatialConfig: { width: 'fit' } })] : [];
   var actions = uiComponentList('ListItem', 'actions', s.actions);
   var badges = uiComponentList('ListItem', 'badges', s.badges);
-  // Chữ tiêu đề lấp đầy hàng nên cũng là thứ đẩy chip và nút sát phải: chỉ bỏ nó khi vừa không có chữ vừa không có gì để đẩy.
+  // Chữ tiêu đề lấp đầy hàng đẩy chip, nút sát phải: chỉ bỏ khi vừa không có chữ vừa không có gì để đẩy.
   if (s.title || badges.length || actions.length) { head.push(uiNode('Text', { text: s.title || '', tone: 'strong' })); }
   var rows = [uiNode('Row', { elements: head.concat(badges, actions.length ? [ActionBar({ actions: actions })] : []) })];
   if (s.body) { rows.push(uiNode('Text', { text: s.body, spatialConfig: s.lines ? { overflow: 'collapse', collapsedLines: s.lines } : undefined })); }
   var foot = uiComponentList('ListItem', 'foot', s.foot);
   if (foot.length) { rows.push(uiNode('Row', { elements: foot })); }
-  return uiCompose('ListItem', s, 'ListItem', { tone: s.tone, elements: rows });
+  return uiCompose('ListItem', s, 'ListItem', { tone: s.tone, action: s.action, pick: s.pick, elements: rows });
 }
 
 /** Dấu của từng trạng thái bước. */

@@ -82,7 +82,7 @@ var UI_CATALOG = {
   HeaderRow: { role: 'row', tag: 'div', params: ['title', 'level', 'actions'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
   ActionBar: { role: 'box', tag: 'div', params: ['actions', 'vertical'], layout: { axis: 'horizontal', alignX: 'end', alignY: 'center', gap: 'col', wrap: true }, cellWidth: 'fit' },
   KeyValue: { role: 'box', tag: 'div', params: ['items'], layout: { gap: 'row' }, rowsOnly: true },
-  ListItem: { role: 'box', tag: 'div', className: 'shin-list-item', params: ['lead', 'title', 'badges', 'actions', 'body', 'lines', 'foot', 'tone'], layout: { gap: 'row' }, allowedValues: { tone: { normal: '', muted: 'is-muted' } } },
+  ListItem: { role: 'box', tag: 'div', className: 'shin-list-item', params: ['lead', 'title', 'badges', 'actions', 'body', 'lines', 'foot', 'tone', 'action', 'pick'], layout: { gap: 'row' }, allowedValues: { tone: { normal: '', muted: 'is-muted' } } },
   Steps: { role: 'box', tag: 'div', params: ['steps'], layout: { gap: 'row' }, rowsOnly: true },
   Step: { role: 'row', tag: 'div', className: 'shin-step', params: [], layout: { axis: 'horizontal', alignY: 'center', gap: 'cluster' }, allowedValues: { tone: { pending: '', running: 'is-running', done: 'is-done', error: 'is-error' } } },
   Tabs: { role: 'box', tag: 'div', params: ['tabs', 'current', 'action', 'field', 'elements'], layout: {} },

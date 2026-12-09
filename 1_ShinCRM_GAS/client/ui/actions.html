@@ -207,7 +207,7 @@ ACTIONS.openNoteForm = function () {
 
 /* ─── Màn Cài đặt ─── */
 
-/** `value` (tùy chọn) là phần cần cuộn tới, nút "Mở Cài đặt" của thông báo gửi tên phần đó. */
+/** `value` (tùy chọn) là phần cần mở, nút "Mở Cài đặt" của thông báo gửi tên phần đó. */
 ACTIONS.openSettings = function (payload) {
   return settingsScreenOpen(payload && payload.value ? payload.value : '');
 };
@@ -220,7 +220,7 @@ ACTIONS.settingsReset = function (payload) {
 /* ─── Lưu và hủy ─── */
 
 ACTIONS.saveForm = function () {
-  return screenStateIsSettings() ? settingsScreenSave() : saveFlowSubmit();
+  return screenStateIsSettings() ? settingsScreenSave(true) : saveFlowSubmit();
 };
 
 ACTIONS.cancelForm = function () {
