@@ -89,16 +89,25 @@ var RENDER_LEAVES = {
   }
 };
 
-/** Số dòng hướng dẫn dưới ô (`Field.hint`) hiện sẵn trước nút "Xem thêm": hướng dẫn dài không được đẩy ô kế tiếp ra khỏi màn. */
+/** Còn lại chỉ vì màn Cài đặt (`settingsScreen*.html`) chưa chuyển mô tả sang `Field.hint`/ⓘ; xóa khi màn đó chuyển xong. */
 var UI_FIELD_HINT_LINES = 2;
 
-/** Ruột của `Field` dạng ô dựng sẵn: nhãn trỏ tới ô, ô, lời giải thích, rồi lỗi của ô đọc ở kho theo `bind` (tự mất khi kho hết lỗi). */
+/**
+ * Dấu ⓘ của lời giải thích (`Field.hint`): chữ không chiếm chỗ dưới ô mà nằm trong khung nổi hiện khi rê chuột hoặc Tab tới dấu (thuần CSS, không state). Đây là công cụ duy nhất vẽ lời giải thích cạnh nhãn: màn muốn có ⓘ thì truyền `hint` cho `Field`, không tự dựng.
+ * Dấu là phần tử `tabindex=0` có `aria-label` bằng toàn văn nên bàn phím và trình đọc màn hình vẫn tới được; khung chữ tự xuống dòng trong bề rộng của ô.
+ */
+function renderHintIcon(hint) {
+  return '<span class="shin-hint" tabindex="0" role="note"' + renderAttr('aria-label', hint) + '>' + iconSvg('info')
+    + '<span class="shin-hint-tip">' + renderEscape(hint) + '</span></span>';
+}
+
+/** Ruột của `Field` dạng ô dựng sẵn: hàng đầu (nhãn trỏ tới ô và ⓘ), ô, rồi lỗi của ô đọc ở kho theo `bind` (tự mất khi kho hết lỗi). */
 function renderFieldControl(node, ctx) {
   var input = node.elements[0];
   var error = input.bind && ctx && ctx.errors ? ctx.errors[input.bind] : null;
   var label = node.label === null ? '' : '<label' + renderAttr('class', uiCatalogLayoutClasses('Label').join(' ')) + renderAttr('for', input.id) + '>' + renderEscape(node.label) + (node.required ? '<span class="shin-label-req" aria-hidden="true"> *</span>' : '') + '</label>';
-  return label + renderNodes(node.elements, ctx)
-    + (node.hint ? renderNode(uiNode('Text', { text: node.hint, tone: 'muted', spatialConfig: { overflow: 'collapse', collapsedLines: UI_FIELD_HINT_LINES } }), ctx) : '')
+  var head = label || node.hint ? '<span class="shin-field-head">' + label + (node.hint ? renderHintIcon(node.hint) : '') + '</span>' : '';
+  return head + renderNodes(node.elements, ctx)
     + (error ? renderNode(uiNode('Text', { text: typeof error === 'string' ? error : 'Giá trị không hợp lệ.', tone: 'error' }), ctx) : '');
 }
 </script>

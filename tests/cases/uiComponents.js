@@ -67,9 +67,9 @@ function chay(so) {
   checkThrows(so, 'LogCard nhiều trang mà thiếu pageAction thì nổ, không vẽ nút chết',
     () => hop.LogCard({ lines: [{ text: 'a' }, { text: 'b' }], limit: 1 }), 'thiếu `pageAction`');
 
-  check(so, 'Field dạng ô: nhãn trỏ tới ô bằng for/id, ô mang data-field là bind, lời giải thích là chữ mờ',
-    [html.Field.indexOf('<label class="shin-b shin-form-label" for="f-pass">') >= 0, html.Field.indexOf('data-field="login.password"') > 0, html.Field.indexOf('type="password"') > 0, html.Field.indexOf('is-muted') > 0],
-    [true, true, true, true]);
+  check(so, 'Field dạng ô: nhãn trỏ tới ô bằng for/id, ô mang data-field là bind, lời giải thích là ⓘ cạnh nhãn mang toàn văn, không còn chữ mờ dưới ô',
+    [html.Field.indexOf('<label class="shin-b shin-form-label" for="f-pass">') >= 0, html.Field.indexOf('data-field="login.password"') > 0, html.Field.indexOf('type="password"') > 0, html.Field.indexOf('<span class="shin-hint" tabindex="0" role="note" aria-label="Không lưu trên máy">') > 0 && html.Field.indexOf('shin-hint-tip">Không lưu trên máy<') > 0, html.Field.indexOf('is-muted') < 0],
+    [true, true, true, true, true]);
   const coLoi = hop.renderNode(mau.Field, { errors: { 'login.password': 'Sai mật khẩu.' } });
   check(so, 'Field dạng ô: kho có lỗi ở bind thì ô tô đỏ và hiện câu lỗi; kho hết lỗi thì cả hai tự mất',
     [coLoi.indexOf('shin-input-error') > 0, coLoi.indexOf('Sai mật khẩu.') > 0, html.Field.indexOf('shin-input-error') < 0], [true, true, true]);

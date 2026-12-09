@@ -167,10 +167,46 @@
 
 
 .shin-field-head {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--shin-gap-1);
+  min-width: 0;
 }
+
+/* ⓘ cạnh nhãn: khung chữ nổi dưới hàng nhãn, tự xuống dòng, không vượt bề rộng ô. */
+.shin-hint {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--shin-text-faint);
+  cursor: help;
+  outline: none;
+}
+.shin-hint .shin-glyph { width: var(--shin-hint-icon); height: var(--shin-hint-icon); }
+.shin-hint:hover, .shin-hint:focus { color: var(--shin-text-soft); }
+.shin-hint-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + var(--shin-gap-1));
+  left: 0;
+  z-index: 50;
+  width: max-content;
+  max-width: min(100%, var(--shin-hint-tip-max));
+  min-width: var(--shin-hint-tip-min);
+  padding: var(--shin-gap-1) var(--shin-gap-2);
+  border: var(--shin-line) solid var(--shin-border-strong);
+  border-radius: var(--shin-radius-sm);
+  background: var(--shin-bg);
+  box-shadow: var(--shin-shadow);
+  color: var(--shin-text);
+  font-size: var(--shin-text-xs);
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shin-hint:hover .shin-hint-tip, .shin-hint:focus .shin-hint-tip { display: block; }
 
 .shin-label {
   flex: 1 1 auto;
