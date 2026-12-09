@@ -55,7 +55,7 @@ var RENDER_LEAVES = {
       var error = node.bind && ctx && ctx.errors && ctx.errors[node.bind];
       var classes = ['shin-input'].concat(uiCatalogValueClasses('Combo', node), error ? [RENDER_FIELD_ERROR_CLASS] : []).filter(Boolean).join(' ');
       return '<input type="text" role="combobox" aria-expanded="false"' + renderAttr('class', classes) + renderAttr('id', node.id) + ' value="' + renderEscape(renderTextValue(node.value)) + '"'
-        + renderAttr('placeholder', node.placeholder) + (node.kind === 'customer' ? ' data-picker="customer"' : renderAttr('data-source', node.source))
+        + renderAttr('placeholder', node.placeholder) + (node.kind === 'customer' ? ' data-picker="customer"' : node.options ? renderAttr('data-choice-options', JSON.stringify(node.options)) : renderAttr('data-source', node.source))
         + renderBindAttrs(node, ctx) + renderInputGuard() + (node.readonly ? ' readonly' : '') + '>'
         + '<div class="shin-popup-list" hidden></div>';
     }

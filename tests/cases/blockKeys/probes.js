@@ -73,6 +73,7 @@ const DAU_DO = [
   ,{ vai: 'combo', khoa: 'value', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'x' }
   ,{ vai: 'combo', khoa: 'kind', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list', source: '@CAT_TINH_THANH' }, gia: 'customer' }
   ,{ vai: 'combo', khoa: 'source', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: '@CAT_TINH_THANH' }
+  ,{ vai: 'combo', khoa: 'options', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: [{ value: '@CUS_X', label: '@CUS_X', meta: 'Cột X' }] }
   ,{ vai: 'combo', khoa: 'placeholder', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: 'gợi ý' }
   ,{ vai: 'combo', khoa: 'readonly', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: true }
   ,{ vai: 'combo', khoa: 'disabled', nen: { id: 'probe-o', bind: 'probe.a', kind: 'list' }, gia: true }

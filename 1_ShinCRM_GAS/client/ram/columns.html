@@ -15,6 +15,18 @@ Store.setColumnLabels = function (entity, columns) {
   (Store.columns[entity] || []).forEach(function (column) { if (Object.prototype.hasOwnProperty.call(labels, column.code)) { column.label = labels[column.code]; } });
 };
 
+/** Lựa chọn mã cột cho `Combo`: mã là giá trị, nhãn hàng 2 mờ bên cạnh và gõ tìm được. `owners` lọc theo chủ GAS đã gắn (`schema`, `module`, `custom`); bỏ trống thì mọi cột của sheet. */
+function columnsOptions(entity, owners) {
+  return (Store.columns[entity] || []).filter(function (column) { return !owners || owners.indexOf(column.owner) >= 0; })
+    .map(function (column) { return { value: column.code, label: column.code, meta: column.label }; });
+}
+
+/** Nhãn hàng 2 của một mã cột, `''` khi cột không còn trên sheet: màn dùng làm nhãn ô và để báo cột đã mất. */
+function columnsLabel(entity, code) {
+  var column = (Store.columns[entity] || []).filter(function (item) { return item.code === code; })[0];
+  return column ? column.label : '';
+}
+
 /** Phần nạp nhãn của lời hỏi nạp lại: thay nhãn rồi để bộ quyết định vẽ lại màn đang mở (màn Cài đặt hiện nhãn mới). */
 function refreshLabelsApply(payload) {
   Store.setColumnLabels(payload.entity, payload.columns || []);

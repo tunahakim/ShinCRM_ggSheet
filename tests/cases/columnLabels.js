@@ -30,7 +30,7 @@ function chayGas(so) {
 
   customer.getRange(2, 1).setValue('Nhãn mới');
   check(so, 'nạp nhãn chỉ trả đúng các cột được hỏi, đọc lại hàng 2',
-    [hop.reloadLabels('customer', [maKhach]).reloadMode, hop.reloadLabels('customer', [maKhach]).columns], ['labels', [{ code: maKhach, label: 'Nhãn mới' }]]);
+    [hop.reloadLabels('customer', [maKhach]).reloadMode, hop.reloadLabels('customer', [maKhach]).columns], ['labels', [{ code: maKhach, label: 'Nhãn mới', owner: 'schema' }]]);
   check(so, 'kế hoạch nạp: thực thể nạp trọn đã mang nhãn nên bỏ phần nhãn của nó, thực thể kia vẫn nạp nhãn',
     hop.reloadByPlan({ customer: true, customerLabels: [maKhach], activityLabels: true }).parts.map((p) => p.reloadMode), ['customer', 'labels']);
 
@@ -56,6 +56,15 @@ function chayGas(so) {
   hop.shinOnEdit({ range: eventRange(customer, 2, thuong) });
   check(so, 'hàng 3 (ghi chú), hàng 2 của Category và hàng 2 dưới cột không mã không tạo dấu', hop.reloadStateRead().revision, 0);
 
+  const chu = hop.loadColumns(['customer']).customer.filter((c) => c.code === '@CUS_COT_THEM')[0];
+  hop.ENTITY_MODULE_COLUMN_PROVIDERS.probe = (entity) => (entity === 'customer' ? ['@CUS_MODULE_THU'] : []);
+  check(so, 'chủ của cột do GAS quyết một nơi: cột code, cột module khai qua sổ, cột tự thêm; sai tiền tố hoặc sai dạng thì không thuộc sheet',
+    [chu && chu.owner, hop.entityColumnOwner('customer', maKhach), hop.entityColumnOwner('customer', '@CUS_MODULE_THU'), hop.entityColumnOwner('customer', '@ACT_X'), hop.entityColumnOwner('customer', '@CUS_sai dạng'), hop.entityOfColumnCode('@ACT_X')],
+    ['custom', 'schema', 'module', '', '', 'activity']);
+  check(so, 'kiểu cột tự thêm chỉ nhận cột tự thêm: cột module và cột của code bị từ chối',
+    [!!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_COT_THEM': 'number' }).value, !!hop.SETTINGS_KINDS.columnTypes.check({ '@CUS_MODULE_THU': 'NUMBER' }).reason, !!hop.SETTINGS_KINDS.columnTypes.check({ [maKhach]: 'TEXT' }).reason],
+    [true, true, true]);
+  delete hop.ENTITY_MODULE_COLUMN_PROVIDERS.probe;
   customer.getRange(1, tuThem).setValue('@CUS_COT_MOI');
   hop.shinOnEdit({ range: eventRange(customer, 1, tuThem), oldValue: '@CUS_COT_THEM', value: '@CUS_COT_MOI' });
   const doiMa = dongSoCuoi(hop);
@@ -77,7 +86,7 @@ function chayGas(so) {
 function chaySidebar(so) {
   let hop;
   try {
-    hop = napTheoSidebar(['client/ram/store.html', 'client/ram/columns.html']);
+    hop = napTheoSidebar(['client/util/textNormalize.html', 'client/ui/popupFilter.html', 'client/ram/store.html', 'client/ram/columns.html']);
   } catch (err) {
     return ghiLoiNap(so, 'nạp store và columns', err);
   }
@@ -86,6 +95,11 @@ function chaySidebar(so) {
   hop.Store.setColumns({ customer: [{ code: '@CUS_A', label: 'A' }, { code: '@CUS_B', label: 'B' }], activity: [{ code: '@ACT_A', label: 'GD' }] });
   hop.Store.setColumns({ activity: [{ code: '@ACT_B', label: 'GD2' }] });
   hop.refreshLabelsApply({ mode: 'labels', entity: 'customer', columns: [{ code: '@CUS_B', label: 'B mới' }] });
+  hop.Store.columns.customer[0].owner = 'custom';
+  check(so, 'lựa chọn mã cột cho Combo: mã là giá trị, nhãn hàng 2 là dòng mờ, lọc theo chủ; mã đã mất thì nhãn rỗng',
+    [hop.columnsOptions('customer', ['custom']), hop.columnsLabel('customer', '@CUS_B'), hop.columnsLabel('customer', '@CUS_MAT')], [[{ value: '@CUS_A', label: '@CUS_A', meta: 'A' }], 'B mới', '']);
+  const timMo = hop.popupFilter(hop.columnsOptions('customer'), 'b moi', 'search').items.map((o) => o.value);
+  check(so, 'gõ theo nhãn hàng 2 (không dấu) vẫn ra mã cột: bộ lọc tìm cả dòng mờ', timMo, ['@CUS_B']);
   check(so, 'RAM: gói thực thể chỉ thay cột của thực thể đó; nạp nhãn chỉ thay nhãn đúng mã rồi vẽ lại màn đang mở',
     [hop.Store.columns.customer.map((c) => c.label), hop.Store.columns.activity.map((c) => c.code), ve], [['A', 'B mới'], ['@ACT_B'], 1]);
 }

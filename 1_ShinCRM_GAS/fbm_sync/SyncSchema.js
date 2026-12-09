@@ -23,6 +23,13 @@ var SYNC_SCHEMA = {
 
 };
 
+/** Khai cột đồng bộ với lõi để màn Cài đặt không coi chúng là cột người dùng tự thêm. */
+var ENTITY_MODULE_COLUMN_PROVIDERS = typeof ENTITY_MODULE_COLUMN_PROVIDERS !== 'undefined' ? ENTITY_MODULE_COLUMN_PROVIDERS : {};
+ENTITY_MODULE_COLUMN_PROVIDERS.fbm_sync = function (entity) {
+  var fields = SYNC_SCHEMA[entity] || {};
+  return Object.keys(fields).map(function (name) { return fields[name].code; });
+};
+
 /** Trả danh sách cột sync theo tên sheet, giữ đúng thứ tự hiển thị. */
 function syncColumnsForSheet(sheetName) {
   var entity = { Customer: 'customer', Activity: 'activity' }[sheetName];

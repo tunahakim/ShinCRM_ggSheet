@@ -32,7 +32,7 @@ function popupSourceFieldDecl(el) {
  */
 function popupSourceOptions(el) {
   if (el.hasAttribute('data-choice-options')) {
-    return renderChoiceOptions(el).map(function (o) { return { value: o.value, label: o.label }; });
+    return renderChoiceOptions(el).map(function (o) { return { value: o.value, label: o.label, meta: o.meta }; });
   }
   var decl = popupSourceFieldDecl(el);
   var list = !decl ? [] : decl.options || (decl.source && Store.categories && Store.categories[decl.source]) || [];

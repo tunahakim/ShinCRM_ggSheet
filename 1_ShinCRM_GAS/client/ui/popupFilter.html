@@ -23,11 +23,16 @@ function popupFilterMarkFirst(items, text, mode, go) {
   return !!go || popupFilterExact(items, text) || (mode === 'search' && !!normalizeText(text));
 }
 
+/** Chữ để tìm: nhãn cùng dòng mờ (`meta`), nên ô mã cột gõ theo nhãn hàng 2 vẫn ra. So khớp đúng vẫn chỉ xét nhãn. */
+function popupFilterHaystack(item) {
+  return item.meta ? popupFilterLabel(item) + ' ' + normalizeText(item.meta) : popupFilterLabel(item);
+}
+
 /** `{ items, markFirst }` theo chữ `text`; `mode` là `open` (vừa mở) hoặc `search` (đang gõ). */
 function popupFilter(items, text, mode) {
   var needle = normalizeText(text);
   var query = mode === 'open' && (!needle || popupFilterExact(items, text)) ? '' : needle;
-  var out = items.filter(function (item) { return !query || popupFilterLabel(item).indexOf(query) !== -1; });
+  var out = items.filter(function (item) { return !query || popupFilterHaystack(item).indexOf(query) !== -1; });
   for (var i = 1; needle && i < out.length; i += 1) {
     if (popupFilterLabel(out[i]) === needle) { out.unshift(out.splice(i, 1)[0]); break; }
   }

@@ -139,10 +139,10 @@ var SETTINGS_KINDS = {
       var result = {}, bad = [];
       Object.keys(value).forEach(function (code) {
         var type = settingsKindText(value[code]).toUpperCase();
-        if (!SETTINGS_COLUMN_CODE_PATTERN.test(code) || dataSchemaHasCode(code) || DATA_TYPES.indexOf(type) < 0) { bad.push(code + ' = ' + value[code]); return; }
+        if (entityColumnOwner(entityOfColumnCode(code), code) !== 'custom' || DATA_TYPES.indexOf(type) < 0) { bad.push(code + ' = ' + value[code]); return; }
         result[code] = type;
       });
-      return bad.length ? { reason: 'mã cột sai dạng, trùng cột của code hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
+      return bad.length ? { reason: 'mã cột không phải cột tự thêm của Customer/Activity (sai tiền tố, cột của code hay của module) hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
   /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Màn sửa theo dòng: chọn cột, chọn chiều. */
