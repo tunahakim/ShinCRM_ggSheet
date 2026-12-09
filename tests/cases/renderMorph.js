@@ -50,6 +50,7 @@ function chay(so) {
   hop.renderScreen(dung('x', 'y'), {});
   check(so, 'nút đang có con trỏ vẫn được cập nhật trạng thái bật tắt (không bị bỏ qua như ô đang gõ)',
     [doc.getElementById('nut-tu-sap') === nut, nut.getAttribute('aria-pressed')], [true, 'false']);
+  check(so, 'vẽ lại bỏ con trỏ khỏi nút (nút giữ con trỏ thì idiomorph không dời được, ghép nhầm thành nút chen vào trước)', doc.activeElement === nut, false);
 
   hop.renderTarget('the-khach');
   check(so, 'vẽ lại một card giữ thẻ ngoài và các ô bên trong', [doc.getElementById('the-khach').querySelector('[data-field="customer.note"]') === ghiChu], [true]);

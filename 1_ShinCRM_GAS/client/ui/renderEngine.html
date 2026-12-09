@@ -444,8 +444,12 @@ var RENDER_MORPH_CALLBACKS = {
   beforeNodeMorphed: function (cu) { return !(cu.classList && cu.classList.contains('shin-popup-list')); },
   beforeAttributeUpdated: function (ten, cu) { return ten !== 'aria-expanded' && !(ten === 'value' && cu.hasAttribute('data-outside-store')); }
 };
+/** Thẻ giữ con trỏ qua lượt vẽ: ô đang gõ. Nút không giữ: idiomorph không dời thẻ đang có con trỏ, nên nút vừa bấm bị ghép thành nút khác chen vào trước nó và mang nhầm chữ cũ. */
+var RENDER_MORPH_KEEP_FOCUS = ['INPUT', 'TEXTAREA', 'SELECT'];
 function renderMorph(el, html) {
   if (typeof Idiomorph === 'undefined') { throw new Error('Bộ vẽ thiếu thư viện so khớp idiomorph (client/vendor/idiomorph chưa nạp), không vẽ được màn.'); }
+  var active = document.activeElement;
+  if (active && active.blur && el.contains(active) && RENDER_MORPH_KEEP_FOCUS.indexOf(active.tagName) < 0) { active.blur(); }
   var fragment = document.createRange().createContextualFragment(String(html));
   Idiomorph.morph(el, fragment, { morphStyle: 'innerHTML', ignoreActiveValue: true, callbacks: RENDER_MORPH_CALLBACKS });
   return el;

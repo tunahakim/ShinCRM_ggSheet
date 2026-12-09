@@ -16,7 +16,7 @@ function textsOf(nodes) {
 
 /** Dựng hộp cát client đã có Schema thật và kho đã nạp ba khách, ba giao dịch. */
 function buildScene(level) {
-  const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html',
+  const hop = napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/columns.html',
     'client/ram/prefs.html', 'client/util/valueText.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/slots.html']);
 
   return gieoKho(hop, level);

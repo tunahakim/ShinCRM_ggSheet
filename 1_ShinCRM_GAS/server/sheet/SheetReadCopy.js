@@ -27,7 +27,6 @@ function sheetReadCopyClear() { SHEET_READ_COPY.timezone = null; SHEET_READ_COPY
 
 /** Writer vừa chạm sheet kho (ngoài cửa ghi) gọi để lần đọc sau lấy lại từ Sheet. */
 function sheetReadCopyDrop(sheetName) { delete SHEET_READ_COPY.sheets[sheetName]; }
-
 /** Sheet kho theo tên, mở một lần cho mỗi lần gọi. */
 function sheetReadSheet(sheetName) {
   var slot = sheetReadCopySlot(sheetName);
@@ -50,8 +49,9 @@ function sheetReadHeader(sheet) {
   if (slot && slot.header) { return slot.header.slice(); }
   sheetReadCopyBeforeRead();
   var lastColumn = sheet.getLastColumn();
-  var header = lastColumn < 1 ? [] : sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(sheetReadCellText);
-  if (slot) { slot.header = header; }
+  var rows = slot && lastColumn >= 1 && sheet.getMaxRows() >= 2 ? 2 : 1; // trong lần gọi nhớ luôn hàng 2 (nhãn cột): thêm một hàng rẻ hơn thêm một lệnh
+  var values = lastColumn < 1 ? [[]] : sheet.getRange(1, 1, rows, lastColumn).getValues(), header = values[0].map(sheetReadCellText);
+  if (slot) { slot.header = header; if (rows === 2) { (slot.rows || (slot.rows = {}))[2] = values[1]; } }
   return header.slice();
 }
 
@@ -60,7 +60,7 @@ function sheetReadCellText(cell) { return cell === null || cell === undefined ? 
 /**
  * Đọc một sheet theo một yêu cầu dạng dữ liệu bằng ít lệnh Google nhất. Trả `{ header, lastRow, rows }`, `rows[số dòng]` là giá trị thô.
  * - `{ data: 'all' }`: một lệnh `getDataRange` cho hàng 1, dòng cuối và mọi dòng, rồi nhớ cả vào tờ nháp; hàng 1 dài đúng `getLastColumn()` như `sheetReadHeader`. Tờ nháp đã đủ thì không tốn lệnh nào.
- * - `{ rows: [...], lastRow: true }`: một lệnh từ hàng 1 tới dòng xa nhất, rộng hết lưới, cộng `getLastRow` khi xin. Hàng 1 trả về tới mã cuối cùng (bỏ ô trống cuối) nên không vào tờ nháp, vì không dài đúng `getLastColumn()`. Dành cho sheet chỉ cần vài hàng đầu (sheet quản trị), để khỏi đọc cả vùng dữ liệu cũ sắp bị vẽ đè.
+ * - `{ rows: [...], lastRow: true }`: một lệnh từ hàng 1 tới dòng xa nhất, rộng hết lưới, cộng `getLastRow` khi xin. Hàng 1 bỏ ô trống cuối nên không vào tờ nháp. Cho sheet chỉ cần vài hàng đầu (sheet quản trị).
  * Đo trên GAS DEV: `getLastRow`, `getLastColumn` mỗi lệnh 60–90 ms và Google không nhớ hộ; `getMaxColumns` gần 0 ms; đọc A1 kiểu `'1:13'` vượt lưới không ném mà trả dòng rỗng.
  */
 function sheetReadBlock(sheet, need) {
@@ -131,7 +131,7 @@ function sheetReadLastRow(sheet) {
 }
 
 /**
- * Các dòng theo số dòng, giá trị thô, đủ chiều ngang hàng mã, đúng thứ tự xin. Đã có trong bản đọc thì không tốn lệnh nào; chưa có thì các dòng cách nhau không quá `SETTINGS.SHEET_READ_MERGE_GAP_ROWS` đọc chung một lệnh (đọc luôn dòng giữa và nhớ hết, vì phí mỗi dòng thừa rẻ hơn phí một lệnh). Dòng nằm ngoài lưới trả về dòng rỗng.
+ * Các dòng theo số dòng, giá trị thô, đủ chiều ngang hàng mã, đúng thứ tự xin. Đã có trong bản đọc thì không tốn lệnh; chưa có thì các dòng cách nhau không quá `SETTINGS.SHEET_READ_MERGE_GAP_ROWS` đọc chung một lệnh (dòng thừa rẻ hơn một lệnh). Ngoài lưới trả dòng rỗng.
  */
 function sheetReadRows(sheet, rowNumbers) {
   var width = sheetReadHeader(sheet).length;
@@ -190,7 +190,7 @@ function sheetReadColumnValues(sheet, column, firstDataRow) {
 }
 
 /**
- * Chỉ `SheetCellWrite` gọi, ngay sau mỗi lệnh ghi: đánh dấu chờ `flush` và quên `rowCount` dòng từ `firstRow`, để lần đọc sau lấy giá trị thật từ Sheet (và nhớ luôn); dòng khác giữ nguyên. Đụng hàng 1 thì quên hàng mã. `rowCount` là `null` khi dòng đã dịch chỗ (xóa dòng): bỏ cả phần của sheet.
+ * Chỉ `SheetCellWrite` gọi, ngay sau mỗi lệnh ghi: đánh dấu chờ `flush` và quên `rowCount` dòng từ `firstRow`, lần đọc sau lấy lại từ Sheet; dòng khác giữ nguyên. Đụng hàng 1 thì quên hàng mã. `rowCount` là `null` khi dòng đã dịch chỗ (xóa dòng): bỏ cả phần của sheet.
  * `grew`: lệnh ghi giá trị có thể nối dài sheet nên nâng dòng cuối đã nhớ; xóa nội dung có thể làm dòng cuối co lại nên quên dòng cuối đã nhớ.
  * Cột nhớ riêng dài đúng số dòng lúc đọc: ghi giá trị trong vùng dữ liệu cũ (có `firstColumn`, `columnCount`, dòng cuối không đổi) chỉ quên các cột vừa ghi, để cột mã còn dùng được cho lần tra mã kế tiếp mà không đọc lại; ca khác quên mọi cột.
  */

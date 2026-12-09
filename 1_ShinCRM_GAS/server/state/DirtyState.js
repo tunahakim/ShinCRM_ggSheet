@@ -1,11 +1,8 @@
 /**
  * Sổ nhật ký nạp lại: tín hiệu dùng chung cho mọi Sidebar biết dữ liệu kho đã đổi gì. Hợp đồng ở 07A mục 4, tài liệu 07 Phần 2.
  *
- * Sổ chỉ ghi thêm, không có lệnh xóa tín hiệu: mỗi Sidebar tự giữ revision đã thấy và hỏi "có gì đổi sau revision của tôi", nên Sidebar này nạp xong không làm Sidebar khác mất thay đổi. Sống ở DocumentProperties (qua `documentProps()`) vì phải sống giữa các lần gọi và chung cho mọi phiên trên cùng tệp.
- *
- * `viewsStaleRevision` nằm khóa riêng: nó thuộc việc tô và vẽ sheet quản trị, mỗi sheet `!` so với revision đã vẽ của nó (07 Phần 2).
- *
- * Cạm bẫy: không sửa hoặc xóa tay khóa sổ. Sổ hỏng thì mọi lời gọi báo lỗi; xóa tay thì revision về 0 trong khi Sidebar đang mở còn nhớ số lớn hơn và không nạp cho tới khi mở lại.
+ * Sổ chỉ ghi thêm, không xóa tín hiệu: mỗi Sidebar tự giữ revision đã thấy và hỏi "có gì đổi sau đó", nên Sidebar này nạp xong không làm Sidebar khác mất thay đổi. Sống ở DocumentProperties vì phải sống giữa các lần gọi và chung mọi phiên. `viewsStaleRevision` nằm khóa riêng: thuộc việc vẽ sheet quản trị (07 Phần 2).
+ * Cạm bẫy: không sửa hoặc xóa tay khóa sổ. Sổ hỏng thì mọi lời gọi báo lỗi; xóa tay thì revision về 0 trong khi Sidebar đang mở còn nhớ số lớn hơn và không nạp tới khi mở lại.
  */
 
 var RELOAD_JOURNAL_KEY = 'reloadJournal';
@@ -16,9 +13,11 @@ var RELOAD_LEGACY_REVISION_KEY = 'reloadRevision';
 /** Hai phần mang danh sách mã hoặc `true` (cả sheet); các phần còn lại chỉ là cờ. */
 var RELOAD_RECORD_PARTS = ['customer', 'activity'];
 var RELOAD_FLAG_PARTS = ['category', 'config', 'core'];
+/** Phần nhãn cột (hàng 2) mỗi sheet: mã cột thay mã bản ghi, cùng mức và hàm gộp. */
+var RELOAD_LABEL_PARTS = RELOAD_RECORD_PARTS.map(function (entity) { return entity + 'Labels'; });
 
 /**
- * Đọc sổ. Chưa có sổ thì trả sổ ảo dựng từ revision đời cũ: `rev = floor = revision cũ + 1`, nên mọi Sidebar đang mở (còn nhớ revision cũ) tụt dưới `floor` và nạp lõi đúng một lần; tệp mới tinh thì từ 0. Sổ ảo chỉ thành thật ở lần ghi đầu.
+ * Đọc sổ. Chưa có sổ thì trả sổ ảo từ revision đời cũ (`rev = floor = cũ + 1`): Sidebar đang mở tụt dưới `floor` và nạp lõi đúng một lần; tệp mới thì từ 0. Sổ ảo thành thật ở lần ghi đầu.
  */
 function reloadJournalRead() {
   var props = documentProps();
@@ -67,7 +66,7 @@ function reloadJournalMergePart(left, right) {
 /** Dòng sổ cho danh sách thay đổi của một lần chạy; phần không đổi thì không có khóa, để dòng ngắn nhất. */
 function reloadJournalEntry(mark, revision, now) {
   var entry = { r: revision, t: now };
-  RELOAD_RECORD_PARTS.forEach(function (part) {
+  RELOAD_RECORD_PARTS.concat(RELOAD_LABEL_PARTS).forEach(function (part) {
     var level = mark[part + 'All'] === true ? true : reloadJournalPartIds(mark[part]);
     if (level === true || level.length) { entry[part] = level; }
   });
@@ -104,7 +103,7 @@ function reloadJournalAppend(mark) {
 }
 
 /**
- * Danh sách thay đổi chờ ghi nhận của một lần chạy GAS: mọi cửa ghi chỉ thêm dấu vào danh sách, `runEntryPoint` chạy bước ghi nhận thay đổi một lần ở cuối (kể cả khi lần chạy lỗi sau khi đã ghi), nên một lần chạy dù ghi bao nhiêu lần cũng chỉ tăng revision một lần và Sidebar chỉ nạp một lần.
+ * Danh sách thay đổi chờ ghi nhận của một lần chạy GAS: cửa ghi chỉ thêm dấu, `runEntryPoint` ghi nhận một lần ở cuối (kể cả khi lỗi sau khi đã ghi), nên một lần chạy chỉ tăng revision một lần.
  * Đánh dấu ngoài `runEntryPoint` thì ném lỗi: dấu không có danh sách là dấu không bao giờ được ghi nhận, Sidebar sẽ giữ RAM cũ mà không ai biết.
  * Cạm bẫy: GAS bị cắt ở trần 6 phút thì `finally` không chạy và dấu trong danh sách mất; các lượt chạy dài (đồng bộ FBM) phải tự dừng trước trần như hiện nay.
  */
@@ -129,7 +128,7 @@ function pendingChangesEnd() {
 /**
  * Bước ghi nhận thay đổi sau khi ghi: ghi một tín hiệu cho mọi thay đổi đã gom vào sổ nạp lại, rồi tô cam đúng những sheet quản trị vừa từ mới thành cũ. Danh sách rỗng thì không làm gì.
  * Sheet sắp thành cũ lấy từ sổ vẽ view trước khi nâng mốc, nên không quét danh sách tab; không có sheet nào đang mới thì không gọi Sheet lệnh nào.
- * Ngoài cuối lần chạy, chỉ gọi ở chỗ phải đọc kết quả tín hiệu trong cùng lần chạy (trả trạng thái nạp kèm phản hồi lưu, vẽ sheet quản trị theo lệnh trigger); gọi giữa một chuỗi ghi là tách một lần chạy thành nhiều tín hiệu.
+ * Ngoài cuối lần chạy, chỉ gọi ở chỗ phải đọc kết quả tín hiệu trong cùng lần chạy ; gọi giữa một chuỗi ghi là tách một lần chạy thành nhiều tín hiệu.
  */
 function recordChangesAfterWrite() {
   var mark = PENDING_CHANGES.mark;
@@ -147,7 +146,7 @@ function recordChangesAfterWrite() {
 
 /** Danh sách thay đổi rỗng của một lần chạy: mã theo từng thực thể, cờ cả sheet, cờ cấu hình. */
 function dirtyStateBlankMark() {
-  return { customer: [], activity: [], customerAll: false, activityAll: false, category: false, config: false, core: false, allViews: false, viewSheets: [], fromSidebar: false };
+  return { customer: [], activity: [], customerLabels: [], activityLabels: [], customerAll: false, activityAll: false, category: false, config: false, core: false, allViews: false, viewSheets: [], fromSidebar: false };
 }
 
 /** Thêm một dấu vào danh sách thay đổi của lần chạy hiện tại. */
@@ -156,14 +155,13 @@ function dirtyStateMarkSignal(mark) {
     throw new Error('Đánh dấu nạp lại ngoài runEntryPoint: không có danh sách thay đổi để ghi nhận, Sidebar sẽ không biết dữ liệu đã đổi. Bọc cửa vào bằng runEntryPoint.');
   }
   var basket = PENDING_CHANGES.mark || dirtyStateBlankMark();
-  RELOAD_RECORD_PARTS.concat(['viewSheets']).forEach(function (part) { basket[part] = basket[part].concat(mark[part] || []); });
+  RELOAD_RECORD_PARTS.concat(RELOAD_LABEL_PARTS, ['viewSheets']).forEach(function (part) { basket[part] = basket[part].concat(mark[part] || []); });
   ['customerAll', 'activityAll', 'category', 'config', 'core', 'allViews', 'fromSidebar'].forEach(function (key) { if (mark[key] === true) { basket[key] = true; } });
   PENDING_CHANGES.mark = basket;
 }
 
 /**
- * Thêm phần signal do ReloadDecision trả về vào danh sách thay đổi; không để từng trigger/cửa ghi tự dựng mark riêng. Không có signal thì không làm gì, vì trigger sửa bộ điều khiển view đi qua đây mỗi lần gõ. `fromSidebar`: lượt ghi do người đứng trước Sidebar bấm, xem `viewTabColorSync`.
- * Mã bản ghi phải kèm thực thể: sổ ghi mức đổi theo từng sheet để chỉ sheet đó nạp lại.
+ * Thêm signal của ReloadDecision vào danh sách thay đổi; trigger/cửa ghi không tự dựng mark. Không có signal thì không làm gì (trigger ô điều khiển view qua đây mỗi lần gõ). `fromSidebar`: lượt do người đứng trước Sidebar bấm, xem `viewTabColorSync`. Mã bản ghi phải kèm thực thể để chỉ sheet đó nạp lại.
  */
 function dirtyStateMarkDecision(decision, fromSidebar) {
   var signal = decision && decision.signal;
@@ -171,13 +169,15 @@ function dirtyStateMarkDecision(decision, fromSidebar) {
   var records = Array.isArray(signal.records) ? signal.records : [];
   var entities = Array.isArray(signal.entities) ? signal.entities : [];
   var viewSheets = Array.isArray(signal.viewSheets) ? signal.viewSheets : [];
-  var hasSignal = records.length || entities.length || viewSheets.length || signal.category || signal.config || signal.schema || signal.allCore || signal.allViews;
+  var labels = signal.labels || {};
+  var hasSignal = Object.keys(labels).length || records.length || entities.length || viewSheets.length || signal.category || signal.config || signal.schema || signal.allCore || signal.allViews;
   if (!hasSignal) { return false; }
   if (records.length && RELOAD_RECORD_PARTS.indexOf(signal.recordEntity) < 0) {
     throw new Error('Tín hiệu nạp lại có mã bản ghi mà thiếu thực thể (customer/activity): không biết sheet nào cần nạp lại.');
   }
   var mark = dirtyStateBlankMark();
   if (records.length) { mark[signal.recordEntity] = records; }
+  RELOAD_RECORD_PARTS.forEach(function (entity) { mark[entity + 'Labels'] = labels[entity] || []; });
   entities.forEach(function (entity) { if (RELOAD_RECORD_PARTS.indexOf(entity) >= 0) { mark[entity + 'All'] = true; } });
   mark.category = signal.category === true;
   mark.config = signal.config === true;

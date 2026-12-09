@@ -12,7 +12,8 @@ async function chay(so) {
         customers: { KH1: { id: 'KH1' }, KH2: { id: 'KH2' } },
         activitiesByCustomer: { KH1: [{ id: 'GD1', customerId: 'KH1' }] },
         upsertRecord(entity, record) { if (entity === 'customer') { this.customers[record.id] = record; } else { (this.activitiesByCustomer[record.customerId] || (this.activitiesByCustomer[record.customerId] = [])).push(record); } },
-        removeRecord(entity, id) { if (entity === 'customer') { delete this.customers[id]; } else { Object.keys(this.activitiesByCustomer).forEach((key) => { this.activitiesByCustomer[key] = this.activitiesByCustomer[key].filter((record) => record.id !== id); }); } },
+                setColumns() {},
+                removeRecord(entity, id) { if (entity === 'customer') { delete this.customers[id]; } else { Object.keys(this.activitiesByCustomer).forEach((key) => { this.activitiesByCustomer[key] = this.activitiesByCustomer[key].filter((record) => record.id !== id); }); } },
       },
       ingestUnpack: (fields, rows) => rows.map((row) => fields.reduce((record, field, i) => { record[field] = row[i]; return record; }, {})),
       ScreenState: { screen: 'view', currentCustomerId: 'KH1', formStack: [] },
@@ -87,6 +88,7 @@ async function chay(so) {
         var at = list.findIndex((item) => item.id === record.id);
         if (at >= 0) { list[at] = record; } else { list.push(record); }
       },
+      setColumns() {},
       removeRecord(entity, id) {
         if (entity === 'customer') { delete this.customers[id]; delete this.activitiesByCustomer[id]; return; }
         Object.keys(this.activitiesByCustomer).forEach((key) => { this.activitiesByCustomer[key] = this.activitiesByCustomer[key].filter((record) => record.id !== id); });

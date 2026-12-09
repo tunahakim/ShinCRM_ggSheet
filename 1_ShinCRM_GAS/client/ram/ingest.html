@@ -47,6 +47,7 @@ function ingestCore(payload) {
   Schema = buildSchema(payload.schema);
   Store.categories = payload.categories;
   Store.config = payload.config;
+  Store.setColumns(payload.columns);
   prefsIngest(payload.prefs);
 
   var check = checkSchema({

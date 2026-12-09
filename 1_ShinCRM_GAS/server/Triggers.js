@@ -46,7 +46,7 @@ function shinHeaderRangeHasValidCode(sheet, range, event, validCode) {
 }
 
 /**
- * Ô dưới cột ShinCRM vẽ (mã nguồn `@CUS_`/`@ACT_`) ở hàng lọc hoặc hàng dữ liệu. Hàng lọc là cấu hình. Hàng dữ liệu do ShinCRM sở hữu: sửa tay (thêm công thức, xóa hay đổi giá trị) phải được vẽ lại hoặc báo lỗi ngay, không để sheet sai âm thầm hay lỗi hiện trễ tới lần kho đổi. Hàng nhãn và cột không mã không tính.
+ * Ô dưới cột ShinCRM vẽ (mã nguồn `@CUS_`/`@ACT_`) ở hàng lọc hoặc hàng dữ liệu. Hàng lọc là cấu hình. Hàng dữ liệu do ShinCRM sở hữu: sửa tay phải được vẽ lại hoặc báo lỗi ngay, không để sheet sai âm thầm. Hàng nhãn và cột không mã không tính.
  */
 function shinRangeTouchesDrawnCell(sheet, range) {
   if (range.lastRow < sheetControlRow(sheet.getName(), 'filter')) { return false; }
@@ -106,7 +106,7 @@ function shinViewHeaderCodeIsValid(code) {
 }
 
 /**
- * Sửa này có phải gắn cờ ô điều khiển cho sheet `!` không: hàng 1 có mã hợp lệ, hàng lọc hoặc hàng dữ liệu ở cột ShinCRM vẽ, hàng 4–13 của hai cột sắp xếp, hoặc ô bất kỳ khi sheet đang lỗi (người dùng gỡ công thức hay sửa chỗ sai không nằm trong ô điều khiển). Sheet đang lỗi xét trước vì chỉ đọc sổ vẽ trong kho, không tốn lệnh Sheet.
+ * Sửa này có phải gắn cờ ô điều khiển cho sheet `!` không: hàng 1 có mã hợp lệ, hàng lọc hoặc hàng dữ liệu ở cột ShinCRM vẽ, hàng 4–13 của hai cột sắp xếp, hoặc ô bất kỳ khi sheet đang lỗi (người dùng gỡ công thức hay sửa chỗ sai không nằm trong ô điều khiển). Sheet đang lỗi xét trước vì không tốn lệnh Sheet.
  */
 function shinViewEditMarksControls(sheet, range, event) {
   var entry = viewLedgerEntry(sheet.getName());
@@ -158,7 +158,7 @@ function shinOnEdit(event) {
       return shinReloadDecision({ source: 'edit', surface: 'category', entity: 'category' });
     }
     var entity = name === ENTITY_SHEETS.customer ? 'customer' : name === ENTITY_SHEETS.activity ? 'activity' : '';
-    if (!entity || range.row < SHEET_FIRST_DATA_ROW) { return; }
+    if (!entity || range.row < SHEET_FIRST_DATA_ROW) { return entity ? shinHeaderEditDecision(sheet, entity, range, event) : undefined; }
     if (!shinDefaultCodeIsValid(sheet, entity, range.column, range.lastColumn)) {
       return shinRangeTouchesViewSource(sheet, range) ? shinReloadDecision({ source: 'edit', surface: 'view-source' }) : undefined;
     }

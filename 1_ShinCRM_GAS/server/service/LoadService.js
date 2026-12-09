@@ -1,15 +1,12 @@
 /**
  * Hai đường nạp dữ liệu lên RAM của sidebar: `loadCore` và `loadActivityChunk`. Tài liệu 05 Phần 4, Phần 11, Phần 12.
- *
  * Tệp này biết **trình tự** và **kích cỡ**: cái gì đọc trước cái gì, gói bao nhiêu hàng, hết gói chưa, tốn bao nhiêu mili giây. Nó không tự đọc ô nào — việc đọc thuộc `EntityRead.gs`, `CategoryRead.gs`, cổng cài đặt (`server/settings/`), và việc đo lưới thuộc `CellBudget.gs`. Giữ ranh giới đó vì trình tự là thứ sẽ đổi nhiều lần khi có dữ liệu thật để đo, còn phép đọc thì không.
- *
  * **Vì sao chia hai luồng.** Apps Script không có trạng thái giữa hai lần gọi, nên mỗi vòng chạm máy chủ tốn hai tới năm giây tiền đi đường, bất kể đọc một ô hay một nghìn ô. Cách duy nhất để sidebar dùng được ngay là nạp **một lần** rồi giữ hết trong một biến JavaScript. Nhưng `activity` là phần nặng nhất và không cần thiết để tra một khách, nên nó xuống luồng nền: `loadCore` trả về phần vừa đủ để vẽ và để tra cứu, `loadActivityChunk` chạy tiếp phía sau. Nhờ vậy khung hình đầu tiên tới sau vài giây thay vì vài chục giây.
- *
  * **Nạp ngược từ dòng cuối lên.** Cả hai thực thể đều đọc từ hàng cuối ngược về hàng bốn, vì bản ghi mới nhất nằm dưới cùng và đó là phần người dùng cần trước. Nên gói `activity` đầu tiên đã chứa phần lớn dữ liệu gần đây. Đây là ràng buộc cứng của tài liệu 05 Phần 4.
  *
  * **Máy chủ nhận dạng bản ghi bằng mã, không bằng vị trí.** Vị trí đổi mỗi lần sheet được sắp lại, còn mã thì không. Đường chọn khách riêng đọc mã trực tiếp từ live model hoặc cột mã hiện tại.
  *
- * **Hai dòng "nạp xong" đều là dòng vết, không phải dòng luôn ghi.** Chủ dự án chốt ngày 05/09/2026: bật debug thì ghi chi tiết, ngày thường ẩn hết. Công tắc là `LOG_TRACE` trong Cài đặt › Vận hành. Một lượt mở sidebar trơn để lại **không** dòng nào, vì "mọi thứ bình thường" không đáng ghi ba lần mỗi lượt; lượt nào có lỗi thì vòng đệm vết tự bung ra sheet kèm dòng lỗi, nên đúng lúc cần chẩn đoán vẫn có đủ số liệu. Dòng cảnh báo vượt trần ngân sách ô thì vẫn `logEvent` — nó không phải chuyện bình thường.
+ * **Hai dòng "nạp xong" đều là dòng vết, không phải dòng luôn ghi.** Công tắc là `LOG_TRACE`. Một lượt mở sidebar trơn để lại **không** dòng nào, vì "mọi thứ bình thường" không đáng ghi ba lần mỗi lượt; lượt nào có lỗi thì vòng đệm vết tự bung ra sheet kèm dòng lỗi, nên đúng lúc cần chẩn đoán vẫn có đủ số liệu. Dòng cảnh báo vượt trần ngân sách ô thì vẫn `logEvent` — nó không phải chuyện bình thường.
  */
 
 /** Nguồn ghi log của mọi đường trong tệp này. Sidebar gọi qua `google.script.run` nên theo bảng ở tài liệu 10 Phần 8, nguồn là `sidebar` và kênh báo lỗi là ném lại cho `withFailureHandler`. */
@@ -146,6 +143,7 @@ function reloadEntityAll(entity) {
     entity: entity,
     customer: entity === 'customer' ? result : undefined,
     activity: entity === 'activity' ? result : undefined,
+    columns: loadColumns([entity]),
     counters: idGateCounterValues(),
     reload: reloadStateRead(),
     ms: Date.now() - started
@@ -171,6 +169,7 @@ function reloadByPlan(plan) {
     else if (Array.isArray(plan[entity])) { ids = ids.concat(plan[entity]); }
   });
   if (ids.length) { parts.push(reloadRecords(ids, { internal: true })); }
+  parts = parts.concat(reloadLabelParts(plan));
   return { ok: true, reloadMode: 'parts', parts: parts };
 }
 
@@ -291,6 +290,7 @@ function loadCore(options) {
       config: config,
       categories: danhMuc.categories,
       customer: { fields: khach.fields, rows: khach.rows, blankRows: khach.blankRows },
+      columns: loadColumns(RELOAD_RECORD_PARTS),
       activity: activityAll ? { fields: activityAll.fields, rows: activityAll.rows, total: soGiaoDich, chunkRows: SETTINGS.CHUNK_ROWS } : { total: soGiaoDich, chunkRows: SETTINGS.CHUNK_ROWS },
       processedRevision: processed,
       prefs: userPrefsRead(),

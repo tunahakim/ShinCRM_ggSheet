@@ -110,7 +110,10 @@ function selectionPayloadPart(result) {
     return { mode: 'records', customer: result.customer, activity: result.activity, affectedCustomerIds: result.affectedCustomerIds || [], removedRecordIds: result.removedRecordIds || [], counters: result.counters };
   }
   if (result.reloadMode === 'customer' || result.reloadMode === 'activity') {
-    return { mode: 'entity', entity: result.reloadMode, customer: result.customer, activity: result.activity, counters: result.counters };
+    return { mode: 'entity', entity: result.reloadMode, customer: result.customer, activity: result.activity, columns: result.columns, counters: result.counters };
+  }
+  if (result.reloadMode === 'labels') {
+    return { mode: 'labels', entity: result.entity, columns: result.columns };
   }
   if (result.reloadMode === 'category') {
     return { mode: 'category', categories: result.categories || {}, warnings: result.warnings || [] };

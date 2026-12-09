@@ -13,7 +13,7 @@ function chay(so) {
 
   let hop;
   try {
-    hop = napTheoSidebar(['client/schema/schemaAccess.html', 'client/ram/store.html', 'client/schema/fieldLogic.html']);
+    hop = napTheoSidebar(['client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/columns.html', 'client/schema/fieldLogic.html']);
     hop.Schema = hop.buildSchema(dungHop().hop.DATA_SCHEMA);
   } catch (err) {
     return ghiLoiNap(so, 'nạp fieldLogic cùng bảng khai trường thật', err);

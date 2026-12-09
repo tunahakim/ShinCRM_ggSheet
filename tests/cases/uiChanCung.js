@@ -39,7 +39,7 @@ const boLopMan = (n) => (Array.isArray(n) ? n.map(boLopMan) : Object.keys(n).red
 /** Lớp bộ vẽ sinh trên mọi node của mọi kịch bản mà không có luật CSS nào trong client (`thieu`: `{ lớp: [kịch bản] }`) và số lớp đã thấy (`thay`, để bộ quét hỏng không lặng lẽ báo sạch). Node mang tên slot bỏ qua vì cây slot đã là kịch bản riêng. */
 function lopVeThieuCss(c) {
   const coLuat = lopCss(c);
-  const hop = gieoKho(napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/prefs.html', 'client/util/valueText.html',
+  const hop = gieoKho(napTheoSidebar(['client/util/textNormalize.html', 'client/schema/schemaAccess.html', 'client/ram/store.html', 'client/ram/columns.html', 'client/ram/prefs.html', 'client/util/valueText.html',
     'client/schema/fieldLogic.html', 'client/ui/uiCatalog.html', 'client/ui/uiBuilder.html', 'client/ui/screenBuild.html', 'client/ui/icons.html', 'client/ui/renderEngine.html']));
   const thieu = {}, thay = new Set();
   thuCay().forEach((kb) => kb.nodes.filter((n) => typeof n.elements !== 'string').forEach((n) => {

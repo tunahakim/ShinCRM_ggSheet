@@ -35,6 +35,7 @@ const TEP_NEN = [
   'server/util/TextNormalize.js',
   'server/sheet/CellBudget.js',
   'server/sheet/EntityRead.js',
+  'server/sheet/EntityColumns.js',
   'server/sheet/CategoryRead.js',
   'server/view/SortSpec.js',
   'server/data/SettingsSections.js',

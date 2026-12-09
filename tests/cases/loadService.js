@@ -3,7 +3,7 @@
  *
  * Tệp này không kiểm phép đọc ô hay cài đặt — việc đó thuộc `entityRead.js`, `categoryRead.js`, `settings.js`. Nó kiểm ba thứ mà chỉ tầng gom lượt nạp mới có:
  *
- * **Hình dạng gói trả về.** Client dựng cả tầng dữ liệu theo hình dạng này, nên thiếu một khóa là mọi chỗ nhận phản hồi phải sửa lại một lượt — đúng loại việc mà sót một chỗ thì không có gì báo.
+ * **Hình dạng gói trả về.** Client dựng cả tầng dữ liệu theo hình dạng này, nên thiếu một khóa là mọi chỗ nhận phản hồi phải sửa lại một lượt, sót một chỗ thì không gì báo.
  *
  * **Thứ tự: đo ngân sách ô TRƯỚC khi đọc ô nào.** Vượt trần thì gói trả về không được có `customer` — nếu vẫn có nghĩa là code đã đọc dữ liệu rồi mới nhớ ra là bị chặn.
  *
@@ -47,7 +47,7 @@ function chay(so) {
   const rong = hop.loadCore();
   check(so, 'gói lõi có đúng bộ khóa tài liệu 05 chốt, không thiếu không thừa',
     Object.keys(rong).sort(),
-    ['activity', 'blocked', 'budget', 'categories', 'config', 'customer', 'modules', 'ms', 'notices', 'ok', 'prefs', 'processedRevision', 'reload', 'schema', 'selectionHints', 'settings', 'spreadsheetId', 'timingTrace', 'warnings'].sort());
+    ['activity', 'blocked', 'budget', 'categories', 'columns', 'config', 'customer', 'modules', 'ms', 'notices', 'ok', 'prefs', 'processedRevision', 'reload', 'schema', 'selectionHints', 'settings', 'spreadsheetId', 'timingTrace', 'warnings'].sort());
   check(so, 'sheet trắng nạp trót lọt và không bị chặn', [rong.ok, rong.blocked], [true, false]);
   hop.CORE_LOAD_PROVIDERS.thu = () => ({ tone: 'running' });
   check(so, 'khối modules: lõi gọi từng hàm module đăng ký và đặt kết quả dưới đúng tên module', [rong.modules, hop.loadCore().modules.thu], [{}, { tone: 'running' }]);

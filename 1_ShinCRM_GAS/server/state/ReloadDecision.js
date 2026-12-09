@@ -1,23 +1,13 @@
 /**
- * Tính quyết định reload từ một thay đổi đã được tầng gọi xác nhận.
- *
- * Module này cố ý không đọc Sheet, Properties hoặc UserPrefs. Trigger/cửa ghi
- * phải truyền phân loại đã xác nhận; Sidebar truyền thêm localDraft khi cần
- * bảo vệ bản nháp. Nhờ vậy RAM và renderer dùng cùng một bảng luật nhưng
- * không biến hàm quyết định thành một cửa ghi ẩn.
- *
- * Sheet quản trị chỉ vẽ khi có người xem, qua lời hỏi chung của Sidebar;
- * không đường nào vẽ mọi sheet `!` một lượt. Dữ liệu kho hay cài đặt đổi chỉ
- * làm mọi view cũ (`signal.allViews`). Người dùng sửa ô điều khiển của một
- * sheet `!` thì chỉ gắn cờ cho đúng sheet đó (`signal.viewSheets`); cờ này
- * vẽ cả khi người dùng tắt tự làm mới vì đó là lệnh trực tiếp.
+ * Quyết định nạp lại từ một thay đổi tầng gọi đã xác nhận. Hàm thuần, không đọc Sheet, Properties, UserPrefs: trigger/cửa ghi truyền phân loại, Sidebar truyền `localDraft` để bảo vệ bản nháp.
+ * Sheet quản trị chỉ vẽ khi có người xem. Kho hay cài đặt đổi chỉ làm mọi view cũ (`signal.allViews`); sửa ô điều khiển một sheet `!` gắn cờ đúng sheet đó (`signal.viewSheets`), vẽ cả khi tắt tự làm mới vì là lệnh trực tiếp.
  */
 
 function reloadDecisionBlank(reason) {
   return {
     kind: 'none',
     ram: { action: 'none', mode: 'none', recordIds: [], deferredRecordIds: [], reason: reason || '' },
-    signal: { records: [], recordEntity: '', entities: [], category: false, config: false, schema: false, allCore: false, allViews: false, viewSheets: [] },
+    signal: { records: [], recordEntity: '', labels: {}, entities: [], category: false, config: false, schema: false, allCore: false, allViews: false, viewSheets: [] },
     notifySidebar: false,
     reason: reason || ''
   };
@@ -91,6 +81,14 @@ function reloadDecisionForChange(input) {
     decision.kind = 'view-source';
     decision.signal.allViews = true;
     decision.reason = 'Cột @ ngoài DATA_SCHEMA trên sheet kho đổi: RAM không giữ cột đó nên chỉ làm view cũ.';
+    return decision;
+  }
+
+  if (surface === 'labels' && (entity === 'customer' || entity === 'activity')) {
+    decision.kind = 'labels';
+    decision.signal.labels[entity] = reloadDecisionIds(change.codes);
+    decision.notifySidebar = true;
+    decision.reason = 'Nhãn cột hàng 2 đổi.';
     return decision;
   }
 
@@ -177,17 +175,16 @@ function reloadDecisionForChange(input) {
 }
 
 /**
- * Kế hoạch nạp cho một Sidebar từ sổ nhật ký (07A mục 4): gộp các dòng có revision lớn hơn revision Sidebar đã thấy, mỗi phần lấy mức cao nhất. Tụt dưới `floor` thì nạp lõi, vì không còn biết thay đổi nào đã bị cắt khỏi sổ.
- * Không nâng lên nạp lõi chỉ vì hai phần cùng đổi: mỗi phần nạp riêng trong cùng một lời gọi.
+ * Kế hoạch nạp từ sổ nhật ký (07A mục 4): gộp các dòng mới hơn revision Sidebar đã thấy, mỗi phần lấy mức cao nhất; tụt dưới `floor` thì nạp lõi vì không còn biết thay đổi nào đã bị cắt. Hai phần cùng đổi không nâng lên nạp lõi: mỗi phần nạp riêng trong cùng lời gọi.
  */
 function reloadPlanFromJournal(journal, lastSeenRevision) {
   var lastSeen = Number(lastSeenRevision || 0);
-  var plan = { revision: journal.rev, core: false, customer: null, activity: null, category: false, config: false };
+  var plan = { revision: journal.rev, core: false, customer: null, activity: null, customerLabels: null, activityLabels: null, category: false, config: false };
   if (lastSeen >= journal.rev) { return plan; }
   if (lastSeen < journal.floor) { plan.core = true; return plan; }
   journal.entries.forEach(function (entry) {
     if (Number(entry.r) <= lastSeen) { return; }
-    RELOAD_RECORD_PARTS.forEach(function (part) { plan[part] = reloadJournalMergePart(plan[part], entry[part]); });
+    RELOAD_RECORD_PARTS.concat(RELOAD_LABEL_PARTS).forEach(function (part) { plan[part] = reloadJournalMergePart(plan[part], entry[part]); });
     RELOAD_FLAG_PARTS.forEach(function (part) { if (entry[part] === true) { plan[part] = true; } });
   });
   return plan;
@@ -195,7 +192,7 @@ function reloadPlanFromJournal(journal, lastSeenRevision) {
 
 /** Kế hoạch không có phần nào cần nạp (revision tăng chỉ vì view cũ). */
 function reloadPlanEmpty(plan) {
-  return !plan.core && !plan.customer && !plan.activity && !plan.category && !plan.config;
+  return !plan.core && !plan.customer && !plan.activity && !plan.customerLabels && !plan.activityLabels && !plan.category && !plan.config;
 }
 
 /**

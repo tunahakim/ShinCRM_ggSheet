@@ -1,10 +1,9 @@
 /**
  * Bộ kiểm thử chạy bằng Node trên máy, không cần mạng và không cần Google.
  *
- * Vì sao nó tồn tại: Apps Script không có khung kiểm thử, mà phần lớn luật của ShinCRM lại là hàm thuần — vào gì ra nấy, không đụng SpreadsheetApp. Những hàm đó kiểm được ở đây, và đó là cái phanh cho một phiên code chạy không có người ngồi cạnh.
+ * Vì sao nó tồn tại: Apps Script không có khung kiểm thử, mà phần lớn luật ShinCRM là hàm thuần, không đụng SpreadsheetApp. Những hàm đó kiểm được ở đây, và đó là cái phanh cho một phiên code chạy không có người ngồi cạnh.
  *
  * Tệp này chỉ làm một việc: gọi từng nhóm ca rồi in tổng kết. Ca kiểm nằm ở `tests/cases/`, mỗi tệp một chủ đề; các phép so nằm ở `tests/lib/assert.js`. Thêm một chủ đề thì thêm một tệp vào `cases/` rồi thêm một dòng vào danh sách dưới đây — không sửa gì khác.
- *
  * Chạy tóm tắt: node tests/run.js
  * Chạy đầy đủ khi dò lỗi: node tests/run.js --verbose
  * Đạt thì mã thoát 0, không đạt thì khác 0 — nên một phiên tự động biết mình vừa làm hỏng cái gì mà không cần hỏi ai.
@@ -98,6 +97,7 @@ const NHOM_CA = [
   require('./cases/viewLanguage'),
   require('./cases/view'),
   require('./cases/triggers'),
+  require('./cases/columnLabels'),
   require('./cases/menu'),
   require('./cases/refresh'),
   require('./cases/domUi'),

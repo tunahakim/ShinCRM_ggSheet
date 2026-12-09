@@ -30,6 +30,7 @@ var Store = {
   searchIndex: [],
   categories: {},
   config: {},
+  columns: {},
   activityState: STORE_LOADING
 };
 
@@ -40,17 +41,14 @@ function storeReset() {
   Store.searchIndex = [];
   Store.categories = {};
   Store.config = {};
+  Store.columns = {};
   Store.activityState = STORE_LOADING;
 }
 
 /**
  * Bộ so sánh thứ tự giao dịch: `workDate` giảm dần, hòa thì `id` giảm dần. Tài liệu 05 Phần 8 **`[RÀNG BUỘC CỨNG]`**.
- *
- * Cả hai khóa đều là chuỗi so sánh trực tiếp được — `workDate` dạng `YYYY-MM-DD`, `id` dạng `ACT-` cộng sáu chữ số nên
- * thứ tự chuỗi trùng thứ tự cấp phát. Không đổi sang `Date`, không dùng số hàng, không sinh trường phái sinh nào chỉ để sắp.
- *
- * Nó ở đây, trong tệp của `Store`, vì `upsertRecord` phải sắp lại một mảng và `ingest` phải sắp mọi mảng. Hai bản của cùng
- * một bộ so sánh mà lệch nhau một chút thì card lịch sử hiện sai thứ tự và không có gì báo, nên chỉ được có một bản.
+ * Hai khóa so sánh chuỗi trực tiếp được (`YYYY-MM-DD`, `ACT-` cộng sáu chữ số theo thứ tự cấp); không đổi sang `Date`, không dùng số hàng.
+ * Chỉ một bản, ở tệp `Store`, vì `upsertRecord` và `ingest` cùng sắp: hai bản lệch nhau thì lịch sử hiện sai thứ tự mà không gì báo.
  */
 function activityCompare(a, b) {
   if (a.workDate !== b.workDate) { return a.workDate < b.workDate ? 1 : -1; }

@@ -53,11 +53,7 @@ function refreshRecordsApply(result, requestedIds) {
   return applied;
 }
 
-/**
- * Quyết định vẽ sau khi một payload đã được áp dụng trọn vào RAM. Hàm này chỉ
- * điều phối renderer của màn hiện tại; không gọi GAS, không reload và không
- * chọn scope nghiệp vụ.
- */
+/** Quyết định vẽ sau khi gói đã áp trọn vào RAM: chỉ điều phối bộ vẽ của màn hiện tại, không gọi GAS, không nạp, không chọn phạm vi nghiệp vụ. */
 function refreshDecideAndRender(context) {
   var ctx = context || {};
   if (ctx.ok !== true || ctx.applied !== true) { return { rendered: false, reason: 'Payload chưa áp dụng thành công.' }; }
@@ -71,16 +67,13 @@ function refreshDecideAndRender(context) {
   // Form sửa nào (kể cả đang bị màn đồng bộ đè) có bản ghi vừa đổi thì thông tin đồng bộ của nó phải đọc lại.
   if (typeof screenSyncStale === 'function') { screenSyncStale(affectedRecords); }
 
-  // The sync module overlays the normal view; a RAM refresh must not repaint
-  // that underlying surface while the module owns the shell.
+  // Màn Đồng bộ đè lên khung: nạp RAM không được vẽ màn bên dưới.
   if (screenStateIsSync()) {
     if (FBM_SYNC_CLIENT.lastStatus && typeof fbmSyncDraw === 'function') { fbmSyncDraw(); }
     return { rendered: false, screen: 'sync', reason: 'Module Đồng bộ đang giữ shell.' };
   }
 
-  // Reload records của khách khác không cần làm nhấp nháy màn đang xem. Các
-  // scope cấu hình/full core và reload trọn thực thể thì luôn ảnh hưởng màn.
-  // Mã vừa báo "không tìm thấy" có thể chính là khách lượt nạp này mang về.
+  // Bản ghi của khách khác không làm nhấp nháy màn đang xem; cấu hình, nạp lõi, nạp trọn thực thể luôn vẽ. Mã vừa báo "không tìm thấy" có thể là khách lượt này mang về.
   var missResolved = !!(screenState && screenState.screen === SCREEN_VIEW && typeof screenViewResolveSelectionMiss === 'function' && screenViewResolveSelectionMiss());
   if (mode === 'records' && !missResolved) {
     var top = typeof screenStateTop === 'function' ? screenStateTop() : null;
@@ -125,11 +118,12 @@ function refreshReloadPart(payload) {
     return payload;
   }
   if (payload.mode === 'entity') {
-    var entityResult = { ok: true, counters: payload.counters, processedRevision: payload.processedRevision };
+    var entityResult = { ok: true, counters: payload.counters, columns: payload.columns, processedRevision: payload.processedRevision };
     entityResult[payload.entity] = payload[payload.entity];
     refreshEntityApply(payload.entity, entityResult);
     return payload;
   }
+  if (payload.mode === 'labels') { return refreshLabelsApply(payload); }
   if (payload.mode === 'category') {
     refreshCategoryApply({ ok: true, categories: payload.categories || {} });
     return payload;
@@ -177,6 +171,7 @@ function refreshEntityApply(entity, result) {
   var block = result[entity];
   if (!block) { return result; }
   refreshCountersApply(result.counters);
+  Store.setColumns(result.columns);
   var records = ingestUnpack(block.fields, block.rows);
   var seen = {};
   var affectedCustomerIds = [];

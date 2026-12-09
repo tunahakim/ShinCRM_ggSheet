@@ -73,6 +73,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── SheetGrid.js          Tầng 1 sự thật về lưới: đếm hàng dữ liệu, đọc một khối ô, nới hàng và cột, kích thước lưới, tọa độ vùng có sẵn. Ra đời từ lỗi thật làm sheet Log co xuống 7 hàng rồi tắt log trong im lặng.
 │   │   ├── CellBudget.js         Đo tổng số ô cả tệp và so với trần CELL_BUDGET ở Cài đặt › Vận hành. Vượt trần thì chặn hẳn lượt nạp, kèm bảng chỉ mặt sheet nào phình to.
 │   │   ├── EntityRead.js         Tầng 3 đọc bản ghi Customer và Activity ra dạng { fields, rows } truyền được sang client; định vị bản ghi theo mã (`placement`) và đọc lại theo vị trí. Bỏ hàng không có mã và đếm số hàng đã bỏ.
+│   │   ├── EntityColumns.js      Cột `@` của hai sheet kho (mã hàng 1, nhãn hàng 2) cho RAM Sidebar; nạp lại nhãn theo mã cột và nhận ra sửa hàng 1–2 cần nạp gì (07A mục 5).
 │   │   ├── EntityWrite.js        Tầng 3 ghi bản ghi theo tên trường: định vị cột, dấu nháy và khuôn chữ cho cột chữ, gom vùng, gọi công cụ ghi ô. Không kiểm, không cầm khóa.
 │   │   ├── CategoryRead.js       Tầng 3 đọc sheet Category: các cột danh mục theo mã `@` qua tờ nháp, và bảng "mã danh mục → danh sách giá trị". Biết loại cột đi kèm _FBM mà không loại nhầm @CAT_CHO_PHEP_FBM.
 │   │   ├── SyncColumnSetup.js    Dựng các cột metadata đồng bộ qua cửa ghi chung; module fbm_sync chỉ khai báo schema.
@@ -180,6 +181,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   └── changeSignal.html     Khi nào hỏi GAS sau tín hiệu kênh /bind, tab hiện lại, mạng nối lại; watchdog kênh im quá ngưỡng.
 │   ├── ram\                      Kho dữ liệu trong RAM của sidebar, và đường nhận dữ liệu từ máy chủ.
 │   │   ├── store.html            Kho runtime cùng mười đường tra duy nhất được chạm vào nó. Không đường nào nhận tham số chế độ xem.
+│   │   ├── columns.html          Cột `@` của hai sheet kho trong RAM (`Store.columns`); thay nhãn đúng các mã cột được nạp lại.
 │   │   ├── ingest.html           Chỗ DUY NHẤT biết hình dạng đường truyền { fields, rows }. Bung thành object đúng một lần ở đây.
 │   │   ├── screenState.html      Kho trạng thái màn: màn nào đang hiện, khách nào đang xem, ngăn xếp khung (form và sync) với bản ghi, bản nháp, lỗi ô theo phạm vi và trạng thái giao diện. Một object chứ ba biến rời — vì window.screen là tên trình duyệt đã chiếm, khai trùng thì lặng lẽ không có tác dụng.
 │   │   ├── refresh.html          Làm mới đúng các mã do trạng thái bẩn trả về; không tự đọc sheet hay đổi Store ngoài hai cửa của Store.
@@ -485,6 +487,7 @@ tests\
     ├── link\                     selectionPoll.js (luật ACK, bốn điều kiện dừng, chống vòng chồng, thang nhịp 2/6 giây), changeSignal.js (lịch hỏi sau tín hiệu kênh, watchdog kênh im), viewSync.js (đồng bộ sheet quản trị từ Sidebar), followSelection.js (đi theo ô không đè khách chọn bằng hộp tìm), probeError.js, freeSheetColumn.js (sheet tự do nhiều danh sách: một bảng ca chạy qua luật cột mã của cả GAS và Sidebar), serverData.js (số nhịp tầng liên kết GAS gửi lúc dựng trang khớp khóa Sidebar đọc).
     ├── bindWatcher.js            XHR giả khóa bộ lọc danh sách đen khung /bind, chỉ bắt GET /bind và con trỏ không đọc lại.
     ├── triggers.js               Trigger sửa sheet quản trị làm mới ngay; sửa kho đánh dấu mọi sheet quản trị cần làm mới.
+    ├── columnLabels.js           Nhãn hàng 2 về RAM; sửa hàng 1–2 đi đường sửa bản ghi, chỉ nạp nhãn đúng mã cột.
     ├── menu.js                   Trigger đơn chỉ dựng menu; trigger cài đặt mở Sidebar, không tạo trùng và không bật alert khi lỗi.
     ├── fbmSync.js                Điều phối các nhóm kiểm thử đồng bộ FBM; không chứa logic nghiệp vụ của từng nhóm.
     ├── fbmSync\AutoLoginChuKy.js  Kiểm cổng tự đăng nhập: chu kỳ chờ chỉ dành cho chạy nền, lượt bấm tay, tắt tự thử lại, cursor quay về.

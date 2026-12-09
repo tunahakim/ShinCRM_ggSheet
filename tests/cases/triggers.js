@@ -116,7 +116,7 @@ function chay(so) {
   clearState();
 
   const defaultNoopState = trangThai();
-  check(so, 'hàng 2 và hàng 3 của bốn sheet mặc định chỉ là nhãn/ghi chú nên không tạo dirty',
+  check(so, 'hàng 3 (ghi chú) của sheet mặc định không tạo dirty',
     [defaultNoopState.customer, defaultNoopState.category, defaultNoopState.config, defaultNoopState.core, (defaultNoopState.viewsStaleRevision > 0)],
     [[], false, false, false, false]);
 

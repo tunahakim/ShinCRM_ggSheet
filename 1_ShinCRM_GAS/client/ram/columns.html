@@ -1,0 +1,24 @@
+<script>
+/*
+ * Cột `@` của hai sheet kho trong RAM (`Store.columns`): mã hàng 1, nhãn hàng 2, đi cùng gói của thực thể. Nhãn nạp lại theo mã cột như bản ghi nạp lại theo mã bản ghi (07A mục 5). Màn Cài đặt đọc mã và nhãn cột ở đây, không hỏi GAS thêm và không có tên cột tự viết.
+ */
+
+/** Cột `@` (mã, nhãn hàng 2) của sheet thực thể, theo thực thể; gói nạp chỉ mang thực thể nó vừa đọc nên chỉ thay đúng phần đó. Dữ liệu tĩnh của màn Cài đặt đọc từ đây, không hỏi GAS thêm. */
+Store.setColumns = function (columns) {
+  Object.keys(columns || {}).forEach(function (entity) { Store.columns[entity] = columns[entity]; });
+};
+
+/** Nhãn mới của vài cột một sheet (sửa hàng 2): chỉ thay nhãn cột có mã trùng, như nạp bản ghi theo mã chỉ thay bản ghi đó. */
+Store.setColumnLabels = function (entity, columns) {
+  var labels = {};
+  columns.forEach(function (column) { labels[column.code] = column.label; });
+  (Store.columns[entity] || []).forEach(function (column) { if (Object.prototype.hasOwnProperty.call(labels, column.code)) { column.label = labels[column.code]; } });
+};
+
+/** Phần nạp nhãn của lời hỏi nạp lại: thay nhãn rồi để bộ quyết định vẽ lại màn đang mở (màn Cài đặt hiện nhãn mới). */
+function refreshLabelsApply(payload) {
+  Store.setColumnLabels(payload.entity, payload.columns || []);
+  refreshDecideAndRender({ ok: true, applied: true, mode: 'labels' });
+  return payload;
+}
+</script>

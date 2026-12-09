@@ -53,8 +53,8 @@ var LOG_HEADERS = ['Lúc', 'Nguồn', 'Việc', 'Kết quả', 'Thực thể', '
  * Một sheet chỉ được có một trong hai, không được có cả hai.
  */
 var SHEET_LAYOUT = {
-  Customer: { entity: 'customer', headerRows: SHEET_HEADER_ROWS, firstDataRow: SHEET_FIRST_DATA_ROW, controlRows: SHEET_CONTROL_ROWS, headerColor: '#d9e2f3' },
-  Activity: { entity: 'activity', headerRows: SHEET_HEADER_ROWS, firstDataRow: SHEET_FIRST_DATA_ROW, controlRows: SHEET_CONTROL_ROWS, headerColor: '#d9e2f3' },
+  Customer: { entity: 'customer', codePrefix: '@CUS_', headerRows: SHEET_HEADER_ROWS, firstDataRow: SHEET_FIRST_DATA_ROW, controlRows: SHEET_CONTROL_ROWS, headerColor: '#d9e2f3' },
+  Activity: { entity: 'activity', codePrefix: '@ACT_', headerRows: SHEET_HEADER_ROWS, firstDataRow: SHEET_FIRST_DATA_ROW, controlRows: SHEET_CONTROL_ROWS, headerColor: '#d9e2f3' },
   Category: { columns: CATEGORY_COLUMNS, headerRows: SHEET_HEADER_ROWS, firstDataRow: SHEET_FIRST_DATA_ROW, controlRows: SHEET_CONTROL_ROWS, headerColor: '#e2efd9' },
   Log: { plainHeaders: LOG_HEADERS, headerRows: 1, firstDataRow: 2, controlRows: { header: 1 }, headerColor: '#fce4d6' }
 };
