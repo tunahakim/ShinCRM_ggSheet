@@ -105,10 +105,9 @@ async function checkEditAndSave(so, hop) {
 
 async function checkRows(so, hop) {
   const path = 'settings.core_columns.customer', sort = 'settings.core_data.sort';
-  hop.Store.setColumns({ customer: [{ code: '@CUS_RIENG', label: 'Cột riêng', owner: 'custom' }, { code: '@CUS_MA_KH', label: 'Mã khách', owner: 'schema' }], activity: [] });
+  hop.Store.setColumns({ customer: [{ code: '@CUS_RIENG', label: 'Cột riêng', owner: 'custom' }, { code: '@CUS_MA_KH', label: 'Mã khách', owner: 'schema' }], activity: [{ code: '@ACT_MOI', label: 'Ngày hẹn', owner: 'custom' }] });
   await hop.settingsScreenOpen();
-  hop.settingsScreenGo('columns');
-  seeActions(hop);
+  hop.settingsScreenGo('columns');; seeActions(hop);
   const options = hop.renderChoiceOptions(hop.document.querySelector('[data-field="' + path + '.0.col"]')).map((o) => [o.value, o.meta]);
   check(so, 'kiểu cột: mỗi sheet một khu, mỗi dòng ô mã cột và ô kiểu; nhãn ô là chữ hàng 2; ô mã chỉ mời cột tự thêm của đúng sheet',
     [fieldNames(hop), text(hop).indexOf('Cột riêng') >= 0, options], [[path + '.0.col', path + '.0.type'], true, [['@CUS_RIENG', 'Cột riêng']]]);
@@ -120,14 +119,16 @@ async function checkRows(so, hop) {
     [hop.settingsScreenValue(hop.screenStateTop(), path), Object.keys(hop.screenStateTop().draft), text(hop).indexOf('không còn trên sheet Customer') >= 0], [[{ col: '@CUS_MAT', type: 'DATE' }], [path], true]);
   hop.reply('sidebarSettingsSave', { ok: true, values: { core_columns: { customer: [{ col: '@CUS_MAT', type: 'DATE' }], activity: [] } }, summaries: { core_columns: 'Customer: 1 cột' } });
   await hop.settingsScreenSave(true);
-  hop.settingsScreenGo('view');
-  hop.settingsScreenRowAdd(sort);
-  choose(hop, sort + '.0.col', '@CUS_MA_KH');
-  hop.reply('sidebarSettingsSave', { ok: true, values: { core_data: { sort: [{ col: '@CUS_MA_KH', level: 'asc' }] } }, summaries: { core_data: 'Sắp xếp chung: 1 cấp' } });
   const columnsSaved = lastSave(hop);
+  hop.settingsScreenGo('view');
+  [1, 2].forEach(() => hop.settingsScreenRowAdd(sort));
+  [['.0.col', '@CUS_MA_KH'], ['.1.sheet', 'activity']].forEach(([key, value]) => choose(hop, sort + key, value));
+  hop.settingsScreenItemMove(sort + '.1', 'up');
+  const activityOptions = hop.renderChoiceOptions(hop.document.querySelector('[data-field="' + sort + '.0.col"]')).map((o) => o.value);
+  hop.reply('sidebarSettingsSave', { ok: true, values: { core_data: { sort: [] } }, summaries: { core_data: '' } });
   await hop.settingsScreenSave(true);
-  check(so, 'lưu gửi nguyên cả phần (cả khu không đổi); sắp xếp: dòng mới theo mẫu GAS khai, chọn cột thì vào kho',
-    [columnsSaved, lastSave(hop)], [{ core_columns: { customer: [{ col: '@CUS_MAT', type: 'DATE' }], activity: [] } }, { core_data: { sort: [{ col: '@CUS_MA_KH', level: 'asc' }] } }]);
+  check(so, 'lưu gửi nguyên cả phần (cả khu không đổi); sắp xếp: dòng mới theo mẫu GAS, nút lên đổi thứ tự cấp, đổi sheet thì ô mã chỉ mời cột của sheet đó',
+    [columnsSaved, lastSave(hop), activityOptions], [{ core_columns: { customer: [{ col: '@CUS_MAT', type: 'DATE' }], activity: [] } }, { core_data: { sort: [{ sheet: 'activity', col: '', level: 'asc' }, { sheet: 'customer', col: '@CUS_MA_KH', level: 'asc' }] } }, ['@ACT_MOI']]);
   checkThrows(so, 'thêm dòng vào trường không sửa theo dòng thì ném', () => hop.settingsScreenRowAdd('settings.core_ops.USER_NAME'), 'không sửa theo dòng');
   hop.settingsScreenBack();
 }
@@ -190,7 +191,7 @@ async function chay(so) {
   await checkBroken(so);
   // Hành động do màn sinh lúc vẽ không nằm trong schema nên phép kiểm tên lúc khởi động không thấy: kiểm ở đây với đúng thứ tự nạp của Sidebar. Mục menu và dòng trỏ của module khác không có trên DOM nên kể thêm.
   const withActions = napTheoSidebar(['client/ui/actions.html', 'client/sync/fbmSyncActions.html', 'client/screen/settingsScreenActions.html']);
-  const names = [...SEEN_ACTIONS, 'settingsDefaultAdd', 'openSyncSettings'];
+  const names = [...SEEN_ACTIONS, 'settingsDefaultAdd', 'openSyncSettings', 'settingsItemUp', 'settingsItemDown'];
   check(so, 'mọi nút của màn Cài đặt có hành động trong bảng ACTIONS', names.filter((name) => typeof withActions.ACTIONS[name] !== 'function'), []);
   check(so, 'đã gom đủ các loại nút để phép kiểm trên có nghĩa', ['settingsPage', 'settingsBack', 'saveForm', 'settingsRowAdd', 'settingsItemRemove', 'settingsTab', 'settingsReset'].filter((name) => !SEEN_ACTIONS.has(name)), []);
   return so;

@@ -12,6 +12,9 @@ ACTIONS.settingsTab = function (payload) { return settingsScreenTab(actionsPick(
 ACTIONS.settingsRowAdd = function (payload) { return settingsScreenRowAdd(actionsPick(payload, 'Thêm dòng cài đặt')); };
 /** Mục của menu "+ Thêm trường": `value` là đường ô ngầm định cần thêm (mục menu chỉ mang `value`). */
 ACTIONS.settingsDefaultAdd = function (payload) { return settingsScreenDefaultAdd(actionsValue(payload, 'Thêm giá trị điền sẵn')); };
+/** Đổi thứ tự một dòng: `pick` là đường dòng. */
+ACTIONS.settingsItemUp = function (payload) { return settingsScreenItemMove(actionsPick(payload, 'Lên một cấp'), 'up'); };
+ACTIONS.settingsItemDown = function (payload) { return settingsScreenItemMove(actionsPick(payload, 'Xuống một cấp'), 'down'); };
 /** `pick` là đường của mục cần bỏ (dòng hoặc ô ngầm định). */
 ACTIONS.settingsItemRemove = function (payload) { return settingsScreenItemRemove(actionsPick(payload, 'Bỏ mục cài đặt')); };
 </script>

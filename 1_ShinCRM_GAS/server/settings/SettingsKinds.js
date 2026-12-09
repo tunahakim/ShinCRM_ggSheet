@@ -35,17 +35,6 @@ function settingsKindLabelled(field, text) {
   return text === '' ? '' : field.label + ': ' + text;
 }
 
-/** Cột sắp xếp được của sheet quản trị: mọi trường khách và giao dịch, nhãn "Thực thể · Trường". */
-function settingsKindSortColumns() {
-  var columns = [];
-  ['customer', 'activity'].forEach(function (entity) {
-    Object.keys(DATA_SCHEMA[entity]).forEach(function (name) {
-      columns.push({ value: DATA_SCHEMA[entity][name].code, label: settingsEntityLabel(entity) + ' · ' + DATA_SCHEMA[entity][name].label });
-    });
-  });
-  return columns;
-}
-
 /** Bảng kiểu. `needsCategory` báo người điều phối phải đọc Category trước khi kiểm. */
 var SETTINGS_KINDS = {
   /** Một giá trị trong `options`; `optionLabels` (tùy chọn) là tên hiện của từng mã, cùng khuôn `optionLabels` của `DATA_SCHEMA`. */
@@ -145,12 +134,16 @@ var SETTINGS_KINDS = {
       return bad.length ? { reason: 'mã cột không phải cột tự thêm của sheet ' + ENTITY_SHEETS[field.entity] + ' (sai tiền tố, cột của code hay của module) hoặc kiểu không thuộc ' + DATA_TYPES.join(', ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
-  /** Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level: 'asc'|'desc' }]`, thứ tự phần tử mang nghĩa. Màn sửa theo dòng: chọn cột, chọn chiều. */
+  /**
+   * Sắp xếp chung của sheet quản trị: mảng theo thứ tự ưu tiên `[{ col, level }]`, thứ tự phần tử mang nghĩa. Cột là cột của code hoặc cột tự thêm; chiều là khóa của `SORT_LEVELS`.
+   * Dòng màn sửa mang thêm `sheet` (thực thể) để lọc ô mã cột; `sheet` suy từ tiền tố mã nên không lưu: `toScreen` dựng lại, `check` đối chiếu rồi bỏ.
+   */
   sortLevels: {
     empty: function () { return []; },
-    toScreen: function (value) { return (value || []).map(function (item) { return { col: item.col, level: item.level }; }); },
+    toScreen: function (value) { return (value || []).map(function (item) { return { sheet: entityOfColumnCode(item.col), col: item.col, level: item.level }; }); },
     screen: function () {
-      return { columns: settingsKindSortColumns(), levels: [{ value: 'asc', label: 'Tăng' }, { value: 'desc', label: 'Giảm' }], newRow: { col: '', level: 'asc' } };
+      var sheets = Object.keys(ENTITY_SHEETS).map(function (entity) { return { value: entity, label: ENTITY_SHEETS[entity] }; });
+      return { sheets: sheets, levels: settingsKindOptions(Object.keys(SORT_LEVELS)), newRow: { sheet: sheets[0].value, col: '', level: 'asc' } };
     },
     summary: function (value, field) { return (value || []).length ? settingsKindLabelled(field, value.length + ' cấp') : ''; },
     check: function (value) {
@@ -158,11 +151,12 @@ var SETTINGS_KINDS = {
       if (value.length > VIEW_SORT_MAX_LEVELS) { return { reason: 'tối đa ' + VIEW_SORT_MAX_LEVELS + ' cấp.' }; }
       var result = [], bad = [];
       value.forEach(function (item) {
-        var col = settingsKindText(item && item.col), level = sortSpecLevel(item && item.level);
-        if (!/^@(?:CUS|ACT)_/.test(col) || !level) { bad.push((col || '(chưa chọn cột)') + ' ' + settingsKindText(item && item.level)); return; }
+        var col = settingsKindText(item && item.col), level = sortSpecLevel(item && item.level), entity = entityOfColumnCode(col);
+        var owned = ['schema', 'custom'].indexOf(entityColumnOwner(entity, col)) >= 0 && (!item.sheet || item.sheet === entity);
+        if (!owned || !level) { bad.push((col || '(chưa chọn cột)') + ' ' + settingsKindText(item && item.level)); return; }
         result.push({ col: col, level: level });
       });
-      return bad.length ? { reason: 'mỗi cấp cần chọn cột và chiều tăng hoặc giảm: ' + bad.join('; ') + '.' } : { value: result };
+      return bad.length ? { reason: 'mỗi cấp cần một cột của code hoặc cột tự thêm thuộc đúng sheet đã chọn, và chiều ' + Object.keys(SORT_LEVELS).join(' hoặc ') + ': ' + bad.join('; ') + '.' } : { value: result };
     }
   },
   /** Ngầm định gõ tay của một kênh nhập. Màn chỉ hiện trường đã đặt; `allowed` (trường được mời, cùng luật với bộ kiểm) và tên thực thể đi kèm bảng khai. */

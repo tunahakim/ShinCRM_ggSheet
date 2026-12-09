@@ -60,6 +60,25 @@ function settingsScreenDefaults(field, path, top) {
   return settingsScreenCollectionHead(field, path, top).concat([Tabs({ tabs: field.entities, current: current, action: 'settingsTab', field: path, elements: elements })]);
 }
 
+/**
+ * Sắp xếp chung, mỗi cấp hai dòng: `[Tên sheet] [↑] [↓] [Xóa]` rồi `[Mã cột] [Kiểu sắp xếp]`. Tên sheet chỉ lọc ô mã cột (GAS suy lại từ mã, không lưu); ô mã mời cột của code và cột tự thêm, nhãn ô là chữ hàng 2.
+ */
+function settingsScreenSortLevels(field, path, top) {
+  var rows = settingsScreenValue(top, path) || [];
+  var blocks = settingsScreenCollectionHead(field, path, top);
+  rows.forEach(function (row, i) {
+    var rowPath = path + '.' + i, move = function (icon, action, tooltip) { return IconButton({ icon: icon, tooltip: tooltip, action: action, pick: rowPath }); };
+    var combo = Combo({ bind: rowPath + '.col', id: settingsScreenId(rowPath + '.col'), kind: 'list', options: columnsOptions(row.sheet, ['schema', 'custom']), value: row.col, placeholder: '--Chọn cột--' });
+    blocks.push(RowGroup({ elements: [
+      Row([Field({ label: null, input: settingsScreenRowChoice(rowPath + '.sheet', 'Tên sheet', field.sheets, row.sheet), width: { ratio: 2 } }), move('arrowUp', 'settingsItemUp', 'Lên một cấp'), move('arrowDown', 'settingsItemDown', 'Xuống một cấp'),
+        IconButton({ icon: 'trash', tooltip: 'Xóa cấp', action: 'settingsItemRemove', pick: rowPath })]),
+      Row([Field({ label: columnsLabel(row.sheet, row.col) || 'Mã cột', input: combo, width: { ratio: 2 } }), Field({ label: 'Kiểu sắp xếp', input: settingsScreenRowChoice(rowPath + '.level', 'Kiểu sắp xếp', field.levels, row.level) })])
+    ] }));
+  });
+  blocks.push(RowGroup({ elements: [Row([Button({ label: '+ Thêm cấp', action: 'settingsRowAdd', pick: path })])] }));
+  return blocks;
+}
+
 /** Trường có nhiều mục theo `kind`: trả các khối của trường. */
 var SETTINGS_SCREEN_COLLECTIONS = {
   // Mã cột chọn trong cột tự thêm của sheet (gõ tìm theo mã hay nhãn hàng 2); nhãn ô là chữ hàng 2. Khai cho cột đã mất khỏi sheet thì báo, xóa dòng chỉ bỏ khai kiểu, không đụng sheet.
@@ -74,15 +93,7 @@ var SETTINGS_SCREEN_COLLECTIONS = {
       ];
     }, '+ Thêm cột');
   },
-  sortLevels: function (field, path, top) {
-    return settingsScreenRows(field, path, top, function (rowPath, row) {
-      return [
-        // Tên cột dài ("Giao dịch · Ngày làm việc") nên ô cột rộng gấp đôi ô chiều.
-        Field({ label: null, input: settingsScreenRowChoice(rowPath + '.col', 'Cột', field.columns, row.col, '--Chọn cột--'), width: { ratio: 2 } }),
-        settingsScreenRowChoice(rowPath + '.level', 'Chiều', field.levels, row.level)
-      ];
-    }, '+ Thêm cấp');
-  },
+  sortLevels: settingsScreenSortLevels,
   fieldDefaults: settingsScreenDefaults
 };
 
@@ -128,6 +139,17 @@ function settingsScreenDefaultAdd(cellPath) {
   var values = settingsScreenValue(settingsScreenTop('thêm ngầm định'), fieldPath) || {};
   values[entity] = Object.assign({}, values[entity], settingsScreenObject(name, ''));
   return settingsScreenCollectionSet(fieldPath, values);
+}
+
+/** Đổi chỗ dòng `itemPath` với dòng trên (`up`) hoặc dưới (`down`); dòng đầu không lên, dòng cuối không xuống. */
+function settingsScreenItemMove(itemPath, dir) {
+  var parts = String(itemPath).split('.'), fieldPath = parts.slice(0, 3).join('.'), from = Number(parts[3]), to = from + (dir === 'up' ? -1 : 1);
+  if (dir !== 'up' && dir !== 'down') { throw new Error('Đổi thứ tự cần hướng up hoặc down, nhận "' + dir + '".'); }
+  var rows = settingsScreenValue(settingsScreenTop('đổi thứ tự'), fieldPath);
+  if (!Array.isArray(rows) || !rows[from]) { throw new Error('Không có dòng "' + itemPath + '" để đổi thứ tự.'); }
+  if (to < 0 || to >= rows.length) { return settingsScreenRender(); }
+  rows.splice(to, 0, rows.splice(from, 1)[0]);
+  return settingsScreenCollectionSet(fieldPath, rows);
 }
 
 /** Bỏ một mục của trường tập hợp: `itemPath` là đường trường cộng chỉ số dòng, hoặc cộng thực thể và tên trường ngầm định. */
