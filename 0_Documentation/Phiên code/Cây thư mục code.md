@@ -48,7 +48,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   └── Settings.js           Hằng số phía code (SETTINGS). Nơi duy nhất biết LOG_TRACE (đọc từ cài đặt core_ops) đang bật cho nguồn nào.
 │   ├── settings\                 Cổng cài đặt người dùng chỉnh được, lưu ở DocumentProperties khóa SETTINGS:<phần>. Không biết có những phần nào; mỗi module tự khai.
 │   │   ├── SettingsKinds.js      Bộ kiểu trường cố định (select, number, text, columnTypes, sortLevels, fieldDefaults): giá trị rỗng, chuẩn hóa và kiểm thuần của từng kiểu, và cách hiện trên màn Cài đặt (toScreen, screen, summary); columnTypes và sortLevels nhận dòng.
-│   │   ├── SettingsDefaults.js   Luật ngầm định gõ tay của các kênh nhập: trường nào được đặt (một lý do chặn cho cả bộ kiểm và danh sách mời của màn), bộ kiểm một bảng ngầm định.
+│   │   ├── SettingsDefaults.js   Luật ngầm định của các kênh nhập: hai loại fixed/recent, mốc ngày today/now, trường được mời (một lý do chặn cho cả bộ kiểm và danh sách mời), trường bắt buộc của kênh không người xem, bước chuyển từ dạng cũ.
+│   │   ├── FieldDefaultsApply.js Bộ áp ngầm định cho bản ghi mới, một bản cho mọi kênh: chỉ điền ô trống. Hàm tự đủ vì Sidebar chạy đúng bản này (sidebarServerData in nguyên văn qua sổ SIDEBAR_SHARED_FUNCTIONS).
 │   │   ├── SettingsScreen.js     Kênh Sidebar của cổng cài đặt: khai tĩnh cây trang đã kiểm và các phần hiện trên màn (SIDEBAR_SERVER_DATA.settings), sidebarSettingsRead kèm tóm tắt, sidebarSettingsSave, sidebarSettingsReset.
 │   │   ├── SettingsGate.js       Công cụ đọc, kiểm, ghi, tra một phần cài đặt. Tệp duy nhất chạm khóa SETTINGS:. Chưa có khóa thì mặc định, JSON hỏng thì ném.
 │   │   ├── SettingsService.js    Người điều phối: settingsSave (khóa, đọc, phủ, kiểm, ghi, tín hiệu nạp lại), kiểm ngầm định theo kênh nhập (settings_stale), gói config cho Sidebar, đường chữa cháy shinSettingsShow/shinLogTraceOff.
@@ -80,6 +81,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   └── SetupSheets.js        Dựng và kiểm khung bốn sheet từ hai tệp khai ở data\. Chạy được nhiều lần, không phá dữ liệu đang có.
 │   ├── util\
 │   │   ├── DateText.js           Biên giới duy nhất giữa Date và hai dạng chuỗi thời gian của dự án. google.script.run không mang Date qua được, nên mọi mốc thời gian đi đường chuỗi.
+│   │   ├── ActivityLatest.js     Giao dịch gần nhất còn sống theo khách phía GAS (sheet quản trị, ngầm định lượt kéo FBM), khóa sắp tài liệu 05 Phần 8.
 │   │   └── TextNormalize.js      Chuẩn hóa văn bản trước khi so sánh. Có một bản sinh đôi ở client\util\ — hai bản phải giống nhau từng dòng.
 │   ├── state\
 │   │   ├── ReloadDecision.js    Hàm thuần nhận thay đổi, ReloadState, chính sách và localDraft tùy chọn rồi trả quyết định signal, reload RAM và render view.
@@ -210,7 +212,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   │   ├── issues.html           Schema preflight, issue và retry.
 │   │   │   ├── audit.html            Schema preview và nghiệm thu.
 │   │   │   └── conflict.html         Schema xử lý xung đột.
-│   │   ├── fieldLogic.html       Sáu hàm ngầm định của tài liệu 03 Phần 6: giá trị điền sẵn khi mở form trống, và giá trị mang theo từ giao dịch trước.
+│   │   ├── fieldLogic.html       Ngầm định của form thêm mới: bảng DEFAULTS (ngầm định máy, mốc today/now), rồi ngầm định kênh Sidebar qua bộ áp chung fieldDefaultsApply.
 │   │   └── schemaCheck.html      Phép tự kiểm bảng khai cột, chạy được ở cả hai phía.
 │   ├── style\                    Hình thức DÙNG CHUNG cho mọi màn. Chỉ có <style>, không khai tên JavaScript nào.
 │   │   ├── tokens.html           Khối biến CSS: màu, cỡ chữ, khoảng cách. Đổi diện mạo thì vào đây.
@@ -254,7 +256,8 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │   │   ├── formSyncInfo.html     Thông tin đồng bộ của form sửa: đọc cột đồng bộ từ GAS vào khung, đánh dấu cũ khi bản ghi đổi trên Sheet (gồm lúc màn đồng bộ đè lên form) và đọc lại khi khung về đỉnh.
 │   │   ├── viewSyncInfo.html     Nhãn đồng bộ và mã khách FBM của màn xem khách: một lời gọi `record_sync_labels` cho khách và các giao dịch đang hiện, một quy tắc đọc duy nhất, đánh dấu cũ khi bản ghi đổi (cửa `screenSyncStale` chung với form).
 │   │   ├── settingsScreen.html       Màn Cài đặt (phần vẽ): cây trang từ bảng khai GAS (trang danh mục, trang sửa, trang trỏ), ô theo kind, giá trị đang hiện của một trường
-│   │   ├── settingsScreenItems.html  Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp, ngầm định theo thẻ thực thể): vẽ, thêm và bỏ mục
+│   │   ├── settingsScreenDefaults.html  Trang ngầm định của một kênh nhập: thẻ theo sheet, mỗi mục [Mã cột] [Xóa], [Loại], [Giá trị]; thêm và đổi thẻ.
+│   │   ├── settingsScreenItems.html  Trường có nhiều mục của màn Cài đặt (dòng kiểu cột, cấp sắp xếp): vẽ, thêm, đổi thứ tự và bỏ mục.
 │   │   ├── settingsScreenFlow.html   Màn Cài đặt (phần luồng): mở và đọc, đi giữa các trang, lưu theo trang, đặt phần hỏng khóa về mặc định, provider cổng chưa lưu
 │   │   └── settingsScreenActions.html Hành động của màn Cài đặt trong bảng ACTIONS (đi giữa trang, sửa trường có nhiều mục); nạp sau ui/actions.html
 │   ├── save\                     Đường ghi và đường xóa phía client. Tách khỏi ui\ vì đây là ba tệp duy nhất biết hình dạng câu trả lời của hai cửa máy chủ.
@@ -354,6 +357,7 @@ tests\
 │   ├── fake-sheet.js             Tệp Sheet giả trong RAM, TỰ ĐẾM số lệnh setValues và deleteRows.
 │   ├── gas-stubs.js              Utilities, Logger, PropertiesService, console giả — vừa đủ phần mà code gọi tới.
 │   ├── dung-hop.js               Dựng sẵn hộp cát kèm sheet giả và hàm ghi ô theo mã cột. Nơi duy nhất giữ danh sách đường dẫn tệp máy chủ.
+│   ├── settings-box.js           Hộp cổng cài đặt có Category (giá trị Xác thực cho trước) và phép lọc thông báo theo chủ đề, cho các ca cài đặt và ngầm định.
 │   ├── dung-client.js            Hộp cát RIÊNG cho tệp client. Riêng vì server và client có hàm sinh đôi cùng tên, chung hộp thì bản nạp sau đè bản nạp trước.
 │   ├── dom-gia.js                DOM giả là cây nút thật: nút chữ, thuộc tính có thứ tự, value/checked sống tách thuộc tính, vùng bôi đen, phân tích và in HTML, bộ chọn không hiểu thì ném lỗi. Đủ để thư viện so khớp của bộ vẽ chạy trong Node.
 │   ├── dom-gia-bo-chon.js        Bộ chọn CSS của DOM giả; bộ chọn không hiểu thì ném lỗi.
@@ -459,7 +463,7 @@ tests\
     ├── reloadGates.js             Cổng ghi/xóa phát signal sau đọc lại thành công và chứng minh render không phụ thuộc Sidebar.
     ├── userPrefs.js              Ba núm chọn phía máy chủ: giá trị lạ đều rơi về ngầm định, và ghi một núm KHÔNG được để lại dấu vết nào ở DocumentProperties.
     ├── schemaAccess.js           Cửa đọc bảng khai: tên gõ sai nổ ngay kèm gợi ý, còn tên máy như toJSON thì phải đi qua.
-    ├── fieldLogic.js             Sáu hàm ngầm định: mã kế tiếp lấy từ bộ đếm dạng chuỗi, và giá trị mang theo từ giao dịch gần nhất CÒN SỐNG.
+    ├── defaults.js               Ngầm định hai phía: luật kiểm của kênh (hai loại, mốc ngày, trường bắt buộc, chuyển dạng cũ, lệch Category) và form thêm mới qua bộ áp chung (recent bỏ giao dịch đã xóa, không đè ô đã có).
     ├── loadService.js            Hình dạng gói loadCore, đường chặn vì ngân sách ô, và con trỏ gói giao dịch đi ngược từ hàng cuối.
     ├── selectionService.js       Tra ô đang chọn đúng theo Customer, Activity hoặc cột mã hiện tại của sheet quản trị; vùng tiêu đề, hàng trống và sheet ngoài kho đều trả rỗng.
     ├── ramStore.js               NGHIỆM THU CHẶNG 1.2: hai hộp cát, dữ liệu đi qua cầu google.script.run thật, và ba luật tra cứu khác nhau của Store.
@@ -528,7 +532,7 @@ tests\
     │   ├── ReadFinish.js          Kiểm chặng chính của lượt Lấy khi hết danh sách khách: gắn khách vắng một lần, không mở chiều đẩy.
     │   ├── PushIssue.js           Kiểm chiều đẩy phát request qua bước phát của lát: phong bì có mã request và hạn chờ, phiên chưa xác minh thì đổi thành hỏi thử.
     │   ├── K8.js                  Test chốt K8: mật khẩu và mọi bản băm chỉ có trong request gửi FBM, qua lượt Đăng nhập thử, tự đăng nhập khi hết phiên và sai mật khẩu.
-    │   ├── PullActivity.js        Kiểm kéo Activity qua cửa ghi: dấu #SC, xung đột định danh, người tạo, nối lại khách cha, thứ tự mã FBM.
+    │   ├── PullActivity.js        Kiểm kéo Activity qua cửa ghi: ngầm định giao dịch mới (FBM thắng, recent kể cả giao dịch cùng trang), dấu #SC, xung đột định danh, người tạo, nối lại khách cha, thứ tự mã FBM.
     │   ├── PullRequests.js        Kiểm dựng request FBM của chặng kéo và sửa: lệnh sửa Customer, grid theo phạm vi, grid giao dịch, bộ lọc ngày.
     │   ├── PullScan.js            Kiểm mở việc quét và trang kéo: cursor và state gọn, mô tả trang FBM, tiến trình, xét khách vắng, mốc số khách.
     │   ├── IdentityProbe.js       Kiểm liên kết Customer và probe danh tính: chỉ đọc grid cần thiết, thiếu dòng User báo lỗi rõ.
