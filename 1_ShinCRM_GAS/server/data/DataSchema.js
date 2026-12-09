@@ -76,9 +76,6 @@ var DATA_SCHEMA = {
 /** Bốn kiểu dữ liệu, không có kiểu thứ năm. Tài liệu 02 Phần 2.1. */
 var DATA_TYPES = ['TEXT', 'NUMBER', 'DATE', 'SELECT'];
 
-/** Tên hiện của bốn kiểu cho người dùng chọn (màn Cài đặt, kiểu cột tự thêm); mã kiểu vẫn là thứ được lưu. */
-var DATA_TYPE_LABELS = { TEXT: 'Chữ', NUMBER: 'Số', DATE: 'Ngày', SELECT: 'Chọn từ danh sách' };
-
 /** Mã cột này đã là của một trường trong `DATA_SCHEMA` chưa; cột của code thì kiểu do code quyết định, không do cài đặt. */
 function dataSchemaHasCode(code) {
   return Object.keys(DATA_SCHEMA).some(function (entity) {

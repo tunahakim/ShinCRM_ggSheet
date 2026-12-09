@@ -19,14 +19,6 @@ function settingsDefaultsBlockReason(spec, name, allowed) {
   return '';
 }
 
-/** Tên hiện của thực thể ở màn Cài đặt (tab ngầm định, dòng tóm tắt, nhãn cột sắp xếp). Thực thể mới của `DATA_SCHEMA` chưa có tên ở đây thì `settingsEntityLabel` ném, không hiện tên kỹ thuật. */
-var SETTINGS_ENTITY_LABELS = { customer: 'Khách hàng', activity: 'Giao dịch' };
-
-function settingsEntityLabel(entity) {
-  if (!Object.prototype.hasOwnProperty.call(SETTINGS_ENTITY_LABELS, entity)) { throw new Error('Thực thể "' + entity + '" chưa có tên hiện ở `SETTINGS_ENTITY_LABELS`.'); }
-  return SETTINGS_ENTITY_LABELS[entity];
-}
-
 /** Trường được đặt ngầm định của một kênh, theo thực thể rồi thứ tự khai ở `DATA_SCHEMA`: `{ customer: ['product', ...], activity: [...] }`. Thực thể không còn trường nào được đặt thì không có mặt. */
 function settingsDefaultsAllowed(field) {
   var result = {};

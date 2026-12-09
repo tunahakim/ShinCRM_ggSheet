@@ -1,7 +1,7 @@
 /**
  * Bảng khai các phần cài đặt người dùng chỉnh được, và danh sách gom phần của mọi module cho cổng cài đặt. Tài liệu 01 Phần 2.8.
  *
- * Một phần là dữ liệu: `name` (tên phần, cũng là đuôi khóa kho), `owner` (module sở hữu), `label`, `fields` theo tên trường; `sidebarConfig: true` khi phần nằm trong gói `config` của Sidebar (lưu xong phải nạp lại); `page` (tên trang của màn Cài đặt chứa phần này; phần có màn và lệnh riêng như `fbm_*` không khai, trừ phần ngầm định kéo FBM); `check` (tùy chọn, thuần) nhận giá trị hiệu lực cả phần, trả danh sách `{ field, reason }` cho ràng buộc giữa các trường. Mỗi trường có `kind` (một kiểu của `SETTINGS_KINDS`), `label`, `hint` (hướng dẫn cho màn Cài đặt), `default` (tùy chọn: giá trị khi để trống, nơi duy nhất giữ mặc định), `advanced: true` (màn xếp trường vào khu Nâng cao), `placeholder` (chữ mờ trong ô trống) và thuộc tính riêng của kiểu (`options` + `optionLabels` + `empty`, `min`, `max`, `entities`, `pattern`, `maxItems`).
+ * Một phần là dữ liệu: `name` (tên phần, cũng là đuôi khóa kho), `owner` (module sở hữu), `label`, `fields` theo tên trường; `sidebarConfig: true` khi phần nằm trong gói `config` của Sidebar (lưu xong phải nạp lại); `page` (tên trang của màn Cài đặt chứa phần này; phần có màn và lệnh riêng như `fbm_*` không khai, trừ phần ngầm định kéo FBM); `check` (tùy chọn, thuần) nhận giá trị hiệu lực cả phần, trả danh sách `{ field, reason }` cho ràng buộc giữa các trường. Mỗi trường có `kind` (một kiểu của `SETTINGS_KINDS`), `label`, `hint` (hướng dẫn cho màn Cài đặt), `default` (tùy chọn: giá trị khi để trống, nơi duy nhất giữ mặc định), `advanced: true` (màn xếp trường vào khu Nâng cao), `placeholder` (chữ mờ trong ô trống) và thuộc tính riêng của kiểu (`options` + `empty`, `min`, `max`, `entities`, `pattern`, `maxItems`).
  *
  * Ngầm định gõ tay gắn với kênh nhập: mỗi kênh một phần riêng (`defaults_sidebar` của lõi, `defaults_fbm_pull` của `fbm_sync`, sau này kênh bot có phần của bot), cùng kiểu `fieldDefaults` nên cùng một bộ kiểm.
  *
@@ -10,7 +10,6 @@
 
 /** Nguồn log có thể bật vết; `all` và tổ hợp là lựa chọn vận hành, không phải nguồn mới. */
 var LOG_TRACE_SOURCE_OPTIONS = ['off', 'all', 'core', 'sidebar', 'fbm_sync', 'core,sidebar'];
-var LOG_TRACE_SOURCE_LABELS = { off: 'Tắt', all: 'Mọi nguồn', core: 'Lõi', sidebar: 'Sidebar', fbm_sync: 'Đồng bộ FBM', 'core,sidebar': 'Lõi và Sidebar' };
 
 /** Tên trường của phần `core_ops`; mỗi tên đặt cạnh chỗ đọc nó để bên đọc không gõ chuỗi tay. */
 var LOG_TRACE_SETTING = 'LOG_TRACE';
@@ -31,7 +30,7 @@ function coreSettingsSections() {
           hint: 'Tự điền vào cột "Người tạo trên FBM" của giao dịch tạo mới. Gõ đúng tên đầy đủ của tài khoản FBM để giao dịch chưa và đã đồng bộ hiện cùng một tên. Để trống = cột này trống cho tới khi giao dịch được đồng bộ.'
         },
         [LOG_TRACE_SETTING]: {
-          kind: 'select', label: 'Ghi log chi tiết', options: LOG_TRACE_SOURCE_OPTIONS, optionLabels: LOG_TRACE_SOURCE_LABELS, empty: 'off', advanced: true,
+          kind: 'select', label: 'Ghi log chi tiết', options: LOG_TRACE_SOURCE_OPTIONS, empty: 'off', advanced: true,
           hint: 'Chỉ bật trong lúc chẩn đoán lỗi: ghi log chi tiết ra sheet Log. Mật khẩu, cookie, token luôn bị che nhưng dữ liệu khách ghi nguyên văn. Tắt trước khi chia sẻ tệp.'
         },
         [CELL_BUDGET_SETTING]: {

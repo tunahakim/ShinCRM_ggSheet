@@ -54,7 +54,7 @@ async function checkTree(so, hop) {
   check(so, 'trang Hệ thống: ô theo thứ tự khai, trường kỹ thuật dưới tiêu đề Nâng cao, có nút Lưu',
     [fieldNames(hop), text(hop).indexOf('Nâng cao') > text(hop).indexOf('Tên người dùng'), header(hop)],
     [['settings.core_ops.USER_NAME', 'settings.core_ops.LOG_TRACE', 'settings.core_ops.CELL_BUDGET'], true, ['settingsBack', 'saveForm']]);
-  check(so, 'ô hiện giá trị đang lưu, ô chọn hiện nhãn tiếng Việt', [hop.document.querySelector('[data-field="settings.core_ops.CELL_BUDGET"]').value, text(hop).indexOf('Lõi') >= 0], ['600.000', true]);
+  check(so, 'ô hiện giá trị đang lưu, ô chọn hiện đúng mã trong biến code', [hop.document.querySelector('[data-field="settings.core_ops.CELL_BUDGET"]').value, text(hop).indexOf('core') >= 0], ['600.000', true]);
   hop.settingsScreenBack();
   check(so, 'lùi từ trang sửa về trang cha', page(hop), 'home');
   hop.settingsScreenBack();
@@ -138,7 +138,7 @@ async function checkDefaults(so, hop) {
   seeActions(hop);
   check(so, 'ngầm định: chỉ hiện trường đã đặt của thẻ đang chọn', fieldNames(hop), ['settings.defaults_sidebar.values.customer.verifyStatus']);
   hop.settingsScreenTab('settings.defaults_sidebar.values', 'activity');
-  check(so, 'thẻ chưa đặt gì: không có ô, có câu báo', [fieldNames(hop), text(hop).indexOf('Chưa đặt giá trị điền sẵn nào cho Giao dịch') >= 0], [[], true]);
+  check(so, 'thẻ chưa đặt gì: không có ô, có câu báo', [fieldNames(hop), text(hop).indexOf('Chưa đặt giá trị điền sẵn nào cho Activity') >= 0], [[], true]);
   hop.settingsScreenDefaultAdd('settings.defaults_sidebar.values.activity.fbmSyncPermission');
   goO(hop, 'settings.defaults_sidebar.values.activity.fbmSyncPermission', 'Cho phép');
   hop.settingsScreenItemRemove('settings.defaults_sidebar.values.customer.verifyStatus');

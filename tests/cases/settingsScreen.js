@@ -47,7 +47,7 @@ function checkSpec(so, hop) {
   const ops = spec.sections[0].fields;
   check(so, 'trường của phần Hệ thống theo thứ tự khai, hai trường kỹ thuật ở khu Nâng cao', ops.map((f) => [f.name, f.kind, f.advanced]), [['USER_NAME', 'text', false], ['LOG_TRACE', 'select', true], ['CELL_BUDGET', 'number', true]]);
   const trace = ops[1];
-  check(so, 'ô chọn mang lựa chọn có nhãn tiếng Việt, giá trị lưu vẫn là mã', [trace.options[0], trace.options.some((o) => o.value === 'core,sidebar')], [{ value: 'off', label: 'Tắt' }, true]);
+  check(so, 'ô chọn mang đúng mã của biến code, không có bảng tên tự viết', [trace.options[0], trace.options.some((o) => o.value === 'core,sidebar')], [{ value: 'off', label: 'off' }, true]);
   check(so, 'ô số mang chữ mờ mặc định', /mặc định/.test(ops[2].placeholder), true);
   const data = spec.sections[1].fields;
   const columns = spec.sections[2].fields;
@@ -59,7 +59,7 @@ function checkSpec(so, hop) {
   // Một luật chặn cho cả bộ kiểm lẫn danh sách mời: trường nào được mời thì lý do chặn rỗng, ngược lại thì có lý do.
   const defaults = spec.sections[3].fields[0];
   const allowed = defaults.allowed;
-  check(so, 'ngầm định mang tên thực thể từ GAS', defaults.entities, [{ value: 'customer', label: 'Khách hàng' }, { value: 'activity', label: 'Giao dịch' }]);
+  check(so, 'ngầm định mang tên sheet từ ENTITY_SHEETS', defaults.entities, [{ value: 'customer', label: 'Customer' }, { value: 'activity', label: 'Activity' }]);
   const field = hop.coreSettingsSections()[3].fields.values;
   const mismatched = [];
   Object.keys(hop.DATA_SCHEMA).forEach((entity) => Object.keys(hop.DATA_SCHEMA[entity]).forEach((name) => {
@@ -80,9 +80,9 @@ function checkRead(so) {
   check(so, 'đọc trả giá trị ở dạng màn sửa: số thành chuỗi, kiểu cột và sắp xếp thành danh sách dòng',
     [read.ok, read.values.core_ops, read.values.core_data, read.values.core_columns, read.corrupt],
     [true, { USER_NAME: 'Lan', LOG_TRACE: 'core', CELL_BUDGET: '600000' }, { sort: [{ sheet: 'customer', col: '@CUS_MA_KH', level: 'desc' }] }, { customer: [{ col: '@CUS_RIENG', type: 'NUMBER' }], activity: [] }, {}]);
-  check(so, 'đọc trả tóm tắt từng phần do kiểu khai, nhãn lựa chọn tiếng Việt, ngầm định đếm theo thực thể',
+  check(so, 'đọc trả tóm tắt từng phần do kiểu khai, lựa chọn hiện mã, ngầm định đếm theo sheet',
     [read.summaries.core_ops, read.summaries.core_data, read.summaries.core_columns, read.summaries.defaults_sidebar],
-    ['Tên người dùng: Lan · Ghi log chi tiết: Lõi · Trần số ô của tệp: 600000', 'Sắp xếp chung: 1 cấp', 'Customer: 1 cột', 'Khách hàng: 1']);
+    ['Tên người dùng: Lan · Ghi log chi tiết: core · Trần số ô của tệp: 600000', 'Sắp xếp chung: 1 cấp', 'Customer: 1 cột', 'Customer: 1']);
   const empty = buildBox().hop.sidebarSettingsRead();
   check(so, 'phần chưa lưu: ngầm định trống, tóm tắt không có gì thừa', [empty.values.defaults_sidebar, empty.summaries.defaults_sidebar, empty.summaries.core_data], [{ values: {} }, '', '']);
 

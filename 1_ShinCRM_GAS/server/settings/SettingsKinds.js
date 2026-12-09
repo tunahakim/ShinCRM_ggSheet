@@ -25,9 +25,9 @@ function settingsKindToString(value) {
   return value === null || value === undefined ? '' : String(value);
 }
 
-/** Lựa chọn có nhãn của một danh sách mã: nhãn lấy từ `labels[mã]`, thiếu thì hiện chính mã. */
-function settingsKindOptions(values, labels) {
-  return values.map(function (value) { return { value: value, label: labels && labels[value] ? labels[value] : value }; });
+/** Lựa chọn của một danh sách mã trong biến code: nhãn là chính mã, không có bảng tên tự viết song song (bảng đó lệch khi code thêm mã). */
+function settingsKindOptions(values) {
+  return values.map(function (value) { return { value: value, label: value }; });
 }
 
 /** Tóm tắt "Nhãn: giá trị" của trường một giá trị; chưa đặt thì rỗng. */
@@ -37,14 +37,14 @@ function settingsKindLabelled(field, text) {
 
 /** Bảng kiểu. `needsCategory` báo người điều phối phải đọc Category trước khi kiểm. */
 var SETTINGS_KINDS = {
-  /** Một giá trị trong `options`; `optionLabels` (tùy chọn) là tên hiện của từng mã, cùng khuôn `optionLabels` của `DATA_SCHEMA`. */
+  /** Một giá trị trong `options`; lựa chọn hiện đúng mã trong biến code, không có bảng tên tự viết. */
   select: {
     toScreen: settingsKindToString,
-    screen: function (field) { return { options: settingsKindOptions(field.options, field.optionLabels) }; },
+    screen: function (field) { return { options: settingsKindOptions(field.options) }; },
     summary: function (value, field) {
       var text = settingsKindToString(value);
       if (text === field.empty) { return ''; } // Giá trị "chưa đặt" (Ghi log: Tắt) không đáng chiếm chỗ trên dòng tóm tắt.
-      return settingsKindLabelled(field, field.optionLabels && field.optionLabels[text] ? field.optionLabels[text] : text);
+      return settingsKindLabelled(field, text);
     },
     empty: function (field) { return field.empty; },
     check: function (value, field) {
@@ -111,7 +111,7 @@ var SETTINGS_KINDS = {
   columnTypes: {
     empty: function () { return {}; },
     toScreen: function (value) { return Object.keys(value || {}).map(function (code) { return { col: code, type: value[code] }; }); },
-    screen: function (field) { return { entity: field.entity, types: settingsKindOptions(DATA_TYPES, DATA_TYPE_LABELS), newRow: { col: '', type: 'TEXT' } }; },
+    screen: function (field) { return { entity: field.entity, types: settingsKindOptions(DATA_TYPES), newRow: { col: '', type: 'TEXT' } }; },
     summary: function (value, field) { var n = Object.keys(value || {}).length; return n ? settingsKindLabelled(field, n + ' cột') : ''; },
     check: function (value, field) {
       if (Array.isArray(value)) {
@@ -164,11 +164,11 @@ var SETTINGS_KINDS = {
     toScreen: function (value) { return value; },
     screen: function (field) {
       var allowed = settingsDefaultsAllowed(field);
-      return { allowed: allowed, entities: Object.keys(allowed).map(function (entity) { return { value: entity, label: settingsEntityLabel(entity) }; }) };
+      return { allowed: allowed, entities: Object.keys(allowed).map(function (entity) { return { value: entity, label: ENTITY_SHEETS[entity] }; }) };
     },
     summary: function (value) {
       return Object.keys(value || {}).filter(function (entity) { return Object.keys(value[entity] || {}).length > 0; })
-        .map(function (entity) { return settingsEntityLabel(entity) + ': ' + Object.keys(value[entity]).length; }).join(' · ');
+        .map(function (entity) { return ENTITY_SHEETS[entity] + ': ' + Object.keys(value[entity]).length; }).join(' · ');
     },
     needsCategory: true,
     empty: function () { return {}; },
