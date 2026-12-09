@@ -185,7 +185,7 @@ function renderCardInner(node, ctx) {
   var dau = '';
 
   if (node.title || muc.length) {
-    var headElements = [CardTitle({ text: node.title || '' })];
+    var headElements = [CardTitle({ text: node.title || '', hint: node.hint })];
     if (muc.length) { headElements.push(ActionBar({ actions: muc })); }
     dau = renderNode(CardHead({ elements: headElements }), ctx);
   }
@@ -249,7 +249,7 @@ var RENDER_INNER_BY_ROLE = {
   box: renderChildren,
   card: renderCardInner,
   row: renderChildren,
-  text: function (node) { return renderEscape(node.text); },
+  text: function (node) { return renderTitleInner(node); },
   field: function (node, ctx) { return renderFieldControl(node, ctx); },
   button: function (node) { return '<span class="shin-btn-label">' + renderEscape(node.label) + '</span>' + renderMenuCaret(node); },
   /** Glyph và chữ, cả hai khi cả hai được khai. Không khai gì thì chặn: nút rỗng vẫn bấm được là chỗ bấm vô hình. */

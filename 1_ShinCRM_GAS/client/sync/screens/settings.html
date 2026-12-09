@@ -59,7 +59,6 @@ function fbmSyncSettingsBackgroundBlocks() {
     Field({ label: schema.directionLabel, horizontal: true, input: Choice({ id: schema.directionId, options: schema.directions, value: background.direction || 'read', bind: fbmSyncConfigFieldPath('background', 'direction'), disabled: fbmSyncConfigControlDisabled('background', 'direction'), label: schema.directionLabel }) }),
     RowGroup({ elements: rows }),
     fbmSyncNumberField(detailSchema.countId, detailSchema.countLabel, 'background', 'detailCustomersPerRun', background.detailCustomersPerRun, detailSchema.countPlaceholder, fbmSyncConfigControlDisabled('background', 'detailCustomersPerRun'), detailSchema.countHelp),
-    Text({ tone: 'muted', text: schema.processesHelp }),
     fbmSyncConfigButtonRow('background', { edit: schema.edit, save: schema.save }, { id: schema.saveId, disabled: fbmSyncBusy() })
   ]);
 }
@@ -78,7 +77,6 @@ function fbmSyncSettingsMachineBlocks(status) {
     build: function (rows) { return [Text({ text: schema.nameLabel + rows[0].name + (mine ? schema.thisMachine : '') }), Text({ tone: 'muted', text: schema.lastAskLabel + (rows[0].lastAskAt ? fieldLogicNow(new Date(rows[0].lastAskAt)) : schema.lastAskNever) })]; }
   });
   return notice.concat(state, [
-    Text({ tone: 'muted', text: schema.help }),
     ActionBar({ vertical: true, actions: [
       Button({ id: schema.assignId, label: schema.assign, disabled: busy || mine || !local.machineId, action: 'syncMachineAssign' }),
       Button({ id: schema.releaseId, label: schema.release, variant: 'primary', disabled: busy || !(machine && machine.assigned), action: 'syncMachineRelease' })
@@ -86,7 +84,7 @@ function fbmSyncSettingsMachineBlocks(status) {
   ]);
 }
 function fbmSyncSettingsMachineCard(status) {
-  return Card({ id: FBM_SYNC_SETTINGS_SCHEMA.regions.machine, title: FBM_SYNC_SETTINGS_SCHEMA.cards.machine, elements: fbmSyncSettingsMachineBlocks(status) });
+  return Card({ id: FBM_SYNC_SETTINGS_SCHEMA.regions.machine, title: FBM_SYNC_SETTINGS_SCHEMA.cards.machine, hint: FBM_SYNC_SETTINGS_SCHEMA.machine.help, elements: fbmSyncSettingsMachineBlocks(status) });
 }
 function fbmSyncSettingsLoginBlocks(loginPolicy) {
   loginPolicy = fbmSyncConfigDraft('loginPolicy', loginPolicy || {});
@@ -114,7 +112,6 @@ function fbmSyncSettingsModuleBlocks(settings) {
       fbmSyncNumberField(schema.thresholdId, schema.thresholdLabel, 'module', 'approvalThreshold', draft.approvalThreshold, schema.thresholdPlaceholder, fbmSyncConfigControlDisabled('module', 'approvalThreshold') || !parentEnabled, schema.thresholdHelp),
       gapField('requestGapMinSeconds', schema.requestGapMinLabel, schema.requestGapMinId),
       gapField('requestGapMaxSeconds', schema.requestGapMaxLabel, schema.requestGapMaxId),
-      Text({ tone: 'muted', text: schema.requestGapHelp }),
       fbmSyncToggleField(schema.scopeLimitedId, schema.scopeLimitedLabel, 'module', 'scopeLimited', draft.scopeLimited !== false),
       Field({ label: schema.scopeCodesLabel, hint: schema.scopeHelp, input: Textarea({ id: schema.scopeCodesId, bind: fbmSyncConfigFieldPath('module', 'scopeCodes'), value: Array.isArray(draft.scopeCodes) ? draft.scopeCodes.join('\n') : String(draft.scopeCodes || ''), placeholder: schema.scopeCodesPlaceholder, disabled: fbmSyncConfigControlDisabled('module', 'scopeCodes') || draft.scopeLimited === false, label: schema.scopeCodesLabel }) }),
       fbmSyncConfigButtonRow('module', { edit: schema.edit, save: schema.save }, { id: schema.saveId, disabled: fbmSyncBusy() })
@@ -133,10 +130,10 @@ function fbmSyncScreenSettings(status) {
   fbmSyncLocalMachineLoad();
   var loginPolicy = fbmSyncSettingsSection('fbm_login_policy') || {}, regions = FBM_SYNC_SETTINGS_SCHEMA.regions, cards = FBM_SYNC_SETTINGS_SCHEMA.cards;
   return Page({ variant: fbmSyncShellLook(status), id: FBM_SYNC_SETTINGS_SCHEMA.rootId, elements: [
-    Card({ id: regions.module, title: cards.module, titleActions: fbmSyncConfigTitleActions('module'), elements: fbmSyncSettingsModuleBlocks(fbmSyncModuleValues()) }),
+    Card({ id: regions.module, title: cards.module, hint: FBM_SYNC_SETTINGS_SCHEMA.module.requestGapHelp, titleActions: fbmSyncConfigTitleActions('module'), elements: fbmSyncSettingsModuleBlocks(fbmSyncModuleValues()) }),
     Card({ id: regions.relay, title: cards.relay, titleActions: fbmSyncConfigTitleActions('relay'), elements: fbmSyncSettingsNoticeBlocks('relay').concat(fbmSyncRelayStateBlocks(), [fbmSyncConfigButtonRow('relay', { edit: FBM_SYNC_SETTINGS_SCHEMA.relay.edit, save: FBM_SYNC_SETTINGS_SCHEMA.relay.save }, { id: FBM_SYNC_SETTINGS_SCHEMA.relay.rotateId, disabled: fbmSyncBusy() })]) }),
     Card({ id: regions.extension, title: cards.extension, titleActions: fbmSyncConfigTitleActions('extension'), elements: fbmSyncSettingsExtensionBlocks() }),
-    Card({ id: regions.background, title: cards.background, titleActions: fbmSyncConfigTitleActions('background'), elements: fbmSyncSettingsBackgroundBlocks() }),
+    Card({ id: regions.background, title: cards.background, hint: FBM_SYNC_SETTINGS_SCHEMA.background.processesHelp, titleActions: fbmSyncConfigTitleActions('background'), elements: fbmSyncSettingsBackgroundBlocks() }),
     fbmSyncSettingsMachineCard(status),
     Card({ id: regions.loginPolicy, title: cards.loginPolicy, titleActions: fbmSyncConfigTitleActions('loginPolicy'), elements: fbmSyncSettingsLoginBlocks(loginPolicy) })
   ] });

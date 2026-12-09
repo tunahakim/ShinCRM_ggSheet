@@ -75,6 +75,11 @@ function chay(so) {
     [coLoi.indexOf('shin-input-error') > 0, coLoi.indexOf('Sai mật khẩu.') > 0, html.Field.indexOf('shin-input-error') < 0], [true, true, true]);
   check(so, 'Field ngang dùng biến thể FieldInline của bảng',
     hop.Field({ label: 'Bật', horizontal: true, input: hop.Toggle({ id: 't', bind: 'm.on' }) }).component, 'FieldInline');
+  const tieuDe = hop.renderNode(hop.HeaderRow({ title: 'Tiêu đề', hint: 'Mô tả nhóm' }), {});
+  const theCard = hop.renderNode(hop.Card({ title: 'Thẻ', hint: 'Mô tả thẻ', elements: [] }), {});
+  check(so, 'Title và Card nhận hint: ⓘ cạnh tiêu đề qua cùng một dấu, chữ tiêu đề không bị cắt cùng khung; không hint thì không có vỏ',
+    [tieuDe.indexOf('shin-head-text">Tiêu đề<') > 0, tieuDe.indexOf('shin-hint-tip">Mô tả nhóm<') > 0, theCard.indexOf('shin-hint-tip">Mô tả thẻ<') > 0, hop.renderNode(hop.Card({ title: 'Thẻ', elements: [] }), {}).indexOf('shin-hint') < 0],
+    [true, true, true, true]);
   checkThrows(so, 'Field nhận `input` không phải ô dựng sẵn thì nổ', () => hop.Field({ label: 'x', input: hop.Text('x') }), 'ô dựng sẵn');
 
   const toggle = hop.renderNode(hop.Toggle({ id: 't', bind: 'm.on', pressed: true }), {});

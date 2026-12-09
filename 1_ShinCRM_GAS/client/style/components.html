@@ -439,7 +439,9 @@
 /* --- Component của bảng đăng ký: lớp vỏ và lớp theo giá trị (`tone`, `variant`, `level`) ------ */
 
 .shin-check { flex: 0 0 auto; width: var(--shin-text-md); height: var(--shin-text-md); margin: 0; cursor: pointer; accent-color: var(--shin-primary); }
+.shin-head-text { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .shin-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--shin-text); font-size: var(--shin-text-lg); font-weight: 600; line-height: var(--shin-line-height); }
+.shin-title:has(> .shin-field-head) { overflow: visible; }
 .shin-title.is-level-2 { color: var(--shin-text-soft); font-size: var(--shin-text-xs); text-transform: uppercase; }
 .shin-text.is-muted { color: var(--shin-text-soft); font-size: var(--shin-text-sm); }
 .shin-text.is-error { color: var(--shin-error); font-size: var(--shin-text-sm); }

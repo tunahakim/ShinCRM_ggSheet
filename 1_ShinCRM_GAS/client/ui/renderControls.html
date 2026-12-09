@@ -34,7 +34,7 @@ function renderProgressInner(node) {
 
 /** Bảng lá theo vai: `attrs` thêm vào thẻ ngoài, `inner` là phần ruột (thẻ rỗng thì bỏ qua). */
 var RENDER_LEAVES = {
-  title: { attrs: function () { return ''; }, inner: function (node) { return renderEscape(node.text); } },
+  title: { attrs: function () { return ''; }, inner: renderTitleInner },
   badge: { attrs: function () { return ''; }, inner: function (node) { return renderEscape(node.text); } },
   indent: { attrs: function () { return ' aria-hidden="true"'; }, inner: function () { return ''; } },
   input: {
@@ -101,12 +101,22 @@ function renderHintIcon(hint) {
     + '<span class="shin-hint-tip">' + renderEscape(hint) + '</span></span>';
 }
 
+/** Hàng đầu có chữ và ⓘ: chỗ duy nhất ghép dấu vào cạnh chữ (nhãn ô, tiêu đề, tiêu đề card). Không có `hint` thì trả chữ nguyên, không thêm vỏ. `headHtml` đã escape. */
+function renderHeadWithHint(headHtml, hint) {
+  return hint ? '<span class="shin-field-head">' + headHtml + renderHintIcon(hint) + '</span>' : headHtml;
+}
+
+/** Chữ tiêu đề (`Title`, `CardTitle`): có `hint` thì chữ vào `shin-head-text` để tự cắt ... mà khung ⓘ không bị cắt theo. */
+function renderTitleInner(node) {
+  return renderHeadWithHint(node.hint ? '<span class="shin-head-text">' + renderEscape(node.text) + '</span>' : renderEscape(node.text), node.hint);
+}
+
 /** Ruột của `Field` dạng ô dựng sẵn: hàng đầu (nhãn trỏ tới ô và ⓘ), ô, rồi lỗi của ô đọc ở kho theo `bind` (tự mất khi kho hết lỗi). */
 function renderFieldControl(node, ctx) {
   var input = node.elements[0];
   var error = input.bind && ctx && ctx.errors ? ctx.errors[input.bind] : null;
   var label = node.label === null ? '' : '<label' + renderAttr('class', uiCatalogLayoutClasses('Label').join(' ')) + renderAttr('for', input.id) + '>' + renderEscape(node.label) + (node.required ? '<span class="shin-label-req" aria-hidden="true"> *</span>' : '') + '</label>';
-  var head = label || node.hint ? '<span class="shin-field-head">' + label + (node.hint ? renderHintIcon(node.hint) : '') + '</span>' : '';
+  var head = renderHeadWithHint(label, node.hint);
   return head + renderNodes(node.elements, ctx)
     + (error ? renderNode(uiNode('Text', { text: typeof error === 'string' ? error : 'Giá trị không hợp lệ.', tone: 'error' }), ctx) : '');
 }

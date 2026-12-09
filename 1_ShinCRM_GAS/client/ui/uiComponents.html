@@ -81,7 +81,7 @@ function Check(spec) {
 /** Thanh tiến trình; `value` là phần trăm 0–100, bỏ trống là chạy vô định. */
 function Progress(spec) { return uiBlock('Progress', spec || {}); }
 
-/** Field dạng ô dựng sẵn: nhãn, ô, lời giải thích; `horizontal` đặt nhãn trái ô phải. Vỏ là dòng `FieldControl`/`FieldInline` (không cờ `input`), vì ô nhập là node con mang `bind`, không phải vỏ. Lỗi của ô do bộ vẽ đọc ở kho theo `bind`. */
+/** Field dạng ô dựng sẵn: nhãn, ô, lời giải thích; `horizontal` đặt nhãn trái ô phải. Vỏ là dòng `FieldControl`/`FieldInline`; ô nhập là node con mang `bind`. Lỗi của ô do bộ vẽ đọc ở kho theo `bind`. */
 function uiFieldControl(spec) {
   var input = spec.input;
   if (!input || !input.role || !UI_CATALOG[input.component] || !UI_CATALOG[input.component].input) {
@@ -90,10 +90,10 @@ function uiFieldControl(spec) {
   return uiCompose('Field', spec, spec.horizontal ? 'FieldInline' : 'FieldControl', { label: spec.label, hint: spec.hint, required: spec.required, width: spec.width, elements: [input] });
 }
 
-/** Hàng tiêu đề: tiêu đề lấp đầy, nhóm hành động sát phải. */
+/** Hàng tiêu đề: tiêu đề lấp đầy, nhóm hành động sát phải; `hint` thành ⓘ. */
 function HeaderRow(spec) {
   var s = spec || {};
-  var cells = [Title({ text: s.title || '', level: s.level })];
+  var cells = [Title({ text: s.title || '', level: s.level, hint: s.hint })];
   var actions = uiComponentList('HeaderRow', 'actions', s.actions);
   if (actions.length) { cells.push(ActionBar({ actions: actions })); }
   return uiCompose('HeaderRow', s, 'HeaderRow', { elements: cells });

@@ -38,6 +38,8 @@ const DAU_DO = [
   { vai: 'icon', khoa: 'disabled', nen: { icon: 'pencil' }, gia: true },
   { vai: 'title', khoa: 'text', nen: {}, gia: 'Tiêu đề' },
   { vai: 'title', khoa: 'level', nen: {}, gia: '2' },
+  { vai: 'title', khoa: 'hint', nen: {}, gia: 'Mô tả' },
+  { vai: 'card', khoa: 'hint', nen: { title: 'Thẻ' }, gia: 'Mô tả' },
   { vai: 'badge', khoa: 'text', nen: {}, gia: 'Đã xóa' },
   { vai: 'badge', khoa: 'tone', nen: {}, gia: 'error' },
   { vai: 'icon', khoa: 'tone', nen: { icon: 'sync' }, gia: 'running' },

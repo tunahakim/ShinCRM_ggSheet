@@ -44,19 +44,19 @@ var UI_INPUT_TYPES = { text: '', password: '', number: '', numeric: 'shin-number
 
 /**
  * Bảng đăng ký. Mỗi dòng: `role` (vai: phần lá bộ vẽ dùng), `tag` (thẻ HTML), `className` (lớp vỏ hình thức; không khai khi vỏ không có luật CSS riêng), `params` (khóa riêng mở cho màn), `layout` (ghi đè ngầm định; `null` là phần tử lá không xếp con), `cellWidth` (độ rộng ô mặc định khi đứng trong Row), `sharedParams` (khóa cũ còn nhận), `roleDefault` (component gốc của vai, cái `Block(spec, role)` dựng), `rowsOnly` (con chỉ được là Row), `container` (khung chứa: con không được là Row trần), `input` (ô nhập: phải có `bind` và `id`), `allowedValues` (giá trị hợp lệ của `tone`, `variant`, `level`...: khóa đầu là ngầm định, mỗi giá trị ứng một lớp sửa đổi), `empty` (thẻ rỗng như `<input>`, không có phần ruột).
- * Dòng có `params` rỗng chỉ do một hàm ghép dùng (`Stack`, `TabBar`, `FieldInline`...): đó là biến thể bố cục mà hàm ghép chọn, nên bố cục vẫn chỉ khai ở đây. Dòng `LogCard` chỉ để kiểm khóa của màn; node ngoài là `Card`, nên hình thức và `tone` khai một chỗ.
+ * Dòng có `params` rỗng chỉ do một hàm ghép dùng (`Stack`, `TabBar`, `FieldInline`...): đó là biến thể bố cục mà hàm ghép chọn, nên bố cục vẫn chỉ khai ở đây. Dòng `LogCard` chỉ để kiểm khóa; node ngoài là `Card`.
  */
 var UI_CATALOG = {
   Box: { role: 'box', tag: 'div', className: 'shin-box', params: ['elements'], layout: {}, sharedParams: UI_SHARED_KEYS, roleDefault: true },
   RowGroup: { role: 'box', tag: 'div', params: ['elements'], layout: { gap: 'row' }, sharedParams: UI_SHARED_KEYS, rowsOnly: true },
   ActionStack: { role: 'box', tag: 'div', className: 'shin-action-stack', params: ['elements'], layout: { alignX: 'center', gap: 'row' }, sharedParams: UI_SHARED_KEYS },
-  Card: { role: 'card', tag: 'section', className: 'shin-card', params: ['elements', 'title', 'titleActions', 'tone'], allowedValues: { tone: { normal: '', muted: 'is-muted', info: 'is-info', ok: 'is-ok', warning: 'is-warning', error: 'is-error' } }, layout: { gap: 'row', padding: 'block' }, sharedParams: UI_SHARED_KEYS, roleDefault: true, container: true },
+  Card: { role: 'card', tag: 'section', className: 'shin-card', params: ['elements', 'title', 'hint', 'titleActions', 'tone'], allowedValues: { tone: { normal: '', muted: 'is-muted', info: 'is-info', ok: 'is-ok', warning: 'is-warning', error: 'is-error' } }, layout: { gap: 'row', padding: 'block' }, sharedParams: UI_SHARED_KEYS, roleDefault: true, container: true },
   CardBody: { role: 'box', tag: 'div', params: ['elements', 'spatialConfig'], layout: {} },
   Row: { role: 'row', tag: 'div', className: 'shin-row', params: ['elements'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' }, sharedParams: UI_SHARED_KEYS, roleDefault: true },
   HeaderGroup: { role: 'row', tag: 'div', className: 'shin-row shin-header-group', params: ['elements', 'variant'], allowedValues: { variant: { start: 'shin-header-group-start', end: 'shin-header-group-end' } }, layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
   FooterBar: { role: 'row', tag: 'div', className: 'shin-row shin-footer-bar', params: ['elements'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
   CardHead: { role: 'row', tag: 'div', className: 'shin-row shin-card-head', params: ['elements'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
-  CardTitle: { role: 'text', tag: 'div', className: 'shin-text shin-card-title', params: ['text'], layout: null },
+  CardTitle: { role: 'text', tag: 'div', className: 'shin-text shin-card-title', params: ['text', 'hint'], layout: null },
   Text: { role: 'text', tag: 'div', className: 'shin-text', params: ['text', 'tone'], allowedValues: { tone: { normal: '', muted: 'is-muted', error: 'is-error', ok: 'is-ok', empty: 'is-empty', accent: 'is-accent', strong: 'is-strong' } }, layout: null, sharedParams: UI_SHARED_KEYS, roleDefault: true },
   Field: { role: 'field', tag: 'div', params: ['width', 'label', 'input', 'hint', 'horizontal', 'required'], layout: { gap: 'cluster' }, sharedParams: UI_SHARED_KEYS, roleDefault: true },
   Button: { role: 'button', tag: 'button', className: 'shin-button', params: ['label', 'disabled', 'variant'], allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger', menuItem: 'shin-popup-item', menuItemCurrent: 'shin-popup-item is-active' } }, layout: null, sharedParams: UI_SHARED_KEYS, roleDefault: true },
@@ -65,7 +65,7 @@ var UI_CATALOG = {
   Page: { role: 'box', tag: 'div', params: ['elements', 'variant'], layout: {}, container: true, allowedValues: { variant: { normal: '', disabled: 'shin-content-disabled' } } },
   Stack: { role: 'box', tag: 'div', params: [], layout: { gap: 'inner' } },
   Menu: { role: 'box', tag: 'div', className: 'shin-popup-list', params: ['elements'], layout: {} },
-  Title: { role: 'title', tag: 'div', className: 'shin-title', params: ['text', 'level'], layout: null, roleDefault: true, allowedValues: { level: { '1': '', '2': 'is-level-2' } } },
+  Title: { role: 'title', tag: 'div', className: 'shin-title', params: ['text', 'level', 'hint'], layout: null, roleDefault: true, allowedValues: { level: { '1': '', '2': 'is-level-2' } } },
   Notice: { role: 'text', tag: 'div', className: 'shin-notice', params: ['text', 'level'], layout: null, allowedValues: { level: { info: 'shin-notice-info', pending: 'shin-notice-pending', success: 'shin-notice-success', warning: 'shin-notice-warning', error: 'shin-notice-error' } } },
   Badge: { role: 'badge', tag: 'span', className: 'shin-badge', params: ['text', 'tone'], layout: null, cellWidth: 'fit', roleDefault: true, allowedValues: { tone: { neutral: '', info: 'is-info', ok: 'is-ok', warning: 'is-warning', error: 'is-error' } } },
   IconButton: { role: 'icon', tag: 'button', className: 'shin-icon', params: ['icon', 'label', 'tooltip', 'action', 'pick', 'menu', 'disabled', 'variant'], layout: null, cellWidth: 'fit', allowedValues: { variant: { normal: '', primary: 'is-primary', danger: 'is-danger' } } },
@@ -79,7 +79,7 @@ var UI_CATALOG = {
   Label: { role: 'text', tag: 'label', className: 'shin-form-label', params: [], layout: null },
   FieldControl: { role: 'field', tag: 'div', params: [], layout: { gap: 'cluster' } },
   FieldInline: { role: 'field', tag: 'div', params: [], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
-  HeaderRow: { role: 'row', tag: 'div', params: ['title', 'level', 'actions'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
+  HeaderRow: { role: 'row', tag: 'div', params: ['title', 'level', 'hint', 'actions'], layout: { axis: 'horizontal', alignY: 'center', gap: 'col' } },
   ActionBar: { role: 'box', tag: 'div', params: ['actions', 'vertical'], layout: { axis: 'horizontal', alignX: 'end', alignY: 'center', gap: 'col', wrap: true }, cellWidth: 'fit' },
   KeyValue: { role: 'box', tag: 'div', params: ['items'], layout: { gap: 'row' }, rowsOnly: true },
   ListItem: { role: 'box', tag: 'div', className: 'shin-list-item', params: ['lead', 'title', 'badges', 'actions', 'body', 'lines', 'foot', 'tone', 'action', 'pick'], layout: { gap: 'row' }, allowedValues: { tone: { normal: '', muted: 'is-muted' } } },
