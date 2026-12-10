@@ -5,14 +5,9 @@
  * Thêm/xóa mục ghi nguyên tập mới vào nháp ở đường của trường và bỏ nháp của các ô con, vì chỉ số dòng cũ không còn đúng; ô trong mục ghi theo đường con qua bộ nghe chung. Giá trị đang hiện luôn đọc qua `settingsScreenValue`, nên vẽ, so thay đổi và gói gửi lên không bao giờ lệch nhau.
  */
 
-/** Hướng dẫn dưới tên trường tập hợp, cùng cách gập với hướng dẫn của `Field`. */
-function settingsScreenHint(text) {
-  return text ? [Text({ text: text, tone: 'muted', spatialConfig: { overflow: 'collapse', collapsedLines: UI_FIELD_HINT_LINES } })] : [];
-}
-
-/** Đầu một trường tập hợp: tên, hướng dẫn, lỗi chung của trường (lỗi không gắn được vào một ô). */
+/** Đầu một trường tập hợp: tên kèm ⓘ hướng dẫn (như `Field.hint`), lỗi chung của trường (lỗi không gắn được vào một ô). */
 function settingsScreenCollectionHead(field, path, top) {
-  var blocks = [Text({ text: field.label, tone: 'strong' })].concat(settingsScreenHint(field.hint));
+  var blocks = [Title({ text: field.label, level: 2, hint: field.hint })];
   if (top.errors[path]) { blocks.push(Text({ text: top.errors[path], tone: 'error' })); }
   return blocks;
 }

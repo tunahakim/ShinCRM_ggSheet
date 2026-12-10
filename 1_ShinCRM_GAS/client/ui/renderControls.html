@@ -89,9 +89,6 @@ var RENDER_LEAVES = {
   }
 };
 
-/** Còn lại chỉ vì màn Cài đặt (`settingsScreen*.html`) chưa chuyển mô tả sang `Field.hint`/ⓘ; xóa khi màn đó chuyển xong. */
-var UI_FIELD_HINT_LINES = 2;
-
 /**
  * Dấu ⓘ của lời giải thích (`Field.hint`): chữ không chiếm chỗ dưới ô mà nằm trong khung nổi hiện khi rê chuột hoặc Tab tới dấu (thuần CSS, không state). Đây là công cụ duy nhất vẽ lời giải thích cạnh nhãn: màn muốn có ⓘ thì truyền `hint` cho `Field`, không tự dựng.
  * Dấu là phần tử `tabindex=0` có `aria-label` bằng toàn văn nên bàn phím và trình đọc màn hình vẫn tới được; khung chữ tự xuống dòng trong bề rộng của ô.

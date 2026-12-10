@@ -113,6 +113,9 @@ function settingsScreenCard(section, top, titled) {
   return Card({ title: titled ? section.label : undefined, elements: elements });
 }
 
+/** Số dòng tóm tắt của một trang con trên dòng danh mục trước khi thu gọn. */
+var SETTINGS_SCREEN_SUMMARY_LINES = 2;
+
 /** Tóm tắt của một trang con trên dòng danh mục: trang sửa nối tóm tắt các phần của nó (GAS tính), trang khác dùng `hint`. */
 function settingsScreenPageSummary(page, top) {
   if (!settingsScreenIsEditPage(page)) { return page.hint; }
@@ -126,7 +129,7 @@ function settingsScreenListPage(page, top) {
     var child = settingsScreenPage(name);
     var broken = child.sections.some(function (s) { return top.ui.corrupt && top.ui.corrupt[s]; });
     return ListItem({
-      title: child.label, body: settingsScreenPageSummary(child, top), lines: UI_FIELD_HINT_LINES,
+      title: child.label, body: settingsScreenPageSummary(child, top), lines: SETTINGS_SCREEN_SUMMARY_LINES,
       badges: broken ? [Badge({ text: 'Hỏng', tone: 'error' })] : [],
       action: child.opens || 'settingsPage', pick: child.opens ? undefined : child.name
     });
