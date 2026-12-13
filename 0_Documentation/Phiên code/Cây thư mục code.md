@@ -713,6 +713,9 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
 ├── index.html                    Trang gốc chạy chế độ phát triển và trang thử tại máy.
 └── src\
     ├── main.jsx                  Điểm khởi chạy ứng dụng giao diện Sidebar.
+    ├── config\
+    │   ├── uiConfig.js           Các ngưỡng giao diện dùng chung (ngưỡng nút Thu gọn trên đầu, số dòng thu gọn, trần Combo).
+    │   └── uiLabels.js           Bảng ánh xạ nhãn tiếng Việt có dấu cho các mã thô của GAS.
     ├── styles\
     │   ├── tokens.css            Biến màu sắc, thang khoảng cách 2/4/6/8/12px, cỡ chữ, bo góc và kích thước khung 300px.
     │   ├── components.css        CSS theo vai trò cho mọi Component nền và 6 Mẫu trang chuẩn (margin 0, dùng gap).

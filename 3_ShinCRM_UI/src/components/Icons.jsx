@@ -1,51 +1,130 @@
 /**
- * Bộ biểu tượng SVG nội tuyến dùng chung toàn bộ Sidebar.
- * Mỗi biểu tượng kích thước chuẩn 16x16 để thẳng hàng trên thanh công cụ và nút bấm.
+ * Bộ biểu tượng SVG nét mảnh bo tròn đồng nhất chuẩn Lucide (viewBox 24x24).
+ * Dùng chung một độ dày nét và góc bo tròn để đồng điệu với font Plus Jakarta Sans.
  */
-const ICON_PATHS = {
-  search: 'M11 6a5 5 0 1 1-10 0 5 5 0 0 1 10 0Zm-1.1 4.6 3.7 3.7-1.1 1.1-3.7-3.7',
-  refresh: 'M13.5 8a5.5 5.5 0 1 1-1.6-3.9l1.6-1.6V7H9l1.8-1.8A4 4 0 1 0 12 8h1.5Z',
-  sync: 'M3.5 6.5A5 5 0 0 1 12.2 4l1.3-1.3V6H10l1.2-1.2A3.5 3.5 0 0 0 5 6.5H3.5Zm9 3A5 5 0 0 1 3.8 12L2.5 13.3V10H6l-1.2 1.2A3.5 3.5 0 0 0 11 9.5h1.5Z',
-  more: 'M4 8a1.25 1.25 0 1 1-2.5 0A1.25 1.25 0 0 1 4 8Zm5.25 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Zm5.25 0a1.25 1.25 0 1 1-2.5 0 1.25 1.25 0 0 1 2.5 0Z',
-  addUser: 'M6 7.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 1.5c-2.7 0-5 1.3-5 3v1.5h8V12c0-.6.2-1.2.5-1.7A6.2 6.2 0 0 0 6 9Zm6.5 0v2h-2v1.5h2v2H14v-2h2V11h-2V9h-1.5Z',
-  pencil: 'm11.8 2.2 2 2-8.2 8.2-2.6.6.6-2.6 8.2-8.2Zm-1 1-1.3 1.3 2 2 1.3-1.3-2-2Z',
-  plus: 'M8 2.5v11M2.5 8h11',
-  trash: 'M5.5 2.5h5l.5 1.5h3v1.5h-1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8H2V4h3l.5-1.5ZM5 6v6h1.5V6H5Zm4.5 0v6H11V6H9.5Z',
-  back: 'M10 3 5 8l5 5',
-  chevronRight: 'M6 3.5 10.5 8 6 12.5',
-  chevronDown: 'M3.5 6 8 10.5 12.5 6',
-  close: 'M4 4l8 8M12 4l-8 8',
-  check: 'M3 8.2 6.4 11.5 13 4.5',
-  bolt: 'M9 1.5 3.5 9h4l-1 5.5L12.5 7h-4l.5-5.5Z',
-  table: 'M2.5 3.5h11v9h-11v-9Zm1.5 3v4.5h3.2V6.5H4Zm4.7 0v4.5h3.3V6.5H8.7Z',
-  undo: 'M5 5.5H2V2.5M2.3 5.3A5.2 5.2 0 1 1 3 11.8',
-  eye: 'M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4Zm6.5 2a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
-  eyeOff: 'M2.5 2.5 13.5 13.5M6.3 6.3a2 2 0 0 0 2.7 2.7M4 4.8C2.4 6 1.5 8 1.5 8s2.4 4 6.5 4c1.3 0 2.4-.4 3.4-.9M7.2 4.1c.3 0 .5-.1.8-.1 4.1 0 6.5 4 6.5 4s-.7 1.2-2 2.3',
-  alert: 'M8 2.2 14.2 13H1.8L8 2.2Zm-.7 4.3v3.2h1.4V6.5H7.3Zm0 4.3v1.3h1.4v-1.3H7.3Z'
+const LUCIDE_ICONS = {
+  search: [
+    ['circle', { cx: 11, cy: 11, r: 7 }],
+    ['path', { d: 'm20 20-3.8-3.8' }]
+  ],
+  refresh: [
+    ['path', { d: 'M3 12a9 9 0 0 1 15.3-6.4L21 8' }],
+    ['path', { d: 'M21 3v5h-5' }],
+    ['path', { d: 'M21 12a9 9 0 0 1-15.3 6.4L3 16' }],
+    ['path', { d: 'M8 16H3v5' }]
+  ],
+  sync: [
+    ['path', { d: 'M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' }],
+    ['path', { d: 'M3 3v5h5' }],
+    ['path', { d: 'M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16' }],
+    ['path', { d: 'M16 16h5v5' }]
+  ],
+  more: [
+    ['circle', { cx: 12, cy: 5, r: 1.5, fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: 12, cy: 12, r: 1.5, fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: 12, cy: 19, r: 1.5, fill: 'currentColor', stroke: 'none' }]
+  ],
+  addUser: [
+    ['path', { d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }],
+    ['circle', { cx: 9, cy: 7, r: 4 }],
+    ['path', { d: 'M19 8v6' }],
+    ['path', { d: 'M22 11h-6' }]
+  ],
+  pencil: [
+    ['path', { d: 'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' }],
+    ['path', { d: 'm15 5 4 4' }]
+  ],
+  plus: [
+    ['path', { d: 'M12 5v14' }],
+    ['path', { d: 'M5 12h14' }]
+  ],
+  trash: [
+    ['path', { d: 'M3 6h18' }],
+    ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }],
+    ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }]
+  ],
+  back: [
+    ['path', { d: 'm15 18-6-6 6-6' }]
+  ],
+  chevronRight: [
+    ['path', { d: 'm9 18 6-6-6-6' }]
+  ],
+  chevronDown: [
+    ['path', { d: 'm6 9 6 6 6-6' }]
+  ],
+  arrowUp: [
+    ['path', { d: 'm12 19V5' }],
+    ['path', { d: 'm5 12 7-7 7 7' }]
+  ],
+  arrowDown: [
+    ['path', { d: 'M12 5v14' }],
+    ['path', { d: 'm19 12-7 7-7-7' }]
+  ],
+  close: [
+    ['path', { d: 'M18 6 6 18' }],
+    ['path', { d: 'm6 6 12 12' }]
+  ],
+  check: [
+    ['path', { d: 'M20 6 9 17l-5-5' }]
+  ],
+  bolt: [
+    ['path', { d: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z' }]
+  ],
+  table: [
+    ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 2 }],
+    ['path', { d: 'M3 9h18' }],
+    ['path', { d: 'M9 21V9' }]
+  ],
+  undo: [
+    ['path', { d: 'M9 14 4 9l5-5' }],
+    ['path', { d: 'M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11' }]
+  ],
+  rotateCcw: [
+    ['path', { d: 'M3 12a9 9 0 1 0 3-6.7L3 8' }],
+    ['path', { d: 'M3 3v5h5' }]
+  ],
+  eye: [
+    ['path', { d: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z' }],
+    ['circle', { cx: 12, cy: 12, r: 3 }]
+  ],
+  eyeOff: [
+    ['path', { d: 'M9.88 9.88a3 3 0 1 0 4.24 4.24' }],
+    ['path', { d: 'M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68' }],
+    ['path', { d: 'M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61' }],
+    ['line', { x1: 2, y1: 2, x2: 22, y2: 22 }]
+  ],
+  alert: [
+    ['path', { d: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z' }],
+    ['path', { d: 'M12 9v4' }],
+    ['circle', { cx: 12, cy: 17, r: 0.8, fill: 'currentColor', stroke: 'none' }]
+  ],
+  settings: [
+    ['circle', { cx: 12, cy: 12, r: 3 }],
+    ['path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z' }]
+  ]
 };
 
-/** Vẽ biểu tượng SVG nội tuyến theo tên. Tên không tồn tại sẽ ném lỗi ngay để tránh nút rỗng. */
+/** Vẽ biểu tượng SVG chuẩn Lucide theo tên. Tên không tồn tại sẽ ném lỗi ngay để tránh nút rỗng. */
 export function Icon({ name, size = 16, label }) {
-  const d = ICON_PATHS[name];
-  if (!d) {
+  const nodes = LUCIDE_ICONS[name];
+  if (!nodes) {
     throw new Error('Không có biểu tượng tên "' + name + '" trong bộ Icons.');
   }
-  const strokeOnly = name === 'plus' || name === 'back' || name === 'chevronRight' || name === 'chevronDown' || name === 'close' || name === 'check' || name === 'undo' || name === 'eye' || name === 'eyeOff';
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
-      fill={strokeOnly ? 'none' : 'currentColor'}
-      stroke={strokeOnly ? 'currentColor' : 'none'}
-      stroke-width={strokeOnly ? '1.6' : undefined}
-      stroke-linecap={strokeOnly ? 'round' : undefined}
-      stroke-linejoin={strokeOnly ? 'round' : undefined}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.85"
+      stroke-linecap="round"
+      stroke-linejoin="round"
       aria-hidden={label ? undefined : 'true'}
       aria-label={label || undefined}
       style="flex-shrink:0;display:block"
     >
-      <path d={d} />
+      {nodes.map(([Tag, attrs], idx) => <Tag key={idx} {...attrs} />)}
     </svg>
   );
 }
