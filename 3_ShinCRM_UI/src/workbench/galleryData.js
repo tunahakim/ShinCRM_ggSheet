@@ -69,6 +69,15 @@ export function getGalleryData() {
     customerComboItems,
     productItems: toCombo('@CAT_SAN_PHAM'),
     provinceItems: toCombo('@CAT_TINH_THANH'),
-    settingsMenuItems
+    settingsMenuItems,
+    settingsRaw: {
+      serverSettings: settingsSpec,
+      values: (devSnapshot.settings && devSnapshot.settings.values) || {},
+      summaries,
+      corrupt,
+      schema: devSnapshot.schema || {},
+      categories,
+      columns: devSnapshot.columns || {}
+    }
   };
 }

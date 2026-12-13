@@ -13,10 +13,12 @@ import { PasswordField } from '../components/PasswordField';
 import { CollapsibleText } from '../components/CollapsibleText';
 import { Combo } from '../components/Combo';
 import { Tabs } from '../components/Tabs';
+import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { MOCK_STATES } from '../fixtures/mockStates';
 import { getGalleryData } from './galleryData';
 
 const VIEW_MODES = [
+  { key: 'settings', label: 'Màn Cài đặt (Chặng 2d)' },
   { key: 'detail', label: 'Mẫu 2: Xem chi tiết (Màn chính)' },
   { key: 'components', label: 'Tổng hợp Component' },
   { key: 'menu', label: 'Mẫu 3: Danh mục' },
@@ -24,12 +26,18 @@ const VIEW_MODES = [
   { key: 'status', label: 'Mẫu 5: Trạng thái / Chặn' }
 ];
 
+const VERY_LONG_SAMPLE = Array.from({ length: 14 }, (_, i) => (
+  `Dòng chi tiết ${i + 1}: Khách hàng đã xác nhận quy cách thép hình H200 và lịch giao hàng dự kiến đầu tháng tới, cần nhắc kế toán đối chiếu công nợ kỳ trước trước khi xuất hóa đơn.`
+)).join('\n');
+
 /** Trang tổng hợp mọi Component và 6 Mẫu trang chuẩn trên khung 300px kèm bảng công tắc & log ACTIONS. */
 export function GalleryApp() {
   const data = useMemo(() => getGalleryData(), []);
   const passwordCtrlRef = useRef(null);
+  const settingsCtrlRef = useRef(null);
 
-  const [mode, setMode] = useState('detail');
+  const [mode, setMode] = useState('settings');
+  const [settingsChrome, setSettingsChrome] = useState({ title: 'Cài đặt', showFooter: false });
   const [selectedCustomerId, setSelectedCustomerId] = useState(data.primaryCustomer.id);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -52,7 +60,9 @@ export function GalleryApp() {
     carried: true,
     changed: true,
     parentOff: true,
-    showNotices: true
+    showNotices: true,
+    settingsReadError: false,
+    settingsCorrupt: false
   });
   const [overlayMode, setOverlayMode] = useState('none');
   const [notices, setNotices] = useState(MOCK_STATES.notices);
@@ -82,7 +92,7 @@ export function GalleryApp() {
           setFollowCell((p) => !p);
           logAction('toggleFollowSelection');
         } else {
-          setMode('menu');
+          setMode('settings');
           logAction('openSettings');
         }
       }
@@ -94,6 +104,28 @@ export function GalleryApp() {
   ];
 
   const renderContent = () => {
+    if (mode === 'settings') {
+      const sr = data.settingsRaw;
+      return (
+        <SettingsScreen
+          serverSettings={sr.serverSettings}
+          initialValues={sr.values}
+          initialSummaries={sr.summaries}
+          corruptSections={flags.settingsCorrupt ? { core_ops: 'Khóa SETTINGS:core_ops chứa JSON không hợp lệ.' } : sr.corrupt}
+          readError={flags.settingsReadError ? 'Không kết nối được tới máy chủ GAS khi đọc cài đặt.' : ''}
+          schema={sr.schema}
+          categories={sr.categories}
+          columns={sr.columns}
+          simulateFieldError={flags.fieldError}
+          controllerRef={settingsCtrlRef}
+          onChromeChange={setSettingsChrome}
+          onResetCorrupt={() => setFlags((p) => ({ ...p, settingsCorrupt: false }))}
+          onNavigateExit={() => setMode('detail')}
+          onActionLog={logAction}
+        />
+      );
+    }
+
     if (mode === 'status') {
       const blk = MOCK_STATES.cellBudgetBlocked;
       return (
@@ -353,7 +385,11 @@ export function GalleryApp() {
 
         <Card title="3. Khối Xem thêm / Thu gọn">
           <CollapsibleText
-            text={'Đoạn dài mẫu để kiểm tra nút Xem thêm: Khách quen từ 2023, thanh toán chậm trung bình 20 ngày nhưng chưa lần nào mất. Anh Dũng phụ trách mua hàng, chỉ nghe điện thoại sau 17h vì ban ngày ở công trình. Đợt tháng 3 có khiếu nại về dung sai thép tấm, đã xử lý bằng cách đổi lô, nhớ nhắc kỹ thuật kiểm trước khi giao.'}
+            text={'Đoạn dài vừa (nhỏ hơn ngưỡng 360px): Khách quen từ 2023, thanh toán chậm trung bình 20 ngày nhưng chưa lần nào mất. Anh Dũng phụ trách mua hàng, chỉ nghe điện thoại sau 17h vì ban ngày ở công trình.'}
+            collapsedLines={3}
+          />
+          <CollapsibleText
+            text={VERY_LONG_SAMPLE}
             collapsedLines={3}
           />
           <CollapsibleText
@@ -394,10 +430,17 @@ export function GalleryApp() {
         <div class="wb-sidebar-frame">
           <AppShell
             headerMode={mode === 'components' || mode === 'detail' ? 'main' : 'subpage'}
-            title={mode === 'menu' ? 'Cài đặt' : (mode === 'editor' ? 'Sửa Khách Hàng' : 'Trạng thái hệ thống')}
+            title={mode === 'settings' ? settingsChrome.title : (mode === 'menu' ? 'Cài đặt' : (mode === 'editor' ? 'Sửa Khách Hàng' : 'Trạng thái hệ thống'))}
             headerStartActions={headerStart}
             headerEndActions={headerEnd}
-            onBack={() => { setMode('detail'); logAction('navigateBack'); }}
+            onBack={() => {
+              if (mode === 'settings' && settingsCtrlRef.current) {
+                settingsCtrlRef.current.back();
+              } else {
+                setMode('detail');
+                logAction('navigateBack');
+              }
+            }}
             searchOpen={searchOpen}
             searchCustomers={data.customerComboItems}
             searchQuery={searchQuery}
@@ -419,10 +462,17 @@ export function GalleryApp() {
             busyLockText={flags.busyLock ? 'Đang lưu dữ liệu lên Sheet…' : ''}
             undoDelete={flags.undoDelete ? MOCK_STATES.undoDelete : null}
             onUndoDelete={() => { setFlags((p) => ({ ...p, undoDelete: false })); logAction('undoDelete'); }}
-            footerActions={mode === 'editor' ? [
-              { id: 'cancel', label: 'Hủy', onClick: () => { setOverlayMode('unsaved'); logAction('cancelForm'); } },
-              { id: 'save', label: 'Lưu dữ liệu', variant: 'primary', onClick: () => logAction('saveForm') }
-            ] : []}
+            footerActions={mode === 'editor'
+              ? [
+                  { id: 'cancel', label: 'Hủy', onClick: () => { setOverlayMode('unsaved'); logAction('cancelForm'); } },
+                  { id: 'save', label: 'Lưu dữ liệu', variant: 'primary', onClick: () => logAction('saveForm') }
+                ]
+              : (mode === 'settings' && settingsChrome.showFooter
+                  ? [
+                      { id: 'cancel', label: 'Hủy', onClick: () => settingsCtrlRef.current && settingsCtrlRef.current.cancel() },
+                      { id: 'save', label: 'Lưu cài đặt', variant: 'primary', onClick: () => settingsCtrlRef.current && settingsCtrlRef.current.save() }
+                    ]
+                  : [])}
             notices={flags.showNotices ? notices : []}
             onOpenNotices={() => { setOverlayMode('notices'); logAction('openNotices'); }}
             onNoticeAction={(act) => logAction(act.action, { value: act.value })}
@@ -455,7 +505,9 @@ export function GalleryApp() {
             ['carried', 'Ô tự điền (nền vàng)'],
             ['changed', 'Ô đã sửa (viền xanh)'],
             ['parentOff', 'Cha tắt (con vẫn sửa)'],
-            ['showNotices', 'Hiện dòng báo đáy']
+            ['showNotices', 'Hiện dòng báo đáy'],
+            ['settingsReadError', 'Lỗi đọc Cài đặt'],
+            ['settingsCorrupt', 'Phần Hệ thống hỏng (corrupt)']
           ].map(([k, lbl]) => (
             <label key={k} class="wb-toggle-item">
               <input type="checkbox" checked={flags[k]} onChange={() => toggleFlag(k)} />

@@ -742,6 +742,13 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
     │   ├── EditorPage.jsx        Mẫu 4: Trang Biểu mẫu / Sửa.
     │   ├── StatusPage.jsx        Mẫu 5: Trang Trạng thái / Chặn.
     │   └── OverlayLayer.jsx      Mẫu 6: Lớp đè chuẩn (Hộp thoại quyết định và Hộp Thông báo).
+    ├── screens\
+    │   └── settings\
+    │       ├── settingsHelpers.js    Dựng cây trang GAS, lọc cột, so thay đổi bản nháp và tính tóm tắt lưu thử.
+    │       ├── SortLevelsEditor.jsx  Bộ chỉnh cấp sắp xếp chung (lên/xuống không bị hỏi chưa lưu, đổi sheet xóa cột cũ).
+    │       ├── ColumnTypesEditor.jsx Bộ chỉnh kiểu cột tự thêm kèm cảnh báo cột không còn trên sheet.
+    │       ├── FieldDefaultsEditor.jsx Bộ chỉnh ngầm định theo kênh nhập (tab khách/giao dịch, dấu Bắt buộc từ GAS).
+    │       └── SettingsScreen.jsx    Điều phối màn Cài đặt lõi trên 6 Mẫu trang chuẩn (danh mục, sửa, lỗi, corrupt).
     ├── workbench\
     │   ├── galleryData.js        Đọc devSnapshot.json thành dữ liệu dùng ngay cho trang tổng hợp.
     │   └── GalleryApp.jsx        Trang tổng hợp mọi Component, 6 Mẫu trang, công tắc trạng thái và nhật ký ACTIONS.

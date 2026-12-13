@@ -457,6 +457,55 @@
 }
 
 .shin-input { height: var(--shin-control-height); }
+.shin-select {
+  width: 100%;
+  min-width: 0;
+  height: var(--shin-control-height);
+  border: 1px solid var(--shin-border-strong);
+  border-radius: var(--shin-radius-md);
+  background: var(--shin-bg);
+  color: var(--shin-text);
+  font-family: inherit;
+  font-size: var(--shin-font-sm);
+  padding: 0 var(--shin-space-3);
+  margin: 0;
+}
+.shin-select:focus {
+  outline: 2px solid var(--shin-primary-soft);
+  border-color: var(--shin-primary);
+}
+.shin-field.is-changed .shin-select {
+  background: var(--shin-changed-bg);
+  border-color: var(--shin-changed-border);
+}
+.shin-field.is-invalid .shin-select {
+  border-color: var(--shin-danger);
+  background: var(--shin-danger-soft);
+}
+
+/* Danh sách mục lặp trong biểu mẫu sửa (sắp xếp, kiểu cột, ngầm định) */
+.shin-repeat-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-repeat-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-3);
+  background: var(--shin-surface);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  min-width: 0;
+}
+
+.shin-repeat-item.is-invalid {
+  border-color: var(--shin-danger);
+  background: var(--shin-danger-soft);
+}
 .shin-textarea {
   min-height: 64px;
   max-height: var(--shin-read-max-height);

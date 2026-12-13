@@ -112,8 +112,8 @@ Mỗi chặng xong thì tick và commit. Chặng nào cần chủ dự án duy�
 - [x] 2b Dựng Tokens (`tokens.css`, `components.css`, `workbench.css`), bộ Component nền (`Icons`, `FloatingPopup`, `Buttons`, `Badge`, `HintIcon`, `Card`, `Field`, `PasswordField`, `Combo`, `Tabs`, `Dialog`, `NoticeBar`, `StatusStrip`) và 6 Mẫu trang chuẩn (`AppShell`, `DetailPage`, `MenuListPage`, `EditorPage`, `StatusPage`, `OverlayLayer`).
 - [x] 2c Dựng Trang tổng hợp (`GalleryApp.jsx`, `galleryData.js`) cho xem đủ 6 Mẫu trang, mọi Component, đủ công tắc trạng thái và Nhật ký hành động `ACTIONS`.
 - [x] 2c-verify Build `dist/index.html` (97.873 ký tự / 100.904 byte, đã gồm 65.850 byte `devSnapshot.json` và CSS trang thử), chạy Vite dev server và tự kiểm toàn diện bằng trình duyệt (`browser` subagent) ở bề rộng 300px: xác nhận khung trong 300px, 0 phần tử tràn ngang trên cả 5 chế độ, sửa 3 điểm phát hiện được (đo chuẩn 300px, tự đặt con trỏ ô tìm khách, xuống dòng nút dài hộp thoại) rồi kiểm tra lại đạt 100%.
-- [ ] 2d Dựng màn Cài đặt lõi đủ các trang và trạng thái từ mẫu trang (chỉ làm sau khi chủ dự án duyệt Mẫu trang).
-- [ ] 2e AI tự kiểm màn Cài đặt trên trang thử: đọc cấu trúc trang, đo độ lệch giữa các trang, đi hết danh sách hành vi của màn.
+- [x] 2d Dựng màn Cài đặt lõi (`src/screens/settings/`) đủ 6 trang cây GAS (`Cài đặt`, `Hệ thống`, `Sheet quản trị`, `Kiểu cột tự thêm`, `Ngầm định` → `Khi nhập trên Sidebar` / `Khi kéo từ FBM`) và đủ trạng thái từ 6 Mẫu trang.
+- [x] 2e AI tự kiểm màn Cài đặt trên `http://localhost:4175/`: kiểm toàn bộ 6 trang ở khung 300px (`0` tràn ngang), cổng thay đổi chưa lưu, sắp xếp lại không bị hỏi nhầm, đổi Sheet tự xóa cột cũ, nhãn tiếng Việt đầy đủ, badge `Bắt buộc` từ GAS, lỗi đọc, phần hỏng (`corrupt`) có xác nhận, nhóm `Nâng cao` tự mở khóa khi lỗi; build `dist/index.html` đạt 136.301 ký tự / 140.937 byte (đã gồm 65.850 byte `devSnapshot.json`).
 - [ ] 2f Chủ dự án duyệt màn Cài đặt.
 
 ### Chặng 3 — Các màn còn lại
