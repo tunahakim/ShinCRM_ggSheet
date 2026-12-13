@@ -66,39 +66,63 @@ Mỗi chặng xong thì tick và commit. Chặng nào cần chủ dự án duy�
 ### Chặng 0 — Mô tả các màn hiện có
 
 - [x] 0a Đọc code cũ, mô tả hết các màn trong `2026.12.11 Mô tả các màn Sidebar.md`: mục đích, cách mở và đóng, bố cục, nút và hành động, trạng thái đặc biệt, ý nghĩa của các trường đặc biệt (trường thường chỉ liệt kê gọn). Kèm các điểm lạ thấy khi đọc.
-- [ ] 0b Dừng để chủ dự án đánh giá tổng thể (chủ dự án chốt 2026-12-11). Thảo luận thiết kế mới chỉ bắt đầu sau lượt đánh giá này; danh sách hành vi chi tiết và các lỗi giao diện đã ghi ở Todo mục 4 gộp vào sau khi có kết luận.
+- [x] 0b Đánh giá tổng thể, chốt kiến trúc giao diện mới (6 Mẫu trang chuẩn, 4 nhóm màn, danh sách vai trò dữ liệu, cách bịt 8 điểm lạ và giữ đủ hành vi cũ) và viết checklist chi tiết trước khi code.
+
+### Quyết định thiết kế đã chốt (Chặng 0b)
+
+- **6 Mẫu trang chuẩn (khuôn chung duy nhất, không màn nào được tự chế bố cục):**
+  1. **Khung vỏ chuẩn (`AppShell`)**: khung cố định 300px gồm phần đầu (Header 2 mẫu: thanh công cụ màn chính hoặc `[← Quay lại] Tiêu đề [Nút phụ]`), dải tiến trình mảnh + dải chữ trạng thái (bận có khóa / đếm ngược Hoàn tác xóa + nút Hoàn tác / bận nền), thân cuộn dọc độc lập, phần đáy cố định gồm thanh hành động đáy `[Hủy] [Lưu ...]` (tự ẩn khi không dùng) và dòng báo đáy luôn hiện trên mọi màn kể cả FBM, cộng lớp phủ bận (`inert`).
+  2. **Trang Xem chi tiết (`DetailPage`)**: dùng cho màn Xem khách (thẻ thông tin khách có nút Sửa đặt ngay trên thẻ, thẻ Ghi chú chữ đỏ cuộn nội bộ tối đa ~10 dòng, thẻ Lịch sử làm việc bộ lọc tiếng Việt và nút Thêm/Sửa/Xóa), và các tab xem chỉ đọc của Kết quả FBM.
+  3. **Trang Danh mục (`MenuListPage`)**: dùng cho trang gốc Cài đặt, trang *Ngầm định*, và trang danh mục *Cài đặt phiên FBM* (mỗi dòng gồm tiêu đề, 1–2 dòng tóm tắt, nhãn trạng thái nếu hỏng và mũi tên đi tiếp).
+  4. **Trang Biểu mẫu / Sửa (`EditorPage`)**: dùng cho Form Khách, Form Giao dịch, Form Ghi chú, các trang sửa Cài đặt lõi, các trang sửa Cài đặt FBM, màn *Tài khoản FBM*, màn *Giải xung đột*; luôn có thanh hành động chính ở đáy `[Hủy] [Lưu ...]`.
+  5. **Trang Trạng thái / Chặn (`StatusPage`)**: dùng cho màn vượt trần ngân sách ô, lỗi khởi động (`bootError`), trạng thái chưa chọn khách và danh sách rỗng; luôn có thông điệp rõ ràng và nút hành động thích hợp (*Thử lại*, *Mở Cài đặt*).
+  6. **Lớp đè chuẩn (`OverlayLayer` & `FloatingPopup`)**: hộp thoại quyết định (Chưa lưu, Xung đột, Bận, Xác nhận), hộp danh sách Thông báo, menu thả xuống và gợi ý Combo định vị thông minh không tràn mép 300px.
+- **Cấu trúc 4 nhóm màn gọn:**
+  - *Màn Xem khách*: thanh công cụ 5 nút gọn (`Tìm khách`, `Nạp lại`, `Đồng bộ FBM`, `Khác [Bám ô / Tự làm mới sheet ! / Cài đặt]`, `Thêm khách`); nút Sửa khách đặt trên thẻ thông tin khách và bị khóa mờ kèm giải thích khi khách đã xóa mềm; nhãn đồng bộ FBM hiện *"Đang kiểm tra…"* nhẹ nhàng trong lúc chờ; bỏ hẳn màn tạm `loadSummary`.
+  - *3 Form nhập liệu (Khách, Giao dịch, Ghi chú)*: thống nhất thanh đáy `[Hủy] [Lưu ...]`, bỏ nút ✓ lặp ở góc trên; mở form Ghi chú lồng từ form Giao dịch đi qua ngăn xếp không bị chặn nhầm; lỗi kiểm tra khi lưu tô đỏ ô + chữ lỗi dưới ô + tự đưa con trỏ về ô sai đầu + băng tóm tắt đầu form (bỏ hộp thoại che màn hình).
+  - *Cài đặt lõi*: giữ vẽ động từ GAS, Việt hóa toàn bộ mã thô (`Tăng dần (A → Z)` / `Giảm dần (Z → A)`, `Cố định` / `Theo giao dịch gần nhất`, `Hôm nay` / `Bây giờ`, nhãn tiếng Việt cho kiểu dữ liệu & mức log), đánh dấu `* Bắt buộc` ở trang *Khi kéo từ FBM*, đổi sheet ở Sắp xếp chung tự xóa cột cũ.
+  - *Đồng bộ FBM*: Header giữ đúng 1 nút Quay lại + Tiêu đề + **1 Công tắc tổng duy nhất** (khóa khi chưa nhận trạng thái GAS); ngay dưới là **4 tab ngang cố định** `Chạy | Kết quả | Tài khoản | Cài đặt`; tab *Cài đặt* dùng chung mẫu *Trang danh mục → Trang sửa* giống Cài đặt lõi; cho phép sửa sẵn ô con khi công tắc cha tắt (ô dịu màu + dòng nhắc *"Đang tắt — thay đổi có hiệu lực khi bật"*); thẻ *Kết nối Extension* dùng nút *Đổi khóa kết nối* trực tiếp; bổ sung công tắc *Tự nhận máy chạy nền*; tab *Nghiệm thu* chuyển vào mục phụ để thanh tab gọn; gộp đủ nhóm lỗi vào tab *Lỗi*.
+  - *Phạm vi đợt này*: giữ nguyên phần lõi và GAS, tách các cải tiến nghiệp vụ mới ở `Todo.md` mục 4 (tự cài Sheet bằng dán link `/exec`, 3 lựa chọn cấu hình kết nối, đếm tổng cờ trên Sheet) sang đợt nối tiếp ngay sau khi nghiệm thu giao diện mới.
+- **Vai trò dữ liệu theo màn (bất biến khi nối động cơ):**
+  - Màn Xem khách & Màn Trạng thái: chỉ đọc `Store`, `notices`, `SIDEBAR_SERVER_DATA` và `viewSyncInfo`; không tạo bản nháp.
+  - 3 Form nhập liệu & Cài đặt lõi & Tài khoản/Cài đặt FBM & Giải xung đột: đọc ảnh chụp gốc (`record`) và ghi bản nháp vào `screenState` qua một cổng chung `hasUnsavedChanges()` dùng cho cả chuyển màn lẫn `beforeunload`.
+  - Ô mật khẩu FBM (`PasswordField`): thành phần độc lập tự giữ chữ nhập trong trạng thái cục bộ (state/ref riêng), **tuyệt đối không đưa mật khẩu vào kho `screenState` hay `Store`**, chỉ trao chữ khi bấm Lưu hoặc Đăng nhập thử.
+- **8 điểm lạ và hành vi lớp vẽ cũ bắt buộc tái dựng:**
+  - Bịt 8 điểm lạ: (1) `openNoteForm` trong `activityForm` giữ ngăn xếp lồng không kích hoạt hộp chưa lưu nhầm; (2) thêm `viewSyncInfo` vào `ERROR_KINDS`; (3) một hàm `hasUnsavedChanges()` chung cho chuyển màn và `beforeunload`, bỏ `catch` rỗng; (4) tách riêng `ActionButton` và `MenuButton` (có mũi tên `▾`), không nút nào vừa chạy hành động vừa mở menu; (5) khóa công tắc tổng FBM khi `!ready`; (6) bổ sung ô `machineAutoTakeover` ở FBM; (7) gộp thao tác nội trang Cài đặt (lên/xuống/thêm/xóa/tab) vào một danh sách miễn hỏi rời trang; (8) đọc cờ `required` từ GAS ở *Khi kéo từ FBM*.
+  - Giữ đủ 8 nhóm hành vi cũ: cổng chưa lưu, khóa nút khi bận + lớp phủ `inert`, đặt con trỏ sau hành động (`focusId`), giữ con trỏ khi vẽ lại lúc đang gõ, phím tắt Combo/Tìm khách (`↓/↑/Enter/Esc`), ô tự điền tô vàng (`recent`), thông báo đáy + hộp Thông báo, và hộp thoại quyết định.
 
 ### Chặng 1 — Chọn công nghệ bằng số đo
 
-- [ ] 1a Dựng khung `3_ShinCRM_UI/` với ứng viên chính: Preact cộng một bộ component, đóng gói thành một tệp HTML (Vite cộng plugin gói một tệp). Ghi cỡ gói.
-- [ ] 1b Đo trên GAS DEV: nhét gói rỗng có vài component vào khung Sidebar, đo thời gian mở Sidebar so với bản hiện tại (khung hiện khoảng 540 nghìn ký tự). Ghi số đo vào tệp này.
-- [ ] 1c Trình chủ dự án: số đo, ưu nhược của từng bộ component, đề xuất. Chủ dự án chốt công nghệ.
+- [ ] 1a Dựng khung `3_ShinCRM_UI/` với Vite + `vite-plugin-singlefile`, đóng gói 1 tệp HTML cho ứng viên chính A (`Preact + CSS Tokens + @floating-ui/dom`) và đối chứng B (`Preact + Tailwind CSS + @floating-ui/dom`). Ghi cỡ gói và thời gian lọc 1.700 khách giả.
+- [ ] 1b Đo trên GAS DEV: đo mốc chuẩn `probeSidebarTemplate` hiện tại 3 lần trên Sheet DEV (tổng ký tự và thời gian dựng khung), cộng số đo đối chứng của gói mới. Ghi bảng số đo vào tệp này.
+- [ ] 1c Chốt công nghệ theo số đo, giữ sạch gói được chọn và cập nhật `Cây thư mục code.md`.
 
 ### Chặng 2 — Dữ liệu mẫu, mẫu trang, màn đầu tiên
 
-- [ ] 2a Hàm dò DEV xuất bản chụp dữ liệu mẫu (mục 3 luật 4) ra tệp JSON trong `3_ShinCRM_UI/`. Thêm vào `DEV_RUNNER_ALLOWED` và bảng `2026.11.01 Hàm dò DEV.md`.
-- [ ] 2b Mẫu trang: khung ba vùng; trang danh mục; trang sửa có các mục; form; thẻ thông tin; lớp đè. Mỗi mẫu quy định tiêu đề, khoảng cách, chỗ đặt nút chính, cách hiện lỗi và hướng dẫn (ⓘ).
-- [ ] 2c Trang tổng hợp mọi component và mẫu trang để so bằng mắt.
-- [ ] 2d Dựng màn Cài đặt đủ các trang và trạng thái từ mẫu trang.
-- [ ] 2e AI tự kiểm trên trang thử: đọc cấu trúc trang, đo độ lệch giữa các trang, đi hết danh sách hành vi của màn.
-- [ ] 2f Chủ dự án duyệt mẫu trang và màn Cài đặt. Mẫu trang đã duyệt là khuôn cho mọi màn sau.
+- [ ] 2a Hàm dò DEV `probeUiSampleSnapshot` (`server/dev/UiFixtureProbe.js`) xuất bản chụp dữ liệu mẫu thật từ Sheet DEV ra `3_ShinCRM_UI/src/fixtures/devSnapshot.json`. Thêm vào `DEV_RUNNER_ALLOWED` và bảng `2026.11.01 Hàm dò DEV.md`; tạo `mockStates.js` cho các trạng thái giả lập bổ sung.
+- [ ] 2b Dựng Tokens (`tokens.css`, `components.css`, `workbench.css`), bộ Component nền (`Icons`, `FloatingPopup`, `Buttons`, `Badge`, `Card`, `Field`, `Combo`, `Tabs`, `Dialog`, `NoticeBar`, `StatusStrip`) và 6 Mẫu trang chuẩn (`AppShell`, `DetailPage`, `MenuListPage`, `EditorPage`, `StatusPage`, `OverlayLayer`).
+- [ ] 2c Dựng Trang tổng hợp (`GalleryApp.jsx`) cho xem đủ 6 Mẫu trang, mọi Component, đủ công tắc trạng thái và Nhật ký hành động `ACTIONS`.
+- [ ] 2c-verify Build `dist/index.html`, chạy Vite dev server và tự kiểm toàn diện bằng trình duyệt (`browser` subagent) ở bề rộng 300px: đo tràn ngang, kiểm tra tương tác phím/chuột, sửa sạch lỗi rồi mới báo cáo chủ dự án duyệt Mẫu trang.
+- [ ] 2d Dựng màn Cài đặt lõi đủ các trang và trạng thái từ mẫu trang (chỉ làm sau khi chủ dự án duyệt Mẫu trang).
+- [ ] 2e AI tự kiểm màn Cài đặt trên trang thử: đọc cấu trúc trang, đo độ lệch giữa các trang, đi hết danh sách hành vi của màn.
+- [ ] 2f Chủ dự án duyệt màn Cài đặt.
 
 ### Chặng 3 — Các màn còn lại
 
-- [ ] 3a Khung và màn xem khách.
-- [ ] 3b Form thêm, sửa, ghi chú.
-- [ ] 3c Màn trạng thái và các lớp đè.
-- [ ] 3d Các màn FBM, kể cả ô mật khẩu (mục 4).
+- [ ] 3a Khung và màn Xem khách (header 5 nút, tìm khách, thẻ khách có nút Sửa, ghi chú, lịch sử tiếng Việt, nhãn đồng bộ).
+- [ ] 3b Form Thêm/Sửa khách, Thêm/Sửa giao dịch, Ghi chú (kể cả mở lồng form Ghi chú từ form Giao dịch, ô `recent` tô vàng, lỗi gắn ô).
+- [ ] 3c Màn Trạng thái / Chặn và các lớp đè (hộp chưa lưu, xung đột, bản ghi bận, hộp Thông báo).
+- [ ] 3d Các màn FBM (header 1 công tắc tổng, 4 tab ngang, tab Cài đặt danh mục → sửa, ô mật khẩu `PasswordField` không vào kho, tab Kết quả & Giải xung đột).
 - [ ] 3e Mỗi màn: AI tự kiểm như 2e rồi chủ dự án duyệt.
 
 ### Chặng 4 — Nối vào động cơ
 
 - [ ] 4a Viết hợp đồng nối (mục 4) vào tài liệu 04, thay phần bộ máy vẽ cũ. Trình chủ dự án trước khi code.
-- [ ] 4b Kho phát tín hiệu "đã đổi"; giao diện gọi `ACTIONS` và cổng bản nháp. Bỏ các chỗ gọi vẽ tay.
-- [ ] 4c Thay ba mối nối FBM (mục 4).
-- [ ] 4d Khung Sidebar GAS nhét gói giao diện mới; gỡ lớp vẽ cũ (`client/ui/` phần vẽ, `client/screen/`, `client/style/`, phần vẽ `client/sync/`, `vendor/idiomorph`) trong cùng nhóm thay đổi, không để hai hệ vẽ chạy chung.
+- [ ] 4b Kho phát tín hiệu "đã đổi"; giao diện gọi `ACTIONS` và cổng bản nháp `screenState`. Bỏ các chỗ gọi vẽ tay.
+- [ ] 4c Thay ba mối nối FBM (ô mật khẩu, `fbmSyncDraw`, hỏi kho thay vì hỏi DOM).
+- [ ] 4d Khung Sidebar GAS nhét gói giao diện mới; tích hợp bước build vào `tests/gas.js --push`; gỡ lớp vẽ cũ (`client/ui/` phần vẽ, `client/screen/`, `client/style/`, phần vẽ `client/sync/`, `vendor/idiomorph`) trong cùng nhóm thay đổi.
 - [ ] 4e Test: viết lại hoặc bỏ 60 tệp test dính lớp vẽ; thêm test cho mối nối (tín hiệu đổi, gọi hành động, ô mật khẩu không vào kho). `node tests/run.js` đạt.
-- [ ] 4f Cập nhật `Cây thư mục code.md`, tài liệu 04, tệp quy tắc `UI và Schema.md`.
+- [ ] 4f Cập nhật `Cây thư mục code.md`, tài liệu 04, `AGENTS.md` mục 7 và tệp quy tắc `UI và Schema.md`.
 
 ### Chặng 5 — Nghiệm thu trên Sheet DEV
 
