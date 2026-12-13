@@ -85,4 +85,5 @@ Quy tắc mới chỉ áp cho một loại phiên thì ghi vào tệp của lo�
 - Commit ngay khi xong một nhóm mục liên quan; tách lõi GAS, Category, Extension/Sidebar, test và tài liệu thành các commit có chủ đề rõ khi hợp lý.
 - Mỗi commit cập nhật checklist tương ứng (nếu có) và `Cây thư mục code.md` khi có tệp hoặc thư mục code mới.
 - Tiêu đề và mô tả commit viết tiếng Việt có dấu, ngắn gọn, không xuống dòng cứng; mỗi ý trong mô tả là một dòng.
+- Commit do AI viết hoặc cùng viết phải ghi tên AI ở dòng cuối mô tả: `Co-Authored-By: <tên mô hình> <email của nhà cung cấp>` (ví dụ `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`), để lịch sử Git cho biết công cụ nào viết đoạn nào. Giữ nguyên git user của máy làm tác giả chính.
 - Giữ nguyên thay đổi có sẵn của chủ dự án; không đưa tệp không liên quan vào commit.
