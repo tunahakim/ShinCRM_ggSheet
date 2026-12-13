@@ -20,6 +20,9 @@ tests/_probe.js
 # nên giữ trong git chỉ là giữ một bản chép sẽ lệch với tệp gốc.
 tests/xem-sidebar.html
 
+# Bản đóng gói giao diện Sidebar bằng Vite, sinh lại bằng `npm run build` trong 3_ShinCRM_UI/
+3_ShinCRM_UI/dist/
+
 # Thẻ bí mật của cửa chạy hàm lúc phát triển. clasp vẫn đẩy DevToken lên Google vì clasp đọc .claspignore
 # chứ không đọc .gitignore — chặn ở đây là chặn đường thẻ lọt vào git, không phải chặn đường nó lên Google.
 # Chặn cả hai đuôi: tệp trên máy đuôi .js, nhưng bản trước đây đuôi .gs nên giữ luôn cho khỏi hở nếu quay lại.

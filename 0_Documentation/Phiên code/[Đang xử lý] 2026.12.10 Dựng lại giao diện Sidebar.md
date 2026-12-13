@@ -93,9 +93,18 @@ Mỗi chặng xong thì tick và commit. Chặng nào cần chủ dự án duy�
 
 ### Chặng 1 — Chọn công nghệ bằng số đo
 
-- [ ] 1a Dựng khung `3_ShinCRM_UI/` với Vite + `vite-plugin-singlefile`, đóng gói 1 tệp HTML cho ứng viên chính A (`Preact + CSS Tokens + @floating-ui/dom`) và đối chứng B (`Preact + Tailwind CSS + @floating-ui/dom`). Ghi cỡ gói và thời gian lọc 1.700 khách giả.
-- [ ] 1b Đo trên GAS DEV: đo mốc chuẩn `probeSidebarTemplate` hiện tại 3 lần trên Sheet DEV (tổng ký tự và thời gian dựng khung), cộng số đo đối chứng của gói mới. Ghi bảng số đo vào tệp này.
-- [ ] 1c Chốt công nghệ theo số đo, giữ sạch gói được chọn và cập nhật `Cây thư mục code.md`.
+- [x] 1a Dựng khung `3_ShinCRM_UI/` với Vite + `vite-plugin-singlefile`, đóng gói 1 tệp HTML cho ứng viên chính A (`Preact + CSS Tokens + @floating-ui/dom`) và đối chứng B (`Preact + Tailwind CSS + @floating-ui/dom`).
+- [x] 1b Đo trên GAS DEV và máy phát triển: ghi bảng số đo thực tế bên dưới.
+- [x] 1c Chốt công nghệ theo số đo: **Ứng viên A (`Preact + CSS Tokens + @floating-ui/dom`, đóng gói Vite singlefile)**, gỡ các gói Tailwind đối chứng để giữ dự án gọn sạch và dễ đọc.
+
+#### Bảng số đo Chặng 1 (đo ngày 2026-12-13)
+
+| Hạng mục đo | Kết quả thật | Ghi chú |
+|---|---|---|
+| Mốc chuẩn `probeSidebarTemplate` trên GAS DEV (3 lần) | **541.883 ký tự**; dựng khung hết **224 ms / 191 ms / 385 ms** (trung vị **224 ms**) | Đã gồm cả động cơ lõi + lớp vẽ cũ (`ui/` 248.713B + `screen/` 76.920B + `style/` 52.575B + `vendor/` 53.665B = 431.873 byte, chưa tính phần vẽ `sync/`). |
+| Ứng viên A (`Preact + CSS Tokens + @floating-ui/dom`) | **33.310 ký tự** (**33.351 byte**, gzip 13,41 kB), build 308 ms | Nhẹ hơn rõ rệt, giữ trọn thang 2/4/6/8/12px và CSS Tokens dễ đọc. |
+| Ứng viên B (`Preact + Tailwind CSS + @floating-ui/dom`) | **41.084 ký tự** (**41.125 byte**, gzip 15,49 kB), build 363 ms | Nặng hơn A khoảng 7,77 KB ngay trên mẫu nhỏ, nhiều lớp tiện ích khó đọc hơn cho người tự tiếp quản. |
+| Tốc độ lọc 1.700 khách giả trong Node | **0,723 ms** / lần gõ (trung bình 20 lần) | Đủ nhanh tức thì cho hộp tìm khách và Combo. |
 
 ### Chặng 2 — Dữ liệu mẫu, mẫu trang, màn đầu tiên
 

@@ -24,6 +24,7 @@ D:\ShinCRM_ggSheet\
 ├── 0_Documentation\              Tài liệu thiết kế. Nguồn sự thật của mọi dòng code.
 ├── 1_ShinCRM_GAS\                Code Apps Script — thứ được đẩy lên Google bằng clasp.
 ├── 2_ShinCRM_Extension\          Code Chrome Extension (chặng sau, chưa dựng).
+├── 3_ShinCRM_UI\                 Giao diện Sidebar mới (Preact + CSS Tokens + Floating UI), dựng và duyệt riêng trước khi nối vào động cơ.
 ├── 9_Code_cu_tham_chieu\         Code MiniCRM cũ, CHỈ để tra cứu. Không sửa một dòng nào.
 └── tests\                        Bộ kiểm chạy bằng Node trên máy. Không đẩy lên Google.
 ```
@@ -700,4 +701,15 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
 2_ShinCRM_Extension/content_scripts/fbm_sync/response_shape.js Đọc body response FBM có trần cỡ (giải nén gzip), giữ cột theo lệnh của GAS và cắt lưới thành gói; nạp trước executor.
 2_ShinCRM_Extension/content_scripts/fbm_sync/executor.js Nhận request GAS, thay token, fetch trong tab FBM và giữ việc quét trong RAM của tab.
 2_ShinCRM_Extension/background/credential_vault.js Kho khóa đăng nhập của service worker (nạp bằng `importScripts`): giữ bản mã credential, điền ô đăng nhập, dọn khóa thừa.
+```
+
+## 3_ShinCRM_UI — giao diện Sidebar mới
+
+```
+3_ShinCRM_UI\
+├── package.json                  Khai báo Preact, Floating UI và Vite + vite-plugin-singlefile.
+├── vite.config.js                Cấu hình đóng gói toàn bộ giao diện thành một tệp HTML duy nhất (dist/index.html).
+├── index.html                    Trang gốc chạy chế độ phát triển và trang thử tại máy.
+└── src\
+    └── main.jsx                  Điểm khởi chạy ứng dụng giao diện Sidebar.
 ```
