@@ -1,0 +1,789 @@
+/**
+ * Hình thức dùng chung cho toàn bộ Component nền và 6 Mẫu trang chuẩn của ShinCRM Sidebar.
+ * Mọi khối có margin: 0, dùng gap để tách phần tử con, min-width: 0 và box-sizing: border-box
+ * để không bao giờ tràn ngang trên khung rộng 300px.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.shin-shell {
+  width: var(--shin-sidebar-width);
+  max-width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--shin-bg);
+  color: var(--shin-text);
+  font-family: var(--shin-font-family);
+  font-size: var(--shin-font-md);
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 1. Phần đầu (Header) cố định đỉnh */
+.shin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  border-bottom: 1px solid var(--shin-border);
+  background: var(--shin-bg);
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.shin-header-group {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  min-width: 0;
+}
+
+.shin-header-group.is-start {
+  flex: 1 1 auto;
+}
+
+.shin-header-group.is-end {
+  flex: 0 0 auto;
+}
+
+.shin-header-title {
+  margin: 0;
+  font-size: var(--shin-font-lg);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* 2. Dải tiến trình & Dải chữ trạng thái */
+.shin-progress-track {
+  height: 3px;
+  width: 100%;
+  background: transparent;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.shin-progress-track.is-active {
+  background: var(--shin-primary-soft);
+}
+
+.shin-progress-bar {
+  height: 100%;
+  width: 42%;
+  background: var(--shin-primary);
+  animation: shin-indeterminate 1.2s infinite ease-in-out;
+}
+
+@keyframes shin-indeterminate {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+
+.shin-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  padding: var(--shin-space-2) var(--shin-space-4);
+  font-size: var(--shin-font-sm);
+  border-bottom: 1px solid var(--shin-border);
+  flex-shrink: 0;
+}
+
+.shin-status-strip.is-busy {
+  background: var(--shin-primary-soft);
+  color: var(--shin-primary-hover);
+}
+
+.shin-status-strip.is-undo {
+  background: var(--shin-warning-soft);
+  color: var(--shin-warning);
+}
+
+.shin-status-text {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Thân cuộn & lớp phủ bận */
+.shin-body-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.shin-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--shin-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-4);
+}
+
+.shin-busy-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(1px);
+  z-index: 20;
+  cursor: progress;
+}
+
+/* 4. Phần đáy (Footer): thanh hành động + dòng báo đáy */
+.shin-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-3);
+  padding: var(--shin-space-4);
+  border-top: 1px solid var(--shin-border);
+  background: var(--shin-bg);
+  flex-shrink: 0;
+}
+
+.shin-footer-actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.shin-notice-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-2) var(--shin-space-4);
+  border-top: 1px solid var(--shin-border);
+  font-size: var(--shin-font-xs);
+  cursor: pointer;
+  flex-shrink: 0;
+  min-height: 28px;
+}
+
+.shin-notice-bar.is-info { background: var(--shin-surface); color: var(--shin-text-muted); }
+.shin-notice-bar.is-warning { background: var(--shin-warning-soft); color: var(--shin-warning); }
+.shin-notice-bar.is-error { background: var(--shin-danger-soft); color: var(--shin-danger); }
+.shin-notice-bar.is-success { background: var(--shin-success-soft); color: var(--shin-success); }
+
+.shin-notice-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Nút bấm tách riêng ActionButton và MenuButton */
+.shin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shin-space-2);
+  height: var(--shin-control-height);
+  padding: 0 var(--shin-space-4);
+  border: 1px solid var(--shin-border-strong);
+  border-radius: var(--shin-radius-md);
+  background: var(--shin-bg);
+  color: var(--shin-text);
+  font-family: inherit;
+  font-size: var(--shin-font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.shin-btn:hover:not(:disabled) { background: var(--shin-surface-hover); }
+.shin-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+.shin-btn.is-primary {
+  background: var(--shin-primary);
+  border-color: var(--shin-primary);
+  color: #ffffff;
+}
+.shin-btn.is-primary:hover:not(:disabled) { background: var(--shin-primary-hover); }
+
+.shin-btn.is-danger {
+  background: var(--shin-danger);
+  border-color: var(--shin-danger);
+  color: #ffffff;
+}
+.shin-btn.is-danger:hover:not(:disabled) { background: var(--shin-danger-hover); }
+
+.shin-btn.is-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.shin-btn.is-compact {
+  height: 26px;
+  padding: 0 var(--shin-space-3);
+  font-size: var(--shin-font-xs);
+}
+
+.shin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shin-space-1);
+  height: 30px;
+  min-width: 30px;
+  padding: 0 var(--shin-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--shin-radius-md);
+  background: transparent;
+  color: var(--shin-text-muted);
+  cursor: pointer;
+  margin: 0;
+}
+
+.shin-icon-btn:hover:not(:disabled) {
+  background: var(--shin-surface-hover);
+  color: var(--shin-text);
+}
+
+.shin-icon-btn.is-active {
+  background: var(--shin-primary-soft);
+  color: var(--shin-primary);
+}
+
+.shin-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Badge (chip trạng thái) */
+.shin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shin-space-1);
+  padding: 1px var(--shin-space-3);
+  border-radius: 999px;
+  font-size: var(--shin-font-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.shin-badge.is-neutral { background: var(--shin-surface-hover); color: var(--shin-text-muted); }
+.shin-badge.is-info { background: var(--shin-primary-soft); color: var(--shin-primary-hover); }
+.shin-badge.is-success { background: var(--shin-success-soft); color: var(--shin-success); }
+.shin-badge.is-warning { background: var(--shin-warning-soft); color: var(--shin-warning); }
+.shin-badge.is-danger { background: var(--shin-danger-soft); color: var(--shin-danger); }
+
+/* Thẻ chuẩn (Card) */
+.shin-card {
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-lg);
+  background: var(--shin-bg);
+  padding: var(--shin-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-4);
+  min-width: 0;
+}
+
+.shin-card.is-soft { background: var(--shin-surface); }
+.shin-card.is-warning { background: var(--shin-warning-soft); border-color: #f6d57a; }
+.shin-card.is-danger { background: var(--shin-danger-soft); border-color: #f5b7b1; }
+
+.shin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  min-width: 0;
+}
+
+.shin-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.shin-card-title {
+  margin: 0;
+  font-size: var(--shin-font-sm);
+  font-weight: 700;
+  color: var(--shin-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shin-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  flex: 0 0 auto;
+}
+
+.shin-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+/* Hàng và Nhóm dòng */
+.shin-row-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-row {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-cell-fill { flex: 1 1 0; min-width: 0; }
+.shin-cell-fit { flex: 0 0 auto; min-width: 0; }
+
+/* Ô nhập & Trường dữ liệu */
+.shin-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+  min-width: 0;
+}
+
+.shin-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  min-width: 0;
+}
+
+.shin-field-label-main {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  font-size: var(--shin-font-sm);
+  font-weight: 500;
+  color: var(--shin-text);
+  min-width: 0;
+}
+
+.shin-required { color: var(--shin-danger); font-weight: 700; }
+
+.shin-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--shin-surface-hover);
+  color: var(--shin-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.shin-hint-btn:hover { background: var(--shin-primary-soft); color: var(--shin-primary); }
+
+.shin-input,
+.shin-textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--shin-border-strong);
+  border-radius: var(--shin-radius-md);
+  background: var(--shin-bg);
+  color: var(--shin-text);
+  font-family: inherit;
+  font-size: var(--shin-font-md);
+  padding: 0 var(--shin-space-4);
+  margin: 0;
+}
+
+.shin-input { height: var(--shin-control-height); }
+.shin-textarea {
+  min-height: 64px;
+  max-height: var(--shin-read-max-height);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.shin-input:focus,
+.shin-textarea:focus {
+  outline: 2px solid var(--shin-primary-soft);
+  border-color: var(--shin-primary);
+}
+
+.shin-input:read-only,
+.shin-input:disabled,
+.shin-textarea:disabled {
+  background: var(--shin-surface);
+  color: var(--shin-text-muted);
+}
+
+.shin-field.is-carried .shin-input,
+.shin-field.is-carried .shin-textarea {
+  background: var(--shin-carried-bg);
+  border-color: var(--shin-carried-border);
+}
+
+.shin-field.is-changed .shin-input,
+.shin-field.is-changed .shin-textarea {
+  background: var(--shin-changed-bg);
+  border-color: var(--shin-changed-border);
+}
+
+.shin-field.is-invalid .shin-input,
+.shin-field.is-invalid .shin-textarea {
+  border-color: var(--shin-danger);
+  background: var(--shin-danger-soft);
+}
+
+.shin-field.is-parent-off {
+  opacity: 0.78;
+}
+
+.shin-field-error {
+  margin: 0;
+  font-size: var(--shin-font-xs);
+  color: var(--shin-danger);
+}
+
+.shin-field-note {
+  margin: 0;
+  font-size: var(--shin-font-xs);
+  color: var(--shin-text-subtle);
+}
+
+/* Công tắc (ToggleSwitch) */
+.shin-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  border: none;
+  background: var(--shin-border-strong);
+  padding: 2px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.shin-switch.is-on { background: var(--shin-primary); }
+.shin-switch:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.shin-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.shin-switch.is-on .shin-switch-thumb { transform: translateX(16px); }
+
+/* Popup nổi dùng chung cho Tooltip, Menu và Combo */
+.shin-popup {
+  position: fixed;
+  z-index: 60;
+  background: var(--shin-bg);
+  border: 1px solid var(--shin-border-strong);
+  border-radius: var(--shin-radius-md);
+  box-shadow: var(--shin-shadow-popup);
+  padding: var(--shin-space-2);
+  max-width: 280px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.shin-tooltip-box {
+  padding: var(--shin-space-3) var(--shin-space-4);
+  font-size: var(--shin-font-sm);
+  color: var(--shin-text);
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.shin-popup-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  border: none;
+  border-radius: var(--shin-radius-sm);
+  background: transparent;
+  color: var(--shin-text);
+  font-family: inherit;
+  font-size: var(--shin-font-sm);
+  text-align: left;
+  cursor: pointer;
+  margin: 0;
+}
+
+.shin-popup-item:hover,
+.shin-popup-item.is-active { background: var(--shin-primary-soft); }
+.shin-popup-item.is-deleted { opacity: 0.65; }
+
+.shin-popup-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.shin-popup-item-meta {
+  font-size: var(--shin-font-xs);
+  color: var(--shin-text-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tab ngang */
+.shin-tabs {
+  display: flex;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  border-bottom: 1px solid var(--shin-border);
+  background: var(--shin-surface);
+  flex-shrink: 0;
+}
+
+.shin-tab-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  padding: 0 var(--shin-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--shin-radius-md);
+  background: transparent;
+  color: var(--shin-text-muted);
+  font-family: inherit;
+  font-size: var(--shin-font-xs);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--shin-space-1);
+  margin: 0;
+}
+
+.shin-tab-btn.is-active {
+  background: var(--shin-bg);
+  color: var(--shin-primary);
+  border-color: var(--shin-border);
+}
+
+/* Danh mục (MenuListPage) & Chi tiết (DetailPage) */
+.shin-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+}
+
+.shin-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  padding: var(--shin-space-4);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-lg);
+  background: var(--shin-bg);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  margin: 0;
+}
+
+.shin-menu-item:hover { background: var(--shin-surface); border-color: var(--shin-border-strong); }
+
+.shin-menu-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.shin-menu-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--shin-space-2);
+  font-size: var(--shin-font-md);
+  font-weight: 600;
+  color: var(--shin-text);
+}
+
+.shin-menu-item-desc {
+  margin: 0;
+  font-size: var(--shin-font-xs);
+  color: var(--shin-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shin-kv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+}
+
+.shin-kv-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  font-size: var(--shin-font-sm);
+  min-width: 0;
+}
+
+.shin-kv-label { color: var(--shin-text-subtle); flex-shrink: 0; }
+.shin-kv-val { color: var(--shin-text); font-weight: 500; text-align: right; word-break: break-word; }
+
+.shin-note-read {
+  margin: 0;
+  font-size: var(--shin-font-sm);
+  white-space: pre-wrap;
+  max-height: var(--shin-read-max-height);
+  overflow-y: auto;
+  color: var(--shin-danger);
+}
+
+.shin-note-read.is-empty { color: var(--shin-text-subtle); }
+
+/* Trang Trạng thái / Chặn */
+.shin-status-page {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--shin-space-4);
+}
+
+.shin-status-heading { margin: 0; font-size: var(--shin-font-lg); font-weight: 700; }
+.shin-status-desc { margin: 0; font-size: var(--shin-font-sm); color: var(--shin-text-muted); white-space: pre-line; }
+
+.shin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--shin-font-xs);
+}
+
+.shin-table th,
+.shin-table td {
+  padding: var(--shin-space-2);
+  border-bottom: 1px solid var(--shin-border);
+  text-align: left;
+}
+
+/* Lớp đè hộp thoại (Dialog / OverlayLayer) */
+.shin-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--shin-space-5);
+  z-index: 50;
+}
+
+.shin-dialog {
+  width: 100%;
+  max-height: 90%;
+  background: var(--shin-bg);
+  border-radius: var(--shin-radius-lg);
+  box-shadow: var(--shin-shadow-dialog);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.shin-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-3);
+  padding: var(--shin-space-4);
+  border-bottom: 1px solid var(--shin-border);
+}
+
+.shin-dialog-title { margin: 0; font-size: var(--shin-font-md); font-weight: 700; }
+
+.shin-dialog-body {
+  padding: var(--shin-space-4);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  font-size: var(--shin-font-sm);
+}
+
+.shin-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-4);
+  border-top: 1px solid var(--shin-border);
+}
+
+.shin-dialog-actions .shin-btn {
+  height: auto;
+  min-height: var(--shin-control-height);
+  white-space: normal;
+  text-align: center;
+  padding: var(--shin-space-3) var(--shin-space-4);
+  line-height: 1.35;
+}
+
+.shin-inline-error-banner {
+  padding: var(--shin-space-3) var(--shin-space-4);
+  border-radius: var(--shin-radius-md);
+  background: var(--shin-danger-soft);
+  color: var(--shin-danger);
+  font-size: var(--shin-font-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-1);
+}

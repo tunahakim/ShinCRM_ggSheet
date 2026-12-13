@@ -1,0 +1,445 @@
+import { useMemo, useRef, useState } from 'preact/hooks';
+import { AppShell } from '../templates/AppShell';
+import { DetailPage } from '../templates/DetailPage';
+import { MenuListPage } from '../templates/MenuListPage';
+import { EditorPage } from '../templates/EditorPage';
+import { StatusPage } from '../templates/StatusPage';
+import { OverlayLayer } from '../templates/OverlayLayer';
+import { ActionButton, MenuButton } from '../components/Buttons';
+import { Badge } from '../components/Badge';
+import { Card } from '../components/Card';
+import { Field, TextInput, TextArea, NumberInput, DateInput, ToggleSwitch } from '../components/Field';
+import { PasswordField } from '../components/PasswordField';
+import { Combo } from '../components/Combo';
+import { Tabs } from '../components/Tabs';
+import { MOCK_STATES } from '../fixtures/mockStates';
+import { getGalleryData } from './galleryData';
+
+const VIEW_MODES = [
+  { key: 'components', label: 'Tổng hợp Component' },
+  { key: 'detail', label: 'Mẫu 2: Xem chi tiết' },
+  { key: 'menu', label: 'Mẫu 3: Danh mục' },
+  { key: 'editor', label: 'Mẫu 4: Biểu mẫu / Sửa' },
+  { key: 'status', label: 'Mẫu 5: Trạng thái / Chặn' }
+];
+
+/** Trang tổng hợp mọi Component và 6 Mẫu trang chuẩn trên khung 300px kèm bảng công tắc & log ACTIONS. */
+export function GalleryApp() {
+  const data = useMemo(() => getGalleryData(), []);
+  const passwordCtrlRef = useRef(null);
+
+  const [mode, setMode] = useState('components');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [fbmTab, setFbmTab] = useState('run');
+  const [followCell, setFollowCell] = useState(true);
+  const [historyFilter, setHistoryFilter] = useState('active');
+  const [parentEnabled, setParentEnabled] = useState(false);
+  const [childCycle, setChildCycle] = useState('30');
+  const [draftName, setDraftName] = useState(data.primaryCustomer.companyName || '');
+  const [draftProduct, setDraftProduct] = useState(data.primaryCustomer.product || '');
+  const [draftNote, setDraftNote] = useState(data.primaryCustomer.note || '');
+  const [passwordDirty, setPasswordDirty] = useState(false);
+
+  const [flags, setFlags] = useState({
+    empty: false,
+    loading: false,
+    busyLock: false,
+    undoDelete: false,
+    fieldError: false,
+    carried: true,
+    changed: true,
+    parentOff: true,
+    showNotices: true
+  });
+  const [overlayMode, setOverlayMode] = useState('none');
+  const [notices, setNotices] = useState(MOCK_STATES.notices);
+  const [actionLog, setActionLog] = useState([]);
+
+  const logAction = (actionName, payload = {}) => {
+    const line = `ACTIONS.${actionName}(${JSON.stringify(payload)})`;
+    setActionLog((prev) => [line].concat(prev).slice(0, 14));
+  };
+
+  const toggleFlag = (key) => setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const headerStart = [
+    { id: 'search', icon: 'search', tooltip: 'Tìm khách', active: searchOpen, onClick: () => { setSearchOpen((p) => !p); logAction('toggleSearchPanel'); } },
+    { id: 'refresh', icon: 'refresh', tooltip: 'Nạp lại', onClick: () => logAction('reloadAll') },
+    { id: 'sync', icon: 'sync', tooltip: 'Đồng bộ FBM', onClick: () => logAction('toggleSyncPanel') },
+    {
+      id: 'more',
+      icon: 'more',
+      tooltip: 'Khác',
+      menu: [
+        { id: 'follow', label: 'Bám theo ô đang chọn', toggle: true, checked: followCell },
+        { id: 'settings', label: 'Mở Cài đặt' }
+      ],
+      onSelect: (item) => {
+        if (item.id === 'follow') {
+          setFollowCell((p) => !p);
+          logAction('toggleFollowSelection');
+        } else {
+          setMode('menu');
+          logAction('openSettings');
+        }
+      }
+    }
+  ];
+
+  const headerEnd = [
+    { id: 'addCustomer', icon: 'addUser', tooltip: 'Thêm khách mới', onClick: () => { setMode('editor'); logAction('openCustomerFormBlank'); } }
+  ];
+
+  const renderContent = () => {
+    if (mode === 'status') {
+      const blk = MOCK_STATES.cellBudgetBlocked;
+      return (
+        <StatusPage
+          tone="warning"
+          title={flags.empty ? 'Chưa chọn khách hàng nào' : blk.title}
+          description={flags.empty ? 'Nhấp vào một dòng có mã khách trên Sheet hoặc dùng ô Tìm khách để bắt đầu.' : blk.description}
+          table={flags.empty ? null : blk.table}
+          hint={flags.empty ? '' : blk.hint}
+          actions={[
+            { label: 'Thử lại', icon: 'refresh', variant: 'primary', onClick: () => logAction('reloadAll') },
+            { label: 'Mở Cài đặt', onClick: () => { setMode('menu'); logAction('openSettings'); } }
+          ]}
+        />
+      );
+    }
+
+    if (mode === 'menu') {
+      return (
+        <MenuListPage
+          intro="Mọi màn danh mục (Cài đặt lõi, Ngầm định, Cài đặt FBM) đều dùng chung khuôn này."
+          items={flags.empty ? [] : data.settingsMenuItems.map((it) => ({
+            ...it,
+            onClick: () => { setMode('editor'); logAction('settingsPage', { value: it.id }); }
+          }))}
+        />
+      );
+    }
+
+    if (mode === 'detail') {
+      if (flags.empty) {
+        return <StatusPage tone="soft" title="Chưa chọn khách hàng" description="Dùng ô Tìm khách ở trên hoặc chọn ô trên Sheet." />;
+      }
+      const c = data.primaryCustomer;
+      const acts = data.primaryActivities;
+      return (
+        <DetailPage
+          summaryCard={{
+            title: c.companyName || '(chưa có tên)',
+            badges: [
+              ...(c.recordStatus === 'deleted' ? [{ label: 'Đã xóa', tone: 'danger' }] : []),
+              ...(c.verifyStatus ? [{ label: c.verifyStatus, tone: 'info' }] : []),
+              { label: 'Chờ đồng bộ', tone: 'neutral' }
+            ],
+            actions: (
+              <ActionButton
+                label="Sửa"
+                icon="pencil"
+                compact
+                disabled={c.recordStatus === 'deleted'}
+                tooltip={c.recordStatus === 'deleted' ? 'Khách đã xóa mềm nên không sửa được' : 'Sửa thông tin khách'}
+                onClick={() => { setMode('editor'); logAction('openCustomerForm', { pick: c.id }); }}
+              />
+            ),
+            rows: [
+              { label: 'Mã khách', value: c.id || '—' },
+              { label: 'Mã số thuế', value: c.taxNumber || '—' },
+              { label: 'Liên hệ', value: [c.contactPerson, c.phone].filter(Boolean).join(' · ') || '—' }
+            ]
+          }}
+          sections={[
+            {
+              id: 'note',
+              title: 'GHI CHÚ',
+              hint: 'Thông tin quan trọng cần nhớ (nợ cũ, cam kết). Bấm để sửa.',
+              note: c.note || '',
+              onNoteClick: () => logAction('openNoteForm', { pick: c.id }),
+              actions: <ActionButton label="Sửa" icon="pencil" compact onClick={() => logAction('openNoteForm', { pick: c.id })} />
+            },
+            {
+              id: 'history',
+              title: 'LỊCH SỬ LÀM VIỆC',
+              actions: (
+                <>
+                  <MenuButton
+                    label={historyFilter === 'active' ? 'Chỉ còn dùng' : (historyFilter === 'all' ? 'Tất cả' : 'Chỉ đã xóa')}
+                    compact
+                    items={[
+                      { id: 'active', label: 'Chỉ còn dùng', selected: historyFilter === 'active' },
+                      { id: 'all', label: 'Tất cả', selected: historyFilter === 'all' },
+                      { id: 'deleted', label: 'Chỉ đã xóa', selected: historyFilter === 'deleted' }
+                    ]}
+                    onSelect={(it) => { setHistoryFilter(it.id); logAction('setActivityView', { value: it.id }); }}
+                  />
+                  <ActionButton label="Thêm" icon="plus" compact onClick={() => logAction('openActivityForm', { pick: c.id })} />
+                </>
+              ),
+              content: acts.length === 0 ? (
+                <p class="shin-field-note">Khách này chưa có giao dịch nào.</p>
+              ) : acts.slice(0, 4).map((a) => (
+                <Card key={a.id} tone="soft" title={`${a.workDate || ''} · ${a.product || ''}`}>
+                  <div class="shin-row" style="justify-content:space-between">
+                    <Badge label={a.taskType || 'Giao dịch'} tone="info" />
+                    <div class="shin-row">
+                      <ActionButton icon="pencil" iconOnly tooltip="Sửa giao dịch" onClick={() => logAction('openActivityForm', { pick: a.id })} />
+                      <ActionButton icon="trash" iconOnly tooltip="Xóa giao dịch" onClick={() => { setFlags((p) => ({ ...p, undoDelete: true })); logAction('deleteActivity', { pick: a.id }); }} />
+                    </div>
+                  </div>
+                  <p style="margin:0;font-size:12px">{a.content}</p>
+                </Card>
+              ))
+            }
+          ]}
+        />
+      );
+    }
+
+    if (mode === 'editor') {
+      return (
+        <EditorPage
+          errorSummary={flags.fieldError ? ['Tên công ty: Không được để trống.', 'Mã số thuế: Cần đủ 10 hoặc 13 chữ số.'] : []}
+          groups={[
+            {
+              id: 'main',
+              title: 'Thông tin chính',
+              content: (
+                <>
+                  <Field
+                    id="ed-company"
+                    label="Tên công ty"
+                    required
+                    changed={flags.changed}
+                    error={flags.fieldError ? 'Không được để trống.' : ''}
+                  >
+                    <TextInput id="ed-company" value={draftName} onInput={setDraftName} />
+                  </Field>
+                  <Field
+                    id="ed-product"
+                    label="Sản phẩm"
+                    required
+                    carried={flags.carried}
+                    hint="Ô nền vàng báo hiệu giá trị điền sẵn theo giao dịch gần nhất."
+                  >
+                    <Combo
+                      id="ed-product"
+                      value={draftProduct}
+                      items={data.productItems}
+                      onSelect={(it) => { setDraftProduct(it.value); logAction('selectField', { value: it.value }); }}
+                    />
+                  </Field>
+                  <Field id="ed-note" label="Ghi chú">
+                    <TextArea id="ed-note" value={draftNote} onInput={setDraftNote} />
+                  </Field>
+                </>
+              )
+            },
+            {
+              id: 'extra',
+              title: 'Nhóm thu gọn & Bảo mật',
+              collapsible: true,
+              defaultOpen: false,
+              lockedOpen: flags.fieldError,
+              content: (
+                <>
+                  <ToggleSwitch
+                    id="ed-parent"
+                    label="Đồng bộ nền tự động"
+                    hint="Tắt công tắc cha nhưng ô con bên dưới vẫn chuẩn bị sẵn thông số được."
+                    checked={parentEnabled}
+                    onChange={(next) => { setParentEnabled(next); logAction('toggleParent', { value: next }); }}
+                  />
+                  <Field
+                    id="ed-cycle"
+                    label="Chu kỳ chạy nền (phút)"
+                    parentOff={flags.parentOff && !parentEnabled}
+                    error={flags.fieldError ? 'Ví dụ lỗi nằm trong nhóm thu gọn (tự mở).' : ''}
+                  >
+                    <NumberInput id="ed-cycle" value={childCycle} onInput={setChildCycle} />
+                  </Field>
+                  <PasswordField
+                    id="ed-pass"
+                    hasSaved={true}
+                    controllerRef={passwordCtrlRef}
+                    onDirtyChange={setPasswordDirty}
+                  />
+                </>
+              )
+            }
+          ]}
+        />
+      );
+    }
+
+    return (
+      <>
+        <Card title="1. Nút bấm & Nhãn trạng thái" hint="Tách hẳn ActionButton (bấm thẳng) và MenuButton (luôn có mũi tên).">
+          <div class="shin-row" style="flex-wrap:wrap">
+            <ActionButton label="Lưu chính" icon="check" variant="primary" compact onClick={() => logAction('saveForm')} />
+            <ActionButton label="Xóa" icon="trash" variant="danger" compact onClick={() => logAction('deleteActivity')} />
+            <MenuButton
+              label="Chọn nấc"
+              compact
+              items={[
+                { id: 'asc', label: 'Tăng dần (A → Z)', selected: true },
+                { id: 'desc', label: 'Giảm dần (Z → A)', selected: false }
+              ]}
+              onSelect={(it) => logAction('sortSelect', { value: it.id })}
+            />
+          </div>
+          <div class="shin-row" style="flex-wrap:wrap">
+            <Badge label="Đã đồng bộ" tone="success" />
+            <Badge label="Đang chạy" tone="info" />
+            <Badge label="Xung đột" tone="warning" />
+            <Badge label="Đã xóa" tone="danger" />
+          </div>
+        </Card>
+
+        <Card title="2. Các loại ô nhập chuẩn">
+          <Field id="cp-combo" label="Combo danh mục (Tỉnh thành)" required carried={flags.carried}>
+            <Combo id="cp-combo" value={data.primaryCustomer.province || ''} items={data.provinceItems} onSelect={(it) => logAction('pickProvince', { value: it.value })} />
+          </Field>
+          <Field id="cp-date" label="Ngày đóng thầu" changed={flags.changed}>
+            <DateInput id="cp-date" value="2026-12-20" onInput={(v) => logAction('dateInput', { value: v })} />
+          </Field>
+          <PasswordField
+            id="cp-pass"
+            hasSaved={true}
+            controllerRef={passwordCtrlRef}
+            onDirtyChange={setPasswordDirty}
+          />
+          <ActionButton
+            label="Đọc mật khẩu từ ref (không qua kho)"
+            compact
+            onClick={() => {
+              const len = passwordCtrlRef.current ? passwordCtrlRef.current.takePassword().length : 0;
+              logAction('fbmLoginTest', { value: `passwordLength=${len}` });
+            }}
+          />
+        </Card>
+      </>
+    );
+  };
+
+  const overlay = (
+    <OverlayLayer
+      mode={overlayMode === 'notices' ? 'notices' : (overlayMode === 'none' ? 'none' : 'dialog')}
+      dialogProps={overlayMode === 'unsaved' ? { ...MOCK_STATES.dialogs.unsaved, onResolve: (v) => { setOverlayMode('none'); logAction('unsavedResolve', { value: v }); } } : (overlayMode === 'conflict' ? { ...MOCK_STATES.dialogs.conflict, onResolve: (v) => { setOverlayMode('none'); logAction('conflictResolve', { value: v }); } } : null)}
+      notices={notices}
+      onCloseNotices={() => setOverlayMode('none')}
+      onDismissNotice={(n) => { setNotices((prev) => prev.filter((x) => x.key !== n.key)); logAction('noticeDismiss', { value: n.key }); }}
+      onNoticeAction={(act) => logAction(act.action, { value: act.value })}
+    />
+  );
+
+  return (
+    <div class="wb-layout">
+      <div class="wb-sidebar-stage">
+        <div class="wb-stage-meta">
+          <strong>Khung Sidebar chuẩn 300px</strong>
+          <span>· {data.snapshotMeta.totalCustomers} khách · {data.snapshotMeta.totalActivities} giao dịch trên DEV</span>
+        </div>
+        <div class="wb-sidebar-frame">
+          <AppShell
+            headerMode={mode === 'components' || mode === 'detail' ? 'main' : 'subpage'}
+            title={mode === 'menu' ? 'Cài đặt' : (mode === 'editor' ? 'Sửa Khách Hàng' : 'Trạng thái hệ thống')}
+            headerStartActions={headerStart}
+            headerEndActions={headerEnd}
+            onBack={() => { setMode('detail'); logAction('navigateBack'); }}
+            searchOpen={searchOpen}
+            searchCustomers={data.customerComboItems}
+            searchQuery={searchQuery}
+            onSearchInput={setSearchQuery}
+            onSearchSelect={(it) => { setSearchQuery(it.label); setSearchOpen(false); logAction('setCurrentCustomer', { pick: it.value }); }}
+            tabsSlot={mode === 'components' ? (
+              <Tabs
+                activeKey={fbmTab}
+                onChange={(k) => { setFbmTab(k); logAction('syncScreen', { value: k }); }}
+                tabs={[
+                  { key: 'run', label: 'Chạy' },
+                  { key: 'results', label: 'Kết quả', badge: 2, badgeTone: 'danger' },
+                  { key: 'account', label: 'Tài khoản' },
+                  { key: 'settings', label: 'Cài đặt' }
+                ]}
+              />
+            ) : null}
+            loading={flags.loading}
+            busyLockText={flags.busyLock ? 'Đang lưu dữ liệu lên Sheet…' : ''}
+            undoDelete={flags.undoDelete ? MOCK_STATES.undoDelete : null}
+            onUndoDelete={() => { setFlags((p) => ({ ...p, undoDelete: false })); logAction('undoDelete'); }}
+            footerActions={mode === 'editor' ? [
+              { id: 'cancel', label: 'Hủy', onClick: () => { setOverlayMode('unsaved'); logAction('cancelForm'); } },
+              { id: 'save', label: 'Lưu dữ liệu', variant: 'primary', onClick: () => logAction('saveForm') }
+            ] : []}
+            notices={flags.showNotices ? notices : []}
+            onOpenNotices={() => { setOverlayMode('notices'); logAction('openNotices'); }}
+            onNoticeAction={(act) => logAction(act.action, { value: act.value })}
+            overlay={overlay}
+          >
+            {renderContent()}
+          </AppShell>
+        </div>
+      </div>
+
+      <aside class="wb-panel">
+        <h2>Bảng điều khiển trang thử (Chặng 2b–2c)</h2>
+        <h3>1. Chọn Mẫu trang hiển thị</h3>
+        <div class="wb-btn-grid">
+          {VIEW_MODES.map((m) => (
+            <button key={m.key} type="button" class={`wb-chip-btn ${mode === m.key ? 'is-active' : ''}`} onClick={() => setMode(m.key)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        <h3>2. Bật / tắt trạng thái</h3>
+        <div class="wb-toggle-grid">
+          {[
+            ['empty', 'Trạng thái trống'],
+            ['loading', 'Đang tải (progress)'],
+            ['busyLock', 'Bận khóa khung (inert)'],
+            ['undoDelete', 'Hoàn tác xóa (4s)'],
+            ['fieldError', 'Lỗi ô & nhóm tự mở'],
+            ['carried', 'Ô tự điền (nền vàng)'],
+            ['changed', 'Ô đã sửa (viền xanh)'],
+            ['parentOff', 'Cha tắt (con vẫn sửa)'],
+            ['showNotices', 'Hiện dòng báo đáy']
+          ].map(([k, lbl]) => (
+            <label key={k} class="wb-toggle-item">
+              <input type="checkbox" checked={flags[k]} onChange={() => toggleFlag(k)} />
+              <span>{lbl}</span>
+            </label>
+          ))}
+        </div>
+
+        <h3>3. Lớp đè chuẩn (Mẫu 6)</h3>
+        <div class="wb-btn-grid">
+          {[
+            ['none', 'Đóng lớp đè'],
+            ['unsaved', 'Hỏi chưa lưu'],
+            ['conflict', 'Hỏi xung đột ô'],
+            ['notices', 'Hộp Thông báo']
+          ].map(([k, lbl]) => (
+            <button key={k} type="button" class={`wb-chip-btn ${overlayMode === k ? 'is-active' : ''}`} onClick={() => setOverlayMode(k)}>
+              {lbl}
+            </button>
+          ))}
+        </div>
+
+        <h3>4. Kiểm chứng bảo mật & Nhật ký ACTIONS</h3>
+        <p class="shin-field-note">
+          Kho state chung hiện tại: <strong>không chứa mật khẩu</strong> (ô mật khẩu chỉ báo cờ đã gõ: {passwordDirty ? 'có' : 'chưa'}).
+        </p>
+        <div class="wb-log-box">
+          {actionLog.length === 0 ? (
+            <span class="wb-log-empty">Bấm nút bất kỳ bên khung 300px để xem lời gọi ACTIONS…</span>
+          ) : actionLog.map((line, i) => <div key={i}>{line}</div>)}
+        </div>
+      </aside>
+    </div>
+  );
+}

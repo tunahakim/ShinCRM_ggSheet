@@ -713,6 +713,34 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
 ├── index.html                    Trang gốc chạy chế độ phát triển và trang thử tại máy.
 └── src\
     ├── main.jsx                  Điểm khởi chạy ứng dụng giao diện Sidebar.
+    ├── styles\
+    │   ├── tokens.css            Biến màu sắc, thang khoảng cách 2/4/6/8/12px, cỡ chữ, bo góc và kích thước khung 300px.
+    │   ├── components.css        CSS theo vai trò cho mọi Component nền và 6 Mẫu trang chuẩn (margin 0, dùng gap).
+    │   └── workbench.css         Bố cục riêng cho trang thử tại máy (khung 300px + bảng công tắc), không đưa vào GAS.
+    ├── components\
+    │   ├── Icons.jsx             Bộ biểu tượng SVG nội tuyến chuẩn 16x16.
+    │   ├── FloatingPopup.jsx     Công cụ định vị nổi dùng @floating-ui/dom cho Tooltip, Menu và Combo.
+    │   ├── Buttons.jsx           Tách riêng ActionButton (bấm thẳng) và MenuButton (mở menu có mũi tên).
+    │   ├── Badge.jsx             Chip trạng thái 5 tông chuẩn.
+    │   ├── HintIcon.jsx          Nút dấu chấm hỏi tròn ⓘ dùng chung cho Card và Field.
+    │   ├── Card.jsx              Thẻ chuẩn hỗ trợ tiêu đề, hướng dẫn, hành động góc phải và thu gọn khóa mở khi có lỗi.
+    │   ├── Field.jsx             Vỏ ô nhập chuẩn (bắt buộc *, lỗi, tự điền nền vàng, đã sửa, cha tắt vẫn nhập sẵn) và TextInput, TextArea, NumberInput, DateInput, ToggleSwitch.
+    │   ├── PasswordField.jsx     Ô mật khẩu FBM độc lập giữ chữ cục bộ, không ghi vào kho chung.
+    │   ├── Combo.jsx             Ô chọn gõ-để-lọc hỗ trợ tiếng Việt không dấu, bàn phím và đánh dấu mục đã xóa.
+    │   ├── Tabs.jsx              Thanh tab ngang 300px hỗ trợ nhãn đếm/cảnh báo.
+    │   ├── Dialog.jsx            Hộp thoại nổi duy nhất; bấm nền, Esc hoặc ✕ luôn trả cancel.
+    │   ├── NoticeBar.jsx         Dòng báo đáy cố định hiện thông báo ưu tiên cao nhất và nút mở danh sách.
+    │   └── StatusStrip.jsx       Dải tiến trình mảnh, dải chữ trạng thái bận/hoàn tác xóa và lớp phủ inert.
+    ├── templates\
+    │   ├── AppShell.jsx          Mẫu 1: Khung vỏ 3 vùng cố định 300px.
+    │   ├── DetailPage.jsx        Mẫu 2: Trang Xem chi tiết.
+    │   ├── MenuListPage.jsx      Mẫu 3: Trang Danh mục.
+    │   ├── EditorPage.jsx        Mẫu 4: Trang Biểu mẫu / Sửa.
+    │   ├── StatusPage.jsx        Mẫu 5: Trang Trạng thái / Chặn.
+    │   └── OverlayLayer.jsx      Mẫu 6: Lớp đè chuẩn (Hộp thoại quyết định và Hộp Thông báo).
+    ├── workbench\
+    │   ├── galleryData.js        Đọc devSnapshot.json thành dữ liệu dùng ngay cho trang tổng hợp.
+    │   └── GalleryApp.jsx        Trang tổng hợp mọi Component, 6 Mẫu trang, công tắc trạng thái và nhật ký ACTIONS.
     └── fixtures\
         ├── devSnapshot.json      Bản chụp dữ liệu mẫu thật từ Sheet DEV do `probeUiSampleSnapshot` xuất ra.
         └── mockStates.js         Các trạng thái giả lập bổ sung cho công tắc trang thử (vượt trần ngân sách, hộp thoại, thông báo).

@@ -1,0 +1,59 @@
+/**
+ * Hệ thống biến giao diện chuẩn cho ShinCRM Sidebar (khung 300px).
+ * Mọi giá trị màu sắc, khoảng cách (2/4/6/8/12px), cỡ chữ, bo góc và chiều cao điều khiển
+ * được gom về một chỗ duy nhất để toàn bộ 6 Mẫu trang đồng nhất tuyệt đối.
+ */
+:root {
+  /* Bảng màu sạch hiện đại, đồng điệu Google Workspace */
+  --shin-bg: #ffffff;
+  --shin-surface: #f8fafc;
+  --shin-surface-hover: #f1f5f9;
+  --shin-border: #e2e8f0;
+  --shin-border-strong: #cbd5e1;
+
+  --shin-text: #0f172a;
+  --shin-text-muted: #475569;
+  --shin-text-subtle: #64748b;
+
+  --shin-primary: #1a73e8;
+  --shin-primary-hover: #1557b0;
+  --shin-primary-soft: #e8f0fe;
+
+  --shin-success: #188038;
+  --shin-success-soft: #e6f4ea;
+  --shin-warning: #b06000;
+  --shin-warning-soft: #fef7e0;
+  --shin-danger: #d93025;
+  --shin-danger-hover: #b31412;
+  --shin-danger-soft: #fce8e6;
+
+  /* Trạng thái ô nhập đặc thù của ShinCRM */
+  --shin-carried-bg: #fef9c3;
+  --shin-carried-border: #eab308;
+  --shin-changed-border: #2563eb;
+  --shin-changed-bg: #eff6ff;
+
+  /* Thang khoảng cách chuẩn theo quy tắc: 2 / 4 / 6 / 8 / 12px */
+  --shin-space-1: 2px;
+  --shin-space-2: 4px;
+  --shin-space-3: 6px;
+  --shin-space-4: 8px;
+  --shin-space-5: 12px;
+
+  /* Cỡ chữ và chiều cao dòng */
+  --shin-font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+  --shin-font-xs: 11px;
+  --shin-font-sm: 12px;
+  --shin-font-md: 13px;
+  --shin-font-lg: 14px;
+
+  /* Hình học khung 300px và điều khiển */
+  --shin-sidebar-width: 300px;
+  --shin-control-height: 32px;
+  --shin-radius-sm: 4px;
+  --shin-radius-md: 6px;
+  --shin-radius-lg: 8px;
+  --shin-read-max-height: 185px;
+  --shin-shadow-popup: 0 6px 18px rgba(15, 23, 42, 0.14);
+  --shin-shadow-dialog: 0 12px 28px rgba(15, 23, 42, 0.22);
+}

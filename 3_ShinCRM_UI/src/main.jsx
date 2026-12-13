@@ -1,3 +1,7 @@
 import { render } from 'preact';
+import './styles/tokens.css';
+import './styles/components.css';
+import './styles/workbench.css';
+import { GalleryApp } from './workbench/GalleryApp';
 
-render(<div style="padding:12px;font-family:system-ui">ShinCRM UI (Chờ Chặng 2b)</div>, document.getElementById('app'));
+render(<GalleryApp />, document.getElementById('app'));
