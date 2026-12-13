@@ -6,6 +6,7 @@
 :root {
   /* Bảng màu sạch hiện đại, đồng điệu Google Workspace */
   --shin-bg: #ffffff;
+  --shin-body-bg: #f4f6f9;
   --shin-surface: #f8fafc;
   --shin-surface-hover: #f1f5f9;
   --shin-border: #e2e8f0;

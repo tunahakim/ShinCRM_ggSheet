@@ -132,6 +132,7 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  background: var(--shin-body-bg);
   padding: var(--shin-space-3);
   display: flex;
   flex-direction: column;
@@ -321,6 +322,27 @@
   justify-content: space-between;
   gap: var(--shin-space-2);
   min-width: 0;
+}
+
+.shin-card-head.is-collapsible {
+  cursor: pointer;
+  border-radius: var(--shin-radius-sm);
+  padding: var(--shin-space-1) var(--shin-space-2);
+}
+
+.shin-card-head.is-collapsible:not(.is-locked):hover {
+  background: var(--shin-surface-hover);
+}
+
+.shin-card-head.is-collapsible.is-locked {
+  cursor: default;
+}
+
+.shin-card-chevron {
+  display: inline-flex;
+  align-items: center;
+  color: var(--shin-text-muted);
+  flex-shrink: 0;
 }
 
 .shin-card-title-row {
@@ -731,7 +753,7 @@
 
 /* Khối thông tin chung khách hàng dạng nén (không nhãn dài, tên đủ 100% bề rộng) */
 .shin-info-banner {
-  background: var(--shin-surface);
+  background: var(--shin-bg);
   border: 1px solid var(--shin-border);
   border-radius: var(--shin-radius-md);
   padding: var(--shin-space-3) var(--shin-space-4);
@@ -766,6 +788,7 @@
   gap: var(--shin-space-2);
   margin-top: var(--shin-space-1);
   min-width: 0;
+  min-height: 24px;
 }
 
 .shin-info-badges {
@@ -777,36 +800,62 @@
   flex: 1 1 auto;
 }
 
-/* Danh sách dòng lịch sử làm việc gọn bằng đường kẻ ngăn (không lồng Card kép) */
+/* Hàng tiêu đề trần đặt trực tiếp trên nền thân (dùng cho mục không bọc Card ngoài) */
+.shin-section-bare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-1) var(--shin-space-1) 0;
+  min-width: 0;
+}
+
+/* Hiện nút tương tác khi rê chuột hoặc điều hướng bàn phím vào khối */
+.shin-hover-actions {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.shin-activity-card:hover .shin-hover-actions,
+.shin-activity-card:focus-within .shin-hover-actions,
+.shin-info-banner:hover .shin-hover-actions,
+.shin-info-banner:focus-within .shin-hover-actions,
+.shin-card:hover .shin-hover-actions,
+.shin-card:focus-within .shin-hover-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Kiểu 2: mỗi giao dịch là một khối trắng bo góc riêng, bỏ khung bọc ngoài */
 .shin-activity-list {
   display: flex;
   flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
 }
 
-.shin-activity-item {
+.shin-activity-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--shin-space-2);
-  padding: var(--shin-space-3) 0;
-  border-top: 1px solid var(--shin-border);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  background: var(--shin-bg);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
   min-width: 0;
 }
 
-.shin-activity-item:first-child {
-  padding-top: var(--shin-space-1);
-  border-top: none;
-}
-
-.shin-activity-item:last-child {
-  padding-bottom: 0;
-}
-
-.shin-activity-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--shin-space-2);
-  min-width: 0;
+.shin-activity-card:hover {
+  border-color: var(--shin-border-strong);
 }
 
 .shin-activity-head {
@@ -815,7 +864,6 @@
   align-items: center;
   gap: var(--shin-space-2);
   min-width: 0;
-  flex: 1 1 auto;
   font-size: var(--shin-font-sm);
 }
 
@@ -829,17 +877,23 @@
   color: var(--shin-text);
 }
 
-.shin-activity-actions {
+.shin-activity-card .shin-activity-actions {
+  position: absolute;
+  top: var(--shin-space-2);
+  right: var(--shin-space-2);
   display: inline-flex;
   align-items: center;
   gap: var(--shin-space-1);
-  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 999px;
+  padding: 1px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
 .shin-activity-content {
   margin: 0;
   font-size: var(--shin-font-sm);
-  line-height: 1.38;
+  line-height: 1.4;
   color: var(--shin-text);
   white-space: pre-wrap;
   word-break: break-word;
@@ -852,6 +906,52 @@
   gap: var(--shin-space-2);
   font-size: var(--shin-font-xs);
   color: var(--shin-text-subtle);
+}
+
+/* Khối văn bản Xem thêm / Thu gọn (CollapsibleText) */
+.shin-collapse-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-1);
+  min-width: 0;
+}
+
+.shin-collapse-text {
+  margin: 0;
+  font-size: var(--shin-font-sm);
+  line-height: 1.4;
+  color: var(--shin-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.shin-collapse-text.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shin-collapse-empty {
+  margin: 0;
+  font-size: var(--shin-font-sm);
+  color: var(--shin-text-subtle);
+}
+
+.shin-collapse-btn {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  padding: var(--shin-space-1) 0;
+  margin: 0;
+  color: var(--shin-primary);
+  font-family: inherit;
+  font-size: var(--shin-font-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shin-collapse-btn:hover {
+  text-decoration: underline;
 }
 
 /* Lớp đè hộp thoại (Dialog / OverlayLayer) */

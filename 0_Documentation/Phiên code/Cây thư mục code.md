@@ -723,7 +723,8 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
     │   ├── Buttons.jsx           Tách riêng ActionButton (bấm thẳng) và MenuButton (mở menu có mũi tên).
     │   ├── Badge.jsx             Chip trạng thái 5 tông chuẩn.
     │   ├── HintIcon.jsx          Nút dấu chấm hỏi tròn ⓘ dùng chung cho Card và Field.
-    │   ├── Card.jsx              Thẻ chuẩn hỗ trợ tiêu đề, hướng dẫn, hành động góc phải và thu gọn khóa mở khi có lỗi.
+    │   ├── Card.jsx              Thẻ chuẩn hỗ trợ tiêu đề, hướng dẫn, hành động góc phải, hover-reveal và bấm cả dòng tiêu đề để thu gọn.
+    │   ├── CollapsibleText.jsx   Khối văn bản tự thu gọn theo số dòng (Xem thêm ở cuối, Thu gọn ở cả đầu và cuối).
     │   ├── Field.jsx             Vỏ ô nhập chuẩn (bắt buộc *, lỗi, tự điền nền vàng, đã sửa, cha tắt vẫn nhập sẵn) và TextInput, TextArea, NumberInput, DateInput, ToggleSwitch.
     │   ├── PasswordField.jsx     Ô mật khẩu FBM độc lập giữ chữ cục bộ, không ghi vào kho chung.
     │   ├── Combo.jsx             Ô chọn gõ-để-lọc hỗ trợ tiếng Việt không dấu, bàn phím và đánh dấu mục đã xóa.

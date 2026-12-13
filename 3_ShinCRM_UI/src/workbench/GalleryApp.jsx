@@ -10,6 +10,7 @@ import { Badge } from '../components/Badge';
 import { Card } from '../components/Card';
 import { Field, TextInput, TextArea, NumberInput, DateInput, ToggleSwitch } from '../components/Field';
 import { PasswordField } from '../components/PasswordField';
+import { CollapsibleText } from '../components/CollapsibleText';
 import { Combo } from '../components/Combo';
 import { Tabs } from '../components/Tabs';
 import { MOCK_STATES } from '../fixtures/mockStates';
@@ -23,12 +24,6 @@ const VIEW_MODES = [
   { key: 'status', label: 'Mẫu 5: Trạng thái / Chặn' }
 ];
 
-const FONT_OPTIONS = [
-  { key: 'jakarta', label: 'Plus Jakarta Sans (Mặc định)', family: "'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif" },
-  { key: 'bevietnam', label: 'Be Vietnam Pro', family: "'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif" },
-  { key: 'nunito', label: 'Nunito (Bo tròn mềm)', family: "'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif" }
-];
-
 /** Trang tổng hợp mọi Component và 6 Mẫu trang chuẩn trên khung 300px kèm bảng công tắc & log ACTIONS. */
 export function GalleryApp() {
   const data = useMemo(() => getGalleryData(), []);
@@ -36,7 +31,6 @@ export function GalleryApp() {
 
   const [mode, setMode] = useState('detail');
   const [selectedCustomerId, setSelectedCustomerId] = useState(data.primaryCustomer.id);
-  const [fontKey, setFontKey] = useState('jakarta');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [fbmTab, setFbmTab] = useState('run');
@@ -166,12 +160,14 @@ export function GalleryApp() {
               id: 'note',
               title: 'GHI CHÚ',
               hint: 'Thông tin quan trọng cần nhớ (nợ cũ, cam kết). Bấm để sửa.',
+              revealActionsOnHover: true,
               note: c.note || '',
               onNoteClick: () => logAction('openNoteForm', { pick: c.id }),
               actions: <ActionButton icon="pencil" iconOnly compact tooltip="Sửa ghi chú" onClick={() => logAction('openNoteForm', { pick: c.id })} />
             },
             {
               id: 'history',
+              bare: true,
               title: 'LỊCH SỬ LÀM VIỆC',
               actions: (
                 <>
@@ -189,23 +185,23 @@ export function GalleryApp() {
                 </>
               ),
               content: acts.length === 0 ? (
-                <p class="shin-field-note">Khách này chưa có giao dịch nào.</p>
+                <Card tone="soft">
+                  <p class="shin-field-note">Khách này chưa có giao dịch nào.</p>
+                </Card>
               ) : (
                 <div class="shin-activity-list">
                   {acts.slice(0, 5).map((a) => (
-                    <article key={a.id} class="shin-activity-item">
-                      <div class="shin-activity-top">
-                        <div class="shin-activity-head">
-                          {a.workDate && <span class="shin-activity-date">{a.workDate}</span>}
-                          {a.product && <span class="shin-activity-product">{a.product}</span>}
-                          {a.taskType && <Badge label={a.taskType} tone="info" />}
-                        </div>
-                        <div class="shin-activity-actions">
-                          <ActionButton icon="pencil" iconOnly compact tooltip="Sửa giao dịch" onClick={() => logAction('openActivityForm', { pick: a.id })} />
-                          <ActionButton icon="trash" iconOnly compact tooltip="Xóa giao dịch" onClick={() => { setFlags((p) => ({ ...p, undoDelete: true })); logAction('deleteActivity', { pick: a.id }); }} />
-                        </div>
+                    <article key={a.id} class="shin-activity-card">
+                      <div class="shin-activity-head">
+                        {a.workDate && <span class="shin-activity-date">{a.workDate}</span>}
+                        {a.product && <span class="shin-activity-product">{a.product}</span>}
+                        {a.taskType && <Badge label={a.taskType} tone="info" />}
                       </div>
-                      <p class="shin-activity-content">{a.content}</p>
+                      <div class="shin-activity-actions shin-hover-actions">
+                        <ActionButton icon="pencil" iconOnly compact tooltip="Sửa giao dịch" onClick={() => logAction('openActivityForm', { pick: a.id })} />
+                        <ActionButton icon="trash" iconOnly compact tooltip="Xóa giao dịch" onClick={() => { setFlags((p) => ({ ...p, undoDelete: true })); logAction('deleteActivity', { pick: a.id }); }} />
+                      </div>
+                      <CollapsibleText text={a.content} collapsedLines={12} />
                       <div class="shin-activity-meta">
                         <Badge label="Chờ đồng bộ" tone="neutral" />
                         <span>Người nhập: {a.enteredBy || '—'}</span>
@@ -253,8 +249,17 @@ export function GalleryApp() {
                       onSelect={(it) => { setDraftProduct(it.value); logAction('selectField', { value: it.value }); }}
                     />
                   </Field>
+                  <Field id="ed-due" label="Hạn xử lý (Ngày & giờ)">
+                    <DateInput id="ed-due" precision="minute" value="2026-12-20T14:30" onInput={(v) => logAction('dateTimeInput', { value: v })} />
+                  </Field>
                   <Field id="ed-note" label="Ghi chú">
                     <TextArea id="ed-note" value={draftNote} onInput={setDraftNote} />
+                  </Field>
+                  <Field label="Ghi chú khách hàng (xem nhanh có Xem thêm)">
+                    <CollapsibleText
+                      text={draftNote || 'Khách quen ưu tiên giao hàng buổi sáng trước 9h. Nhớ gửi trước bảng báo giá thép tấm qua Zalo và đối chiếu công nợ kỳ trước trước khi chốt hợp đồng mới với bộ phận thu mua.'}
+                      collapsedLines={3}
+                    />
                   </Field>
                 </>
               )
@@ -324,8 +329,11 @@ export function GalleryApp() {
           <Field id="cp-combo" label="Combo danh mục (Tỉnh thành)" required carried={flags.carried}>
             <Combo id="cp-combo" value={data.primaryCustomer.province || ''} items={data.provinceItems} onSelect={(it) => logAction('pickProvince', { value: it.value })} />
           </Field>
-          <Field id="cp-date" label="Ngày đóng thầu" changed={flags.changed}>
-            <DateInput id="cp-date" value="2026-12-20" onInput={(v) => logAction('dateInput', { value: v })} />
+          <Field id="cp-date" label="Chọn ngày (precision: day)" changed={flags.changed}>
+            <DateInput id="cp-date" precision="day" value="2026-12-20" onInput={(v) => logAction('dateInput', { value: v })} />
+          </Field>
+          <Field id="cp-datetime" label="Chọn ngày & giờ (precision: minute)">
+            <DateInput id="cp-datetime" precision="minute" value="2026-12-20T14:30" onInput={(v) => logAction('dateTimeInput', { value: v })} />
           </Field>
           <PasswordField
             id="cp-pass"
@@ -342,6 +350,25 @@ export function GalleryApp() {
             }}
           />
         </Card>
+
+        <Card title="3. Khối Xem thêm / Thu gọn">
+          <CollapsibleText
+            text={'Đoạn dài mẫu để kiểm tra nút Xem thêm: Khách quen từ 2023, thanh toán chậm trung bình 20 ngày nhưng chưa lần nào mất. Anh Dũng phụ trách mua hàng, chỉ nghe điện thoại sau 17h vì ban ngày ở công trình. Đợt tháng 3 có khiếu nại về dung sai thép tấm, đã xử lý bằng cách đổi lô, nhớ nhắc kỹ thuật kiểm trước khi giao.'}
+            collapsedLines={3}
+          />
+          <CollapsibleText
+            text="Đoạn ngắn 1 dòng không hiện nút."
+            collapsedLines={3}
+          />
+        </Card>
+
+        <Card
+          title="4. Nhóm thu gọn (bấm cả dòng tiêu đề)"
+          collapsible={true}
+          defaultOpen={false}
+        >
+          <p class="shin-field-note">Bấm vào bất kỳ vị trí nào trên dòng tiêu đề phía trên để đóng/mở nhóm này.</p>
+        </Card>
       </>
     );
   };
@@ -357,10 +384,8 @@ export function GalleryApp() {
     />
   );
 
-  const selectedFont = FONT_OPTIONS.find((f) => f.key === fontKey) || FONT_OPTIONS[0];
-
   return (
-    <div class="wb-layout" style={{ '--shin-font-family': selectedFont.family }}>
+    <div class="wb-layout">
       <div class="wb-sidebar-stage">
         <div class="wb-stage-meta">
           <strong>Khung Sidebar chuẩn 300px</strong>
@@ -415,15 +440,6 @@ export function GalleryApp() {
           {VIEW_MODES.map((m) => (
             <button key={m.key} type="button" class={`wb-chip-btn ${mode === m.key ? 'is-active' : ''}`} onClick={() => setMode(m.key)}>
               {m.label}
-            </button>
-          ))}
-        </div>
-
-        <h3>Font chữ tròn Google (chọn thử)</h3>
-        <div class="wb-btn-grid">
-          {FONT_OPTIONS.map((f) => (
-            <button key={f.key} type="button" class={`wb-chip-btn ${fontKey === f.key ? 'is-active' : ''}`} onClick={() => setFontKey(f.key)}>
-              {f.label}
             </button>
           ))}
         </div>
