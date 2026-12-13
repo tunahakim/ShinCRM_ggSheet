@@ -1,0 +1,2665 @@
+{
+  "exportedAt": "2026-12-13T09:33:56.926Z",
+  "sidebarTemplateChars": 541883,
+  "serverData": {
+    "fbm_sync": {
+      "packs": [
+        {
+          "value": "quick",
+          "label": "Quét nhanh"
+        },
+        {
+          "value": "deep",
+          "label": "Quét kỹ"
+        },
+        {
+          "value": "all",
+          "label": "Quét toàn bộ"
+        }
+      ],
+      "packDefault": "quick",
+      "processes": [
+        {
+          "key": "heartbeat",
+          "label": "Giữ phiên FBM"
+        },
+        {
+          "key": "customerFull",
+          "label": "Quét nhanh"
+        },
+        {
+          "key": "activityFull",
+          "label": "Lấy toàn bộ giao dịch"
+        },
+        {
+          "key": "detail",
+          "label": "Vòng xoay giao dịch"
+        }
+      ]
+    },
+    "entry": {
+      "loggedMark": " [đã ghi vào sheet Log]"
+    },
+    "link": {
+      "SELECTION_POLL_MS": 2000,
+      "SELECTION_POLL_IDLE_MS": 6000,
+      "POSITION_WAKE_MS": 1000,
+      "HANDSHAKE_PING_MS": 1000,
+      "EXTENSION_ACK_TIMEOUT_MS": 3000,
+      "CHANGE_SIGNAL_DELAYS_MS": [
+        5000,
+        12000
+      ],
+      "CHANNEL_ALIVE_RELAY_MS": 20000,
+      "CHANNEL_SILENCE_MS": 180000,
+      "RELOAD_SAFETY_POLL_MS": 300000,
+      "RELOAD_SAFETY_POLL_DEAD_MS": 15000,
+      "SHOW_PROBE_PROGRESS_DEBUG": true,
+      "VIEW_SHEET_PREFIX": "!"
+    },
+    "fieldDefaults": {
+      "dateTokens": {
+        "today": "day",
+        "now": "minute"
+      }
+    },
+    "settings": {
+      "root": "home",
+      "pages": [
+        {
+          "name": "home",
+          "parent": "",
+          "label": "Cài đặt",
+          "hint": "",
+          "order": 0,
+          "opens": "",
+          "children": [
+            "system",
+            "view",
+            "columns",
+            "defaults",
+            "fbm_sync"
+          ],
+          "sections": []
+        },
+        {
+          "name": "system",
+          "parent": "home",
+          "label": "Hệ thống",
+          "hint": "",
+          "order": 10,
+          "opens": "",
+          "children": [],
+          "sections": [
+            "core_ops"
+          ]
+        },
+        {
+          "name": "view",
+          "parent": "home",
+          "label": "Sheet quản trị",
+          "hint": "",
+          "order": 20,
+          "opens": "",
+          "children": [],
+          "sections": [
+            "core_data"
+          ]
+        },
+        {
+          "name": "columns",
+          "parent": "home",
+          "label": "Kiểu cột tự thêm",
+          "hint": "Kiểu dữ liệu của cột @ tự thêm vào sheet kho",
+          "order": 25,
+          "opens": "",
+          "children": [],
+          "sections": [
+            "core_columns"
+          ]
+        },
+        {
+          "name": "defaults",
+          "parent": "home",
+          "label": "Ngầm định",
+          "hint": "Giá trị điền sẵn cho bản ghi mới, theo nguồn nhập",
+          "order": 30,
+          "opens": "",
+          "children": [
+            "defaults_sidebar",
+            "defaults_fbm_pull"
+          ],
+          "sections": []
+        },
+        {
+          "name": "defaults_sidebar",
+          "parent": "defaults",
+          "label": "Khi nhập trên Sidebar",
+          "hint": "",
+          "order": 10,
+          "opens": "",
+          "children": [],
+          "sections": [
+            "defaults_sidebar"
+          ]
+        },
+        {
+          "name": "defaults_fbm_pull",
+          "parent": "defaults",
+          "label": "Khi kéo từ FBM",
+          "hint": "",
+          "order": 20,
+          "opens": "",
+          "children": [],
+          "sections": [
+            "defaults_fbm_pull"
+          ]
+        },
+        {
+          "name": "fbm_sync",
+          "parent": "home",
+          "label": "Đồng bộ FBM",
+          "hint": "Mở cài đặt phiên đồng bộ FBM",
+          "order": 40,
+          "opens": "openSyncSettings",
+          "children": [],
+          "sections": []
+        }
+      ],
+      "sections": [
+        {
+          "name": "core_ops",
+          "page": "system",
+          "label": "Hệ thống",
+          "fields": [
+            {
+              "name": "USER_NAME",
+              "kind": "text",
+              "label": "Tên người dùng",
+              "hint": "Tự điền vào cột \"Người tạo trên FBM\" của giao dịch tạo mới. Gõ đúng tên đầy đủ của tài khoản FBM để giao dịch chưa và đã đồng bộ hiện cùng một tên. Để trống = cột này trống cho tới khi giao dịch được đồng bộ.",
+              "advanced": false,
+              "max": 100
+            },
+            {
+              "name": "LOG_TRACE",
+              "kind": "select",
+              "label": "Ghi log chi tiết",
+              "hint": "Chỉ bật trong lúc chẩn đoán lỗi: ghi log chi tiết ra sheet Log. Mật khẩu, cookie, token luôn bị che nhưng dữ liệu khách ghi nguyên văn. Tắt trước khi chia sẻ tệp.",
+              "advanced": true,
+              "options": [
+                {
+                  "value": "off",
+                  "label": "off"
+                },
+                {
+                  "value": "all",
+                  "label": "all"
+                },
+                {
+                  "value": "core",
+                  "label": "core"
+                },
+                {
+                  "value": "sidebar",
+                  "label": "sidebar"
+                },
+                {
+                  "value": "fbm_sync",
+                  "label": "fbm_sync"
+                },
+                {
+                  "value": "core,sidebar",
+                  "label": "core,sidebar"
+                }
+              ]
+            },
+            {
+              "name": "CELL_BUDGET",
+              "kind": "number",
+              "label": "Trần số ô của tệp",
+              "hint": "Trần tổng số ô của cả tệp, tính cả ô rỗng. Vượt trần thì Sidebar chặn, không nạp dữ liệu. Để trống = dùng mặc định 500000 ô.",
+              "advanced": true,
+              "placeholder": "500000 (mặc định)",
+              "min": 1
+            }
+          ]
+        },
+        {
+          "name": "core_data",
+          "page": "view",
+          "label": "Sheet quản trị",
+          "fields": [
+            {
+              "name": "sort",
+              "kind": "sortLevels",
+              "label": "Sắp xếp chung",
+              "hint": "Thứ tự sắp xếp mặc định của sheet quản trị, cấp trên ưu tiên trước. Sheet quản trị có ô sắp xếp riêng thì dùng ô riêng.",
+              "advanced": false,
+              "sheets": [
+                {
+                  "value": "customer",
+                  "label": "Customer"
+                },
+                {
+                  "value": "activity",
+                  "label": "Activity"
+                }
+              ],
+              "levels": [
+                {
+                  "value": "asc",
+                  "label": "asc"
+                },
+                {
+                  "value": "desc",
+                  "label": "desc"
+                }
+              ],
+              "newRow": {
+                "sheet": "customer",
+                "col": "",
+                "level": "asc"
+              }
+            }
+          ]
+        },
+        {
+          "name": "core_columns",
+          "page": "columns",
+          "label": "Kiểu cột tự thêm",
+          "fields": [
+            {
+              "name": "customer",
+              "kind": "columnTypes",
+              "label": "Customer",
+              "hint": "",
+              "advanced": false,
+              "entity": "customer",
+              "types": [
+                {
+                  "value": "TEXT",
+                  "label": "TEXT"
+                },
+                {
+                  "value": "NUMBER",
+                  "label": "NUMBER"
+                },
+                {
+                  "value": "DATE",
+                  "label": "DATE"
+                },
+                {
+                  "value": "SELECT",
+                  "label": "SELECT"
+                }
+              ],
+              "newRow": {
+                "col": "",
+                "type": "TEXT"
+              }
+            },
+            {
+              "name": "activity",
+              "kind": "columnTypes",
+              "label": "Activity",
+              "hint": "",
+              "advanced": false,
+              "entity": "activity",
+              "types": [
+                {
+                  "value": "TEXT",
+                  "label": "TEXT"
+                },
+                {
+                  "value": "NUMBER",
+                  "label": "NUMBER"
+                },
+                {
+                  "value": "DATE",
+                  "label": "DATE"
+                },
+                {
+                  "value": "SELECT",
+                  "label": "SELECT"
+                }
+              ],
+              "newRow": {
+                "col": "",
+                "type": "TEXT"
+              }
+            }
+          ]
+        },
+        {
+          "name": "defaults_sidebar",
+          "page": "defaults_sidebar",
+          "label": "Ngầm định khi nhập trên Sidebar",
+          "fields": [
+            {
+              "name": "items",
+              "kind": "fieldDefaults",
+              "label": "Giá trị điền sẵn",
+              "hint": "Giá trị điền sẵn vào ô còn trống của form thêm mới trên Sidebar: fixed là giá trị cố định, recent lấy theo giao dịch gần nhất của khách (ô giá trị là dự phòng). Giá trị không còn hợp lệ (ví dụ đã xóa khỏi Category) thì không điền và Sidebar báo để sửa.",
+              "advanced": false,
+              "allowed": {
+                "customer": [
+                  "companyName",
+                  "phone",
+                  "email",
+                  "address",
+                  "province",
+                  "website",
+                  "contactPerson",
+                  "parentCompanyName",
+                  "customerGroup",
+                  "product",
+                  "leadSource",
+                  "verifyStatus",
+                  "bidClosingDate",
+                  "note",
+                  "searchAliases",
+                  "fbmSyncPermission"
+                ],
+                "activity": [
+                  "workDate",
+                  "taskType",
+                  "content",
+                  "product",
+                  "contractValue",
+                  "priority",
+                  "dueAt",
+                  "fbmSyncPermission"
+                ]
+              },
+              "kinds": {
+                "customer": [
+                  "fixed"
+                ],
+                "activity": [
+                  "fixed",
+                  "recent"
+                ]
+              },
+              "dateTokens": {
+                "today": "day",
+                "now": "minute"
+              },
+              "required": {},
+              "entities": [
+                {
+                  "value": "customer",
+                  "label": "Customer"
+                },
+                {
+                  "value": "activity",
+                  "label": "Activity"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "defaults_fbm_pull",
+          "page": "defaults_fbm_pull",
+          "label": "Ngầm định khi kéo từ FBM",
+          "fields": [
+            {
+              "name": "items",
+              "kind": "fieldDefaults",
+              "label": "Giá trị điền cho bản ghi mới",
+              "hint": "Giá trị điền vào ô còn trống của khách và giao dịch mới kéo từ FBM; giá trị FBM mang về luôn thắng, bản ghi đã có giữ nguyên. Trường bắt buộc FBM không mang phải có giá trị (cố định hoặc dự phòng); giá trị không còn hợp lệ thì lượt \"Lấy từ FBM\" bị chặn trước khi ghi.",
+              "advanced": false,
+              "allowed": {
+                "customer": [
+                  "companyName",
+                  "phone",
+                  "email",
+                  "address",
+                  "province",
+                  "website",
+                  "contactPerson",
+                  "parentCompanyName",
+                  "customerGroup",
+                  "product",
+                  "leadSource",
+                  "verifyStatus",
+                  "bidClosingDate",
+                  "note",
+                  "searchAliases",
+                  "fbmSyncPermission"
+                ],
+                "activity": [
+                  "workDate",
+                  "taskType",
+                  "content",
+                  "product",
+                  "contractValue",
+                  "priority",
+                  "dueAt",
+                  "fbmSyncPermission"
+                ]
+              },
+              "kinds": {
+                "customer": [
+                  "fixed"
+                ],
+                "activity": [
+                  "fixed",
+                  "recent"
+                ]
+              },
+              "dateTokens": {
+                "today": "day",
+                "now": "minute"
+              },
+              "required": {
+                "customer": [
+                  "fbmSyncPermission",
+                  "verifyStatus"
+                ],
+                "activity": [
+                  "fbmSyncPermission"
+                ]
+              },
+              "entities": [
+                {
+                  "value": "customer",
+                  "label": "Customer"
+                },
+                {
+                  "value": "activity",
+                  "label": "Activity"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "schema": {
+    "customer": {
+      "id": {
+        "code": "@CUS_MA_KH",
+        "type": "TEXT",
+        "label": "Mã khách",
+        "readonly": true,
+        "searchable": true,
+        "default": "nextCustomerCode"
+      },
+      "companyName": {
+        "code": "@CUS_TEN_CTY",
+        "type": "TEXT",
+        "label": "Tên công ty",
+        "required": true,
+        "searchable": true
+      },
+      "taxNumber": {
+        "code": "@CUS_MST",
+        "type": "TEXT",
+        "label": "Mã số thuế",
+        "unique": true,
+        "searchable": true,
+        "normalize": "codeLike",
+        "validate": "taxNumberFormat"
+      },
+      "phone": {
+        "code": "@CUS_SDT",
+        "type": "TEXT",
+        "label": "Điện thoại",
+        "searchable": true,
+        "normalize": "codeLike"
+      },
+      "email": {
+        "code": "@CUS_EMAIL",
+        "type": "TEXT",
+        "label": "Email"
+      },
+      "address": {
+        "code": "@CUS_DIA_CHI",
+        "type": "TEXT",
+        "label": "Địa chỉ"
+      },
+      "province": {
+        "code": "@CUS_TINH_THANH",
+        "type": "SELECT",
+        "label": "Tỉnh thành",
+        "source": "@CAT_TINH_THANH"
+      },
+      "website": {
+        "code": "@CUS_WEBSITE",
+        "type": "TEXT",
+        "label": "Website"
+      },
+      "contactPerson": {
+        "code": "@CUS_NGUOI_LIEN_HE",
+        "type": "TEXT",
+        "label": "Người liên hệ",
+        "searchable": true
+      },
+      "parentCompanyName": {
+        "code": "@CUS_CONG_TY_ME",
+        "type": "TEXT",
+        "label": "Công ty mẹ"
+      },
+      "customerGroup": {
+        "code": "@CUS_NHOM_KH",
+        "type": "SELECT",
+        "label": "Nhóm khách",
+        "source": "@CAT_NHOM_KH"
+      },
+      "product": {
+        "code": "@CUS_SAN_PHAM",
+        "type": "SELECT",
+        "label": "Sản phẩm",
+        "source": "@CAT_SAN_PHAM"
+      },
+      "leadSource": {
+        "code": "@CUS_NGUON_KH",
+        "type": "SELECT",
+        "label": "Nguồn khách",
+        "source": "@CAT_NGUON_KH",
+        "required": true
+      },
+      "verifyStatus": {
+        "code": "@CUS_XAC_THUC",
+        "type": "SELECT",
+        "label": "Xác thực",
+        "source": "@CAT_XAC_THUC",
+        "required": true
+      },
+      "bidClosingDate": {
+        "code": "@CUS_NGAY_DONG_THAU",
+        "type": "DATE",
+        "label": "Ngày đóng thầu",
+        "precision": "day"
+      },
+      "note": {
+        "code": "@CUS_GHI_CHU",
+        "type": "TEXT",
+        "label": "Ghi chú"
+      },
+      "searchAliases": {
+        "code": "@CUS_TIM_KIEM",
+        "type": "TEXT",
+        "label": "Từ khóa tìm kiếm",
+        "searchable": true
+      },
+      "createdAt": {
+        "code": "@CUS_NGAY_NHAP_LIEU",
+        "type": "DATE",
+        "label": "Ngày nhập liệu",
+        "precision": "day",
+        "readonly": true,
+        "default": "today"
+      },
+      "fbmSyncPermission": {
+        "code": "@CUS_CHO_PHEP_DONG_BO_FBM",
+        "type": "SELECT",
+        "label": "Cho phép đồng bộ FBM",
+        "options": [
+          "Cho phép",
+          "Chỉ lấy từ FBM",
+          "Chờ đồng bộ",
+          "Không đồng bộ",
+          "Cấm đồng bộ"
+        ],
+        "required": true
+      },
+      "recordStatus": {
+        "code": "@CUS_TT_BAN_GHI",
+        "type": "SELECT",
+        "label": "Tình trạng bản ghi",
+        "readonly": true,
+        "options": [
+          "active",
+          "deleted"
+        ],
+        "optionLabels": {
+          "active": "Đang dùng",
+          "deleted": "Đã xóa"
+        }
+      }
+    },
+    "activity": {
+      "id": {
+        "code": "@ACT_MA_GD",
+        "type": "TEXT",
+        "label": "Mã giao dịch",
+        "readonly": true,
+        "default": "nextActivityCode"
+      },
+      "customerId": {
+        "code": "@ACT_MA_KH",
+        "type": "TEXT",
+        "label": "Mã khách",
+        "readonly": true
+      },
+      "workDate": {
+        "code": "@ACT_NGAY_LAM_VIEC",
+        "type": "DATE",
+        "label": "Ngày làm việc",
+        "precision": "day",
+        "required": true
+      },
+      "taskType": {
+        "code": "@ACT_CONG_VIEC",
+        "type": "SELECT",
+        "label": "Công việc",
+        "source": "@CAT_CONG_VIEC",
+        "required": true
+      },
+      "content": {
+        "code": "@ACT_NOI_DUNG_CV",
+        "type": "TEXT",
+        "label": "Nội dung công việc",
+        "required": true,
+        "normalize": "newlineLf"
+      },
+      "product": {
+        "code": "@ACT_SAN_PHAM",
+        "type": "SELECT",
+        "label": "Sản phẩm",
+        "source": "@CAT_SAN_PHAM",
+        "required": true
+      },
+      "enteredBy": {
+        "code": "@ACT_NGUOI_NHAP_LIEU",
+        "type": "TEXT",
+        "label": "Người tạo trên FBM",
+        "readonly": true
+      },
+      "contractValue": {
+        "code": "@ACT_GIA_TRI_HD",
+        "type": "NUMBER",
+        "label": "Giá trị hợp đồng"
+      },
+      "priority": {
+        "code": "@ACT_UU_TIEN",
+        "type": "SELECT",
+        "label": "Ưu tiên",
+        "source": "@CAT_UU_TIEN"
+      },
+      "dueAt": {
+        "code": "@ACT_HAN_XU_LY",
+        "type": "DATE",
+        "label": "Hạn xử lý",
+        "precision": "minute"
+      },
+      "createdAt": {
+        "code": "@ACT_NGAY_NHAP_LIEU",
+        "type": "DATE",
+        "label": "Ngày nhập liệu",
+        "precision": "minute",
+        "readonly": true,
+        "default": "now"
+      },
+      "fbmSyncPermission": {
+        "code": "@ACT_CHO_PHEP_DONG_BO_FBM",
+        "type": "SELECT",
+        "label": "Cho phép đồng bộ FBM",
+        "options": [
+          "Cho phép",
+          "Chỉ lấy từ FBM",
+          "Chờ đồng bộ",
+          "Không đồng bộ",
+          "Cấm đồng bộ"
+        ],
+        "required": true
+      },
+      "recordStatus": {
+        "code": "@ACT_TT_BAN_GHI",
+        "type": "SELECT",
+        "label": "Tình trạng bản ghi",
+        "readonly": true,
+        "options": [
+          "active",
+          "deleted"
+        ],
+        "optionLabels": {
+          "active": "Đang dùng",
+          "deleted": "Đã xóa"
+        }
+      }
+    }
+  },
+  "categories": {
+    "@CAT_TINH_THANH": [
+      "An Giang",
+      "Bình Dương",
+      "Bình Định",
+      "Bắc Giang",
+      "Bắc Kạn",
+      "Bạc Liêu",
+      "Bắc Ninh",
+      "Bình Phước",
+      "Bến Tre",
+      "Bình Thuận",
+      "Bà Rịa-Vũng Tàu",
+      "Cao Bằng",
+      "Cà Mau",
+      "Cần Thơ",
+      "Điện Biên",
+      "Đắk Lắk",
+      "Đà Nẵng",
+      "Đồng Nai",
+      "Đắk Nông",
+      "Đồng Tháp",
+      "Gia Lai",
+      "Hòa Bình",
+      "Hồ Chí Minh",
+      "Hải Dương",
+      "Hà Giang",
+      "Hậu Giang",
+      "Hà Nội",
+      "Hà Nam",
+      "Hải Phòng",
+      "Hà Tĩnh",
+      "Hưng Yên",
+      "Kiên Giang",
+      "Khánh Hòa",
+      "Kon Tum",
+      "Long An",
+      "Lào Cai",
+      "Lai Châu",
+      "Lâm Đồng",
+      "Lạng Sơn",
+      "Nghệ An",
+      "Ninh Bình",
+      "Nam Định",
+      "Ninh Thuận",
+      "Phú Thọ",
+      "Phú Yên",
+      "Quảng Bình",
+      "Quảng Ninh",
+      "Quảng Ngãi",
+      "Quảng Nam",
+      "Quảng Trị",
+      "Sơn La",
+      "Sóc Trăng",
+      "Thái Bình",
+      "Tiền Giang",
+      "Thanh Hóa",
+      "Tây Ninh",
+      "Thái Nguyên",
+      "Tuyên Quang",
+      "Thừa Thiên - Huế",
+      "Trà Vinh",
+      "Vĩnh Long",
+      "Vĩnh Phúc",
+      "Yên Bái"
+    ],
+    "@CAT_NHOM_KH": [
+      "FA chuẩn",
+      "FA chỉnh sửa",
+      "FA nâng cấp",
+      "Dự án",
+      "Dự án nâng cấp",
+      "z. Chưa biết"
+    ],
+    "@CAT_SAN_PHAM": [
+      "FA12",
+      "FAO",
+      "FAW",
+      "FBO",
+      "HRM",
+      "THẦU",
+      "FA11",
+      "FF",
+      "HDDT",
+      "FAP",
+      "z. Chưa biết"
+    ],
+    "@CAT_NGUON_KH": [
+      "CT - Đại lý, đối tác",
+      "Từ FCD",
+      "MKT - Hội thảo",
+      "KD - Tự tìm",
+      "Nguồn khác",
+      "KD - KH giới thiệu",
+      "KD - KH nâng cấp, bổ sung",
+      "CT - KH email đến",
+      "CT - KH gọi đến",
+      "Nhân viên trong Cty giới thiệu",
+      "MKT - Tele"
+    ],
+    "@CAT_XAC_THUC": [
+      "0. Đã XT",
+      "1. Cần XT"
+    ],
+    "@CAT_CONG_VIEC": [
+      "Gọi điện chăm sóc",
+      "Gửi báo giá",
+      "Gửi tài liệu giới thiệu",
+      "Gửi hợp đồng dự thảo",
+      "Hẹn gặp",
+      "Demo & Khảo sát",
+      "Ký hợp đồng",
+      "Chưa liên hệ được",
+      "Bàn giao, chuyển nguồn hợp đồng",
+      "Chuyển lại KH cho MKT",
+      "Chuyển trạng thái xuống KH ít tiềm năng",
+      "Fail"
+    ],
+    "@CAT_UU_TIEN": [
+      "00. Cần xử lý gấp",
+      "01. Dự án gấp",
+      "11. Trả HĐDT gấp",
+      "12. Trả TL/BG gấp",
+      "31. Cần gọi ngay",
+      "81. Tiềm năng cao",
+      "82. Tiềm năng vừa",
+      "85. Tiềm năng",
+      "87. Ít tiềm năng",
+      "88. Chưa có đầu mối",
+      "89. Đã chọn bên khác",
+      "90. Không có nhu cầu",
+      "91. Không phù hợp"
+    ]
+  },
+  "config": {
+    "sheetSchema": {
+      "@CUS_TEST": "TEXT",
+      "@CUS_THEM_COT": "NUMBER"
+    },
+    "defaults": {
+      "activity": {
+        "workDate": {
+          "kind": "fixed",
+          "value": "today"
+        },
+        "product": {
+          "kind": "recent",
+          "value": ""
+        },
+        "priority": {
+          "kind": "recent",
+          "value": ""
+        },
+        "dueAt": {
+          "kind": "recent",
+          "value": ""
+        },
+        "fbmSyncPermission": {
+          "kind": "fixed",
+          "value": "Cho phép"
+        }
+      }
+    },
+    "counters": {
+      "customer": 21433,
+      "activity": 11525
+    },
+    "sort": [
+      {
+        "col": "@ACT_NGAY_LAM_VIEC",
+        "level": "desc"
+      },
+      {
+        "col": "@ACT_MA_GD",
+        "level": "desc"
+      },
+      {
+        "col": "@CUS_THEM_COT",
+        "level": "asc"
+      }
+    ],
+    "params": {
+      "USER_NAME": "Lê Tuấn Anh",
+      "LOG_TRACE": "off",
+      "CELL_BUDGET": ""
+    }
+  },
+  "columns": {
+    "customer": [
+      {
+        "code": "@CUS_MA_KH",
+        "label": "Mã khách",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_TEN_CTY",
+        "label": "Tên công ty",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_MST",
+        "label": "Mã số thuế",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_NGUOI_LIEN_HE",
+        "label": "Người liên hệ",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_SDT",
+        "label": "Điện thoại",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_EMAIL",
+        "label": "Email",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_DIA_CHI",
+        "label": "Địa chỉ",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_TINH_THANH",
+        "label": "Tỉnh thành",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_WEBSITE",
+        "label": "Website",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_GHI_CHU",
+        "label": "Ghi chú",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_SAN_PHAM",
+        "label": "Sản phẩm",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_CONG_TY_ME",
+        "label": "Công ty mẹ",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_NHOM_KH",
+        "label": "Nhóm khách",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_TIM_KIEM",
+        "label": "Từ khóa tìm kiếm",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_NGUON_KH",
+        "label": "Nguồn khách",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_XAC_THUC",
+        "label": "Xác thực",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_NGAY_DONG_THAU",
+        "label": "Ngày đóng thầu",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_NGAY_NHAP_LIEU",
+        "label": "Ngày nhập liệu",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_CHO_PHEP_DONG_BO_FBM",
+        "label": "Cho phép đồng bộ FBM",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_TT_BAN_GHI",
+        "label": "Tình trạng bản ghi",
+        "owner": "schema"
+      },
+      {
+        "code": "@CUS_FBM_ID",
+        "label": "FBM ID",
+        "owner": "module"
+      },
+      {
+        "code": "@CUS_MA_KH_FBM",
+        "label": "Mã khách FBM",
+        "owner": "module"
+      },
+      {
+        "code": "@CUS_HASH_FBM",
+        "label": "Dấu vân FBM",
+        "owner": "module"
+      },
+      {
+        "code": "@CUS_SYNC_TT",
+        "label": "Tình trạng đồng bộ",
+        "owner": "module"
+      },
+      {
+        "code": "@CUS_SYNC_LUC",
+        "label": "Đồng bộ lúc",
+        "owner": "module"
+      }
+    ],
+    "activity": [
+      {
+        "code": "@ACT_MA_GD",
+        "label": "Mã giao dịch",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_MA_KH",
+        "label": "Mã khách",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_NGAY_LAM_VIEC",
+        "label": "Ngày làm việc",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_NGUOI_NHAP_LIEU",
+        "label": "Người tạo trên FBM",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_CONG_VIEC",
+        "label": "Công việc",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_NOI_DUNG_CV",
+        "label": "Nội dung công việc",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_SAN_PHAM",
+        "label": "Sản phẩm",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_GIA_TRI_HD",
+        "label": "Giá trị hợp đồng",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_UU_TIEN",
+        "label": "Ưu tiên",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_HAN_XU_LY",
+        "label": "Hạn xử lý",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_NGAY_NHAP_LIEU",
+        "label": "Ngày nhập liệu",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_CHO_PHEP_DONG_BO_FBM",
+        "label": "Cho phép đồng bộ FBM",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_TT_BAN_GHI",
+        "label": "Tình trạng bản ghi",
+        "owner": "schema"
+      },
+      {
+        "code": "@ACT_FBM_ID",
+        "label": "FBM ID",
+        "owner": "module"
+      },
+      {
+        "code": "@ACT_HASH_FBM",
+        "label": "Dấu vân FBM",
+        "owner": "module"
+      },
+      {
+        "code": "@ACT_SYNC_TT",
+        "label": "Tình trạng đồng bộ",
+        "owner": "module"
+      },
+      {
+        "code": "@ACT_SYNC_LUC",
+        "label": "Đồng bộ lúc",
+        "owner": "module"
+      }
+    ]
+  },
+  "prefs": {
+    "followSelection": true,
+    "autoRenderView": true,
+    "activityView": "active",
+    "formSystemOpen": false,
+    "formSyncOpen": true
+  },
+  "budget": {
+    "total": 378380,
+    "ceiling": 500000,
+    "ceilingSource": "default",
+    "exceeded": false,
+    "warning": "",
+    "sheets": [
+      {
+        "name": "Activity",
+        "rows": 3215,
+        "columns": 30,
+        "cells": 96450
+      },
+      {
+        "name": "Kanban",
+        "rows": 1821,
+        "columns": 30,
+        "cells": 54630
+      },
+      {
+        "name": "Bảng phụ KH",
+        "rows": 1845,
+        "columns": 26,
+        "cells": 47970
+      },
+      {
+        "name": "Last Act",
+        "rows": 1500,
+        "columns": 30,
+        "cells": 45000
+      },
+      {
+        "name": "!lead",
+        "rows": 1828,
+        "columns": 24,
+        "cells": 43872
+      },
+      {
+        "name": "Dự án",
+        "rows": 1828,
+        "columns": 24,
+        "cells": 43872
+      },
+      {
+        "name": "Customer",
+        "rows": 1408,
+        "columns": 26,
+        "cells": 36608
+      },
+      {
+        "name": "Log",
+        "rows": 742,
+        "columns": 9,
+        "cells": 6678
+      },
+      {
+        "name": "Category",
+        "rows": 100,
+        "columns": 24,
+        "cells": 2400
+      },
+      {
+        "name": "Nháp",
+        "rows": 100,
+        "columns": 9,
+        "cells": 900
+      }
+    ]
+  },
+  "customers": {
+    "fields": [
+      "id",
+      "companyName",
+      "taxNumber",
+      "phone",
+      "email",
+      "address",
+      "province",
+      "website",
+      "contactPerson",
+      "parentCompanyName",
+      "customerGroup",
+      "product",
+      "leadSource",
+      "verifyStatus",
+      "bidClosingDate",
+      "note",
+      "searchAliases",
+      "createdAt",
+      "fbmSyncPermission",
+      "recordStatus"
+    ],
+    "rows": [
+      [
+        "CUS-020062",
+        "CÔNG TY TNHH JINYANGVINA",
+        "4601623165",
+        "07075955017",
+        "",
+        "Lô CN6, Khu công nghiệp Điềm Thụy, Phường Phổ Yên, Tỉnh Thái Nguyên, Việt Nam",
+        "Hà Nội",
+        "",
+        "CHOI SEUNGKYU",
+        "",
+        "",
+        "",
+        "KD - Tự tìm",
+        "0. Đã XT",
+        "",
+        "Test thêm 1 dòng ghi chú lúc 00:43",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020063",
+        "Hoài - 0339474025",
+        "0339474025",
+        "0339474025",
+        "",
+        "hn",
+        "Hà Nội",
+        "",
+        "Hoài",
+        "",
+        "",
+        "",
+        "MKT - Hội thảo",
+        "0. Đã XT",
+        "",
+        "Test thêm 1 dòng ghi chú nữa lúc 00:36",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020064",
+        "Gia Hân 0942658294",
+        "0942658294",
+        "0942658294",
+        "",
+        "hà nội",
+        "Hà Nội",
+        "",
+        "Gia Hân",
+        "",
+        "",
+        "",
+        "MKT - Tele",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020065",
+        "CÔNG TY TNHH SUMIDENSO VIỆT NAM - SDVN",
+        "0800288411",
+        "02203555813",
+        "<autoit>",
+        "Lô XN 03, 04, 13, 14, 15, 16 khu Công nghiệp Đại An, Phường Tứ Minh, Thành phố Hải Dương, Tỉnh Hải Dương",
+        "Hải Dương",
+        "",
+        "KIYOKAZU KURIHARA",
+        "",
+        "",
+        "",
+        "KD - Tự tìm",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020066",
+        "CÔNG TY TNHH YAZAKI HẢI PHÒNG VIỆT NAM - YHV",
+        "0200438947",
+        "02253743207",
+        "",
+        "Lô đất L, Khu công nghiệp Nhật Bản , Hải Phòng, Xã An Hưng, Huyện An Dương, Thành phố Hải Phòng",
+        "Hải Phòng",
+        "",
+        "MIZUTA KAZUNORI",
+        "",
+        "",
+        "",
+        "KD - Tự tìm",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020067",
+        "CÔNG TY CỔ PHẦN NHỰA AN PHÁT XANH - AN PHAT BIOPLASTICS., JSC",
+        "0800373586",
+        "03203755997- 3755998",
+        "<autoit>",
+        "Lô CN11+CN12, cụm Công nghiệp An Đồng, Thị Trấn Nam Sách, Huyện Nam Sách, Tỉnh Hải Dương",
+        "Hải Dương",
+        "",
+        "NGUYỄN LÊ TRUNG",
+        "",
+        "",
+        "",
+        "KD - Tự tìm",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020068",
+        "CÔNG TY CỔ PHẦN QUẢN LÝ KHÁCH SẠN BRG",
+        "0108674526",
+        "0979705586",
+        "",
+        "Số 3, phố Đặng Thái Thân, Phường Cửa Nam, TP Hà Nội, Việt Nam",
+        "Hà Nội",
+        "",
+        "a Đức",
+        "",
+        "",
+        "",
+        "CT - KH gọi đến",
+        "0. Đã XT",
+        "",
+        "- LOANNTT phòng bảo hành giới thiệu",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020069",
+        "CÔNG TY CỔ PHẦN TẬP ĐOÀN VNPLUS",
+        "0111601084",
+        "0378231277",
+        "",
+        "Tầng 6, Số 219 Phố Trung Kính, Phường Yên Hòa, TP Hà Nội, Việt Nam",
+        "Hà Nội",
+        "",
+        "c Thảo",
+        "",
+        "",
+        "",
+        "MKT - Hội thảo",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020070",
+        "Lê Thị Thu 0976375631",
+        "0976375631",
+        "0976375631",
+        "",
+        "Hà Nội",
+        "Hà Nội",
+        "",
+        "Lê Thị Thu",
+        "",
+        "",
+        "",
+        "MKT - Hội thảo",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020071",
+        "Bùi Phương - 0942858596",
+        "0942858596",
+        "0942858596",
+        "",
+        "Hà Nội",
+        "Hà Nội",
+        "",
+        "Bùi Phương",
+        "",
+        "",
+        "",
+        "MKT - Hội thảo",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020072",
+        "Huyền Anh 0984017889",
+        "0984017889",
+        "0984017889",
+        "nguyenhuyenanh85@gmail.com",
+        "Hà Nội",
+        "Hà Nội",
+        "",
+        "Huyền Anh",
+        "",
+        "",
+        "",
+        "CT - KH email đến",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "CUS-020073",
+        "Trà Giang - 0862190990",
+        "0862190990",
+        "0862190990",
+        "",
+        "Hưng Yên",
+        "Hưng Yên",
+        "",
+        "Trà Giang",
+        "",
+        "",
+        "",
+        "MKT - Hội thảo",
+        "0. Đã XT",
+        "",
+        "",
+        "",
+        "2026-10-07",
+        "Cho phép",
+        "active"
+      ]
+    ],
+    "totalRows": 1354
+  },
+  "activities": {
+    "fields": [
+      "id",
+      "customerId",
+      "workDate",
+      "taskType",
+      "content",
+      "product",
+      "enteredBy",
+      "contractValue",
+      "priority",
+      "dueAt",
+      "createdAt",
+      "fbmSyncPermission",
+      "recordStatus"
+    ],
+    "rows": [
+      [
+        "ACT-000439",
+        "CUS-020067",
+        "2026-10-06",
+        "Gọi điện chăm sóc",
+        "- Đang chăm sóc cùng anh Phú",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:09",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001198",
+        "CUS-020066",
+        "2026-10-06",
+        "Gọi điện chăm sóc",
+        "- Đang chăm sóc cùng anh Phú",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:09",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001273",
+        "CUS-020065",
+        "2026-10-06",
+        "Gọi điện chăm sóc",
+        "- Đang chăm sóc cùng anh Phú",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:08",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001595",
+        "CUS-020070",
+        "2024-11-19",
+        "Gọi điện chăm sóc",
+        "Liên hệ tư vấn pmkt phù hợp cho KH.",
+        "",
+        "Lê Phương Thảo",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001596",
+        "CUS-020070",
+        "2024-11-19",
+        "Gọi điện chăm sóc",
+        "- Báo giá FA12, FAO qua điện thoại, nt zalo chưa rep",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001597",
+        "CUS-020070",
+        "2024-11-28",
+        "Gọi điện chăm sóc",
+        "- Làm dược phẩm, đã thuê kế toán thuế ngoài, muốn tìm phần mềm để quản lý công nợ, kho, hợp đồng\n- Tư vấn FA12.TM - 10.850.000đ, FAW (ko có tính năng quản lý hợp đồng)\n- Muốn dùng online",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001598",
+        "CUS-020070",
+        "2024-11-28",
+        "Gửi báo giá",
+        "- Báo giá phần mềm FA12, FAW.TM - 10.850.000đ",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001599",
+        "CUS-020070",
+        "2026-09-30",
+        "Gọi điện chăm sóc",
+        "Kh đăng ký lại",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-001600",
+        "CUS-020070",
+        "2026-09-30",
+        "Demo & Khảo sát",
+        "- Cài demo FA12",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002691",
+        "CUS-020073",
+        "2026-09-23",
+        "Gọi điện chăm sóc",
+        "KH là kt DN thương mại, e đang tìm hiểu về pm kế toán. Nhu cầu hỏi giá cả và các tính năng phần mềm",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002692",
+        "CUS-020073",
+        "2026-09-23",
+        "Gọi điện chăm sóc",
+        "- Cty thương mại, 2 kế toán\n- Đang dùng Misa, muốn mua thêm Fast để làm bản quản trị\n- Tư vấn FA12, FAO",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002693",
+        "CUS-020073",
+        "2026-09-23",
+        "Gửi báo giá",
+        "- BG.FA12.TM, FAO",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002694",
+        "CUS-020072",
+        "2026-09-23",
+        "Gọi điện chăm sóc",
+        "Liên hệ tư vấn báo giá pmkt cho cty dịch vụ logistics",
+        "",
+        "Lê Phương Thảo",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002695",
+        "CUS-020072",
+        "2026-09-23",
+        "Gọi điện chăm sóc",
+        "- Công ty logistic, không quản lý kho\n- Tư vấn FA12, FAO. khách quan tâm FA12.DV",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002696",
+        "CUS-020072",
+        "2026-09-23",
+        "Gửi báo giá",
+        "- BG.FA12.DV\n- Cài demo FA12",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002697",
+        "CUS-020071",
+        "2026-09-25",
+        "Gọi điện chăm sóc",
+        "Khách hàng nhu cầu tham khảo pm cho công ty mới mở về lĩnh vực xây dựng",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002698",
+        "CUS-020071",
+        "2026-09-28",
+        "Gọi điện chăm sóc",
+        "- Tìm FA bản xây lắp, 1 kế toán\n- Tư vấn FA12.XL, FAO\n- KH quan tâm FAO",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002699",
+        "CUS-020071",
+        "2026-09-28",
+        "Gửi báo giá",
+        "- BG.FAO.XL",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 11:43",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002700",
+        "CUS-020069",
+        "2026-10-01",
+        "Gọi điện chăm sóc",
+        "KH hỏi mua pm cho công ty thương mại nhỏ, 1kt",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002701",
+        "CUS-020069",
+        "2026-10-01",
+        "Gọi điện chăm sóc",
+        "- Khách hẹn gọi lại",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002702",
+        "CUS-020069",
+        "2026-10-01",
+        "Gửi báo giá",
+        "- KH tìm bản rẻ nhất, kêu FAO vẫn đặt\n- Gửi báo giá FAO, HDDT, CKS",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:45",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002703",
+        "CUS-020068",
+        "2026-10-02",
+        "Gọi điện chăm sóc",
+        "Tư vấn pm phù hợp cho KH.",
+        "",
+        "Lê Phương Thảo",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:44",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002704",
+        "CUS-020068",
+        "2026-10-02",
+        "Gọi điện chăm sóc",
+        "- Đang sử dụng phần mềm gọi món Mmenu\n- Cần kết nối với Fast qua API để tự động lấy dữ liệu đơn hàng, nhập kho về Fast",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 10:44",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002705",
+        "CUS-020068",
+        "2026-10-02",
+        "Hẹn gặp",
+        "- Hẹn sáng t7 ngày 3/10 trao đổi online\n- Anh Hiếu NC hỗ trợ",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:09",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002706",
+        "CUS-020063",
+        "2026-10-04",
+        "Gọi điện chăm sóc",
+        "Tư vấn pm",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002707",
+        "CUS-020063",
+        "2026-10-05",
+        "Gọi điện chăm sóc",
+        "Kh nhu cầu bản off, chuyển kd tư vấn",
+        "",
+        "Ngô Văn Hưởng",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002708",
+        "CUS-020063",
+        "2026-10-05",
+        "Gọi điện chăm sóc",
+        "gọi 2 lần nhưng kh chưa nghe máy. gọi lại sau",
+        "",
+        "Phạm Đức Thản",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002709",
+        "CUS-020063",
+        "2026-10-07",
+        "Gọi điện chăm sóc",
+        "Đưa Tuấn Anh chăm sóc tiếp",
+        "",
+        "Phạm Đức Thản",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-08 00:07",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002710",
+        "CUS-020063",
+        "2026-10-07",
+        "Chưa liên hệ được",
+        "- Không nghe máy",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-13 11:14",
+        "Cho phép",
+        "active"
+      ],
+      [
+        "ACT-002711",
+        "CUS-020063",
+        "2026-10-12",
+        "Gọi điện chăm sóc",
+        "- Công ty dịch vụ, không theo dõi kho/xuất nhập tồn\n- Tư vấn FA12.DV",
+        "",
+        "Lê Tuấn Anh",
+        "",
+        "85. Tiềm năng",
+        "",
+        "2026-10-13 11:14",
+        "Cho phép",
+        "active"
+      ]
+    ],
+    "totalRows": 2857
+  },
+  "settings": {
+    "ok": true,
+    "values": {
+      "core_ops": {
+        "USER_NAME": "Lê Tuấn Anh",
+        "LOG_TRACE": "off",
+        "CELL_BUDGET": ""
+      },
+      "core_data": {
+        "sort": [
+          {
+            "sheet": "activity",
+            "col": "@ACT_NGAY_LAM_VIEC",
+            "level": "desc"
+          },
+          {
+            "sheet": "activity",
+            "col": "@ACT_MA_GD",
+            "level": "desc"
+          },
+          {
+            "sheet": "customer",
+            "col": "@CUS_THEM_COT",
+            "level": "asc"
+          }
+        ]
+      },
+      "core_columns": {
+        "customer": [
+          {
+            "col": "@CUS_TEST",
+            "type": "TEXT"
+          },
+          {
+            "col": "@CUS_THEM_COT",
+            "type": "NUMBER"
+          }
+        ],
+        "activity": []
+      },
+      "defaults_sidebar": {
+        "items": {
+          "activity": {
+            "workDate": {
+              "kind": "fixed",
+              "value": "today"
+            },
+            "product": {
+              "kind": "recent",
+              "value": ""
+            },
+            "priority": {
+              "kind": "recent",
+              "value": ""
+            },
+            "dueAt": {
+              "kind": "recent",
+              "value": ""
+            },
+            "fbmSyncPermission": {
+              "kind": "fixed",
+              "value": "Cho phép"
+            }
+          }
+        }
+      },
+      "defaults_fbm_pull": {
+        "items": {
+          "activity": {
+            "fbmSyncPermission": {
+              "kind": "fixed",
+              "value": "Cho phép"
+            },
+            "priority": {
+              "kind": "recent",
+              "value": ""
+            }
+          },
+          "customer": {
+            "verifyStatus": {
+              "kind": "fixed",
+              "value": "0. Đã XT"
+            },
+            "fbmSyncPermission": {
+              "kind": "fixed",
+              "value": "Cho phép"
+            }
+          }
+        }
+      }
+    },
+    "summaries": {
+      "core_ops": "Tên người dùng: Lê Tuấn Anh",
+      "core_data": "Sắp xếp chung: 3 cấp",
+      "core_columns": "Customer: 2 cột",
+      "defaults_sidebar": "Activity: 5",
+      "defaults_fbm_pull": "Activity: 2 · Customer: 2"
+    },
+    "corrupt": {}
+  },
+  "notices": [],
+  "fbmStatus": {
+    "ok": true,
+    "status": {
+      "ok": true,
+      "enabled": true,
+      "backgroundEnabled": true,
+      "running": false,
+      "tone": "error",
+      "actions": {
+        "run": "start",
+        "runDisabled": false,
+        "busy": false,
+        "reset": false,
+        "forceLogin": false,
+        "approve": false
+      },
+      "progress": {
+        "active": false,
+        "total": 0,
+        "done": 0,
+        "determinate": false,
+        "percent": 0,
+        "waiting": false
+      },
+      "pendingApproval": null,
+      "stuck": false,
+      "stuckCode": "",
+      "warnings": [],
+      "issues": [],
+      "scopeNotice": null,
+      "usernameDisplay": {
+        "text": "ANHLT",
+        "unavailable": false
+      },
+      "usernameMismatch": false,
+      "identityResult": null,
+      "runId": "mxln1e1y",
+      "follows": "",
+      "origin": "background",
+      "mode": "write",
+      "canPush": true,
+      "scan": "keepalive",
+      "scanPack": "",
+      "scanLabel": "Giữ phiên FBM (chỉ đẩy bản ghi vừa sửa)",
+      "process": "heartbeat",
+      "backgroundMachine": {
+        "assigned": true,
+        "machineId": "may-k9diYdla6CGx10",
+        "name": "Máy Windows · 6CGx10",
+        "assignedAt": 1793807536541,
+        "lastAskAt": 1797154213032,
+        "silent": false,
+        "silentMinutes": 25,
+        "notice": null
+      },
+      "login": {
+        "ok": true,
+        "configured": true,
+        "credentialRef": "cred-H75PaSvY6FPS2rHX",
+        "public": {
+          "usernameHint": "ANHLT",
+          "database": "",
+          "unit": "",
+          "language": "v"
+        },
+        "lastAttemptAt": 1797152586352,
+        "lastLoginAt": 1797152616051,
+        "nextRetryAt": 0,
+        "lastError": ""
+      },
+      "phase": "error",
+      "label": "Có lỗi",
+      "direction": "Hai chiều",
+      "entity": "",
+      "entityLabel": "Tổng hợp",
+      "pipeline": {
+        "kind": "write",
+        "title": "Pipeline dừng vì lỗi",
+        "steps": [
+          {
+            "id": "session",
+            "label": "Kiểm tra phiên FBM",
+            "state": "pending"
+          },
+          {
+            "id": "category",
+            "label": "Category",
+            "state": "pending"
+          },
+          {
+            "id": "customer",
+            "label": "Đọc Customer",
+            "state": "pending"
+          },
+          {
+            "id": "activity",
+            "label": "Đọc Activity",
+            "state": "pending"
+          },
+          {
+            "id": "reconcile",
+            "label": "Đối soát",
+            "state": "pending"
+          },
+          {
+            "id": "sheet",
+            "label": "Cập nhật Sheet",
+            "state": "pending"
+          },
+          {
+            "id": "record",
+            "label": "Kiểm tra bản ghi",
+            "state": "pending"
+          },
+          {
+            "id": "form",
+            "label": "Mở form FBM",
+            "state": "pending"
+          },
+          {
+            "id": "write",
+            "label": "Ghi FBM",
+            "state": "pending"
+          },
+          {
+            "id": "verify",
+            "label": "Đọc xác nhận",
+            "state": "pending"
+          },
+          {
+            "id": "baseline",
+            "label": "Cập nhật baseline",
+            "state": "pending"
+          }
+        ],
+        "visible": true
+      },
+      "session": {
+        "customer": false,
+        "activity": false,
+        "expired": true,
+        "lastHeartbeatAt": 0
+      },
+      "metadata": {
+        "categoryBlocks": [],
+        "preflightIssues": [],
+        "conflictCount": 0,
+        "pushFailureCount": 0,
+        "pushFailures": {},
+        "pushFailureDetails": {},
+        "preview": {
+          "customers": [],
+          "activities": [],
+          "truncated": false
+        },
+        "traceTail": [
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "customer_count",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153615765,
+            "stage": "response_built"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "fbmRelay",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153616106,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153620204,
+            "stage": "gas_entered"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153616516,
+            "stage": "executor_started"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153616535,
+            "stage": "fetch_started"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 200,
+            "responseLength": 599,
+            "error": "",
+            "stack": "",
+            "at": 1797153618624,
+            "stage": "fetch_finished"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 58,
+            "error": "",
+            "stack": "",
+            "at": 1797153618624,
+            "stage": "reply_picked"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "mxlmv0r9",
+            "phase": "pull_customer",
+            "operation": "",
+            "entity": "customer",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 200,
+            "responseLength": 58,
+            "error": "",
+            "stack": "",
+            "at": 1797153620337,
+            "stage": "fbm_response_received"
+          },
+          {
+            "runId": "mxlmuy2w",
+            "requestId": "",
+            "phase": "done",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153620603,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153912747,
+            "stage": "gas_entered"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "mxln1e66",
+            "phase": "checking_session",
+            "operation": "session_probe",
+            "entity": "user",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153913086,
+            "stage": "response_built"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "mxln1e66",
+            "phase": "checking_session",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153913258,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153928339,
+            "stage": "gas_entered"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "mxln1q29",
+            "phase": "checking_session",
+            "operation": "session_probe",
+            "entity": "user",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153928498,
+            "stage": "response_built"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "mxln1q29",
+            "phase": "checking_session",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153928677,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153938260,
+            "stage": "gas_entered"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "",
+            "phase": "error",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797153938751,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797154212831,
+            "stage": "gas_entered"
+          },
+          {
+            "runId": "mxln1e1y",
+            "requestId": "",
+            "phase": "error",
+            "operation": "fbmRelay",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797154213164,
+            "stage": "gas_returned"
+          },
+          {
+            "runId": "",
+            "requestId": "",
+            "phase": "",
+            "operation": "status",
+            "entity": "",
+            "recordId": "",
+            "endpoint": "",
+            "code": "",
+            "httpStatus": 0,
+            "responseLength": 0,
+            "error": "",
+            "stack": "",
+            "at": 1797154436765,
+            "stage": "gas_entered"
+          }
+        ]
+      },
+      "counts": {
+        "total": 0,
+        "completed": 0,
+        "succeeded": 0,
+        "pushed": 0,
+        "missingCustomer": 0,
+        "missingActivity": 0,
+        "transferredCustomer": 0,
+        "transferredActivity": 0,
+        "error": 0,
+        "conflict": 0,
+        "skipped": 0
+      },
+      "current": "",
+      "message": "Failed to fetch",
+      "startedAt": 1797153912934,
+      "updatedAt": 1797153938605,
+      "nextRunAt": 1797154238597,
+      "lastError": "Failed to fetch",
+      "lastFailureCode": "FBM_TRANSPORT_UNAVAILABLE",
+      "retryable": false,
+      "awaitingPickup": false
+    },
+    "identity": {
+      "ok": true,
+      "status": "BOUND",
+      "code": "",
+      "spreadsheetId": "1xNzt0nOlU7HZLSVaaPgcFhljQ0qPEkIZ9F_Xi3eWjM0",
+      "binding": {
+        "spreadsheetId": "1xNzt0nOlU7HZLSVaaPgcFhljQ0qPEkIZ9F_Xi3eWjM0",
+        "userId": "2037",
+        "username": "ANHLT",
+        "accountName": "Lê Tuấn Anh"
+      },
+      "reasons": []
+    },
+    "settings": {
+      "spreadsheetId": "1xNzt0nOlU7HZLSVaaPgcFhljQ0qPEkIZ9F_Xi3eWjM0",
+      "corrupt": [],
+      "fbm_master": {
+        "enabled": true
+      },
+      "fbm_run": {
+        "approvalThreshold": 10,
+        "scopeLimited": false,
+        "scopeCodes": [
+          "ALT00010"
+        ],
+        "requestGapMinSeconds": 0,
+        "requestGapMaxSeconds": 0
+      },
+      "fbm_account": {
+        "customerPrefix": "",
+        "customerCodeLength": ""
+      },
+      "fbm_extension": {
+        "pollMinutes": 5,
+        "runOnStartup": true
+      },
+      "fbm_background": {
+        "enabled": true,
+        "direction": "write",
+        "heartbeatEnabled": true,
+        "heartbeatMinutes": 0,
+        "customerFullEnabled": true,
+        "customerFullMinutes": 60,
+        "activityFullEnabled": true,
+        "activityFullMinutes": 420,
+        "detailEnabled": true,
+        "detailMinutes": 45,
+        "detailCustomersPerRun": 200,
+        "machineAutoTakeover": false
+      },
+      "fbm_login_policy": {
+        "enabled": true,
+        "autoOpenTab": true,
+        "retryEnabled": true,
+        "retryMinutes": 30
+      },
+      "defaults_fbm_pull": {
+        "items": {
+          "activity": {
+            "fbmSyncPermission": {
+              "kind": "fixed",
+              "value": "Cho phép"
+            },
+            "priority": {
+              "kind": "recent",
+              "value": ""
+            }
+          },
+          "customer": {
+            "verifyStatus": {
+              "kind": "fixed",
+              "value": "0. Đã XT"
+            },
+            "fbmSyncPermission": {
+              "kind": "fixed",
+              "value": "Cho phép"
+            }
+          }
+        }
+      }
+    },
+    "login": {
+      "ok": true,
+      "configured": true,
+      "credentialRef": "cred-H75PaSvY6FPS2rHX",
+      "public": {
+        "usernameHint": "ANHLT",
+        "database": "",
+        "unit": "",
+        "language": "v"
+      },
+      "lastAttemptAt": 1797152586352,
+      "lastLoginAt": 1797152616051,
+      "nextRetryAt": 0,
+      "lastError": ""
+    }
+  }
+}

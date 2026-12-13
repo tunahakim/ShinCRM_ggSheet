@@ -108,7 +108,7 @@ Mỗi chặng xong thì tick và commit. Chặng nào cần chủ dự án duy�
 
 ### Chặng 2 — Dữ liệu mẫu, mẫu trang, màn đầu tiên
 
-- [ ] 2a Hàm dò DEV `probeUiSampleSnapshot` (`server/dev/UiFixtureProbe.js`) xuất bản chụp dữ liệu mẫu thật từ Sheet DEV ra `3_ShinCRM_UI/src/fixtures/devSnapshot.json`. Thêm vào `DEV_RUNNER_ALLOWED` và bảng `2026.11.01 Hàm dò DEV.md`; tạo `mockStates.js` cho các trạng thái giả lập bổ sung.
+- [x] 2a Hàm dò DEV `probeUiSampleSnapshot` (`server/dev/UiFixtureProbe.js`) xuất bản chụp dữ liệu mẫu thật từ Sheet DEV (12/1.354 khách, 30/2.857 giao dịch, 7 danh mục, cài đặt, `SIDEBAR_SERVER_DATA`, `fbmStatus`, 0 khóa nhạy cảm) ra `3_ShinCRM_UI/src/fixtures/devSnapshot.json`. Thêm vào `DEV_RUNNER_ALLOWED` và bảng `2026.11.01 Hàm dò DEV.md`; tạo `mockStates.js` cho các trạng thái giả lập bổ sung.
 - [ ] 2b Dựng Tokens (`tokens.css`, `components.css`, `workbench.css`), bộ Component nền (`Icons`, `FloatingPopup`, `Buttons`, `Badge`, `Card`, `Field`, `Combo`, `Tabs`, `Dialog`, `NoticeBar`, `StatusStrip`) và 6 Mẫu trang chuẩn (`AppShell`, `DetailPage`, `MenuListPage`, `EditorPage`, `StatusPage`, `OverlayLayer`).
 - [ ] 2c Dựng Trang tổng hợp (`GalleryApp.jsx`) cho xem đủ 6 Mẫu trang, mọi Component, đủ công tắc trạng thái và Nhật ký hành động `ACTIONS`.
 - [ ] 2c-verify Build `dist/index.html`, chạy Vite dev server và tự kiểm toàn diện bằng trình duyệt (`browser` subagent) ở bề rộng 300px: đo tràn ngang, kiểm tra tương tác phím/chuột, sửa sạch lỗi rồi mới báo cáo chủ dự án duyệt Mẫu trang.

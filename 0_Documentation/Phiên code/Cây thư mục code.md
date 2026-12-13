@@ -155,6 +155,7 @@ Ba điều phải biết về thư mục này, cả ba đều đã từng gây l
 │       ├── FbmStoresProbe.js     Đo chi phí lệnh DocumentProperties thật và chụp khóa FBM để so trước và sau hàm chuyển kho.
 │       ├── FbmSyncStateProbe.js  Đo byte từng DocumentProperties và từng nhánh state FBM mà không trả giá trị nhạy cảm.
 │       ├── LogTraceSwitch.js     Bật/tắt LOG_TRACE qua settingsSave như màn Cài đặt: devLogTraceOn ghi "all", devLogTraceOff ghi "off".
+│       ├── UiFixtureProbe.js     Xuất bản chụp dữ liệu mẫu thật từ Sheet DEV (không chứa bí mật) cho `3_ShinCRM_UI/`.
 │       └── SeedFake.js           Sinh dữ liệu giả cho Customer, Activity, Category và ĐỂ LẠI trên sheet để mở ra xem được. Mọi cột @ lõi khai đều có giá trị. Xóa bằng wipeFakeData.
 │
 ├── client\                       Code chạy trong sidebar. Tệp .html bọc thẻ <script>, hoặc bọc thẻ <style> nếu là tệp chỉ có CSS.
@@ -711,5 +712,8 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
 ├── vite.config.js                Cấu hình đóng gói toàn bộ giao diện thành một tệp HTML duy nhất (dist/index.html).
 ├── index.html                    Trang gốc chạy chế độ phát triển và trang thử tại máy.
 └── src\
-    └── main.jsx                  Điểm khởi chạy ứng dụng giao diện Sidebar.
+    ├── main.jsx                  Điểm khởi chạy ứng dụng giao diện Sidebar.
+    └── fixtures\
+        ├── devSnapshot.json      Bản chụp dữ liệu mẫu thật từ Sheet DEV do `probeUiSampleSnapshot` xuất ra.
+        └── mockStates.js         Các trạng thái giả lập bổ sung cho công tắc trang thử (vượt trần ngân sách, hộp thoại, thông báo).
 ```
