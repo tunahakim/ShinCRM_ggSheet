@@ -18,7 +18,9 @@ export function getGalleryData() {
   const rawCustomers = unpackPack(devSnapshot.customers);
   const rawActivities = unpackPack(devSnapshot.activities);
   const customers = rawCustomers.length ? rawCustomers : [MOCK_STATES.deletedCustomerFallback];
-  const primaryCustomer = customers.find((c) => c.recordStatus !== 'deleted') || customers[0];
+  const primaryCustomer = customers.find((c) => c.recordStatus !== 'deleted' && rawActivities.some((a) => a.customerId === c.id))
+    || customers.find((c) => c.recordStatus !== 'deleted')
+    || customers[0];
   const primaryActivities = rawActivities.filter((a) => a.customerId === primaryCustomer.id);
 
   const customerComboItems = customers.map((c) => ({
@@ -60,6 +62,8 @@ export function getGalleryData() {
       totalActivities: devSnapshot.activities ? devSnapshot.activities.totalRows : rawActivities.length,
       templateChars: devSnapshot.sidebarTemplateChars || 0
     },
+    customers,
+    activities: rawActivities,
     primaryCustomer,
     primaryActivities,
     customerComboItems,

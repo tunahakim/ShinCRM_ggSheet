@@ -30,11 +30,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--shin-space-3);
-  padding: var(--shin-space-3) var(--shin-space-4);
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-2) var(--shin-space-3);
   border-bottom: 1px solid var(--shin-border);
   background: var(--shin-bg);
-  min-height: 44px;
+  min-height: 38px;
   flex-shrink: 0;
 }
 
@@ -132,10 +132,10 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--shin-space-4);
+  padding: var(--shin-space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--shin-space-4);
+  gap: var(--shin-space-3);
 }
 
 .shin-busy-overlay {
@@ -152,7 +152,7 @@
   display: flex;
   align-items: center;
   gap: var(--shin-space-3);
-  padding: var(--shin-space-4);
+  padding: var(--shin-space-3) var(--shin-space-4);
   border-top: 1px solid var(--shin-border);
   background: var(--shin-bg);
   flex-shrink: 0;
@@ -241,8 +241,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--shin-space-1);
-  height: 30px;
-  min-width: 30px;
+  height: 26px;
+  min-width: 26px;
   padding: 0 var(--shin-space-2);
   border: 1px solid transparent;
   border-radius: var(--shin-radius-md);
@@ -250,6 +250,18 @@
   color: var(--shin-text-muted);
   cursor: pointer;
   margin: 0;
+}
+
+.shin-icon-btn.is-compact {
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.shin-icon-btn.is-danger:hover:not(:disabled) {
+  background: var(--shin-danger-soft);
+  color: var(--shin-danger);
 }
 
 .shin-icon-btn:hover:not(:disabled) {
@@ -290,12 +302,12 @@
 /* Thẻ chuẩn (Card) */
 .shin-card {
   border: 1px solid var(--shin-border);
-  border-radius: var(--shin-radius-lg);
+  border-radius: var(--shin-radius-md);
   background: var(--shin-bg);
-  padding: var(--shin-space-4);
+  padding: var(--shin-space-3) var(--shin-space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--shin-space-4);
+  gap: var(--shin-space-2);
   min-width: 0;
 }
 
@@ -339,7 +351,7 @@
 .shin-card-body {
   display: flex;
   flex-direction: column;
-  gap: var(--shin-space-3);
+  gap: var(--shin-space-2);
   min-width: 0;
 }
 
@@ -579,7 +591,7 @@
 .shin-tabs {
   display: flex;
   gap: var(--shin-space-2);
-  padding: var(--shin-space-3) var(--shin-space-4);
+  padding: var(--shin-space-2) var(--shin-space-3);
   border-bottom: 1px solid var(--shin-border);
   background: var(--shin-surface);
   flex-shrink: 0;
@@ -624,9 +636,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--shin-space-3);
-  padding: var(--shin-space-4);
+  padding: var(--shin-space-3) var(--shin-space-4);
   border: 1px solid var(--shin-border);
-  border-radius: var(--shin-radius-lg);
+  border-radius: var(--shin-radius-md);
   background: var(--shin-bg);
   text-align: left;
   cursor: pointer;
@@ -717,6 +729,131 @@
   text-align: left;
 }
 
+/* Khối thông tin chung khách hàng dạng nén (không nhãn dài, tên đủ 100% bề rộng) */
+.shin-info-banner {
+  background: var(--shin-surface);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-1);
+  min-width: 0;
+}
+
+.shin-info-name {
+  margin: 0;
+  font-size: var(--shin-font-md);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--shin-text);
+  white-space: normal;
+  word-break: break-word;
+}
+
+.shin-info-meta {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--shin-text-muted);
+  word-break: break-word;
+}
+
+.shin-info-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  margin-top: var(--shin-space-1);
+  min-width: 0;
+}
+
+.shin-info-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--shin-space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Danh sách dòng lịch sử làm việc gọn bằng đường kẻ ngăn (không lồng Card kép) */
+.shin-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.shin-activity-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-3) 0;
+  border-top: 1px solid var(--shin-border);
+  min-width: 0;
+}
+
+.shin-activity-item:first-child {
+  padding-top: var(--shin-space-1);
+  border-top: none;
+}
+
+.shin-activity-item:last-child {
+  padding-bottom: 0;
+}
+
+.shin-activity-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  min-width: 0;
+}
+
+.shin-activity-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--shin-space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--shin-font-sm);
+}
+
+.shin-activity-date {
+  font-weight: 600;
+  color: var(--shin-text-muted);
+}
+
+.shin-activity-product {
+  font-weight: 600;
+  color: var(--shin-text);
+}
+
+.shin-activity-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--shin-space-1);
+  flex-shrink: 0;
+}
+
+.shin-activity-content {
+  margin: 0;
+  font-size: var(--shin-font-sm);
+  line-height: 1.38;
+  color: var(--shin-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.shin-activity-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--shin-space-2);
+  font-size: var(--shin-font-xs);
+  color: var(--shin-text-subtle);
+}
+
 /* Lớp đè hộp thoại (Dialog / OverlayLayer) */
 .shin-dialog-backdrop {
   position: absolute;
@@ -725,7 +862,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--shin-space-5);
+  padding: var(--shin-space-4);
   z-index: 50;
 }
 

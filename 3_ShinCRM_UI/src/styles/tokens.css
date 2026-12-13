@@ -41,7 +41,7 @@
   --shin-space-5: 12px;
 
   /* Cỡ chữ và chiều cao dòng */
-  --shin-font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+  --shin-font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --shin-font-xs: 11px;
   --shin-font-sm: 12px;
   --shin-font-md: 13px;
@@ -49,7 +49,7 @@
 
   /* Hình học khung 300px và điều khiển */
   --shin-sidebar-width: 300px;
-  --shin-control-height: 32px;
+  --shin-control-height: 30px;
   --shin-radius-sm: 4px;
   --shin-radius-md: 6px;
   --shin-radius-lg: 8px;

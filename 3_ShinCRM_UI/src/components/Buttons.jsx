@@ -27,13 +27,13 @@ export function ActionButton({
     return (
       <button
         type={type}
-        class={`shin-icon-btn ${active ? 'is-active' : ''}`}
+        class={`shin-icon-btn ${compact ? 'is-compact' : ''} ${active ? 'is-active' : ''}`.trim()}
         disabled={disabled}
         title={tooltip || label}
         aria-label={tooltip || label}
         onClick={onClick}
       >
-        <Icon name={icon} size={16} />
+        <Icon name={icon} size={compact ? 14 : 16} />
       </button>
     );
   }

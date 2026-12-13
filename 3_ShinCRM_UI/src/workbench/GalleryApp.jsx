@@ -16,11 +16,17 @@ import { MOCK_STATES } from '../fixtures/mockStates';
 import { getGalleryData } from './galleryData';
 
 const VIEW_MODES = [
+  { key: 'detail', label: 'Mẫu 2: Xem chi tiết (Màn chính)' },
   { key: 'components', label: 'Tổng hợp Component' },
-  { key: 'detail', label: 'Mẫu 2: Xem chi tiết' },
   { key: 'menu', label: 'Mẫu 3: Danh mục' },
   { key: 'editor', label: 'Mẫu 4: Biểu mẫu / Sửa' },
   { key: 'status', label: 'Mẫu 5: Trạng thái / Chặn' }
+];
+
+const FONT_OPTIONS = [
+  { key: 'jakarta', label: 'Plus Jakarta Sans (Mặc định)', family: "'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, sans-serif" },
+  { key: 'bevietnam', label: 'Be Vietnam Pro', family: "'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, sans-serif" },
+  { key: 'nunito', label: 'Nunito (Bo tròn mềm)', family: "'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif" }
 ];
 
 /** Trang tổng hợp mọi Component và 6 Mẫu trang chuẩn trên khung 300px kèm bảng công tắc & log ACTIONS. */
@@ -28,7 +34,9 @@ export function GalleryApp() {
   const data = useMemo(() => getGalleryData(), []);
   const passwordCtrlRef = useRef(null);
 
-  const [mode, setMode] = useState('components');
+  const [mode, setMode] = useState('detail');
+  const [selectedCustomerId, setSelectedCustomerId] = useState(data.primaryCustomer.id);
+  const [fontKey, setFontKey] = useState('jakarta');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [fbmTab, setFbmTab] = useState('run');
@@ -125,32 +133,33 @@ export function GalleryApp() {
       if (flags.empty) {
         return <StatusPage tone="soft" title="Chưa chọn khách hàng" description="Dùng ô Tìm khách ở trên hoặc chọn ô trên Sheet." />;
       }
-      const c = data.primaryCustomer;
-      const acts = data.primaryActivities;
+      const c = data.customers.find((x) => x.id === selectedCustomerId) || data.primaryCustomer;
+      const acts = data.activities.filter((a) => a.customerId === c.id);
+      const line1 = [c.id, c.taxNumber].filter(Boolean).join(' · ');
+      const line2 = [c.contactPerson, c.phone].filter(Boolean).join(' · ');
       return (
         <DetailPage
-          summaryCard={{
+          customerBanner={{
             title: c.companyName || '(chưa có tên)',
+            metaLines: [
+              { text: line1, tooltip: 'Mã khách ShinCRM · Mã số thuế' },
+              { text: line2, tooltip: 'Người liên hệ · Điện thoại' }
+            ],
             badges: [
               ...(c.recordStatus === 'deleted' ? [{ label: 'Đã xóa', tone: 'danger' }] : []),
               ...(c.verifyStatus ? [{ label: c.verifyStatus, tone: 'info' }] : []),
               { label: 'Chờ đồng bộ', tone: 'neutral' }
             ],
-            actions: (
+            footerAction: (
               <ActionButton
-                label="Sửa"
                 icon="pencil"
+                iconOnly
                 compact
                 disabled={c.recordStatus === 'deleted'}
                 tooltip={c.recordStatus === 'deleted' ? 'Khách đã xóa mềm nên không sửa được' : 'Sửa thông tin khách'}
                 onClick={() => { setMode('editor'); logAction('openCustomerForm', { pick: c.id }); }}
               />
-            ),
-            rows: [
-              { label: 'Mã khách', value: c.id || '—' },
-              { label: 'Mã số thuế', value: c.taxNumber || '—' },
-              { label: 'Liên hệ', value: [c.contactPerson, c.phone].filter(Boolean).join(' · ') || '—' }
-            ]
+            )
           }}
           sections={[
             {
@@ -159,7 +168,7 @@ export function GalleryApp() {
               hint: 'Thông tin quan trọng cần nhớ (nợ cũ, cam kết). Bấm để sửa.',
               note: c.note || '',
               onNoteClick: () => logAction('openNoteForm', { pick: c.id }),
-              actions: <ActionButton label="Sửa" icon="pencil" compact onClick={() => logAction('openNoteForm', { pick: c.id })} />
+              actions: <ActionButton icon="pencil" iconOnly compact tooltip="Sửa ghi chú" onClick={() => logAction('openNoteForm', { pick: c.id })} />
             },
             {
               id: 'history',
@@ -176,23 +185,35 @@ export function GalleryApp() {
                     ]}
                     onSelect={(it) => { setHistoryFilter(it.id); logAction('setActivityView', { value: it.id }); }}
                   />
-                  <ActionButton label="Thêm" icon="plus" compact onClick={() => logAction('openActivityForm', { pick: c.id })} />
+                  <ActionButton icon="plus" iconOnly compact tooltip="Thêm giao dịch" onClick={() => logAction('openActivityForm', { pick: c.id })} />
                 </>
               ),
               content: acts.length === 0 ? (
                 <p class="shin-field-note">Khách này chưa có giao dịch nào.</p>
-              ) : acts.slice(0, 4).map((a) => (
-                <Card key={a.id} tone="soft" title={`${a.workDate || ''} · ${a.product || ''}`}>
-                  <div class="shin-row" style="justify-content:space-between">
-                    <Badge label={a.taskType || 'Giao dịch'} tone="info" />
-                    <div class="shin-row">
-                      <ActionButton icon="pencil" iconOnly tooltip="Sửa giao dịch" onClick={() => logAction('openActivityForm', { pick: a.id })} />
-                      <ActionButton icon="trash" iconOnly tooltip="Xóa giao dịch" onClick={() => { setFlags((p) => ({ ...p, undoDelete: true })); logAction('deleteActivity', { pick: a.id }); }} />
-                    </div>
-                  </div>
-                  <p style="margin:0;font-size:12px">{a.content}</p>
-                </Card>
-              ))
+              ) : (
+                <div class="shin-activity-list">
+                  {acts.slice(0, 5).map((a) => (
+                    <article key={a.id} class="shin-activity-item">
+                      <div class="shin-activity-top">
+                        <div class="shin-activity-head">
+                          {a.workDate && <span class="shin-activity-date">{a.workDate}</span>}
+                          {a.product && <span class="shin-activity-product">{a.product}</span>}
+                          {a.taskType && <Badge label={a.taskType} tone="info" />}
+                        </div>
+                        <div class="shin-activity-actions">
+                          <ActionButton icon="pencil" iconOnly compact tooltip="Sửa giao dịch" onClick={() => logAction('openActivityForm', { pick: a.id })} />
+                          <ActionButton icon="trash" iconOnly compact tooltip="Xóa giao dịch" onClick={() => { setFlags((p) => ({ ...p, undoDelete: true })); logAction('deleteActivity', { pick: a.id }); }} />
+                        </div>
+                      </div>
+                      <p class="shin-activity-content">{a.content}</p>
+                      <div class="shin-activity-meta">
+                        <Badge label="Chờ đồng bộ" tone="neutral" />
+                        <span>Người nhập: {a.enteredBy || '—'}</span>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )
             }
           ]}
         />
@@ -336,8 +357,10 @@ export function GalleryApp() {
     />
   );
 
+  const selectedFont = FONT_OPTIONS.find((f) => f.key === fontKey) || FONT_OPTIONS[0];
+
   return (
-    <div class="wb-layout">
+    <div class="wb-layout" style={{ '--shin-font-family': selectedFont.family }}>
       <div class="wb-sidebar-stage">
         <div class="wb-stage-meta">
           <strong>Khung Sidebar chuẩn 300px</strong>
@@ -354,7 +377,7 @@ export function GalleryApp() {
             searchCustomers={data.customerComboItems}
             searchQuery={searchQuery}
             onSearchInput={setSearchQuery}
-            onSearchSelect={(it) => { setSearchQuery(it.label); setSearchOpen(false); logAction('setCurrentCustomer', { pick: it.value }); }}
+            onSearchSelect={(it) => { setSelectedCustomerId(it.value); setSearchQuery(it.label); setSearchOpen(false); setMode('detail'); logAction('setCurrentCustomer', { pick: it.value }); }}
             tabsSlot={mode === 'components' ? (
               <Tabs
                 activeKey={fbmTab}
@@ -392,6 +415,15 @@ export function GalleryApp() {
           {VIEW_MODES.map((m) => (
             <button key={m.key} type="button" class={`wb-chip-btn ${mode === m.key ? 'is-active' : ''}`} onClick={() => setMode(m.key)}>
               {m.label}
+            </button>
+          ))}
+        </div>
+
+        <h3>Font chữ tròn Google (chọn thử)</h3>
+        <div class="wb-btn-grid">
+          {FONT_OPTIONS.map((f) => (
+            <button key={f.key} type="button" class={`wb-chip-btn ${fontKey === f.key ? 'is-active' : ''}`} onClick={() => setFontKey(f.key)}>
+              {f.label}
             </button>
           ))}
         </div>

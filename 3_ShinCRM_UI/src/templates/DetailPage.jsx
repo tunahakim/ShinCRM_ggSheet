@@ -4,15 +4,40 @@ import { ActionButton } from '../components/Buttons';
 
 /**
  * Mẫu trang 2: Trang Xem chi tiết (DetailPage).
- * Dùng cho màn Xem khách (thẻ khách + ghi chú chỉ đọc + lịch sử) và các tab xem chỉ đọc của Kết quả FBM.
+ * Hỗ trợ khối thông tin chung khách hàng dạng nén (customerBanner: tên đủ chiều ngang, giá trị không nhãn,
+ * nút Sửa icon cây bút đặt dưới phải) và thẻ khóa-giá trị (summaryCard) cho các màn xem chỉ đọc khác.
  */
 export function DetailPage({
+  customerBanner = null,
   summaryCard = null,
   sections = [],
   children
 }) {
   return (
     <>
+      {customerBanner && (
+        <section class="shin-info-banner" aria-label="Thông tin khách hàng">
+          <h3 class="shin-info-name">{customerBanner.title || '(chưa có tên)'}</h3>
+          {(customerBanner.metaLines || []).filter((l) => l && l.text).map((line, idx) => (
+            <p key={idx} class="shin-info-meta" title={line.tooltip || undefined}>
+              {line.text}
+            </p>
+          ))}
+          {((customerBanner.badges && customerBanner.badges.length > 0) || customerBanner.footerAction) && (
+            <div class="shin-info-footer">
+              <div class="shin-info-badges">
+                {(customerBanner.badges || []).map((b, idx) => (
+                  <Badge key={idx} label={b.label} tone={b.tone} />
+                ))}
+              </div>
+              {customerBanner.footerAction && (
+                <div style="flex-shrink:0">{customerBanner.footerAction}</div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {summaryCard && (
         <Card
           title={summaryCard.title}
@@ -64,7 +89,7 @@ export function DetailPage({
 
       {children}
 
-      {!summaryCard && !sections.length && !children && (
+      {!customerBanner && !summaryCard && !sections.length && !children && (
         <Card tone="soft">
           <p class="shin-status-desc" style="text-align:center">Chưa có dữ liệu để hiển thị.</p>
           <ActionButton label="Làm mới" icon="refresh" compact />
