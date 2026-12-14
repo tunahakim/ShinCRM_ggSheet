@@ -30,8 +30,8 @@ export function Field({
     <div class={stateClasses}>
       {label && (
         <div class="shin-field-label-row">
-          <label class="shin-field-label-main" for={id}>
-            <span>{label}</span>
+          <label class="shin-field-label-main" for={id} title={label}>
+            <span class="shin-field-label-text">{label}</span>
             {required && <span class="shin-required" title="Bắt buộc">*</span>}
             <HintIcon text={hint} />
           </label>

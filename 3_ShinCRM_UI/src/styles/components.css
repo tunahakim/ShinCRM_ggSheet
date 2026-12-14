@@ -420,6 +420,14 @@
   font-weight: 500;
   color: var(--shin-text);
   min-width: 0;
+  max-width: 100%;
+}
+
+.shin-field-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .shin-required { color: var(--shin-danger); font-weight: 700; }

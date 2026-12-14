@@ -1,7 +1,8 @@
 import { ActionButton } from '../../components/Buttons';
 import { Badge } from '../../components/Badge';
 import { Card } from '../../components/Card';
-import { Combo } from '../../components/Combo';
+import { ColumnCombo } from '../../components/ColumnCombo';
+import { Field } from '../../components/Field';
 import { HintIcon } from '../../components/HintIcon';
 import { Select } from '../../components/Select';
 import { labelOf } from '../../config/uiLabels';
@@ -10,6 +11,7 @@ import { buildColumnOptions } from './settingsHelpers';
 /**
  * Bộ chỉnh "Sắp xếp chung" (sortLevels) cho Sheet quản trị.
  * Dựng phẳng trực tiếp trên nền thân (mỗi cấp là một thẻ trắng rời, không bọc Card ngoài),
+ * dùng ColumnCombo để hiển thị nhãn tên cột ở hàng 2 sau khi chọn mã cột,
  * đổi thứ tự lên/xuống không gây hỏi chưa lưu và tự xóa mã cột cũ khi đổi Sheet.
  */
 export function SortLevelsEditor({
@@ -91,23 +93,25 @@ export function SortLevelsEditor({
                     <ActionButton icon="trash" iconOnly compact tooltip="Xóa cấp" onClick={() => removeRow(idx)} />
                   </div>
                 </div>
-                <div class="shin-row">
+                <div class="shin-row" style="align-items:flex-end">
                   <div class="shin-cell-fill">
-                    <Combo
+                    <ColumnCombo
                       id={`sort-col-${idx}`}
                       value={row.col || ''}
                       items={colOptions}
-                      placeholder="--Chọn cột--"
                       onSelect={(it) => updateRow(idx, { col: it.value })}
                     />
                   </div>
                   <div class="shin-cell-fill">
-                    <Select
-                      ariaLabel={`Chiều sắp xếp cấp ${idx + 1}`}
-                      value={row.level || 'asc'}
-                      options={levels}
-                      onChange={(nextLevel) => updateRow(idx, { level: nextLevel })}
-                    />
+                    <Field id={`sort-dir-${idx}`} label="Chiều sắp xếp">
+                      <Select
+                        id={`sort-dir-${idx}`}
+                        ariaLabel={`Chiều sắp xếp cấp ${idx + 1}`}
+                        value={row.level || 'asc'}
+                        options={levels}
+                        onChange={(nextLevel) => updateRow(idx, { level: nextLevel })}
+                      />
+                    </Field>
                   </div>
                 </div>
               </div>

@@ -33,6 +33,7 @@ export function buildColumnOptions(columnsPack, entity, owners = ['schema', 'cus
       return {
         value: c.code,
         label: c.code,
+        columnLabel: sheetLabel,
         meta: sheetLabel + customTag
       };
     });

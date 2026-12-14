@@ -11,11 +11,13 @@ import { Card } from '../components/Card';
 import { Field, TextInput, TextArea, NumberInput, DateInput, ToggleSwitch } from '../components/Field';
 import { PasswordField } from '../components/PasswordField';
 import { CollapsibleText } from '../components/CollapsibleText';
+import { ColumnCombo } from '../components/ColumnCombo';
 import { Combo } from '../components/Combo';
 import { HintIcon } from '../components/HintIcon';
 import { Select } from '../components/Select';
 import { Tabs } from '../components/Tabs';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
+import { buildColumnOptions } from '../screens/settings/settingsHelpers';
 import { MOCK_STATES } from '../fixtures/mockStates';
 import { getGalleryData } from './galleryData';
 
@@ -41,6 +43,7 @@ export function GalleryApp() {
   const [mode, setMode] = useState('settings');
   const [settingsChrome, setSettingsChrome] = useState({ title: 'Cài đặt', showFooter: false, tabs: [], activeTab: 'customer' });
   const [demoSelectVal, setDemoSelectVal] = useState('asc');
+  const [demoColCode, setDemoColCode] = useState('');
   const [selectedCustomerId, setSelectedCustomerId] = useState(data.primaryCustomer.id);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -387,18 +390,13 @@ export function GalleryApp() {
               onChange={(v) => { setDemoSelectVal(v); logAction('selectSort', { value: v }); }}
             />
           </Field>
-          <Field id="cp-col-combo" label="Combo chọn mã cột (2 dòng)" hint="Dòng trên là mã cột hàng 1, dòng dưới là nhãn hàng 2.">
-            <Combo
-              id="cp-col-combo"
-              value="@CUS_TEN_CTY"
-              items={data.settingsRaw.columns.customer.slice(0, 8).map((c) => ({
-                value: c.code,
-                label: c.code,
-                meta: c.label
-              }))}
-              onSelect={(it) => logAction('pickColumn', { value: it.value })}
-            />
-          </Field>
+          <ColumnCombo
+            id="cp-col-combo"
+            value={demoColCode}
+            items={buildColumnOptions(data.settingsRaw.columns, 'customer', ['schema', 'custom']).slice(0, 10)}
+            hint="Chưa chọn thì nhãn là Mã cột; chọn xong tự đổi thành tên cột ở hàng 2."
+            onSelect={(it) => { setDemoColCode(it.value); logAction('pickColumn', { value: it.value }); }}
+          />
           <Field id="cp-combo" label="Combo danh mục (Tỉnh thành)" required carried={flags.carried}>
             <Combo id="cp-combo" value={data.primaryCustomer.province || ''} items={data.provinceItems} onSelect={(it) => logAction('pickProvince', { value: it.value })} />
           </Field>

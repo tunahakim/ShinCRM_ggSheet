@@ -732,6 +732,7 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
     │   ├── PasswordField.jsx     Ô mật khẩu FBM độc lập giữ chữ cục bộ, không ghi vào kho chung.
     │   ├── Select.jsx            Ô chọn một giá trị tùy biến thay `<select>` gốc (chữ căn giữa dọc, popup 1/2 dòng, bàn phím đầy đủ).
     │   ├── Combo.jsx             Ô chọn gõ-để-lọc hỗ trợ tiếng Việt không dấu, bàn phím, giữ nguyên giá trị lúc mở và hỗ trợ 1/2 dòng.
+    │   ├── ColumnCombo.jsx       Ô chọn mã cột dùng chung: chưa chọn hiện nhãn "Mã cột" / "Chọn cột", chọn xong tự đổi nhãn sang tên cột hàng 2.
     │   ├── Tabs.jsx              Thanh tab ngang 300px hỗ trợ nhãn đếm/cảnh báo.
     │   ├── Dialog.jsx            Hộp thoại nổi duy nhất; bấm nền, Esc hoặc ✕ luôn trả cancel.
     │   ├── NoticeBar.jsx         Dòng báo đáy cố định hiện thông báo ưu tiên cao nhất và nút mở danh sách.
