@@ -38,7 +38,9 @@ export function FieldDefaultsEditor({
     .filter((name) => !entityMap[name])
     .map((name) => {
       const spec = entitySchema[name] || {};
-      return { id: name, label: spec.label || name };
+      const code = spec.code || name;
+      const desc = spec.label && spec.label !== code ? spec.label : '';
+      return { id: name, label: code, meta: desc };
     });
 
   const kindOptions = allowedKinds.map((kd) => ({
@@ -150,7 +152,11 @@ export function FieldDefaultsEditor({
 
       {missingRequired.length > 0 && (
         <p class="shin-field-error" role="alert">
-          Cần thêm giá trị bắt buộc cho: {missingRequired.map((k) => (entitySchema[k] && entitySchema[k].label) || k).join(', ')}.
+          Cần thêm giá trị bắt buộc cho: {missingRequired.map((k) => {
+            const sp = entitySchema[k] || {};
+            if (sp.code && sp.label && sp.label !== sp.code) return `${sp.code} (${sp.label})`;
+            return sp.code || sp.label || k;
+          }).join(', ')}.
         </p>
       )}
 
@@ -165,12 +171,17 @@ export function FieldDefaultsEditor({
             const item = entityMap[fieldName] || { kind: allowedKinds[0] || 'fixed', value: '' };
             const isReq = requiredSet.has(fieldName);
             const itemChanged = JSON.stringify(storedEntityMap[fieldName] || null) !== JSON.stringify(item);
+            const code = spec.code || fieldName;
+            const hasDistinctLabel = spec.label && spec.label !== code;
             return (
               <div key={fieldName} class={`shin-item-card ${itemChanged ? 'is-changed' : ''}`.trim()}>
-                <div class="shin-row" style="justify-content:space-between">
-                  <div style="display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap">
-                    <strong style="font-size:12px">{spec.label || fieldName}</strong>
-                    {isReq && <Badge label="Bắt buộc" tone="danger" />}
+                <div class="shin-row" style="justify-content:space-between;align-items:flex-start">
+                  <div style="min-width:0;flex:1 1 auto">
+                    <div style="display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap">
+                      <strong style="font-size:12px;word-break:break-word">{code}</strong>
+                      {isReq && <Badge label="Bắt buộc" tone="danger" />}
+                    </div>
+                    {hasDistinctLabel && <div class="shin-field-note">{spec.label}</div>}
                   </div>
                   <ActionButton icon="trash" iconOnly compact tooltip="Bỏ ngầm định này" onClick={() => removeEntityItem(fieldName)} />
                 </div>
@@ -195,6 +206,7 @@ export function FieldDefaultsEditor({
             label="Thêm trường"
             icon="plus"
             compact
+            placement="bottom-start"
             items={addableItems}
             onSelect={(it) => {
               setEntityItem(it.id, { kind: allowedKinds[0] || 'fixed', value: '' });

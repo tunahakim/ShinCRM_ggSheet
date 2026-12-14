@@ -71,6 +71,7 @@ export function MenuButton({
   iconOnly = false,
   compact = false,
   disabled = false,
+  placement = 'bottom-end',
   tooltip,
   onSelect
 }) {
@@ -98,7 +99,7 @@ export function MenuButton({
         anchorEl={btnRef.current}
         open={open}
         onClose={() => setOpen(false)}
-        placement="bottom-end"
+        placement={placement}
         widthMode="content"
         role="menu"
       >
