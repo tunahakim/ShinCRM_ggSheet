@@ -12,6 +12,8 @@ import { Field, TextInput, TextArea, NumberInput, DateInput, ToggleSwitch } from
 import { PasswordField } from '../components/PasswordField';
 import { CollapsibleText } from '../components/CollapsibleText';
 import { Combo } from '../components/Combo';
+import { HintIcon } from '../components/HintIcon';
+import { Select } from '../components/Select';
 import { Tabs } from '../components/Tabs';
 import { SettingsScreen } from '../screens/settings/SettingsScreen';
 import { MOCK_STATES } from '../fixtures/mockStates';
@@ -37,7 +39,8 @@ export function GalleryApp() {
   const settingsCtrlRef = useRef(null);
 
   const [mode, setMode] = useState('settings');
-  const [settingsChrome, setSettingsChrome] = useState({ title: 'Cài đặt', showFooter: false });
+  const [settingsChrome, setSettingsChrome] = useState({ title: 'Cài đặt', showFooter: false, tabs: [], activeTab: 'customer' });
+  const [demoSelectVal, setDemoSelectVal] = useState('asc');
   const [selectedCustomerId, setSelectedCustomerId] = useState(data.primaryCustomer.id);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,6 +78,21 @@ export function GalleryApp() {
 
   const toggleFlag = (key) => setFlags((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const effectiveSettingsColumns = useMemo(() => {
+    const cols = data.settingsRaw.columns;
+    if (!flags.empty) return cols;
+    return {
+      customer: (cols.customer || []).filter((c) => c.owner !== 'custom'),
+      activity: (cols.activity || []).filter((c) => c.owner !== 'custom')
+    };
+  }, [data.settingsRaw.columns, flags.empty]);
+
+  const effectiveSettingsCorrupt = useMemo(() => (
+    flags.settingsCorrupt
+      ? { core_ops: 'Khóa SETTINGS:core_ops chứa JSON không hợp lệ.' }
+      : data.settingsRaw.corrupt
+  ), [flags.settingsCorrupt, data.settingsRaw.corrupt]);
+
   const headerStart = [
     { id: 'search', icon: 'search', tooltip: 'Tìm khách', active: searchOpen, onClick: () => { setSearchOpen((p) => !p); logAction('toggleSearchPanel'); } },
     { id: 'refresh', icon: 'refresh', tooltip: 'Nạp lại', onClick: () => logAction('reloadAll') },
@@ -111,11 +129,11 @@ export function GalleryApp() {
           serverSettings={sr.serverSettings}
           initialValues={sr.values}
           initialSummaries={sr.summaries}
-          corruptSections={flags.settingsCorrupt ? { core_ops: 'Khóa SETTINGS:core_ops chứa JSON không hợp lệ.' } : sr.corrupt}
+          corruptSections={effectiveSettingsCorrupt}
           readError={flags.settingsReadError ? 'Không kết nối được tới máy chủ GAS khi đọc cài đặt.' : ''}
           schema={sr.schema}
           categories={sr.categories}
-          columns={sr.columns}
+          columns={effectiveSettingsColumns}
           simulateFieldError={flags.fieldError}
           controllerRef={settingsCtrlRef}
           onChromeChange={setSettingsChrome}
@@ -357,7 +375,30 @@ export function GalleryApp() {
           </div>
         </Card>
 
-        <Card title="2. Các loại ô nhập chuẩn">
+        <Card title="2. Các loại ô nhập chuẩn" hint="Mọi ô chọn và nút bấm đều căn chữ chính giữa dọc và dùng chung FloatingPopup.">
+          <Field id="cp-select" label="Ô chọn một giá trị (Select)" hint="Popup 1 dòng với các lựa chọn rõ nghĩa.">
+            <Select
+              id="cp-select"
+              value={demoSelectVal}
+              options={[
+                { value: 'asc', label: 'Tăng dần (A → Z)' },
+                { value: 'desc', label: 'Giảm dần (Z → A)' }
+              ]}
+              onChange={(v) => { setDemoSelectVal(v); logAction('selectSort', { value: v }); }}
+            />
+          </Field>
+          <Field id="cp-col-combo" label="Combo chọn mã cột (2 dòng)" hint="Dòng trên là mã cột hàng 1, dòng dưới là nhãn hàng 2.">
+            <Combo
+              id="cp-col-combo"
+              value="@CUS_TEN_CTY"
+              items={data.settingsRaw.columns.customer.slice(0, 8).map((c) => ({
+                value: c.code,
+                label: c.code,
+                meta: c.label
+              }))}
+              onSelect={(it) => logAction('pickColumn', { value: it.value })}
+            />
+          </Field>
           <Field id="cp-combo" label="Combo danh mục (Tỉnh thành)" required carried={flags.carried}>
             <Combo id="cp-combo" value={data.primaryCustomer.province || ''} items={data.provinceItems} onSelect={(it) => logAction('pickProvince', { value: it.value })} />
           </Field>
@@ -457,7 +498,13 @@ export function GalleryApp() {
                   { key: 'settings', label: 'Cài đặt' }
                 ]}
               />
-            ) : null}
+            ) : (mode === 'settings' && settingsChrome.tabs && settingsChrome.tabs.length > 0 ? (
+              <Tabs
+                activeKey={settingsChrome.activeTab || 'customer'}
+                onChange={(k) => settingsCtrlRef.current && settingsCtrlRef.current.setTab(k)}
+                tabs={settingsChrome.tabs}
+              />
+            ) : null)}
             loading={flags.loading}
             busyLockText={flags.busyLock ? 'Đang lưu dữ liệu lên Sheet…' : ''}
             undoDelete={flags.undoDelete ? MOCK_STATES.undoDelete : null}

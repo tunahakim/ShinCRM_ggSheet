@@ -62,7 +62,7 @@ export function ActionButton({
 
 /**
  * Nút mở menu thả xuống (MenuButton).
- * Luôn hiển thị mũi tên nhỏ ▾ kể cả khi chỉ có biểu tượng để người dùng nhận ra nút có menu.
+ * Luôn hiển thị mũi tên nhỏ để người dùng nhận ra nút có menu, giữ hành vi popup thống nhất.
  */
 export function MenuButton({
   label,
@@ -91,7 +91,7 @@ export function MenuButton({
       >
         {icon && <Icon name={icon} size={iconOnly ? 16 : 14} />}
         {!iconOnly && label && <span>{label}</span>}
-        <Icon name="chevronDown" size={11} />
+        <Icon name="chevronDown" size={12} />
       </button>
 
       <FloatingPopup
@@ -99,16 +99,19 @@ export function MenuButton({
         open={open}
         onClose={() => setOpen(false)}
         placement="bottom-end"
+        widthMode="content"
+        role="menu"
       >
         {items.map((item) => {
-          const mark = item.toggle
-            ? (item.checked ? '✓' : '')
-            : (item.selected ? '●' : '');
+          const isActive = item.toggle ? Boolean(item.checked) : Boolean(item.selected);
+          const hasMeta = Boolean(item.meta);
           return (
             <button
               key={item.id || item.label}
               type="button"
-              class={`shin-popup-item ${item.selected || item.checked ? 'is-active' : ''}`}
+              role={item.toggle ? 'menuitemcheckbox' : 'menuitem'}
+              aria-checked={item.toggle ? (item.checked ? 'true' : 'false') : undefined}
+              class={`shin-popup-item ${hasMeta ? 'has-meta' : ''} ${isActive ? 'is-selected' : ''}`.trim()}
               disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
@@ -116,10 +119,14 @@ export function MenuButton({
               }}
             >
               <span class="shin-popup-item-main">
-                <span>{item.label}</span>
-                {item.meta && <span class="shin-popup-item-meta">{item.meta}</span>}
+                <span class="shin-popup-item-label">{item.label}</span>
+                {hasMeta && <span class="shin-popup-item-meta">{item.meta}</span>}
               </span>
-              {mark && <span style="font-size:11px;font-weight:700">{mark}</span>}
+              {isActive && (
+                <span class="shin-popup-check" aria-hidden="true">
+                  <Icon name="check" size={13} />
+                </span>
+              )}
             </button>
           );
         })}

@@ -708,7 +708,7 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
 
 ```
 3_ShinCRM_UI\
-├── package.json                  Khai báo Preact, Floating UI và Vite + vite-plugin-singlefile.
+├── package.json                  Khai báo Preact, lucide-preact, Floating UI và Vite + vite-plugin-singlefile.
 ├── vite.config.js                Cấu hình đóng gói toàn bộ giao diện thành một tệp HTML duy nhất (dist/index.html).
 ├── index.html                    Trang gốc chạy chế độ phát triển và trang thử tại máy.
 └── src\
@@ -721,16 +721,17 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
     │   ├── components.css        CSS theo vai trò cho mọi Component nền và 6 Mẫu trang chuẩn (margin 0, dùng gap).
     │   └── workbench.css         Bố cục riêng cho trang thử tại máy (khung 300px + bảng công tắc), không đưa vào GAS.
     ├── components\
-    │   ├── Icons.jsx             Bộ biểu tượng SVG nội tuyến chuẩn 16x16.
-    │   ├── FloatingPopup.jsx     Công cụ định vị nổi dùng @floating-ui/dom cho Tooltip, Menu và Combo.
+    │   ├── Icons.jsx             Bộ biểu tượng chuẩn lucide-preact (tree-shake, đồng bộ nét mảnh).
+    │   ├── FloatingPopup.jsx     Công cụ định vị nổi dùng @floating-ui/dom cho Tooltip, Menu, Select và Combo (1 popup/lúc, tự lật và ẩn khi cuộn khuất).
     │   ├── Buttons.jsx           Tách riêng ActionButton (bấm thẳng) và MenuButton (mở menu có mũi tên).
     │   ├── Badge.jsx             Chip trạng thái 5 tông chuẩn.
-    │   ├── HintIcon.jsx          Nút dấu chấm hỏi tròn ⓘ dùng chung cho Card và Field.
+    │   ├── HintIcon.jsx          Nút hướng dẫn biểu tượng chữ i dùng chung cho Card và Field.
     │   ├── Card.jsx              Thẻ chuẩn hỗ trợ tiêu đề, hướng dẫn, hành động góc phải, hover-reveal và bấm cả dòng tiêu đề để thu gọn.
     │   ├── CollapsibleText.jsx   Khối văn bản tự thu gọn theo số dòng (Xem thêm ở cuối, Thu gọn ở cả đầu và cuối).
     │   ├── Field.jsx             Vỏ ô nhập chuẩn (bắt buộc *, lỗi, tự điền nền vàng, đã sửa, cha tắt vẫn nhập sẵn) và TextInput, TextArea, NumberInput, DateInput, ToggleSwitch.
     │   ├── PasswordField.jsx     Ô mật khẩu FBM độc lập giữ chữ cục bộ, không ghi vào kho chung.
-    │   ├── Combo.jsx             Ô chọn gõ-để-lọc hỗ trợ tiếng Việt không dấu, bàn phím và đánh dấu mục đã xóa.
+    │   ├── Select.jsx            Ô chọn một giá trị tùy biến thay `<select>` gốc (chữ căn giữa dọc, popup 1/2 dòng, bàn phím đầy đủ).
+    │   ├── Combo.jsx             Ô chọn gõ-để-lọc hỗ trợ tiếng Việt không dấu, bàn phím, giữ nguyên giá trị lúc mở và hỗ trợ 1/2 dòng.
     │   ├── Tabs.jsx              Thanh tab ngang 300px hỗ trợ nhãn đếm/cảnh báo.
     │   ├── Dialog.jsx            Hộp thoại nổi duy nhất; bấm nền, Esc hoặc ✕ luôn trả cancel.
     │   ├── NoticeBar.jsx         Dòng báo đáy cố định hiện thông báo ưu tiên cao nhất và nút mở danh sách.
@@ -739,16 +740,16 @@ Vai trò Extension chỉ là cầu nối (transport bridge) và mọi quyết đ
     │   ├── AppShell.jsx          Mẫu 1: Khung vỏ 3 vùng cố định 300px.
     │   ├── DetailPage.jsx        Mẫu 2: Trang Xem chi tiết.
     │   ├── MenuListPage.jsx      Mẫu 3: Trang Danh mục.
-    │   ├── EditorPage.jsx        Mẫu 4: Trang Biểu mẫu / Sửa.
+    │   ├── EditorPage.jsx        Mẫu 4: Trang Biểu mẫu / Sửa (hỗ trợ nhóm trần không bọc Card ngoài).
     │   ├── StatusPage.jsx        Mẫu 5: Trang Trạng thái / Chặn.
     │   └── OverlayLayer.jsx      Mẫu 6: Lớp đè chuẩn (Hộp thoại quyết định và Hộp Thông báo).
     ├── screens\
     │   └── settings\
-    │       ├── settingsHelpers.js    Dựng cây trang GAS, lọc cột, so thay đổi bản nháp và tính tóm tắt lưu thử.
-    │       ├── SortLevelsEditor.jsx  Bộ chỉnh cấp sắp xếp chung (lên/xuống không bị hỏi chưa lưu, đổi sheet xóa cột cũ).
-    │       ├── ColumnTypesEditor.jsx Bộ chỉnh kiểu cột tự thêm kèm cảnh báo cột không còn trên sheet.
-    │       ├── FieldDefaultsEditor.jsx Bộ chỉnh ngầm định theo kênh nhập (tab khách/giao dịch, dấu Bắt buộc từ GAS).
-    │       └── SettingsScreen.jsx    Điều phối màn Cài đặt lõi trên 6 Mẫu trang chuẩn (danh mục, sửa, lỗi, corrupt).
+    │       ├── settingsHelpers.js    Dựng cây trang GAS, lọc cột (mã trên/nhãn dưới), so thay đổi bản nháp và tính tóm tắt lưu thử.
+    │       ├── SortLevelsEditor.jsx  Bộ chỉnh cấp sắp xếp chung dạng thẻ phẳng (lên/xuống không bị hỏi chưa lưu, đổi sheet xóa cột cũ).
+    │       ├── ColumnTypesEditor.jsx Bộ chỉnh kiểu cột tự thêm theo 2 tab Khách hàng/Giao dịch, liệt kê sẵn cột trên sheet và tách riêng cột thừa để dọn bỏ.
+    │       ├── FieldDefaultsEditor.jsx Bộ chỉnh ngầm định theo kênh nhập đồng bộ tab trên cùng với Kiểu cột tự thêm, dấu Bắt buộc từ GAS.
+    │       └── SettingsScreen.jsx    Điều phối màn Cài đặt lõi trên 6 Mẫu trang chuẩn (danh mục, tab cố định, sửa, lỗi, corrupt).
     ├── workbench\
     │   ├── galleryData.js        Đọc devSnapshot.json thành dữ liệu dùng ngay cho trang tổng hợp.
     │   └── GalleryApp.jsx        Trang tổng hợp mọi Component, 6 Mẫu trang, công tắc trạng thái và nhật ký ACTIONS.

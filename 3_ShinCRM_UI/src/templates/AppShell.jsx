@@ -113,6 +113,8 @@ export function AppShell({
             items={searchCustomers}
             placeholder="Tên, mã, số điện thoại, MST…"
             allowFreeText
+            widthMode="region"
+            hideCaret
             onInputText={onSearchInput}
             onSelect={onSearchSelect}
           />

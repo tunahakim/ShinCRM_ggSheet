@@ -204,6 +204,7 @@
   font-family: inherit;
   font-size: var(--shin-font-sm);
   font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
   margin: 0;
   white-space: nowrap;
@@ -427,20 +428,23 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--shin-surface-hover);
-  color: var(--shin-text-muted);
-  font-size: 11px;
+  background: transparent;
+  color: var(--shin-text-subtle);
   cursor: pointer;
   margin: 0;
   flex-shrink: 0;
 }
 
-.shin-hint-btn:hover { background: var(--shin-primary-soft); color: var(--shin-primary); }
+.shin-hint-btn:hover,
+.shin-hint-btn[aria-expanded="true"] {
+  background: var(--shin-primary-soft);
+  color: var(--shin-primary);
+}
 
 .shin-input,
 .shin-textarea {
@@ -451,39 +455,125 @@
   background: var(--shin-bg);
   color: var(--shin-text);
   font-family: inherit;
-  font-size: var(--shin-font-md);
-  padding: 0 var(--shin-space-4);
+  font-size: var(--shin-font-sm);
+  line-height: 1.2;
+  padding: 0 var(--shin-space-3);
   margin: 0;
 }
 
 .shin-input { height: var(--shin-control-height); }
-.shin-select {
+
+/* Nút chọn một giá trị tùy biến (Select) và vỏ ô chọn gõ lọc (Combo) — chữ luôn căn giữa dọc */
+.shin-select-trigger {
   width: 100%;
   min-width: 0;
   height: var(--shin-control-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--shin-space-2);
+  padding: 0 var(--shin-space-3);
   border: 1px solid var(--shin-border-strong);
   border-radius: var(--shin-radius-md);
   background: var(--shin-bg);
   color: var(--shin-text);
   font-family: inherit;
   font-size: var(--shin-font-sm);
-  padding: 0 var(--shin-space-3);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
   margin: 0;
 }
-.shin-select:focus {
+
+.shin-select-trigger:hover:not(:disabled) { border-color: var(--shin-text-subtle); }
+.shin-select-trigger:focus,
+.shin-select-trigger.is-open {
   outline: 2px solid var(--shin-primary-soft);
   border-color: var(--shin-primary);
 }
-.shin-field.is-changed .shin-select {
+.shin-select-trigger:disabled {
+  background: var(--shin-surface);
+  color: var(--shin-text-muted);
+  cursor: not-allowed;
+}
+
+.shin-select-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shin-select-label.is-placeholder { color: var(--shin-text-subtle); }
+.shin-select-caret {
+  display: inline-flex;
+  align-items: center;
+  color: var(--shin-text-subtle);
+  flex-shrink: 0;
+}
+
+.shin-combo {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.shin-combo.has-caret .shin-input {
+  padding-right: 26px;
+}
+.shin-combo-caret {
+  position: absolute;
+  top: 50%;
+  right: var(--shin-space-3);
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  color: var(--shin-text-subtle);
+  pointer-events: none;
+}
+
+.shin-field.is-changed .shin-select-trigger {
   background: var(--shin-changed-bg);
   border-color: var(--shin-changed-border);
 }
-.shin-field.is-invalid .shin-select {
+.shin-field.is-carried .shin-select-trigger {
+  background: var(--shin-carried-bg);
+  border-color: var(--shin-carried-border);
+}
+.shin-field.is-invalid .shin-select-trigger {
   border-color: var(--shin-danger);
   background: var(--shin-danger-soft);
 }
 
-/* Danh sách mục lặp trong biểu mẫu sửa (sắp xếp, kiểu cột, ngầm định) */
+/* Thẻ mục rời trên nền thân (#f4f6f9), dùng thay cho khối lồng trong khối */
+.shin-item-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-3);
+  min-width: 0;
+}
+
+.shin-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shin-space-2);
+  padding: var(--shin-space-3) var(--shin-space-4);
+  background: var(--shin-bg);
+  border: 1px solid var(--shin-border);
+  border-radius: var(--shin-radius-md);
+  min-width: 0;
+}
+
+.shin-item-card.is-changed {
+  border-color: var(--shin-changed-border);
+  background: var(--shin-changed-bg);
+}
+
+.shin-item-card.is-invalid {
+  border-color: var(--shin-danger);
+  background: var(--shin-danger-soft);
+}
+
+/* Danh sách mục lặp trong biểu mẫu sửa */
 .shin-repeat-list {
   display: flex;
   flex-direction: column;
@@ -496,7 +586,7 @@
   flex-direction: column;
   gap: var(--shin-space-2);
   padding: var(--shin-space-3);
-  background: var(--shin-surface);
+  background: var(--shin-bg);
   border: 1px solid var(--shin-border);
   border-radius: var(--shin-radius-md);
   min-width: 0;
@@ -598,7 +688,7 @@
 
 .shin-switch.is-on .shin-switch-thumb { transform: translateX(16px); }
 
-/* Popup nổi dùng chung cho Tooltip, Menu và Combo */
+/* Popup nổi dùng chung cho Tooltip, Menu, Select và Combo */
 .shin-popup {
   position: fixed;
   z-index: 60;
@@ -607,7 +697,6 @@
   border-radius: var(--shin-radius-md);
   box-shadow: var(--shin-shadow-popup);
   padding: var(--shin-space-2);
-  max-width: 280px;
   max-height: 220px;
   overflow-y: auto;
 }
@@ -623,39 +712,76 @@
 .shin-popup-item {
   width: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--shin-space-2);
-  padding: var(--shin-space-3) var(--shin-space-4);
+  padding: var(--shin-space-2) var(--shin-space-3);
   border: none;
+  border-bottom: 1px solid var(--shin-surface-hover);
   border-radius: var(--shin-radius-sm);
   background: transparent;
   color: var(--shin-text);
   font-family: inherit;
   font-size: var(--shin-font-sm);
+  line-height: 1.35;
   text-align: left;
   cursor: pointer;
   margin: 0;
 }
 
-.shin-popup-item:hover,
+.shin-popup-item.has-meta {
+  align-items: flex-start;
+  padding: var(--shin-space-3);
+}
+
+.shin-popup-item:last-of-type { border-bottom: none; }
+.shin-popup-item:hover:not(:disabled),
 .shin-popup-item.is-active { background: var(--shin-primary-soft); }
+.shin-popup-item.is-selected { color: var(--shin-primary-hover); }
 .shin-popup-item.is-deleted { opacity: 0.65; }
+.shin-popup-item:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .shin-popup-item-main {
   display: flex;
   flex-direction: column;
-  gap: var(--shin-space-1);
+  gap: 1px;
   min-width: 0;
   flex: 1 1 auto;
+}
+
+.shin-popup-item-label {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.shin-popup-item.has-meta .shin-popup-item-label {
+  font-weight: 600;
 }
 
 .shin-popup-item-meta {
   font-size: var(--shin-font-xs);
   color: var(--shin-text-subtle);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.shin-popup-check {
+  display: inline-flex;
+  align-items: center;
+  color: var(--shin-primary);
+  flex-shrink: 0;
+}
+
+.shin-popup-hint {
+  padding: var(--shin-space-2) var(--shin-space-3);
+  font-size: var(--shin-font-xs);
+  color: var(--shin-text-subtle);
+  font-style: italic;
+}
+
+.shin-popup-hint.is-more {
+  border-top: 1px solid var(--shin-border);
+  margin-top: var(--shin-space-1);
 }
 
 /* Tab ngang */

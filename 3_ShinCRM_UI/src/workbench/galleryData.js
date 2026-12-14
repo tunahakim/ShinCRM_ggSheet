@@ -55,6 +55,21 @@ export function getGalleryData() {
     };
   });
 
+  const rawColumns = devSnapshot.columns || {};
+  const customerCols = Array.isArray(rawColumns.customer) ? rawColumns.customer.slice() : [];
+  const activityCols = Array.isArray(rawColumns.activity) ? rawColumns.activity.slice() : [];
+  if (!customerCols.some((c) => c.owner === 'custom')) {
+    customerCols.push(
+      { code: '@CUS_THEM_COT', label: 'Cột tự thêm mẫu', owner: 'custom' },
+      { code: '@CUS_HAN_MUC', label: 'Hạn mức công nợ', owner: 'custom' }
+    );
+  }
+  if (!activityCols.some((c) => c.owner === 'custom')) {
+    activityCols.push(
+      { code: '@ACT_KHO_XUAT', label: 'Kho xuất hàng', owner: 'custom' }
+    );
+  }
+
   return {
     snapshotMeta: {
       exportedAt: devSnapshot.exportedAt || '',
@@ -77,7 +92,7 @@ export function getGalleryData() {
       corrupt,
       schema: devSnapshot.schema || {},
       categories,
-      columns: devSnapshot.columns || {}
+      columns: { customer: customerCols, activity: activityCols }
     }
   };
 }

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'preact/hooks';
 import { FloatingPopup } from './FloatingPopup';
+import { Icon } from './Icons';
 
-/** Nút hướng dẫn ⓘ dùng chung cho cả tiêu đề thẻ (Card) và nhãn trường nhập (Field). */
+/** Nút hướng dẫn (biểu tượng chữ i trong vòng tròn) dùng chung cho tiêu đề thẻ (Card) và nhãn trường nhập (Field). */
 export function HintIcon({ text }) {
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
@@ -21,13 +22,14 @@ export function HintIcon({ text }) {
           setOpen((prev) => !prev);
         }}
       >
-        ⓘ
+        <Icon name="info" size={14} />
       </button>
       <FloatingPopup
         anchorEl={btnRef.current}
         open={open}
         onClose={() => setOpen(false)}
         placement="bottom-start"
+        widthMode="tooltip"
         className="shin-tooltip-box"
       >
         {text}

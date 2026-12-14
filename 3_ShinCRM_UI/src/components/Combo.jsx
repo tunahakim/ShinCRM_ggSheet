@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { FloatingPopup } from './FloatingPopup';
 import { Badge } from './Badge';
+import { Icon } from './Icons';
 
 /** Chuẩn hóa tiếng Việt không dấu để lọc danh sách theo chữ gõ tự nhiên. */
 function foldText(text) {
@@ -15,7 +16,8 @@ function foldText(text) {
 
 /**
  * Ô chọn gõ-để-lọc dùng chung cho Tìm khách, Danh mục Category và Chọn cột.
- * Hỗ trợ đầy đủ phím mũi tên, Enter, Esc, không chặn bộ gõ tiếng Việt (IME).
+ * Giữ hành vi lọc từ code cũ: mở ô đã có giá trị khớp sẽ hiện toàn bộ danh sách với mục
+ * hiện tại lên đầu, hỗ trợ lọc cả nhãn (dòng 1) lẫn mô tả (dòng 2), giữ an toàn bộ gõ IME.
  */
 export function Combo({
   id,
@@ -26,52 +28,76 @@ export function Combo({
   allowFreeText = false,
   disabled = false,
   readOnly = false,
+  widthMode = 'content',
+  hideCaret = false,
   onSelect,
   onInputText,
   inputRef: externalRef
 }) {
   const internalRef = useRef(null);
   const inputElRef = externalRef || internalRef;
+  const itemRefs = useRef([]);
+  const composingRef = useRef(false);
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(null);
+  const [filterMode, setFilterMode] = useState('open');
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const selectedItem = items.find((it) => it.value === value);
-  const inputValue = query !== null ? query : (selectedItem ? selectedItem.label : value);
+  const selectedItem = items.find((it) => String(it.value) === String(value));
+  const displayValue = selectedItem ? selectedItem.label : value;
+  const inputValue = query !== null ? query : displayValue;
 
   const { visible, totalMatches } = useMemo(() => {
-    const q = foldText(query !== null ? query : '');
-    if (!q) {
-      return { visible: items.slice(0, maxRows), totalMatches: items.length };
-    }
-    const exact = [];
-    const partial = [];
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+    const raw = query !== null ? query : '';
+    const needle = foldText(raw);
+    const isExactMatch = Boolean(needle) && items.some(
+      (it) => foldText(it.label) === needle || foldText(it.value) === needle
+    );
+
+    const effectiveQuery = filterMode === 'open' && (!needle || isExactMatch) ? '' : needle;
+
+    const matched = items.filter((it) => {
+      if (!effectiveQuery) return true;
       const lbl = foldText(it.label);
       const meta = foldText(it.meta || '');
       const val = foldText(it.value || '');
-      if (lbl === q || val === q) {
-        exact.push(it);
-      } else if (lbl.includes(q) || meta.includes(q) || val.includes(q)) {
-        partial.push(it);
+      return lbl.includes(effectiveQuery) || meta.includes(effectiveQuery) || val.includes(effectiveQuery);
+    });
+
+    const ordered = matched.slice();
+    if (needle) {
+      const exactIdx = ordered.findIndex(
+        (it) => foldText(it.label) === needle || foldText(it.value) === needle
+      );
+      if (exactIdx > 0) {
+        const [hit] = ordered.splice(exactIdx, 1);
+        ordered.unshift(hit);
       }
     }
-    const all = exact.concat(partial);
-    return { visible: all.slice(0, maxRows), totalMatches: all.length };
-  }, [items, query, maxRows]);
+
+    return { visible: ordered.slice(0, maxRows), totalMatches: ordered.length };
+  }, [items, query, filterMode, maxRows]);
+
+  useEffect(() => {
+    if (open && itemRefs.current[activeIndex]) {
+      itemRefs.current[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }, [open, activeIndex, visible.length]);
 
   const commitItem = (item) => {
     setOpen(false);
     setQuery(null);
+    setFilterMode('open');
     if (onSelect) onSelect(item);
   };
 
   const handleKeyDown = (e) => {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || composingRef.current || e.keyCode === 229) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       if (!open) {
+        setFilterMode('open');
         setOpen(true);
         setActiveIndex(0);
       } else if (visible.length) {
@@ -90,11 +116,16 @@ export function Combo({
       e.stopPropagation();
       setOpen(false);
       setQuery(null);
+      setFilterMode('open');
     }
   };
 
+  const titleHint = selectedItem && selectedItem.meta
+    ? `${selectedItem.label} — ${selectedItem.meta}`
+    : undefined;
+
   return (
-    <>
+    <div class={`shin-combo ${hideCaret ? '' : 'has-caret'}`.trim()}>
       <input
         ref={inputElRef}
         id={id}
@@ -105,32 +136,63 @@ export function Combo({
         class="shin-input"
         value={inputValue}
         placeholder={placeholder}
+        title={titleHint}
         disabled={disabled}
         readOnly={readOnly}
         autocomplete="off"
         spellcheck={false}
         onFocus={(e) => {
           if (readOnly || disabled) return;
-          setQuery('');
+          const target = e.currentTarget;
+          setQuery(displayValue);
+          setFilterMode('open');
           setActiveIndex(0);
           setOpen(true);
-          e.currentTarget.select();
+          setTimeout(() => {
+            if (document.activeElement === target && target.select) {
+              target.select();
+            }
+          }, 40);
         }}
         onBlur={() => {
           if (allowFreeText && query !== null && onInputText) {
             onInputText(query);
           }
-          setTimeout(() => setQuery(null), 120);
+          setTimeout(() => {
+            setQuery(null);
+            setFilterMode('open');
+          }, 150);
         }}
-        onInput={(e) => {
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={(e) => {
+          composingRef.current = false;
           const next = e.currentTarget.value;
           setQuery(next);
+          setFilterMode('search');
           setActiveIndex(0);
           setOpen(true);
           if (allowFreeText && onInputText) onInputText(next);
         }}
+        onInput={(e) => {
+          const next = e.currentTarget.value;
+          setQuery(next);
+          if (!composingRef.current) {
+            setFilterMode('search');
+            setActiveIndex(0);
+            setOpen(true);
+            if (allowFreeText && onInputText) onInputText(next);
+          }
+        }}
         onKeyDown={handleKeyDown}
       />
+
+      {!hideCaret && (
+        <span class="shin-combo-caret" aria-hidden="true">
+          <Icon name="chevronDown" size={13} />
+        </span>
+      )}
 
       <FloatingPopup
         anchorEl={inputElRef.current}
@@ -138,36 +200,50 @@ export function Combo({
         onClose={() => {
           setOpen(false);
           setQuery(null);
+          setFilterMode('open');
         }}
         placement="bottom-start"
-        matchAnchorWidth={true}
+        widthMode={widthMode}
+        role="listbox"
       >
         {visible.length === 0 ? (
-          <div class="shin-popup-item-meta" style="padding:6px 8px">Không có kết quả khớp.</div>
+          <div class="shin-popup-hint">Không có kết quả khớp.</div>
         ) : (
-          visible.map((item, idx) => (
-            <button
-              key={item.value + ':' + idx}
-              type="button"
-              class={`shin-popup-item ${idx === activeIndex ? 'is-active' : ''} ${item.deleted ? 'is-deleted' : ''}`.trim()}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => commitItem(item)}
-            >
-              <span class="shin-popup-item-main">
-                <span>{item.label}</span>
-                {item.meta && <span class="shin-popup-item-meta">{item.meta}</span>}
-              </span>
-              {item.deleted && <Badge label="Đã xóa" tone="danger" />}
-              {!item.deleted && item.value === value && <span style="font-size:11px;font-weight:700">●</span>}
-            </button>
-          ))
+          visible.map((item, idx) => {
+            const hasMeta = Boolean(item.meta);
+            const isSelected = String(item.value) === String(value);
+            return (
+              <button
+                key={String(item.value) + ':' + idx}
+                ref={(el) => { itemRefs.current[idx] = el; }}
+                type="button"
+                role="option"
+                aria-selected={isSelected ? 'true' : 'false'}
+                class={`shin-popup-item ${hasMeta ? 'has-meta' : ''} ${idx === activeIndex ? 'is-active' : ''} ${isSelected ? 'is-selected' : ''} ${item.deleted ? 'is-deleted' : ''}`.trim()}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onClick={() => commitItem(item)}
+              >
+                <span class="shin-popup-item-main">
+                  <span class="shin-popup-item-label">{item.label}</span>
+                  {hasMeta && <span class="shin-popup-item-meta">{item.meta}</span>}
+                </span>
+                {item.deleted && <Badge label="Đã xóa" tone="danger" />}
+                {!item.deleted && isSelected && (
+                  <span class="shin-popup-check" aria-hidden="true">
+                    <Icon name="check" size={13} />
+                  </span>
+                )}
+              </button>
+            );
+          })
         )}
         {totalMatches > visible.length && (
-          <div class="shin-popup-item-meta" style="padding:4px 8px;border-top:1px solid var(--shin-border)">
+          <div class="shin-popup-hint is-more">
             Còn {totalMatches - visible.length} mục nữa — gõ thêm để thu hẹp.
           </div>
         )}
       </FloatingPopup>
-    </>
+    </div>
   );
 }

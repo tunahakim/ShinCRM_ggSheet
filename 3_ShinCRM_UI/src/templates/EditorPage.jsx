@@ -1,4 +1,5 @@
 import { Card } from '../components/Card';
+import { HintIcon } from '../components/HintIcon';
 
 /**
  * Mẫu trang 4: Trang Biểu mẫu / Sửa (EditorPage).
@@ -24,22 +25,41 @@ export function EditorPage({
         </div>
       )}
 
-      {groups.map((group) => (
-        <Card
-          key={group.id || group.title || 'main'}
-          title={group.title}
-          hint={group.hint}
-          tone={group.tone || 'default'}
-          actions={group.actions}
-          collapsible={group.collapsible}
-          defaultOpen={group.defaultOpen}
-          lockedOpen={group.lockedOpen}
-        >
-          <div class="shin-row-group">
-            {group.content}
-          </div>
-        </Card>
-      ))}
+      {groups.map((group) => {
+        if (group.bare) {
+          return (
+            <section key={group.id || group.title || 'bare'} class="shin-section-bare">
+              {(group.title || group.hint || group.actions) && (
+                <div class="shin-section-head">
+                  <div class="shin-card-title-row">
+                    {group.title && <h3 class="shin-card-title" title={group.title}>{group.title}</h3>}
+                    <HintIcon text={group.hint} />
+                  </div>
+                  {group.actions && <div class="shin-card-actions">{group.actions}</div>}
+                </div>
+              )}
+              {group.content}
+            </section>
+          );
+        }
+
+        return (
+          <Card
+            key={group.id || group.title || 'main'}
+            title={group.title}
+            hint={group.hint}
+            tone={group.tone || 'default'}
+            actions={group.actions}
+            collapsible={group.collapsible}
+            defaultOpen={group.defaultOpen}
+            lockedOpen={group.lockedOpen}
+          >
+            <div class="shin-row-group">
+              {group.content}
+            </div>
+          </Card>
+        );
+      })}
 
       {children}
     </>

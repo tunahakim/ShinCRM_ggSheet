@@ -18,16 +18,24 @@ export function buildSettingsIndex(serverSettings) {
   return { root: (serverSettings && serverSettings.root) || 'home', pages, sections };
 }
 
-/** Danh sách cột cho ô chọn mã cột (hỗ trợ cả cột schema và cột custom). */
+/**
+ * Danh sách cột cho ô chọn mã cột (hỗ trợ cả cột schema và cột custom).
+ * Theo đúng yêu cầu hiển thị 2 dòng cho giá trị chuyên môn: dòng trên là mã cột ở hàng 1,
+ * dòng dưới là nhãn lấy ở hàng 2.
+ */
 export function buildColumnOptions(columnsPack, entity, owners = ['schema', 'custom']) {
   const list = (columnsPack && Array.isArray(columnsPack[entity])) ? columnsPack[entity] : [];
   return list
     .filter((c) => owners.indexOf(c.owner) >= 0)
-    .map((c) => ({
-      value: c.code,
-      label: c.label || c.code,
-      meta: c.code + (c.owner === 'custom' ? ' · Tự thêm' : '')
-    }));
+    .map((c) => {
+      const sheetLabel = c.label && c.label !== c.code ? c.label : '';
+      const customTag = c.owner === 'custom' ? (sheetLabel ? ' · Tự thêm' : 'Tự thêm') : '';
+      return {
+        value: c.code,
+        label: c.code,
+        meta: sheetLabel + customTag
+      };
+    });
 }
 
 /** Kiểm tra hai giá trị cài đặt có giống nhau hoàn toàn không. */
@@ -66,7 +74,9 @@ export function summarizeSection(section, values) {
     if (f.kind === 'number' && val !== '' && val !== undefined) parts.push(`${f.label}: ${val}`);
     if (f.kind === 'select' && val && val !== 'off') parts.push(`${f.label}: ${labelOf('logTrace', val)}`);
     if (f.kind === 'sortLevels' && Array.isArray(val) && val.length) parts.push(`${f.label}: ${val.length} cấp`);
-    if (f.kind === 'columnTypes' && Array.isArray(val) && val.length) parts.push(`${f.label}: ${val.length} cột`);
+    if (f.kind === 'columnTypes' && Array.isArray(val) && val.length) {
+      parts.push(`${labelOf('entity', f.entity || f.name)}: ${val.length} cột`);
+    }
     if (f.kind === 'fieldDefaults' && val && typeof val === 'object') {
       const counts = Object.keys(val)
         .filter((ent) => val[ent] && Object.keys(val[ent]).length > 0)
