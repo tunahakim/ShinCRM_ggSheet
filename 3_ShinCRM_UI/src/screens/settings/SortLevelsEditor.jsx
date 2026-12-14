@@ -1,6 +1,7 @@
 import { ActionButton } from '../../components/Buttons';
 import { Badge } from '../../components/Badge';
 import { Card } from '../../components/Card';
+import { foldText } from '../../components/Combo';
 import { ColumnCombo } from '../../components/ColumnCombo';
 import { Field } from '../../components/Field';
 import { HintIcon } from '../../components/HintIcon';
@@ -11,7 +12,7 @@ import { buildColumnOptions } from './settingsHelpers';
 /**
  * Bộ chỉnh "Sắp xếp chung" (sortLevels) cho Sheet quản trị.
  * Dựng phẳng trực tiếp trên nền thân (mỗi cấp là một thẻ trắng rời, không bọc Card ngoài),
- * dùng ColumnCombo để hiển thị nhãn tên cột ở hàng 2 sau khi chọn mã cột,
+ * ẩn các cột đã dùng ở cấp khác và chặn gõ tay trùng mã cột,
  * đổi thứ tự lên/xuống không gây hỏi chưa lưu và tự xóa mã cột cũ khi đổi Sheet.
  */
 export function SortLevelsEditor({
@@ -76,6 +77,32 @@ export function SortLevelsEditor({
         <div class="shin-item-list">
           {rows.map((row, idx) => {
             const colOptions = buildColumnOptions(columnsPack, row.sheet || 'customer', ['schema', 'custom']);
+            const usedByOther = {};
+            rows.forEach((other, otherIdx) => {
+              if (otherIdx !== idx && other && other.col && !usedByOther[other.col]) {
+                usedByOther[other.col] = otherIdx + 1;
+              }
+            });
+
+            const availableOptions = colOptions.filter(
+              (opt) => !usedByOther[opt.value] || opt.value === row.col
+            );
+            const dupLevel = row.col ? usedByOther[row.col] : 0;
+
+            const getEmptyMessage = (typed) => {
+              const needle = foldText(typed);
+              if (!needle) return 'Đã dùng hết cột của sheet này ở các cấp trên.';
+              const dupOpt = colOptions.find(
+                (opt) => usedByOther[opt.value] && (
+                  foldText(opt.label).includes(needle) || foldText(opt.columnLabel || '').includes(needle)
+                )
+              );
+              if (dupOpt) {
+                return `Cột ${dupOpt.label} đã được chọn ở cấp ${usedByOther[dupOpt.value]}.`;
+              }
+              return 'Không có kết quả khớp.';
+            };
+
             return (
               <div key={idx} class={`shin-item-card ${changed ? 'is-changed' : ''}`.trim()}>
                 <div class="shin-row">
@@ -93,12 +120,14 @@ export function SortLevelsEditor({
                     <ActionButton icon="trash" iconOnly compact tooltip="Xóa cấp" onClick={() => removeRow(idx)} />
                   </div>
                 </div>
-                <div class="shin-row" style="align-items:flex-end">
+                <div class="shin-row" style="align-items:flex-start">
                   <div class="shin-cell-fill">
                     <ColumnCombo
                       id={`sort-col-${idx}`}
                       value={row.col || ''}
-                      items={colOptions}
+                      items={availableOptions}
+                      error={dupLevel ? `Cột này đang trùng với cấp ${dupLevel}.` : ''}
+                      getEmptyMessage={getEmptyMessage}
                       onSelect={(it) => updateRow(idx, { col: it.value })}
                     />
                   </div>

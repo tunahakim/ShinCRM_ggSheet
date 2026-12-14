@@ -4,7 +4,7 @@ import { Badge } from './Badge';
 import { Icon } from './Icons';
 
 /** Chuẩn hóa tiếng Việt không dấu để lọc danh sách theo chữ gõ tự nhiên. */
-function foldText(text) {
+export function foldText(text) {
   return String(text || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -30,6 +30,7 @@ export function Combo({
   readOnly = false,
   widthMode = 'content',
   hideCaret = false,
+  getEmptyMessage,
   onSelect,
   onInputText,
   inputRef: externalRef
@@ -108,9 +109,13 @@ export function Combo({
       if (open && visible.length) {
         setActiveIndex((prev) => (prev - 1 + visible.length) % visible.length);
       }
-    } else if (e.key === 'Enter' && open && visible[activeIndex]) {
+    } else if (e.key === 'Enter' && open) {
       e.preventDefault();
-      commitItem(visible[activeIndex]);
+      if (visible[activeIndex]) commitItem(visible[activeIndex]);
+    } else if (e.key === 'Tab' && open) {
+      setOpen(false);
+      if (!allowFreeText) setQuery(null);
+      setFilterMode('open');
     } else if (e.key === 'Escape' && open) {
       e.preventDefault();
       e.stopPropagation();
@@ -159,6 +164,7 @@ export function Combo({
             onInputText(query);
           }
           setTimeout(() => {
+            setOpen(false);
             setQuery(null);
             setFilterMode('open');
           }, 150);
@@ -207,7 +213,9 @@ export function Combo({
         role="listbox"
       >
         {visible.length === 0 ? (
-          <div class="shin-popup-hint">Không có kết quả khớp.</div>
+          <div class="shin-popup-hint">
+            {(getEmptyMessage && getEmptyMessage(query !== null ? query : '')) || 'Không có kết quả khớp.'}
+          </div>
         ) : (
           visible.map((item, idx) => {
             const hasMeta = Boolean(item.meta);

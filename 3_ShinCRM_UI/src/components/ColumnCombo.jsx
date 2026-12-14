@@ -18,6 +18,7 @@ export function ColumnCombo({
   error = '',
   disabled = false,
   readOnly = false,
+  getEmptyMessage,
   onSelect
 }) {
   const matched = value ? items.find((it) => String(it.value) === String(value)) : null;
@@ -41,6 +42,7 @@ export function ColumnCombo({
         placeholder={placeholder}
         disabled={disabled}
         readOnly={readOnly}
+        getEmptyMessage={getEmptyMessage}
         onSelect={onSelect}
       />
     </Field>
